@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
   speakerName: Ranger
   farmerName: Farmer
-  mentorPortrait: {fileID: 0}
-  farmerPortrait: {fileID: 0}
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
   opening:
     text: It took one of the young goats. I'm going after it.
     voice: {fileID: 0}
