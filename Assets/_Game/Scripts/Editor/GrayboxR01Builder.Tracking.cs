@@ -350,10 +350,15 @@ namespace Game.Editor
 
         // The wolf's path relative to the spawn (x right, z forward): from beside the camp, south through the mud,
         // west, across the rock patch (no prints there), then north-west to where it fed.
+        // The tutorial trail (2026-12-02): an unbroken line of prints of about 95 m that skirts the rock patch at
+        // (-16, 12) so no print is missing, ending about 78 m from the spawn at the kill site where the wolf feeds. The
+        // first version (40 m, through the rocks) put the wolf inside its own senses' range of the pen, so it fled
+        // before testers got near.
         static readonly Vector2[] WolfPath =
         {
             new Vector2(2f, 4f), new Vector2(-3f, -2f), new Vector2(-6f, -7f), new Vector2(-13f, -4f),
-            new Vector2(-17f, 3f), new Vector2(-16f, 12f), new Vector2(-20f, 22f), new Vector2(-26f, 32f),
+            new Vector2(-20f, 2f), new Vector2(-24f, 12f), new Vector2(-28f, 24f), new Vector2(-33f, 38f),
+            new Vector2(-33f, 52f), new Vector2(-44f, 64f),   // (-33, 52): passes east of the fir at (-37, 47)
         };
 
         static void BuildTrackingScene(Transform root, Vector3 spawn, Quaternion rot, TrackingAssets a, StringBuilder log)
@@ -362,7 +367,7 @@ namespace Game.Editor
 
             var sysGo = new GameObject("TrackingSystem");
             sysGo.transform.SetParent(root, false);
-            sysGo.transform.position = spawn + rot * new Vector3(-10f, 0f, 10f);   // centre of the hunter's map
+            sysGo.transform.position = spawn + rot * new Vector3(-20f, 0f, 28f);   // centre of the hunter's map: the middle of the trail (45 m each side)
             var sys = sysGo.AddComponent<TrackingSystem>();
             SetRefs(sys, ("settings", a.settings), ("catalog", a.catalog));
             log.AppendLine($"tracking system refs: settings={(sys.Settings ? "ok" : "NULL")} (asset {(a.settings ? "ok" : "NULL")}), catalog={(sys.Catalog ? "ok" : "NULL")} (asset {(a.catalog ? "ok" : "NULL")})");
@@ -376,24 +381,14 @@ namespace Game.Editor
             trail.points.Clear();
             foreach (var p in WolfPath) trail.points.Add(W(p));
 
-            Vector2 Along(int i, float t) => Vector2.Lerp(WolfPath[i], WolfPath[i + 1], t);
-            Vector2 Side(int i, float metres)
-            {
-                Vector2 d = (WolfPath[i + 1] - WolfPath[i]).normalized;
-                return new Vector2(-d.y, d.x) * metres;
-            }
-
             BuildAttackScene(root, trail, spawn, rot, a, log);   // the Investigate step, before the trail's own clues
-            AddClue(trail, "Clue_1_Footprint", ClueKind.Footprint, W(WolfPath[0]), 0f, null, a, 1.2f);
-            var scat = AddClue(trail, "Clue_2_Scat", ClueKind.Scat, W(Along(1, 0.45f) + Side(1, 0.5f)), 3f, null, a, 1.2f);
-            Scatter(scat.transform, a.scat);
+            // Tutorial: three signs on the trail itself (the plan's 3 to 5 clues), each the next waypoint. Scat and fur
+            // are taught in later hunts; the prints between the signs are never broken.
             AddClue(trail, "Clue_3_MudPrint", ClueKind.Footprint, W(WolfPath[2]), 0f,
-                "A perfect print in soft mud: four toes, claw tips and a three-lobed heel pad. Mud keeps every detail, " +
-                "so it is the best place to judge size and freshness.", a, 1.2f);
-            var fur = AddClue(trail, "Clue_4_Fur", ClueKind.FurOrTwig, W(Along(5, 0.3f) + Side(5, 0.3f)), 0f,
-                "Grey fur caught in the grass just past the rocks. The rock was too hard for prints, " +
-                "but the wolf came through here.", a, 1.2f);
-            FurAndTwig(fur.transform, a.fur, a.twig);
+                "A perfect print in soft mud: four toes, claw tips and a three-lobed heel pad. The toes point the way " +
+                "the wolf went. Follow the prints from here.", a, 1.6f);
+            AddClue(trail, "Clue_4_TrailPrint", ClueKind.Footprint, W(WolfPath[6]), 0f,
+                "Another clear print: the wolf kept going this way, carrying the goat. Stay on the line of prints.", a, 1.6f);
             var kill = AddClue(trail, "Clue_5_KillSite", ClueKind.KillSite, W(WolfPath[WolfPath.Length - 1]), 0f,
                 "The wolf killed here and ate. It will come back to feed, most likely at dusk. " +
                 "Find cover downwind and wait, or place a trail camera.", a, 2.6f);

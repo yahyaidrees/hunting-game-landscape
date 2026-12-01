@@ -22,7 +22,32 @@ namespace Game.Editor
         {
             public WindSettings wind;
             public AnimalBehaviourSettings wolf;
+            /// <summary>The tutorial hunt's wolf: the same animal with duller senses and a gentler escape.</summary>
+            public AnimalBehaviourSettings wolfTutorial;
             public GameObject wolfPrefab;
+        }
+
+        // The first hunt is the tutorial (plan section 10, first session: "inspect one clue, follow one track, one
+        // shot"). In the first playtest (2026-12-01) the full wolf saw and smelled testers long before they reached it
+        // and fled "every time". This copy of its settings notices the hunter much later, stays at its kill, runs a
+        // short way when alarmed or hit, recovers slowly and never charges. The full wolf is for later story hunts.
+        static AnimalBehaviourSettings EnsureTutorialWolf(AnimalBehaviourSettings wolf, StringBuilder log)
+        {
+            var t = EnsureAsset<AnimalBehaviourSettings>(AnimalsDataDir + "/Behaviour_Wolf_Tutorial.asset", log);
+            string name = t.name;
+            EditorUtility.CopySerialized(wolf, t);
+            t.name = name;
+            t.roamRadius = 6f; t.feedSeconds = 600f; t.fleeDistance = 40f;
+            t.hearingMultiplier = 0.5f; t.hearingRate = 0.5f;
+            t.smellRange = 14f; t.smellRate = 0.8f;
+            t.sightRange = 25f; t.fieldOfView = 160f; t.sightRate = 0.7f;
+            t.stillVisibility = 0.05f; t.crouchVisibility = 0.3f;
+            t.alertThreshold = 0.55f; t.suspicionDecay = 0.2f; t.panicDistance = 4f;
+            t.woundedFleeDistance = 18f; t.recoverPerSecond = 0.15f;
+            t.chargeDistance = 0f;   // no charge in the first hunt
+            EditorUtility.SetDirty(t);
+            log.AppendLine("tutorial wolf: sight 25 m, smell 14 m, hearing x0.5, flees 40 m, wounded runs 18 m, no charge");
+            return t;
         }
 
         static AnimalAssets EnsureAnimalAssets(Material blood, StringBuilder log)
@@ -33,6 +58,7 @@ namespace Game.Editor
                 wind = EnsureAsset<WindSettings>(WorldDataDir + "/WindSettings_R01.asset", log),
                 wolf = EnsureAsset<AnimalBehaviourSettings>(AnimalsDataDir + "/Behaviour_Wolf.asset", log),
             };
+            a.wolfTutorial = EnsureTutorialWolf(a.wolf, log);
             var mat = LitMaterial("GB_WolfPlaceholder", new Color(0.42f, 0.40f, 0.37f), log);
             a.wolfPrefab = BuildWolfPrefab(a.wolf, mat, blood, log);              // grey placeholder, kept as a fallback
             var real = EnsureRealWolf(a.wolf, blood, log);
@@ -128,7 +154,13 @@ namespace Game.Editor
             wolf.transform.SetParent(root, true);
             Vector3 face = kill - pos; face.y = 0f;
             wolf.transform.SetPositionAndRotation(pos, face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face) : Quaternion.identity);
-            log.AppendLine($"wolf placed at the kill site {pos}");
+            // this scene's hunt is the tutorial: its wolf uses the tutorial settings (brain, senses and health)
+            if (a.wolfTutorial)
+            {
+                foreach (var c in new Component[] { wolf.GetComponent<AnimalBrain>(), wolf.GetComponent<AnimalSenses>(), wolf.GetComponent<AnimalHealth>() })
+                    if (c) SetRefs(c, ("settings", a.wolfTutorial));
+            }
+            log.AppendLine($"wolf placed at the kill site {pos} ({(a.wolfTutorial ? "tutorial" : "full")} senses)");
         }
     }
 }
