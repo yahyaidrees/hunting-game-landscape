@@ -378,10 +378,13 @@ namespace Game.Editor
             var trail = trailGo.AddComponent<Trail>();
             trail.species = a.wolf;
             trail.ageHours = 3f;
+            trail.printScale = 1.5f;        // tutorial: larger, near-full-strength prints (testers missed real-size prints on grass)
+            trail.minPrintOpacity = 0.9f;
             trail.points.Clear();
             foreach (var p in WolfPath) trail.points.Add(W(p));
 
             BuildAttackScene(root, trail, spawn, rot, a, log);   // the Investigate step, before the trail's own clues
+            AddDragLine(trail, a, log);
             // Tutorial: three signs on the trail itself (the plan's 3 to 5 clues), each the next waypoint. Scat and fur
             // are taught in later hunts; the prints between the signs are never broken.
             AddClue(trail, "Clue_3_MudPrint", ClueKind.Footprint, W(WolfPath[2]), 0f,
@@ -411,6 +414,36 @@ namespace Game.Editor
             glow.gameObject.SetActive(false);
             SetRefs(clue, ("glow", glow));
             return clue;
+        }
+
+        // Tutorial trail: the wolf dragged the goat all the way, so the scuffed drag line the player reads at the pen
+        // carries on through the grass to the kill site, under the prints (draw order 2 below the prints' 5). In the
+        // first playtest the prints alone were too small to follow on grass. Pieces of at most 4 m follow the ground.
+        static void AddDragLine(Trail trail, TrackingAssets a, StringBuilder log)
+        {
+            if (!a.drag || trail.points.Count < 2) return;
+            var line = new GameObject("DragLine").transform;
+            line.SetParent(trail.transform, true);
+            int pieces = 0;
+            for (int i = 0; i < trail.points.Count - 1; i++)
+            {
+                Vector3 from = trail.points[i], to = trail.points[i + 1];
+                Vector3 dir = to - from; dir.y = 0f;
+                float length = dir.magnitude;
+                if (length < 0.1f) continue;
+                int n = Mathf.CeilToInt(length / 4f);
+                for (int k = 0; k < n; k++)
+                {
+                    Vector3 mid = Vector3.Lerp(from, to, (k + 0.5f) / n);
+                    var piece = new GameObject("Drag_" + pieces).transform;
+                    piece.SetParent(line, false);
+                    piece.SetPositionAndRotation(GroundPoint(mid), Quaternion.LookRotation(dir.normalized));
+                    var decal = GroundDecal(piece, "Streak", a.drag, new Vector2(0.95f, length / n + 0.4f));
+                    decal.fadeFactor = 0.95f;   // 0.6 was too faint on grass from standing height
+                    pieces++;
+                }
+            }
+            log.AppendLine($"drag line: {pieces} pieces along the trail");
         }
 
         static DecalProjector GroundDecal(Transform parent, string name, Material mat, Vector2 size)

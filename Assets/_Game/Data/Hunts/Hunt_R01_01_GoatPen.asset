@@ -16,21 +16,21 @@ MonoBehaviour:
   title: The goat pen
   targetName: the wolf
   mentor: {fileID: 11400000, guid: 922283b673452ed45897cdcf80e81cfa, type: 2}
-  briefing: 'Something broke into the goat pen last night and took a young goat.
-    The other goats are too scared to eat.
+  guided: 1
+  briefing: 'Last night a wolf broke into the goat pen and took a young goat.
 
 
-    Look around the pen first: the marks
-    will tell you what did it and which way it went. Then follow the trail, keep
-    the wind in your face, and end it with one clean shot.'
-  investigateTitle: Inspect the broken pen
+    Read
+    the signs at the pen, follow the wolf''s tracks, and stop it with one clean shot.
+    The ranger will show you how.'
+  investigateTitle: Read the broken pen
   investigateDetail: Signs read {found} of {total}
-  trackTitle: Follow the trail
-  trackDetail: Clues found {found} of {total}
+  trackTitle: Follow the wolf's tracks
+  trackDetail: Signs found {found} of {total}
   stalkTitle: The wolf is close
-  stalkDetail: Approach from downwind. Stay low and quiet.
-  followBloodTitle: Follow the blood trail
-  followBloodDetail: Find it before it recovers.
+  stalkDetail: Crouch, move slowly, wind in your face.
+  followBloodTitle: Follow the blood
+  followBloodDetail: It is hurt and slowing down.
   cleanKillTitle: Clean kill
   cleanKillText: One shot to the heart and lungs. The goats are safe, and the farm
     will hear about this.

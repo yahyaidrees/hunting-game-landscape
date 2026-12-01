@@ -20,6 +20,10 @@ namespace Game.Hunt
         [Tooltip("The mentor's lines for this hunt (tracking stage 1, hunts 1 to 5). Empty: no mentor.")]
         public MentorScript mentor;
 
+        [Header("Guidance")]
+        [Tooltip("The tutorial hunt: a marker shows the next sign and then the animal, the current sign glows, and the " +
+                 "HUD shows each control from the step that teaches it (first playtest: testers did not know what to do).")]
+        public bool guided;
         [Header("Briefing (1. Alert)")]
         [TextArea(3, 8)]
         public string briefing =

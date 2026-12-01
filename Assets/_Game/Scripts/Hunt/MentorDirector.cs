@@ -21,8 +21,8 @@ namespace Game.Hunt
         [Tooltip("2D source for voiced lines, on the Voice mixer group.")]
         [SerializeField] AudioSource voice;
 
-        /// <summary>Speaker name, the line, and how long to show it.</summary>
-        public static event Action<string, MentorLine, float> Said;
+        /// <summary>Speaker name, their portrait (may be null), the line, and how long to show it.</summary>
+        public static event Action<string, Sprite, MentorLine, float> Said;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Said = null;
@@ -73,7 +73,8 @@ namespace Game.Hunt
             if ((stage == HuntStage.Investigate || stage == HuntStage.Track)
                 && Time.time - lastProgressAt > script.senseHintAfterSeconds && Time.time >= nextSenseHintAt)
             {
-                Say(script.senseHint, allowRepeat: true);
+                bool atScene = stage == HuntStage.Investigate && script.investigateHint != null && !script.investigateHint.IsEmpty;
+                Say(atScene ? script.investigateHint : script.senseHint, allowRepeat: true);
                 nextSenseHintAt = Time.time + script.senseHintAfterSeconds * 2f;
             }
             if (stage == HuntStage.Stalk && weapon && weapon.IsScoped) Say(script.firstScope);
@@ -95,9 +96,10 @@ namespace Game.Hunt
         {
             lastProgressAt = Time.time;
             nextSenseHintAt = 0f;
+            queue.RemoveAll(p => !p.keep);   // tips and reactions waiting from the last step no longer apply
             switch (stage)
             {
-                case HuntStage.Investigate: Say(script.investigate, keep: true); break;
+                case HuntStage.Investigate: Say(script.opening, keep: true); Say(script.investigate, keep: true); break;
                 case HuntStage.Track: Say(script.track, keep: true); break;
                 case HuntStage.Stalk: Say(script.stalk, keep: true); break;
                 case HuntStage.FollowBlood: Say(script.followBlood, keep: true); break;
@@ -163,7 +165,7 @@ namespace Game.Hunt
                 voice.volume = AudioService.CategoryVolume(SoundCategory.Voice);
                 voice.PlayOneShot(line.voice);
             }
-            Said?.Invoke(script.speakerName, line, seconds);
+            Said?.Invoke(script.NameOf(line), script.PortraitOf(line), line, seconds);
             nextLineAt = Time.unscaledTime + seconds + script.minGapSeconds;
         }
     }

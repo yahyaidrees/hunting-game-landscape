@@ -48,6 +48,10 @@ namespace Game.Hunt
 
         public static HuntSession Active { get; private set; }
         public HuntDefinition Hunt => hunt;
+        /// <summary>The animal this hunt is after.</summary>
+        public AnimalBrain Target => target;
+        /// <summary>Signs at the attack scene (the Investigate step).</summary>
+        public System.Collections.Generic.IReadOnlyList<Clue> AttackScene => attackScene;
         public HuntStage Stage { get; private set; }
         public HuntReport Report { get; } = new HuntReport();
         public event Action<HuntStage> StageChanged;

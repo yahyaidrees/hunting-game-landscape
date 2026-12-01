@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Game.Hunt
 {
+    /// <summary>Who says a line: the mentor (an old ranger) or the farmer, the player's own character.</summary>
+    public enum MentorSpeaker { Mentor, Farmer }
+
     /// <summary>One thing the mentor says: always shown as a subtitle, with an optional voice clip (plan decision 16).</summary>
     [Serializable]
     public sealed class MentorLine
@@ -12,9 +15,11 @@ namespace Game.Hunt
         [TextArea(1, 3)] public string text;
         [Tooltip("Optional voice (one of the plan's ~40 AI-voiced lines). Subtitles show either way.")]
         public AudioClip voice;
+        [Tooltip("The mentor teaches; the farmer (the player's character) says his own short lines.")]
+        public MentorSpeaker speaker;
 
         public MentorLine() { }
-        public MentorLine(string text) { this.text = text; }
+        public MentorLine(string text, MentorSpeaker speaker = MentorSpeaker.Mentor) { this.text = text; this.speaker = speaker; }
         public bool IsEmpty => string.IsNullOrWhiteSpace(text);
     }
 
@@ -34,6 +39,16 @@ namespace Game.Hunt
         }
 
         public string speakerName = "Ranger";
+        [Tooltip("Name shown with the farmer's own lines.")]
+        public string farmerName = "Farmer";
+        [Tooltip("Shown beside the mentor's lines (empty: no picture).")]
+        public Sprite mentorPortrait;
+        [Tooltip("Shown beside the farmer's lines (empty: no picture).")]
+        public Sprite farmerPortrait;
+
+        [Header("Opening")]
+        [Tooltip("The farmer's first line when the hunt starts, before the first step's line.")]
+        public MentorLine opening = new MentorLine("", MentorSpeaker.Farmer);
 
         [Header("When each step starts")]
         public MentorLine investigate = new MentorLine("Easy now. Before we chase anything, read the pen. Walk up and look at the torn boards.");
@@ -62,6 +77,8 @@ namespace Game.Hunt
         [Header("Help")]
         [Tooltip("Said once, after the first sign on the trail itself.")]
         public MentorLine mapHint = new MentorLine("Open the map now and then. Every sign you read draws more of the trail.");
+        [Tooltip("Said when the hunter has read nothing at the attack scene for a while (empty: the Hunter Sense hint).")]
+        public MentorLine investigateHint = new MentorLine("");
         [Tooltip("Said when the hunter has found nothing new for a while.")]
         public MentorLine senseHint = new MentorLine("Lost it? Use your Hunter Sense. It shows you the nearest sign.");
         [Tooltip("Seconds without a new sign before the Hunter Sense hint (and between repeats).")]
@@ -84,6 +101,9 @@ namespace Game.Hunt
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]
         public float minGapSeconds = 1f;
+
+        public string NameOf(MentorLine line) => line != null && line.speaker == MentorSpeaker.Farmer ? farmerName : speakerName;
+        public Sprite PortraitOf(MentorLine line) => line != null && line.speaker == MentorSpeaker.Farmer ? farmerPortrait : mentorPortrait;
 
         public MentorLine FirstSign(ClueKind kind)
         {

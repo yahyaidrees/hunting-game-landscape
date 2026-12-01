@@ -13,69 +13,99 @@ MonoBehaviour:
   m_Name: Mentor_FirstHunts
   m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
   speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 0}
+  farmerPortrait: {fileID: 0}
+  opening:
+    text: It took one of the young goats. I'm going after it.
+    voice: {fileID: 0}
+    speaker: 1
   investigate:
-    text: Easy now. Before we chase anything, read the pen. Walk up and look at the
-      torn boards.
+    text: First, read the pen. Walk to the glowing marks and tap Inspect.
     voice: {fileID: 0}
+    speaker: 0
   track:
-    text: 'Now the trail. The glowing marks are signs. Read each one: the map fills
-      in as you go.'
+    text: It went this way. Follow the line of prints. The marker shows the next
+      sign.
     voice: {fileID: 0}
+    speaker: 0
   stalk:
-    text: Slow now. Check the wind before you take another step. Keep it blowing
-      in your face.
+    text: The wolf is near. Crouch, move slowly, and keep the wind in your face.
     voice: {fileID: 0}
+    speaker: 0
   followBlood:
-    text: 'Now find its blood on the ground and follow it. Stay ready: a hurt wolf
-      can turn on you.'
+    text: It's hit! Follow the blood drops. It won't get far.
     voice: {fileID: 0}
+    speaker: 0
   firstSign:
   - kind: 3
     line:
-      text: See the tooth marks? Wide apart. Too big for a fox. That's a wolf.
+      text: Tooth marks, too wide for a fox. A wolf did this.
       voice: {fileID: 0}
+      speaker: 0
   - kind: 4
     line:
-      text: It dragged the goat out this way. Follow the line, and you'll find its
-        prints.
+      text: It dragged the goat out this way. Its prints start where the marks end.
       voice: {fileID: 0}
+      speaker: 0
   - kind: 0
     line:
-      text: Wolf print. Four toes, and the claw tips show. The toes point the way
-        it went.
+      text: A wolf print. The toes point the way it went.
       voice: {fileID: 0}
-  - kind: 1
-    line:
-      text: Droppings, still dark and soft. It passed here this morning.
-      voice: {fileID: 0}
-  - kind: 2
-    line:
-      text: Grey hair on the grass. It crossed the rocks here, where no print stays.
-      voice: {fileID: 0}
+      speaker: 0
   - kind: 5
     line:
-      text: This is where it ate. It'll come back to feed. Find cover downwind, and
-        wait.
+      text: This is where it ate. The wolf is close. Get low.
       voice: {fileID: 0}
+      speaker: 0
   - kind: 6
     line:
-      text: Blood. Fresh drops mean it's close. Watch the bushes ahead.
+      text: Fresh blood. It's close. Watch the bushes.
       voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   mapHint:
-    text: Open the map now and then. Every sign you read draws more of the trail.
+    text: Tap Map to see the trail you've read so far.
     voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: The glowing marks by the broken boards. Get close and tap Inspect.
+    voice: {fileID: 0}
+    speaker: 0
   senseHint:
-    text: Lost it? Use your Hunter Sense. It shows you the nearest sign.
+    text: Lost the trail? Tap Hunter Sense. It lights up the nearest sign.
     voice: {fileID: 0}
-  senseHintAfterSeconds: 45
+    speaker: 0
+  senseHintAfterSeconds: 25
   firstScope:
-    text: Easy. Breathe out, hold it, then squeeze.
+    text: Aim just behind the shoulder. Hold your breath, then fire.
     voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: Careful. Birds flying up warn the wolf. Crouch near bushes.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   miss:
-    text: Missed. Don't chase it. Breathe, and wait for a clear shot.
+    text: Missed. Stay calm, breathe, and aim again.
     voice: {fileID: 0}
+    speaker: 0
   wounded:
-    text: 'Hit, but not clean. Aim just behind the shoulder next time: heart and
-      lungs.'
+    text: 
     voice: {fileID: 0}
-  minGapSeconds: 1
+    speaker: 0
+  minGapSeconds: 1.5

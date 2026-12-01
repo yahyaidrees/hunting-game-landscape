@@ -16,6 +16,12 @@ namespace Game.Tracking
         public float ageHours = 3f;
         [Tooltip("The path in world space, from where the animal came to where it went.")]
         public List<Vector3> points = new List<Vector3>();
+        [Header("Assist (tutorial trails)")]
+        [Tooltip("Multiplies the species' print size. The tutorial trail uses larger prints: in the first playtest the " +
+                 "real-size prints on grass were missed.")]
+        [Range(1f, 2f)] public float printScale = 1f;
+        [Tooltip("Lowest print opacity whatever the ground (0 = the ground decides, grass draws prints at about 70%).")]
+        [Range(0f, 1f)] public float minPrintOpacity;
 
         readonly List<Clue> clues = new List<Clue>();
         readonly RaycastHit[] hits = new RaycastHit[16];
@@ -77,7 +83,8 @@ namespace Game.Tracking
                     position = hit.point, direction = dir, species = species, trail = this, pathDistance = d,
                     step = species.walkStep, ageHours = ageHours,
                 };
-                pool.Place(hit.point, hit.normal, dir, species.printSize, material, opacity * Mathf.Sqrt(clarity), record);
+                float printOpacity = Mathf.Max(opacity * Mathf.Sqrt(clarity), minPrintOpacity);
+                pool.Place(hit.point, hit.normal, dir, species.printSize * printScale, material, printOpacity, record);
                 PrintsLaid++;
             }
         }

@@ -1,0 +1,97 @@
+using Game.Tracking;
+using UnityEngine;
+
+namespace Game.Hunt
+{
+    /// <summary>
+    /// What the player should go to next in a guided hunt (the tutorial): the first unread sign at the attack scene,
+    /// then the next unread sign along the trail, then the animal while stalking or following its blood. The current
+    /// sign glows. A HUD marker (GuideMarkerView) shows the target. Quiet in unguided hunts and in menus.
+    /// </summary>
+    public sealed class HuntGuide : MonoBehaviour
+    {
+        [SerializeField] HuntSession session;
+        [Tooltip("Height of the marker above an animal's feet (its chest).")]
+        [SerializeField] float animalMarkerHeight = 0.6f;
+
+        public static HuntGuide Active { get; private set; }
+
+        /// <summary>True when there is something to point at.</summary>
+        public bool HasTarget { get; private set; }
+        public Vector3 TargetPosition { get; private set; }
+        /// <summary>The target is the animal (not a sign).</summary>
+        public bool TargetIsAnimal { get; private set; }
+
+        TrackingSystem tracking;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Active = null;
+
+        void Awake()
+        {
+            if (!session) session = GetComponent<HuntSession>();
+            Active = this;
+        }
+
+        void OnDestroy() { if (Active == this) Active = null; }
+
+        void Update()
+        {
+            HasTarget = false;
+            if (!session || !session.Hunt || !session.Hunt.guided) return;
+            if (!tracking) tracking = TrackingSystem.Active ? TrackingSystem.Active : FindFirstObjectByType<TrackingSystem>();
+
+            switch (session.Stage)
+            {
+                case HuntStage.Investigate:
+                    PointAt(FirstUnread(session.AttackScene));
+                    break;
+                case HuntStage.Track:
+                    PointAt(tracking ? NextOnTrail() : null);
+                    break;
+                case HuntStage.Stalk:
+                case HuntStage.FollowBlood:
+                    var animal = session.Target;
+                    if (animal && animal.gameObject.activeInHierarchy && !(animal.Health && animal.Health.IsDead))
+                    {
+                        HasTarget = true;
+                        TargetIsAnimal = true;
+                        TargetPosition = animal.transform.position + Vector3.up * animalMarkerHeight;
+                    }
+                    break;
+            }
+        }
+
+        void PointAt(Clue clue)
+        {
+            if (!clue) return;
+            HasTarget = true;
+            TargetIsAnimal = false;
+            TargetPosition = clue.Position;
+            clue.Highlight(0.25f);   // renewed every frame: the current sign keeps its strong glow
+        }
+
+        static Clue FirstUnread(System.Collections.Generic.IReadOnlyList<Clue> list)
+        {
+            if (list == null) return null;
+            foreach (var c in list) if (c && !c.Discovered) return c;
+            return null;
+        }
+
+        // the unread sign nearest the start of its trail, leaving out the attack scene's
+        Clue NextOnTrail()
+        {
+            Clue best = null;
+            var attack = session.AttackScene;
+            foreach (var c in tracking.Clues)
+            {
+                if (!c || c.Discovered) continue;
+                bool atScene = false;
+                if (attack != null) foreach (var a in attack) if (a == c) { atScene = true; break; }
+                if (atScene) continue;
+                if (!best || c.PathDistance < best.PathDistance) best = c;
+            }
+            return best;
+        }
+    }
+}

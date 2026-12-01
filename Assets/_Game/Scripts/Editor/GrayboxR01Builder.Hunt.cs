@@ -89,6 +89,7 @@ namespace Game.Editor
             // the mentor talks the player through the first hunts (tracking stage 1)
             var mentor = EnsureAsset<MentorScript>(HuntsDataDir + "/Mentor_FirstHunts.asset", log);
             if (!hunt.mentor) { hunt.mentor = mentor; EditorUtility.SetDirty(hunt); }
+            ConfigureTutorialHunt(hunt, mentor, log);
 
             var go = new GameObject("HuntSession");
             go.transform.SetParent(root, false);
@@ -98,6 +99,7 @@ namespace Game.Editor
             voice.spatialBlend = 0f;
             if (audioAssets != null && audioAssets.mixer) voice.outputAudioMixerGroup = audioAssets.mixer.FindMatchingGroups("Voice").FirstOrDefault();
             SetRefs(go.AddComponent<MentorDirector>(), ("session", session), ("voice", voice));
+            SetRefs(go.AddComponent<HuntGuide>(), ("session", session));
             SetRefs(session, ("hunt", hunt), ("target", wolf), ("killSite", Find("Clue_5_KillSite")));
             var so = new SerializedObject(session);
             SetArray(so.FindProperty("attackScene"), new Object[] { Find("Clue_0a_PenMarks"), Find("Clue_0b_DragMarks") });
@@ -110,10 +112,123 @@ namespace Game.Editor
             log.AppendLine($"hunt session: {hunt.huntId} \"{hunt.title}\", target {(wolf ? wolf.name : "MISSING")}");
         }
 
+        // The goat pen is the tutorial (plan section 10, first session; owner decision 2026-12-02 after the first
+        // playtest, where 4 of 6 testers did not know what to do and called the text "information bombardment"):
+        // guided, short lines, one action each, the farmer's own voice at the start. Written on every build so the
+        // assets always match this text.
+        static void ConfigureTutorialHunt(HuntDefinition hunt, MentorScript m, StringBuilder log)
+        {
+            hunt.guided = true;
+            hunt.briefing =
+                "Last night a wolf broke into the goat pen and took a young goat.\n\n" +
+                "Read the signs at the pen, follow the wolf's tracks, and stop it with one clean shot. The ranger will show you how.";
+            hunt.investigateTitle = "Read the broken pen";
+            hunt.investigateDetail = "Signs read {found} of {total}";
+            hunt.trackTitle = "Follow the wolf's tracks";
+            hunt.trackDetail = "Signs found {found} of {total}";
+            hunt.stalkTitle = "The wolf is close";
+            hunt.stalkDetail = "Crouch, move slowly, wind in your face.";
+            hunt.followBloodTitle = "Follow the blood";
+            hunt.followBloodDetail = "It is hurt and slowing down.";   // (objective lines fit about 40 characters)
+            EditorUtility.SetDirty(hunt);
+
+            MentorLine L(string text, MentorSpeaker who = MentorSpeaker.Mentor) => new MentorLine(text, who);
+            m.speakerName = "Ranger";
+            m.farmerName = "Farmer";
+            m.opening = L("It took one of the young goats. I'm going after it.", MentorSpeaker.Farmer);
+            m.investigate = L("First, read the pen. Walk to the glowing marks and tap Inspect.");
+            m.investigateHint = L("The glowing marks by the broken boards. Get close and tap Inspect.");
+            m.track = L("It went this way. Follow the line of prints. The marker shows the next sign.");
+            m.stalk = L("The wolf is near. Crouch, move slowly, and keep the wind in your face.");
+            m.followBlood = L("It's hit! Follow the blood drops. It won't get far.");
+            m.firstSign = new System.Collections.Generic.List<MentorScript.SignLine>
+            {
+                new MentorScript.SignLine { kind = ClueKind.ClawMarks, line = L("Tooth marks, too wide for a fox. A wolf did this.") },
+                new MentorScript.SignLine { kind = ClueKind.DragMarks, line = L("It dragged the goat out this way. Its prints start where the marks end.") },
+                new MentorScript.SignLine { kind = ClueKind.Footprint, line = L("A wolf print. The toes point the way it went.") },
+                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("This is where it ate. The wolf is close. Get low.") },
+                new MentorScript.SignLine { kind = ClueKind.BloodTrail, line = L("Fresh blood. It's close. Watch the bushes.") },
+            };
+            m.runningPrint = L("");       // the tutorial teaches one thing at a time: print speed and age come later
+            m.livePrint = L("");
+            m.mapHint = L("Tap Map to see the trail you've read so far.");
+            m.senseHint = L("Lost the trail? Tap Hunter Sense. It lights up the nearest sign.");
+            m.senseHintAfterSeconds = 25f;
+            m.firstScope = L("Aim just behind the shoulder. Hold your breath, then fire.");
+            m.alarmPredator = L("");
+            m.alarmScold = L("");
+            m.alarmHunter = L("Careful. Birds flying up warn the wolf. Crouch near bushes.");
+            m.miss = L("Missed. Stay calm, breathe, and aim again.");
+            m.wounded = L("");            // the Follow the blood step says it
+            m.minGapSeconds = 1.5f;
+            EditorUtility.SetDirty(m);
+            log.AppendLine("tutorial hunt: guided, short lines, farmer opening line");
+        }
+
         static void SetArray(SerializedProperty p, Object[] values)
         {
             p.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+
+        // ---------- guidance (the tutorial hunt) ----------
+
+        // The guide marker (a diamond with the distance, an arrow at the screen edge) and the step-by-step HUD: each
+        // control shows from the step that teaches it. Both only act in guided hunts (HuntDefinition.guided).
+        static void AddGuidanceHud(RectTransform root, RectTransform safe, Font font)
+        {
+            var area = NewRect("GuideMarker", safe);
+            Stretch(area);
+            var group = area.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false; group.interactable = false;
+            var marker = NewRect("Marker", area);
+            Anchor(marker, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
+            var diamondRect = NewRect("Diamond", marker);
+            Anchor(diamondRect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30f, 30f));
+            diamondRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var diamond = diamondRect.gameObject.AddComponent<Image>();
+            diamond.raycastTarget = false;
+            var outline = diamondRect.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.6f); outline.effectDistance = new Vector2(2f, -2f);
+            var arrowPivot = NewRect("ArrowPivot", marker);
+            Anchor(arrowPivot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
+            var arrowRect = NewRect("Arrow", arrowPivot);
+            Anchor(arrowRect, new Vector2(0.5f, 0.5f), new Vector2(0f, 46f), new Vector2(34f, 34f));
+            var arrow = arrowRect.gameObject.AddComponent<ArrowGraphic>();
+            arrow.color = new Color(0.95f, 0.72f, 0.25f); arrow.raycastTarget = false;
+            var label = NewText("Label", marker, font, "", 30, Color.white, TextAnchor.UpperCenter);
+            label.fontStyle = FontStyle.Bold;
+            var lr = label.rectTransform;
+            Anchor(lr, new Vector2(0.5f, 0.5f), new Vector2(0f, -42f), new Vector2(260f, 40f));
+            var shadow = label.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.75f); shadow.effectDistance = new Vector2(2f, -2f);
+            SetRefs(area.gameObject.AddComponent<GuideMarkerView>(),
+                ("group", group), ("marker", marker), ("diamond", diamond), ("arrow", arrowPivot), ("label", label));
+
+            // each control from the step that teaches it (move, look, the objective, Inspect and the mentor always)
+            GameObject Safe(string n) { var t = safe.Find(n); return t ? t.gameObject : null; }
+            var entries = new (string name, HuntStage from)[]
+            {
+                ("HunterSense", HuntStage.Track), ("MapButton", HuntStage.Track),
+                ("CrouchButton", HuntStage.Stalk), ("NoiseMeter", HuntStage.Stalk), ("Wind", HuntStage.Stalk),
+                ("AlarmIndicator", HuntStage.Stalk), ("FireButton", HuntStage.Stalk), ("ScopeButton", HuntStage.Stalk),
+                ("ReloadButton", HuntStage.Stalk), ("BreathButton", HuntStage.Stalk), ("Ammo", HuntStage.Stalk),
+            };
+            var view = root.gameObject.AddComponent<GuidedHudView>();
+            var so = new SerializedObject(view);
+            var list = so.FindProperty("entries");
+            int count = 0;
+            list.arraySize = entries.Length;
+            foreach (var (n, from) in entries)
+            {
+                var go = Safe(n);
+                if (!go) continue;
+                var el = list.GetArrayElementAtIndex(count++);
+                el.FindPropertyRelative("target").objectReferenceValue = go;
+                el.FindPropertyRelative("from").enumValueIndex = (int)from;
+            }
+            list.arraySize = count;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ---------- briefing and result cards ----------
@@ -136,7 +251,24 @@ namespace Game.Editor
             var said = NewText("Line", sub, font, "", 32, parchment, TextAnchor.UpperLeft);
             said.horizontalOverflow = HorizontalWrapMode.Wrap;
             Fill(said.rectTransform, new Vector2(24f, 8f), new Vector2(-24f, -42f));
-            SetRefs(sub.gameObject.AddComponent<MentorView>(), ("group", subGroup), ("speaker", who), ("line", said));
+            // the speaker's portrait at the left (shown when the speaker has one; the text moves right of it)
+            var frame = NewRect("Portrait", sub);
+            frame.anchorMin = frame.anchorMax = new Vector2(0f, 0.5f);
+            frame.pivot = new Vector2(0f, 0.5f);
+            frame.anchoredPosition = new Vector2(12f, 0f);
+            frame.sizeDelta = new Vector2(108f, 108f);
+            var frameImage = frame.gameObject.AddComponent<Image>();
+            frameImage.color = amber; frameImage.raycastTarget = false;
+            var pic = NewRect("Picture", frame);
+            Fill(pic, new Vector2(3f, 3f), new Vector2(-3f, -3f));
+            var picImage = pic.gameObject.AddComponent<Image>();
+            picImage.preserveAspect = true; picImage.raycastTarget = false;
+            frame.gameObject.SetActive(false);
+            var mentorView = sub.gameObject.AddComponent<MentorView>();
+            SetRefs(mentorView, ("group", subGroup), ("speaker", who), ("line", said), ("portrait", picImage), ("portraitFrame", frame.gameObject));
+            var mso = new SerializedObject(mentorView);
+            SetArray(mso.FindProperty("textBlocks"), new Object[] { who.rectTransform, said.rectTransform });
+            mso.ApplyModifiedPropertiesWithoutUndo();
 
             var others = root.Cast<Transform>().Select(t => t.gameObject).ToArray();   // the hunt HUD, hidden under a card
 
