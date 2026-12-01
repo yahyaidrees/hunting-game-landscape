@@ -161,8 +161,33 @@ namespace Game.Editor
             m.miss = L("Missed. Stay calm, breathe, and aim again.");
             m.wounded = L("");            // the Follow the blood step says it
             m.minGapSeconds = 1.5f;
+            // the painted portraits (plan IMG-15), when the owner has saved them into the portrait folder
+            m.farmerPortrait = PortraitSprite("P_Farmer.png", log) ?? m.farmerPortrait;
+            m.mentorPortrait = PortraitSprite("P_Ranger.png", log) ?? m.mentorPortrait;
             EditorUtility.SetDirty(m);
             log.AppendLine("tutorial hunt: guided, short lines, farmer opening line");
+        }
+
+        const string PortraitDir = "Assets/_Game/Art/UI/Portraits";
+
+        // A portrait image saved in Art/UI/Portraits, imported as a UI sprite (512 px is plenty for the 108 px frame).
+        static Sprite PortraitSprite(string file, StringBuilder log)
+        {
+            string path = PortraitDir + "/" + file;
+            if (!System.IO.File.Exists(path)) return null;
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (ti && (ti.textureType != TextureImporterType.Sprite || ti.maxTextureSize != 512))
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.mipmapEnabled = false;
+                ti.alphaIsTransparency = true;
+                ti.maxTextureSize = 512;
+                ti.SaveAndReimport();
+            }
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite) log.AppendLine("portrait " + file);
+            return sprite;
         }
 
         static void SetArray(SerializedProperty p, Object[] values)
