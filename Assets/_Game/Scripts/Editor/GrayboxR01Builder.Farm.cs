@@ -367,7 +367,9 @@ namespace Game.Editor
                     float f = (r + 1f) / (rails + 0.6f);
                     Vector3 a = Vector3.Lerp(points[i], tops[i], f), b = Vector3.Lerp(points[i + 1], tops[i + 1], f);
                     Vector3 dir = (b - a).normalized;
-                    a -= dir * 0.12f; b += dir * 0.12f;   // rails run past the posts a little, as nailed timber does
+                    // rails end inside the posts (radius 0.085): when they ran 12 cm past, the next section's rail filled the
+                    // same space and the two flickered at every joint, worse with distance
+                    a -= dir * 0.04f; b += dir * 0.04f;
                     a += Vector3.up * ((float)rng.NextDouble() - 0.5f) * 0.05f;
                     b += Vector3.up * ((float)rng.NextDouble() - 0.5f) * 0.05f;
                     m.Rail(a, b, RailThick, rng);
@@ -620,13 +622,16 @@ namespace Game.Editor
             Vector3 slopeA = new Vector3(0, front + 0.22f, d / 2 + 0.55f), slopeB = new Vector3(0, back + 0.22f, -d / 2 - 0.5f);
             Vector3 along = slopeB - slopeA;
             var roofRot = Quaternion.LookRotation(along.normalized, Vector3.Cross(Vector3.right, along).normalized);
+            // lapped boards: every other one 2.5 cm higher and each a little wider than its spacing, so the roof has no
+            // see-through gaps (a row of thin gaps beat against the pixel grid and crawled on phones) and the overlaps
+            // sit at clearly different heights (no two boards in the same plane)
             int boards = 11;
             for (int i = 0; i < boards; i++)
             {
                 float x = -w / 2 - 0.45f + (w + 0.9f) * (i + 0.5f) / boards;
-                float jitter = ((float)rng.NextDouble() - 0.5f) * 0.03f;
-                m.Box((slopeA + slopeB) * 0.5f + new Vector3(x, jitter, 0), roofRot * Quaternion.Euler(0, 0, ((float)rng.NextDouble() - 0.5f) * 3f),
-                      new Vector3((w + 0.9f) / boards * 0.96f, 0.035f, along.magnitude), 1.2f, FarmMesh.Roof);
+                float lift = (i % 2) * 0.025f + ((float)rng.NextDouble() - 0.5f) * 0.006f;
+                m.Box((slopeA + slopeB) * 0.5f + roofRot * new Vector3(0, lift, 0) + new Vector3(x, 0, 0), roofRot * Quaternion.Euler(0, 0, ((float)rng.NextDouble() - 0.5f) * 1.2f),
+                      new Vector3((w + 0.9f) / boards * 1.08f, 0.035f, along.magnitude), 1.2f, FarmMesh.Roof);
             }
             // back wall and sides: vertical rough boards with gaps, ends a little ragged
             void Boards(Vector3 from, Vector3 to, float hFrom, float hTo)
@@ -642,6 +647,13 @@ namespace Game.Editor
                     Vector3 c = Vector3.Lerp(from, to, t) + Vector3.up * (hh * 0.5f - 0.05f);
                     m.Box(c, r, new Vector3(len / n * 0.92f, hh, 0.03f));
                 }
+                // a backing of boards 6 cm inside: the gaps show wood in shade, not the bright meadow behind, so the row
+                // of thin gaps no longer crawls on phones
+                Vector3 mid = (from + to) * 0.5f;
+                Vector3 inward = Vector3.Cross(dir, Vector3.up);
+                if (Vector3.Dot(inward, -new Vector3(mid.x, 0f, mid.z)) < 0f) inward = -inward;
+                float low = Mathf.Min(hFrom, hTo) - 0.18f;
+                m.Box(mid + inward * 0.06f + Vector3.up * (low * 0.5f - 0.05f), r, new Vector3(len, low, 0.02f));
             }
             Boards(new Vector3(-w / 2, 0, -d / 2 - 0.12f), new Vector3(w / 2, 0, -d / 2 - 0.12f), back, back);
             Boards(new Vector3(-w / 2 - 0.12f, 0, -d / 2), new Vector3(-w / 2 - 0.12f, 0, d / 2 - 0.9f), back, front * 0.92f);

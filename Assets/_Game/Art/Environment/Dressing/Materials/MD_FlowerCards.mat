@@ -45,9 +45,9 @@ Material:
     - _DetailMean: 0.35
     - _DetailScale: 0.33
     - _DetailStrength: 0.9
-    - _EdgeFadeEnd: 0.45
+    - _EdgeFadeEnd: 0.24
     - _EdgeFadeOn: 1
-    - _EdgeFadeStart: 0.3
+    - _EdgeFadeStart: 0.16
     - _FadeEnd: 52
     - _FadeStart: 38
     - _MossAmount: 0.45

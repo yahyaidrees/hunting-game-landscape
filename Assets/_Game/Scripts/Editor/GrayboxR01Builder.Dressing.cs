@@ -454,6 +454,9 @@ namespace Game.Editor
             mat.EnableKeyword("_CUTOUT");
             mat.SetFloat("_Cull", 0f);                    // cards are seen from both sides
             mat.SetFloat("_EdgeFadeOn", 1f); mat.EnableKeyword("_EDGEFADE");
+            // a narrow fade, only when a card is nearly edge-on: with the walking head bob, every card inside the fade
+            // band had leaf pixels switching on and off each step (flicker on bushes); the default band was 0.3-0.45
+            mat.SetFloat("_EdgeFadeStart", 0.16f); mat.SetFloat("_EdgeFadeEnd", 0.24f);
             mat.SetFloat("_ObjectShadow", 0.7f);          // darker when it stands in another tree's shadow
             mat.SetFloat("_WindStrength", wind);
             mat.SetFloat("_FadeStart", fade.x); mat.SetFloat("_FadeEnd", fade.y);
