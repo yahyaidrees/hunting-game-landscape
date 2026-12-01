@@ -25,6 +25,7 @@ MonoBehaviour:
     sunTint: {r: 1, g: 0.98, b: 0.94, a: 1}
     extraSaturation: 0.2
     viewModelGloss: 0.6
+    meshDecals: 1
     fxaa: 0
     cinematicRenderScale: 0.45
   medium:
@@ -40,6 +41,7 @@ MonoBehaviour:
     sunTint: {r: 1, g: 1, b: 1, a: 1}
     extraSaturation: 0
     viewModelGloss: 1
+    meshDecals: 0
     fxaa: 1
     cinematicRenderScale: 0
   high:
@@ -55,5 +57,6 @@ MonoBehaviour:
     sunTint: {r: 1, g: 1, b: 1, a: 1}
     extraSaturation: 0
     viewModelGloss: 1
+    meshDecals: 0
     fxaa: 1
     cinematicRenderScale: 0

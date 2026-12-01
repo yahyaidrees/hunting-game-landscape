@@ -99,6 +99,94 @@ namespace Game.Core.Settings
             SetField(hunter, "pitch", pitch);
         }
 
+        // ---------- what costs the graphics chip: switch single parts off (2026-12-01) ----------
+        // at=x,z,yaw (stand there on the ground, level view), livestock, fur (the animals' fur shells), decals (the
+        // screen-space decal feature), farm (the farm's buildings, fences and walls), gun (the weapon camera),
+        // hide=regex (scatter kinds whose mesh or material name matches are culled). Each key not given = on.
+        readonly Dictionary<Renderer, Material[]> furMaterials = new Dictionary<Renderer, Material[]>();
+        readonly Dictionary<object, float> kindCull = new Dictionary<object, float>();
+        string lastAt;
+
+        void ApplyGraphicsSwitches()
+        {
+            if (values.TryGetValue("at", out var at) && at != lastAt)
+            {
+                lastAt = at;
+                var p = at.Split(',');
+                var hunter = Find("FirstPersonController");
+                if (hunter && p.Length >= 3 && float.TryParse(p[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)
+                    && float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)
+                    && float.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float yaw))
+                {
+                    Vector3 pos = new Vector3(x, 0f, z);
+                    if (Physics.Raycast(pos + Vector3.up * 80f, Vector3.down, out var hit, 200f, ~0, QueryTriggerInteraction.Ignore)) pos = hit.point;
+                    var cc = hunter.GetComponent<CharacterController>();
+                    if (cc) cc.enabled = false;
+                    hunter.transform.position = pos + Vector3.up * 0.05f;
+                    if (cc) cc.enabled = true;
+                    SetField(hunter, "yaw", yaw);
+                    SetField(hunter, "pitch", 0f);
+                }
+            }
+
+            bool livestock = Flag("livestock", true), fur = Flag("fur", true), farm = Flag("farm", true);
+            foreach (var b in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (b.GetType().Name != "Livestock") continue;
+                foreach (var r in b.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.enabled = livestock;
+                    if (!furMaterials.TryGetValue(r, out var all))
+                    {
+                        all = r.sharedMaterials;
+                        if (all.Length < 2) continue;
+                        furMaterials[r] = all;
+                    }
+                    r.sharedMaterials = fur ? all : new[] { all[0] };   // fewer materials than submeshes: the fur shell is not drawn
+                }
+            }
+            foreach (var rootName in new[] { "Farm", "GoatPen" })
+            {
+                var farmRoot = GameObject.Find(rootName);
+                if (farmRoot)
+                    foreach (var r in farmRoot.GetComponentsInChildren<Renderer>(true))
+                        if (!r.GetComponentInParent<Animator>()) r.enabled = farm;
+            }
+
+            var urp = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            var list = urp ? typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(urp) as ScriptableRendererData[] : null;
+            if (list != null && values.ContainsKey("decals"))   // only when given: Low's own renderer keeps it off
+                foreach (var data in list)
+                    if (data)
+                        foreach (var f in data.rendererFeatures)
+                            if (f && f.GetType().Name.Contains("Decal")) f.SetActive(Flag("decals", true));
+
+            foreach (var c in FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (c.name == "WeaponCamera") c.enabled = Flag("gun", true);
+
+            // scatter kinds: cull the matching ones by shrinking their cull distance, restore the rest
+            var scatterRenderer = Find("FarmScatterRenderer");
+            var dataField = scatterRenderer ? scatterRenderer.GetType().GetField("data", Any) : null;
+            var scatterData = dataField?.GetValue(scatterRenderer);
+            var kinds = scatterData?.GetType().GetField("kinds")?.GetValue(scatterData) as System.Array;
+            if (kinds != null)
+            {
+                values.TryGetValue("hide", out var hide);
+                var regex = string.IsNullOrEmpty(hide) ? null : new System.Text.RegularExpressions.Regex(hide, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                foreach (var kind in kinds)
+                {
+                    var t = kind.GetType();
+                    var cullField = t.GetField("cullDistance");
+                    if (!kindCull.ContainsKey(kind)) kindCull[kind] = (float)cullField.GetValue(kind);
+                    var mesh = t.GetField("mesh")?.GetValue(kind) as Mesh;
+                    var mats = t.GetField("materials")?.GetValue(kind) as Material[];
+                    string names = (mesh ? mesh.name : "") + " " + (mats != null && mats.Length > 0 && mats[0] ? mats[0].name : "");
+                    bool hidden = regex != null && regex.IsMatch(names);
+                    cullField.SetValue(kind, hidden ? 0.0001f : kindCull[kind]);
+                }
+            }
+        }
+
         bool Flag(string key, bool fallback) => values.TryGetValue(key, out var v) ? v != "0" : fallback;
         float Num(string key, float fallback) => values.TryGetValue(key, out var v) && float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : fallback;
 
@@ -160,6 +248,8 @@ namespace Game.Core.Settings
                 data.renderPostProcessing = Flag("post", true);
             if (values.ContainsKey("density")) QualityTiers.DetailDensity = Num("density", QualityTiers.DetailDensity);
             if (values.ContainsKey("fps")) Application.targetFrameRate = (int)Num("fps", 30);
+
+            ApplyGraphicsSwitches();
 
             bool scatter = Flag("scatter", true), far = Flag("far", true), hud = Flag("hud", true);
             foreach (var b in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))

@@ -28,15 +28,36 @@ namespace Game.Editor
 
         // ---------- graphics tiers ----------
 
-        // One copy of the phone pipeline asset per tier (same renderer, so decals and the rest stay identical),
-        // re-synced from it on every build, then given the tier's render scale and shadows (plan section 13).
+        const string MobileRendererPath = "Assets/Settings/Mobile_Renderer.asset";
+        const string LowRendererPath = SettingsDataDir + "/Mobile_Renderer_Low.asset";
+
+        // The phone renderer for the Low tier: a copy with the decal feature switched off (Low draws decals as
+        // meshes on the ground, GroundDecalMeshes). Copied once; if the phone renderer gains features later, delete
+        // this copy and build again so it picks them up.
+        static ScriptableRendererData EnsureLowRenderer(StringBuilder log)
+        {
+            if (!File.Exists(LowRendererPath))
+            {
+                if (!AssetDatabase.CopyAsset(MobileRendererPath, LowRendererPath)) { log.AppendLine("WARNING: could not copy " + MobileRendererPath); return null; }
+                log.AppendLine("created " + LowRendererPath);
+            }
+            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(LowRendererPath);
+            if (!data) return null;
+            foreach (var f in data.rendererFeatures)
+                if (f is DecalRendererFeature && f.isActive) { f.SetActive(false); EditorUtility.SetDirty(f); }
+            EditorUtility.SetDirty(data);
+            return data;
+        }
+
+        // One copy of the phone pipeline asset per tier, re-synced from it on every build, then given the tier's
+        // render scale and shadows (plan section 13). Low uses its own renderer (no decal feature).
         static QualityTierSet EnsureQualityTiers(StringBuilder log)
         {
             EnsureFolder(SettingsDataDir);
             var mobile = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(MobilePipelinePath);
             if (!mobile) { log.AppendLine("WARNING: " + MobilePipelinePath + " not found; no graphics tiers"); return null; }
 
-            UniversalRenderPipelineAsset Tier(string name, float renderScale, bool shadows, float distance, int cascades, bool soft, bool hdr, int msaa = 1)
+            UniversalRenderPipelineAsset Tier(string name, float renderScale, bool shadows, float distance, int cascades, bool soft, bool hdr, int msaa = 1, ScriptableRendererData renderer = null)
             {
                 string path = $"{SettingsDataDir}/URP_{name}.asset";
                 var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -47,6 +68,15 @@ namespace Game.Editor
                     log.AppendLine("created " + path);
                 }
                 else EditorUtility.CopySerialized(mobile, asset);
+                if (renderer)
+                {
+                    var rso = new SerializedObject(asset);
+                    var list = rso.FindProperty("m_RendererDataList");
+                    list.arraySize = 1;
+                    list.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+                    rso.FindProperty("m_DefaultRendererIndex").intValue = 0;
+                    rso.ApplyModifiedPropertiesWithoutUndo();
+                }
                 asset.name = "URP_" + name;
                 asset.renderScale = renderScale;
                 asset.shadowDistance = distance;
@@ -77,7 +107,7 @@ namespace Game.Editor
             // Earlier note: at 0.6 scale with no edge smoothing, fence rails, branches and leaf edges crawled
             // as the view moved. On the Galaxy A30s 2x measured free (29.3-29.5 fps, as without); 4x cost 6-7 ms (28 fps).
             // The foliage shader (SV_Baked) uses alpha to coverage, so cut-out leaf edges are smoothed too.
-            set.low.pipeline = Tier("Low", 0.6f, true, 0f, 1, false, false);
+            set.low.pipeline = Tier("Low", 0.6f, true, 0f, 1, false, false, 1, EnsureLowRenderer(log));
             set.medium.pipeline = Tier("Medium", 0.85f, true, 25f, 1, false, true);
             set.high.pipeline = Tier("High", 1f, true, 50f, 2, true, true);
             set.low.fxaa = false; set.medium.fxaa = true; set.high.fxaa = true;
@@ -95,6 +125,9 @@ namespace Game.Editor
             set.low.extraSaturation = 0.2f; set.medium.extraSaturation = set.high.extraSaturation = 0f;
             // the normal-mapped rifle sparkled pixel by pixel on the A30s at 0.6 scale (owner video 2026-12-01)
             set.low.viewModelGloss = 0.6f; set.medium.viewModelGloss = set.high.viewModelGloss = 1f;
+            // Low draws decals as meshes on the ground: its renderer has the decal feature off, which drops the depth
+            // pre-pass the screen-space decals need (3 ms a frame at the farm on the Galaxy A30s, measured 2026-12-01)
+            set.low.meshDecals = true; set.medium.meshDecals = set.high.meshDecals = false;
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             log.AppendLine("graphics tiers: Low 0.6 no real-time shadows, no HDR, no FXAA, no colour grade (light lifted); Medium 0.85 shadows 25 m; High 1.0 soft shadows 50 m in 2 cascades");
@@ -108,6 +141,9 @@ namespace Game.Editor
             var go = new GameObject("QualityTiers");
             go.transform.SetParent(root, false);
             SetRefs(go.AddComponent<QualityTierApplier>(), ("tiers", set));
+            var decalShader = Shader.Find("Game/GroundDecal");
+            if (!decalShader) log.AppendLine("WARNING: shader Game/GroundDecal not found; Low has no decals");
+            SetRefs(go.AddComponent<Game.Core.Rendering.GroundDecalMeshes>(), ("shader", decalShader));
             go.AddComponent<AutoTierCalibrator>();   // Auto measures the phone during the first hunt
         }
 

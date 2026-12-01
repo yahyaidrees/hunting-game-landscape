@@ -113,6 +113,7 @@ namespace Game.Core.Settings
                 QualitySettings.lodBias = t.lodBias;
                 QualityTiers.DetailDensity = t.detailDensity;
                 QualityTiers.ViewModelGloss = t.viewModelGloss;
+                Game.Core.Rendering.GroundDecalMeshes.Active = t.meshDecals;
                 SetBloom(t.bloom);
                 SetFxaa(t.fxaa);
                 SetPostProcessing(t.postProcessing);

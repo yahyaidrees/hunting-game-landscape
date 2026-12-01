@@ -39,6 +39,8 @@ namespace Game.Core.Settings
             [Range(0f, 0.5f)] public float extraSaturation;
             [Tooltip("Multiplies the gloss of the normal-mapped gun in the hunter's hands (1 = as made). At low render scales its metal sparkles pixel by pixel as it moves.")]
             [Range(0.2f, 1f)] public float viewModelGloss = 1f;
+            [Tooltip("Draw decals (clue glows, prints, blood, kill site, blob shadow) as meshes draped on the ground instead of URP screen-space decals. On for tiers whose pipeline leaves out the decal feature: its depth pre-pass cost about 3 ms on the Galaxy A30s.")]
+            public bool meshDecals;
             [Tooltip("FXAA edge smoothing on the game cameras. Off on Low: on a 720p phone it blurs more than it smooths (about 1.5 ms on a Mali-G71).")]
             public bool fxaa = true;
             [Tooltip("Render scale while a cinematic plays (the kill camera), 0 = unchanged. The close-up wolf fills the screen with layered fur: on the Galaxy A30s it dipped to 25-28 fps at the Low scale. Slow motion hides the softer image.")]
@@ -47,7 +49,7 @@ namespace Game.Core.Settings
 
         public Tier low = new Tier { frameRate = 30, textureMipLimit = 1, detailDensity = 0.3f, lodBias = 0.7f, postProcessing = false, bloom = false, fxaa = false,
                                      sunScale = 1.1f, ambientScale = 1.06f, sunTint = new Color(1f, 0.98f, 0.94f), extraSaturation = 0.2f,
-                                     viewModelGloss = 0.6f };
+                                     viewModelGloss = 0.6f, meshDecals = true };
         public Tier medium = new Tier { frameRate = 30, detailDensity = 0.6f, lodBias = 0.85f };
         public Tier high = new Tier { frameRate = 60, detailDensity = 1f, lodBias = 1f };
 
