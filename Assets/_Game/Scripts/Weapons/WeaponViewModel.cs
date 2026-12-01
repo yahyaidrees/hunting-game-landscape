@@ -49,6 +49,37 @@ namespace Game.Weapons
         void Start()
         {
             if (animator && animator.runtimeAnimatorController) animator.Play(Ready, 0, 0f);
+            ApplyGloss();
+        }
+
+        void OnEnable() => Game.Core.Settings.QualityTiers.Applied += OnTierApplied;
+        void OnDisable() => Game.Core.Settings.QualityTiers.Applied -= OnTierApplied;
+        void OnTierApplied(Game.Core.Settings.QualityTier _) => ApplyGloss();
+
+        static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness"), BumpMapId = Shader.PropertyToID("_BumpMap");
+        MaterialPropertyBlock glossBlock;
+
+        // Normal-mapped gun metal close to the eye sparkles at low render scales (single pixels catching the light,
+        // changing every frame as the gun moves): the tier's view model gloss tones it down, per renderer, so the
+        // material assets stay as they are.
+        void ApplyGloss()
+        {
+            if (!animator) return;
+            float gloss = Game.Core.Settings.QualityTiers.ViewModelGloss;
+            glossBlock ??= new MaterialPropertyBlock();
+            foreach (var r in animator.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (!m || !m.HasProperty(SmoothnessId) || !m.HasProperty(BumpMapId) || !m.GetTexture(BumpMapId)) continue;
+                    if (gloss >= 0.999f) { r.SetPropertyBlock(null, i); continue; }
+                    glossBlock.Clear();
+                    glossBlock.SetFloat(SmoothnessId, m.GetFloat(SmoothnessId) * gloss);
+                    r.SetPropertyBlock(glossBlock, i);
+                }
+            }
         }
 
         /// <summary>Takes up another gun: its model, animations, handling and feel, then draws it.</summary>
@@ -83,6 +114,7 @@ namespace Game.Weapons
             weapon.Equip(k.definition, k.hipPosition, k.aimPosition);
             if (motion) motion.Settings = k.motion;
             if (muzzleFlash) muzzleFlash.localPosition = k.muzzle;
+            ApplyGloss();
             Equipped?.Invoke(k);
         }
 

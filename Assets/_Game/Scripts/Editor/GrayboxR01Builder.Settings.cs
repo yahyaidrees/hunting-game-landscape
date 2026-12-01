@@ -90,6 +90,8 @@ namespace Game.Editor
             set.medium.sunScale = set.high.sunScale = 1f; set.medium.ambientScale = set.high.ambientScale = 1f;
             set.medium.sunTint = set.high.sunTint = Color.white;
             set.low.extraSaturation = 0.2f; set.medium.extraSaturation = set.high.extraSaturation = 0f;
+            // the normal-mapped rifle sparkled pixel by pixel on the A30s at 0.6 scale (owner video 2026-12-01)
+            set.low.viewModelGloss = 0.6f; set.medium.viewModelGloss = set.high.viewModelGloss = 1f;
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             log.AppendLine("graphics tiers: Low 0.6 no real-time shadows, no HDR, no FXAA, no colour grade (light lifted); Medium 0.85 shadows 25 m; High 1.0 soft shadows 50 m in 2 cascades");

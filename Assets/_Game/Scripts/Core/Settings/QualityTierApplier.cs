@@ -112,6 +112,7 @@ namespace Game.Core.Settings
                 if (QualitySettings.globalTextureMipmapLimit != t.textureMipLimit) QualitySettings.globalTextureMipmapLimit = t.textureMipLimit;
                 QualitySettings.lodBias = t.lodBias;
                 QualityTiers.DetailDensity = t.detailDensity;
+                QualityTiers.ViewModelGloss = t.viewModelGloss;
                 SetBloom(t.bloom);
                 SetFxaa(t.fxaa);
                 SetPostProcessing(t.postProcessing);

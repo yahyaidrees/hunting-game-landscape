@@ -340,6 +340,10 @@ namespace Game.Editor
 
         // ---------- pieces ----------
 
+        // Split rails thick enough to stay whole at a distance: at 0.065 the far rails broke into dashes and
+        // flickered on the Low tier (0.6 render scale on a 720p phone, owner video 2026-12-01).
+        const float RailThick = 0.08f, GateRailThick = 0.074f;
+
         /// <summary>
         /// A split-rail fence along local points (posts are bark logs, rails split timber). Spans listed in
         /// <paramref name="openSpans"/> get no rails. Adds one box collider per railed span.
@@ -366,7 +370,7 @@ namespace Game.Editor
                     a -= dir * 0.12f; b += dir * 0.12f;   // rails run past the posts a little, as nailed timber does
                     a += Vector3.up * ((float)rng.NextDouble() - 0.5f) * 0.05f;
                     b += Vector3.up * ((float)rng.NextDouble() - 0.5f) * 0.05f;
-                    m.Rail(a, b, 0.065f, rng);
+                    m.Rail(a, b, RailThick, rng);
                 }
                 if (colliders)
                 {
@@ -447,8 +451,8 @@ namespace Game.Editor
             RailFence(m, col, new[] { new Vector3(-h, 0, h), new Vector3(-h, 0, 0) }, 3, height, 104);
             // the torn west half: the corner post stands, one rail on the ground, one hanging from the middle post
             var rng = new System.Random(105);
-            m.Rail(new Vector3(-h - 0.9f, 0.06f, -1.7f), new Vector3(-h - 0.2f, 0.07f, -0.15f), 0.065f, rng);
-            m.Rail(new Vector3(-h - 0.05f, 0.78f, -0.05f), new Vector3(-h - 0.35f, 0.04f, -1.25f), 0.065f, rng);
+            m.Rail(new Vector3(-h - 0.9f, 0.075f, -1.7f), new Vector3(-h - 0.2f, 0.085f, -0.15f), RailThick, rng);
+            m.Rail(new Vector3(-h - 0.05f, 0.78f, -0.05f), new Vector3(-h - 0.35f, 0.04f, -1.25f), RailThick, rng);
             // a gate on the east side is not needed: goats are let out over the low south rail by the farmer
             m.Build("Farm_GoatPen", pen, mats);
 
@@ -565,8 +569,8 @@ namespace Game.Editor
                 var rng = new System.Random(202);
                 Vector3 swing = Quaternion.Euler(0f, 60f, 0f) * (farm.InverseTransformPoint(W(PaddockFence[PaddockGateSpan + 1])) - hinge).normalized * 2.4f;
                 for (int r = 0; r < 3; r++)
-                    m.Rail(hinge + Vector3.up * (0.3f + r * 0.38f), hinge + swing + Vector3.up * (0.35f + r * 0.38f), 0.06f, rng);
-                m.Rail(hinge + Vector3.up * 0.2f, hinge + swing + Vector3.up * 1.1f, 0.06f, rng);   // the brace
+                    m.Rail(hinge + Vector3.up * (0.3f + r * 0.38f), hinge + swing + Vector3.up * (0.35f + r * 0.38f), GateRailThick, rng);
+                m.Rail(hinge + Vector3.up * 0.2f, hinge + swing + Vector3.up * 1.1f, GateRailThick, rng);   // the brace
                 m.Build("Farm_Paddock", farm, mats);
             }
 
