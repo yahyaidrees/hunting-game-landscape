@@ -8,7 +8,8 @@ using UnityEngine;
 namespace Game.Editor
 {
     /// <summary>
-    /// The Google Play build (Gate A): an Android App Bundle signed with the owner's upload key, Addressables built
+    /// The Google Play build (Gate A): an Android App Bundle (32- and 64-bit ARM, native debug symbols inside) signed
+    /// with the owner's upload key, Addressables built
     /// into asset packs (Play Asset Delivery), no performance lab, no MCP plugin, version code above the old game's
     /// 99 and one higher on every build. The signing key comes from the owner's Windows user environment variables,
     /// never from the repository: FOTJ_KEYSTORE (path) and FOTJ_KEYSTORE_PASS (optional: FOTJ_KEY_ALIAS, FOTJ_KEY_PASS when
@@ -63,6 +64,8 @@ namespace Game.Editor
             bool keepCustom = PlayerSettings.Android.useCustomKeystore;
             string keepName = PlayerSettings.Android.keystoreName, keepAlias = PlayerSettings.Android.keyaliasName;
             bool keepBundle = EditorUserBuildSettings.buildAppBundle, keepSplit = PlayerSettings.Android.splitApplicationBinary;
+            var keepArchs = PlayerSettings.Android.targetArchitectures;
+            object keepSymbols = SymbolLevel, keepFormat = SymbolSetting("format");
             int keepCode = PlayerSettings.Android.bundleVersionCode;
             int code = forUpload ? Math.Max(keepCode + 1, FirstVersionCode) : Math.Max(keepCode, FirstVersionCode);
             bool succeeded = false;
@@ -78,6 +81,14 @@ namespace Game.Editor
                 }
                 EditorUserBuildSettings.buildAppBundle = true;
                 PlayerSettings.Android.splitApplicationBinary = true;   // asset packs need it
+                // 32-bit ARM too: the arm64-only build reached 11,344 fewer devices than the old game (which shipped
+                // both). Play delivers each phone only its own code, so the download does not grow. Test builds stay
+                // arm64-only, which builds twice as fast.
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                // native debug symbols (symbol table) inside the bundle: Play shows readable native crashes and ANRs
+                // and stops warning about missing symbols
+                SymbolLevel = "SymbolTable";
+                SetSymbolSetting("format", 1 | 2);   // Zip (kept for the Crashlytics upload) + IncludeInBundle (for Play)
                 PlayerSettings.Android.bundleVersionCode = code;
                 text.AppendLine(ContentDeliverySetup.SetUp().Trim());
 
@@ -94,6 +105,7 @@ namespace Game.Editor
                 });
                 var s = report.summary;
                 succeeded = s.result == BuildResult.Succeeded;
+                text.AppendLine($"archs={PlayerSettings.Android.targetArchitectures} symbols={SymbolLevel} format={SymbolSetting("format")} versionName={PlayerSettings.bundleVersion}");
                 text.AppendLine($"result={s.result} playtest={playtest} versionCode={code} seconds={s.totalTime.TotalSeconds:0} path={output} sizeMB={(File.Exists(output) ? new FileInfo(output).Length / 1048576f : 0f):0.0} errors={s.totalErrors} warnings={s.totalWarnings}");
                 foreach (var step in report.steps)
                 foreach (var m in step.messages)
@@ -110,12 +122,43 @@ namespace Game.Editor
                 PlayerSettings.Android.keyaliasName = keepAlias;
                 EditorUserBuildSettings.buildAppBundle = keepBundle;
                 PlayerSettings.Android.splitApplicationBinary = keepSplit;
+                PlayerSettings.Android.targetArchitectures = keepArchs;
+                SymbolLevel = keepSymbols;
+                if (keepFormat != null) SetSymbolSetting("format", Convert.ToInt32(keepFormat));
                 if (!succeeded || !forUpload) PlayerSettings.Android.bundleVersionCode = keepCode;   // only uploads use up version codes
                 // Unity wrote the settings to disk when the build started: save the restored ones (the passwords never are)
                 EditorUtility.SetDirty(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
                 AssetDatabase.SaveAssets();
             }
             return Finish(text.ToString());
+        }
+
+        // UnityEditor.Android.UserBuildSettings.DebugSymbols.level, through reflection: its enum lives in an assembly
+        // (Unity.Android.Types) that the editor scripts do not reference. Set with the enum value's name.
+        static System.Reflection.PropertyInfo SymbolLevelProperty =>
+            Type.GetType("UnityEditor.Android.UserBuildSettings, UnityEditor.Android.Extensions")?.GetNestedType("DebugSymbols")?
+                .GetProperty("level", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public);
+
+        static object SymbolLevel
+        {
+            get => SymbolLevelProperty?.GetValue(null);
+            set
+            {
+                var p = SymbolLevelProperty;
+                if (p == null || value == null) return;
+                p.SetValue(null, value is string name ? Enum.Parse(p.PropertyType, name) : value);
+            }
+        }
+
+        static object SymbolSetting(string name) =>
+            Type.GetType("UnityEditor.Android.UserBuildSettings, UnityEditor.Android.Extensions")?.GetNestedType("DebugSymbols")?
+                .GetProperty(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public)?.GetValue(null);
+
+        static void SetSymbolSetting(string name, int value)
+        {
+            var p = Type.GetType("UnityEditor.Android.UserBuildSettings, UnityEditor.Android.Extensions")?.GetNestedType("DebugSymbols")?
+                .GetProperty(name, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public);
+            if (p != null) p.SetValue(null, Enum.ToObject(p.PropertyType, value));
         }
 
         static string Finish(string text)
