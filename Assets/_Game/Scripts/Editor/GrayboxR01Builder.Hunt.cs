@@ -135,7 +135,8 @@ namespace Game.Editor
             MentorLine L(string text, MentorSpeaker who = MentorSpeaker.Mentor) => new MentorLine(text, who);
             m.speakerName = "Ranger";
             m.farmerName = "Farmer";
-            m.opening = L("It took one of the young goats. I'm going after it.", MentorSpeaker.Farmer);
+            // after the night intro (or without it, when it was skipped or seen before): the morning after
+            m.opening = L("It took one of the young goats last night. I'm going after it.", MentorSpeaker.Farmer);
             m.investigate = L("First, read the pen. Walk to the glowing marks and tap Inspect.");
             m.investigateHint = L("The glowing marks by the broken boards. Get close and tap Inspect.");
             m.track = L("It went this way. Follow the line of prints. The marker shows the next sign.");
@@ -160,6 +161,7 @@ namespace Game.Editor
             m.alarmHunter = L("Careful. Birds flying up warn the wolf. Crouch near bushes.");
             m.miss = L("Missed. Stay calm, breathe, and aim again.");
             m.wounded = L("");            // the Follow the blood step says it
+            m.fled = L("It ran, but not far. Follow the marker, slowly, and stay low.");
             m.minGapSeconds = 1.5f;
             // the painted portraits (plan IMG-15), when the owner has saved them into the portrait folder
             m.farmerPortrait = PortraitSprite("P_Farmer.png", log) ?? m.farmerPortrait;

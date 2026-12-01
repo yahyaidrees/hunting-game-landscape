@@ -110,7 +110,15 @@ namespace Game.Animals
                     break;
 
                 case AnimalState.Flee:
-                    if (Arrived(1.5f)) Enter(AnimalState.Gone);
+                    if (!Arrived(1.5f)) break;
+                    if (settings.fleeSettles && !health.IsWounded)
+                    {
+                        // the tutorial wolf stops where it ran to and stays: the hunter follows and tries again
+                        home = transform.position;
+                        senses.Calm();
+                        Enter(AnimalState.Feed);
+                    }
+                    else Enter(AnimalState.Gone);
                     break;
 
                 case AnimalState.WoundedFlee:

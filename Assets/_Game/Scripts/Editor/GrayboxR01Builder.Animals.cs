@@ -37,7 +37,8 @@ namespace Game.Editor
             string name = t.name;
             EditorUtility.CopySerialized(wolf, t);
             t.name = name;
-            t.roamRadius = 6f; t.feedSeconds = 600f; t.fleeDistance = 40f;
+            t.roamRadius = 6f; t.feedSeconds = 600f; t.fleeDistance = 30f;
+            t.fleeSettles = true;   // a spooked wolf or a miss never ends the tutorial: it runs, stops, and waits
             t.hearingMultiplier = 0.5f; t.hearingRate = 0.5f;
             t.smellRange = 14f; t.smellRate = 0.8f;
             t.sightRange = 25f; t.fieldOfView = 160f; t.sightRate = 0.7f;
@@ -46,7 +47,7 @@ namespace Game.Editor
             t.woundedFleeDistance = 18f; t.recoverPerSecond = 0.15f;
             t.chargeDistance = 0f;   // no charge in the first hunt
             EditorUtility.SetDirty(t);
-            log.AppendLine("tutorial wolf: sight 25 m, smell 14 m, hearing x0.5, flees 40 m, wounded runs 18 m, no charge");
+            log.AppendLine("tutorial wolf: sight 25 m, smell 14 m, hearing x0.5, flees 30 m and stays, wounded runs 18 m, no charge");
             return t;
         }
 
@@ -118,8 +119,9 @@ namespace Game.Editor
             var arrow = arrowRect.gameObject.AddComponent<ArrowGraphic>();
             arrow.color = amber; arrow.raycastTarget = false;
             var label = NewText("Label", panel, font, "Wind", 28, parchment, TextAnchor.MiddleLeft);
-            Fill(label.rectTransform, new Vector2(96f, 0f), new Vector2(-12f, 0f));
-            SetRefs(panel.gameObject.AddComponent<WindIndicatorView>(), ("arrow", arrowRect), ("label", label));
+            label.fontStyle = FontStyle.Bold;
+            Fill(label.rectTransform, new Vector2(92f, 0f), new Vector2(-10f, 0f));
+            SetRefs(panel.gameObject.AddComponent<WindIndicatorView>(), ("arrow", arrowRect), ("label", label), ("arrowGraphic", arrow));
         }
 
         static void BuildAnimalScene(Transform root, Vector3 spawn, Quaternion rot, AnimalAssets a, StringBuilder log)

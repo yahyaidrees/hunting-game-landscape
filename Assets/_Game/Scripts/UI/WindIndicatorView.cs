@@ -1,4 +1,5 @@
 using Game.Core.Wind;
+using Game.Hunt;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,15 +7,23 @@ namespace Game.UI
 {
     /// <summary>
     /// Top-centre wind arrow (plan section 12, Hunt HUD): points where the wind blows, relative to where the hunter
-    /// faces (up = straight ahead), with a strength word. Approach an animal with the arrow pointing at you.
+    /// faces (up = straight ahead). The words say what it means (the first playtest's testers misread the bare
+    /// arrow): green "Wind in your face" when it blows from the wolf (or from ahead, before the wolf is known) toward
+    /// the hunter, red "Wind at your back" when it carries his scent to the wolf, amber in between.
     /// </summary>
     public sealed class WindIndicatorView : MonoBehaviour
     {
         [SerializeField] RectTransform arrow;
         [SerializeField] Text label;
+        [Tooltip("Tinted with the verdict (optional).")]
+        [SerializeField] Graphic arrowGraphic;
+
+        static readonly Color Good = new Color32(0x9B, 0xD8, 0x74, 0xFF);
+        static readonly Color Side = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
+        static readonly Color Bad = new Color32(0xF0, 0x6E, 0x52, 0xFF);
 
         Transform view;
-        int shownBand = -1;
+        int shown = -1;
 
         void Update()
         {
@@ -24,10 +33,19 @@ namespace Game.UI
             float facing = view ? view.eulerAngles.y : 0f;
             arrow.localEulerAngles = new Vector3(0f, 0f, -(wind.DirectionDegrees - facing));
 
-            int band = wind.Strength < 0.33f ? 0 : wind.Strength < 0.66f ? 1 : 2;
-            if (band == shownBand) return;
-            shownBand = band;
-            label.text = band == 0 ? "Wind: light" : band == 1 ? "Wind: moderate" : "Wind: strong";
+            // what matters is the line to the wolf once it is known; before that, the way the hunter is going
+            Vector3 ahead = view ? view.forward : Vector3.forward;
+            var guide = HuntGuide.Active;
+            if (guide && guide.HasTarget && guide.TargetIsAnimal && view) ahead = guide.TargetPosition - view.position;
+            ahead.y = 0f;
+            float along = ahead.sqrMagnitude > 1e-4f ? Vector3.Dot(wind.Direction, ahead.normalized) : 0f;
+            int verdict = along < -0.35f ? 0 : along > 0.35f ? 2 : 1;   // blowing toward the hunter, across, away to the wolf
+            if (verdict == shown) return;
+            shown = verdict;
+            label.text = verdict == 0 ? "Wind in your face" : verdict == 1 ? "Crosswind" : "Wind at your back";
+            Color c = verdict == 0 ? Good : verdict == 1 ? Side : Bad;
+            label.color = c;
+            if (arrowGraphic) arrowGraphic.color = c;
         }
     }
 }

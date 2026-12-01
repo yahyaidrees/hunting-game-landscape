@@ -332,7 +332,30 @@ namespace Game.Editor
             mapTitle.rectTransform.pivot = new Vector2(0.5f, 1f);
             mapTitle.rectTransform.anchoredPosition = new Vector2(0f, -10f); mapTitle.rectTransform.sizeDelta = new Vector2(0f, 56f);
             var mapArea = NewRect("Map", mapPanel);
-            Fill(mapArea, new Vector2(24f, 24f), new Vector2(-24f, -76f));
+            Fill(mapArea, new Vector2(24f, 84f), new Vector2(-24f, -76f));
+
+            // the legend under the map (first playtest: testers did not know what the marks meant)
+            var legend = NewRect("Legend", mapPanel);
+            legend.anchorMin = Vector2.zero; legend.anchorMax = new Vector2(1f, 0f); legend.pivot = new Vector2(0.5f, 0f);
+            legend.anchoredPosition = new Vector2(0f, 18f); legend.sizeDelta = new Vector2(-48f, 54f);
+            void Key(string name, float x, Vector2 size, Color color, string label, bool triangle = false)
+            {
+                var mark = NewRect(name + "Mark", legend);
+                Anchor(mark, new Vector2(0f, 0.5f), new Vector2(x, 0f), size);
+                if (triangle)
+                {
+                    // the map's hunter mark is a triangle (the built-in font has no triangle character)
+                    mark.gameObject.AddComponent<CanvasRenderer>();
+                    var arrow = mark.gameObject.AddComponent<ArrowGraphic>();
+                    arrow.color = color; arrow.raycastTarget = false;
+                }
+                else { var img = mark.gameObject.AddComponent<Image>(); img.color = color; img.raycastTarget = false; }
+                var text = NewText(name, legend, font, label, 26, ink, TextAnchor.MiddleLeft);
+                Anchor(text.rectTransform, new Vector2(0f, 0.5f), new Vector2(x + 24f + 90f, 0f), new Vector2(180f, 44f));
+            }
+            Key("You", 20f, new Vector2(24f, 30f), new Color32(0xC8, 0x45, 0x2F, 0xFF), "You", triangle: true);
+            Key("Trail", 230f, new Vector2(44f, 9f), new Color32(0xE9, 0xA2, 0x3B, 0xFF), "Trail read");
+            Key("Sign", 470f, new Vector2(18f, 18f), new Color32(0x4A, 0x37, 0x28, 0xFF), "Sign");
             mapArea.gameObject.AddComponent<CanvasRenderer>();   // was not added automatically for this custom graphic
             var mapGraphic = mapArea.gameObject.AddComponent<TrailMapGraphic>();
             mapGraphic.raycastTarget = false;

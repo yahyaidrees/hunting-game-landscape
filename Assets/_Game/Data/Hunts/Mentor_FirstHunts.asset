@@ -17,7 +17,7 @@ MonoBehaviour:
   mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
   farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
   opening:
-    text: It took one of the young goats. I'm going after it.
+    text: It took one of the young goats last night. I'm going after it.
     voice: {fileID: 0}
     speaker: 1
   investigate:
@@ -106,6 +106,10 @@ MonoBehaviour:
     speaker: 0
   wounded:
     text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: It ran, but not far. Follow the marker, slowly, and stay low.
     voice: {fileID: 0}
     speaker: 0
   minGapSeconds: 1.5

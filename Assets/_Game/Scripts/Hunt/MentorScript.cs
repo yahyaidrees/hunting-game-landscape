@@ -97,6 +97,8 @@ namespace Game.Hunt
         [Header("After a shot")]
         public MentorLine miss = new MentorLine("Missed. Don't chase it. Breathe, and wait for a clear shot.");
         public MentorLine wounded = new MentorLine("Hit, but not clean. Aim just behind the shoulder next time: heart and lungs.");
+        [Tooltip("When the animal runs off unhurt and stays nearby (a hunt whose animal settles after fleeing). Said each time.")]
+        public MentorLine fled = new MentorLine("");
 
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]

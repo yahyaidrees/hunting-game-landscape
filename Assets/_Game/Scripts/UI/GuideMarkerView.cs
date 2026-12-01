@@ -25,6 +25,8 @@ namespace Game.UI
         [SerializeField] float hideNearSign = 3f;
         [Tooltip("Distance kept from the screen edge, in canvas units.")]
         [SerializeField] float edgeMargin = 90f;
+        [Tooltip("Distance kept from the top edge: clear of the wind panel and the alarm compass under it.")]
+        [SerializeField] float topMargin = 210f;
         [SerializeField] float fadeSeconds = 0.25f;
 
         WeaponController weapon;
@@ -59,13 +61,14 @@ namespace Game.UI
 
             Rect r = area.rect;
             Vector2 centre = r.center;
-            Vector2 half = new Vector2(r.width * 0.5f - edgeMargin, r.height * 0.5f - edgeMargin);
+            float side = r.width * 0.5f - edgeMargin, top = r.height * 0.5f - topMargin, bottom = r.height * 0.5f - edgeMargin;
             Vector2 offset = local - centre;
-            bool offScreen = behind || Mathf.Abs(offset.x) > half.x || Mathf.Abs(offset.y) > half.y;
+            bool offScreen = behind || Mathf.Abs(offset.x) > side || offset.y > top || offset.y < -bottom;
             if (offScreen)
             {
                 if (behind && offset.sqrMagnitude < 1f) offset = Vector2.down;
-                float scale = Mathf.Min(half.x / Mathf.Max(0.001f, Mathf.Abs(offset.x)), half.y / Mathf.Max(0.001f, Mathf.Abs(offset.y)));
+                float limitY = offset.y > 0f ? top : bottom;
+                float scale = Mathf.Min(side / Mathf.Max(0.001f, Mathf.Abs(offset.x)), limitY / Mathf.Max(0.001f, Mathf.Abs(offset.y)));
                 offset *= Mathf.Min(1f, scale);
             }
             marker.anchoredPosition = centre + offset;

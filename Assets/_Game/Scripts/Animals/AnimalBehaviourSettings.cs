@@ -23,6 +23,9 @@ namespace Game.Animals
         [Tooltip("Seconds spent feeding before it starts to roam.")]
         public float feedSeconds = 25f;
         public float fleeDistance = 80f;
+        [Tooltip("Tutorial: after fleeing it stops, calms down and stays (a new home) instead of leaving the area, so a " +
+                 "spooked wolf or a missed shot never ends the hunt. First playtest: the sudden end felt like a hidden timer.")]
+        public bool fleeSettles;
 
         [Header("Hearing (uses the hunter's noise)")]
         [Tooltip("Multiplies the distance at which the hunter's noise is heard.")]

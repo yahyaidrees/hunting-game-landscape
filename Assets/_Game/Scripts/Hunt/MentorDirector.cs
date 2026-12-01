@@ -51,6 +51,7 @@ namespace Game.Hunt
             session.StageChanged += OnStage;
             if (tracking) { tracking.ClueDiscovered += OnClue; tracking.PrintRead += OnPrint; }
             if (weapon) weapon.Fired += OnFired;
+            if (session.Target) session.Target.StateChanged += OnTargetState;
             AnimalHealth.AnyHit += OnAnimalHit;
             AlarmEvents.Raised += OnAlarm;
         }
@@ -60,8 +61,17 @@ namespace Game.Hunt
             if (session) session.StageChanged -= OnStage;
             if (tracking) { tracking.ClueDiscovered -= OnClue; tracking.PrintRead -= OnPrint; }
             if (weapon) weapon.Fired -= OnFired;
+            if (session && session.Target) session.Target.StateChanged -= OnTargetState;
             AnimalHealth.AnyHit -= OnAnimalHit;
             AlarmEvents.Raised -= OnAlarm;
+        }
+
+        // the tutorial wolf runs off and stops nearby: say so, so the player follows instead of waiting for an end
+        void OnTargetState(AnimalState state)
+        {
+            var target = session.Target;
+            if (state == AnimalState.Flee && target.Settings && target.Settings.fleeSettles && !target.Health.IsWounded)
+                Say(script.fled, allowRepeat: true, urgent: true);
         }
 
         void Update()

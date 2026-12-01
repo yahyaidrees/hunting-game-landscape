@@ -19,7 +19,8 @@ MonoBehaviour:
   roamRadius: 6
   roamPause: {x: 3, y: 8}
   feedSeconds: 600
-  fleeDistance: 40
+  fleeDistance: 30
+  fleeSettles: 1
   hearingMultiplier: 0.5
   hearingRate: 0.5
   smellRange: 14
