@@ -14,7 +14,7 @@ namespace Game.Core.Settings
     /// adb push perflab.txt /sdcard/Android/data/&lt;app id&gt;/files/perflab.txt. Keys:
     /// scale (render scale), hdr, post, density (grass), scatter, far, hud, shadows (distance, 0 = off), fps,
     /// mainshadows (real-time sun shadows supported, 0/1), miplimit (0 full textures, 1 half), fxaa (0/1),
-    /// tier (0 Low, 1 Medium, 2 High, -1 Auto: the same switch as the settings panel).
+    /// tier (0 Low, 1 Medium, 2 High, -1 Auto: the same switch as the settings panel), msaa (1, 2, 4 samples).
     /// Heaviest moments: window (seconds per [perf] line), calm (1: the animals stop sensing), goto (metres: put the
     /// hunter that far from the wolf, facing it), aim (1: keep the view on the wolf's chest), scope (0/1),
     /// fire (any new value fires once), killcam (any new value plays the kill camera at the wolf; the wolf is not hurt). Found by type name, so Core needs no reference to the game assemblies.
@@ -110,6 +110,7 @@ namespace Game.Core.Settings
                 if (values.ContainsKey("scale")) urp.renderScale = Num("scale", urp.renderScale);
                 if (values.ContainsKey("hdr")) urp.supportsHDR = Flag("hdr", true);
                 if (values.ContainsKey("shadows")) urp.shadowDistance = Num("shadows", urp.shadowDistance);
+                if (values.ContainsKey("msaa")) urp.msaaSampleCount = Mathf.Clamp((int)Num("msaa", 1), 1, 8);
                 if (values.ContainsKey("mainshadows"))
                 {
                     var field = typeof(UniversalRenderPipelineAsset).GetField("m_MainLightShadowsSupported",

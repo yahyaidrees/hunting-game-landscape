@@ -657,6 +657,10 @@ namespace Game.Editor
             ti.alphaSource = TextureImporterAlphaSource.FromInput;
             ti.alphaIsTransparency = true;
             ti.mipmapEnabled = true;
+            // cut-out leaves and petals keep their area in the small mip levels (without it far trees, shrubs and
+            // flowers thin into sparkling dots that flicker as the view moves; 0.5 = the cards' alpha cutoff)
+            ti.mipMapsPreserveCoverage = true;
+            ti.alphaTestReferenceValue = 0.5f;
             ti.crunchedCompression = false;
             ti.textureCompression = TextureImporterCompression.Compressed;
             ti.maxTextureSize = maxSize;

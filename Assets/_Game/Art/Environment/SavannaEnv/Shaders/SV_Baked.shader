@@ -116,6 +116,10 @@ Shader "SavannaEnv/Baked"
             Name "Unlit"
             Tags { "LightMode"="UniversalForward" }
             Cull [_Cull]
+            // Alpha to coverage: with MSAA on (URP sets _AlphaToMaskAvailable) cut-out leaf and petal edges are
+            // smoothed across the samples instead of crawling as the view moves; without MSAA the frag clips as
+            // before and writes alpha 1, so nothing changes. Solid materials always write alpha 1.
+            AlphaToMask On
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -174,8 +178,18 @@ Shader "SavannaEnv/Baked"
             half4 frag (Varyings i) : SV_Target
             {
                 half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                half outAlpha = 1;
                 #if defined(_CUTOUT)
-                    clip(tex.a - i.cutoff);
+                    UNITY_BRANCH
+                    if (_AlphaToMaskAvailable != 0)
+                    {
+                        // URP's SharpenAlphaStrict: a one-pixel ramp around the cutoff, read as sample coverage
+                        half dA = fwidth(tex.a);
+                        outAlpha = saturate((tex.a - i.cutoff - 0.5 * dA) / max(dA, 0.0001) + 1.0);
+                        clip(outAlpha - 0.0001);
+                    }
+                    else
+                        clip(tex.a - i.cutoff);
                 #endif
                 float3 baked = tex.rgb;
                 #if defined(_ROCKDETAIL)
@@ -199,7 +213,7 @@ Shader "SavannaEnv/Baked"
                     baked *= lerp(_CrownDark, _CrownLit, lit) * lerp(_CrownCore, 1.0, saturate(r)) * lerp(_CrownBase, 1.0, saturate(p.y + 1.0));
                 #endif
                 half3 c = ENV_Grade(baked * i.tint);
-                return half4(ENV_ApplyFog(c, i.wpos), 1);
+                return half4(ENV_ApplyFog(c, i.wpos), outAlpha);
             }
             ENDHLSL
         }

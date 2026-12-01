@@ -36,7 +36,7 @@ namespace Game.Editor
             var mobile = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(MobilePipelinePath);
             if (!mobile) { log.AppendLine("WARNING: " + MobilePipelinePath + " not found; no graphics tiers"); return null; }
 
-            UniversalRenderPipelineAsset Tier(string name, float renderScale, bool shadows, float distance, int cascades, bool soft, bool hdr)
+            UniversalRenderPipelineAsset Tier(string name, float renderScale, bool shadows, float distance, int cascades, bool soft, bool hdr, int msaa = 1)
             {
                 string path = $"{SettingsDataDir}/URP_{name}.asset";
                 var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
@@ -52,6 +52,7 @@ namespace Game.Editor
                 asset.shadowDistance = distance;
                 asset.shadowCascadeCount = cascades;
                 asset.supportsHDR = hdr;
+                asset.msaaSampleCount = msaa;
                 var so = new SerializedObject(asset);
                 so.FindProperty("m_MainLightShadowsSupported").boolValue = shadows;
                 so.FindProperty("m_SoftShadowsSupported").boolValue = soft;
@@ -70,7 +71,10 @@ namespace Game.Editor
             // Distance 0 draws no shadow map either, so the cost and the look are the same. Animals get a blob.
             // render scale 0.6 (owner approved 2026-11-26): on the Galaxy A30s at the 30 cap, 29.1 -> 29.7 fps and the
             // worst 1% 18 -> 20 fps; on its 720p screen 0.7 vs 0.6 is hard to tell apart (the HUD stays full resolution)
-            set.low.pipeline = Tier("Low", 0.6f, true, 0f, 1, false, false);
+            // 2x MSAA on Low (2026-12-01): at 0.6 scale with no edge smoothing, fence rails, branches and leaf edges crawled
+            // as the view moved. On the Galaxy A30s 2x measured free (29.3-29.5 fps, as without); 4x cost 6-7 ms (28 fps).
+            // The foliage shader (SV_Baked) uses alpha to coverage, so cut-out leaf edges are smoothed too.
+            set.low.pipeline = Tier("Low", 0.6f, true, 0f, 1, false, false, 2);
             set.medium.pipeline = Tier("Medium", 0.85f, true, 25f, 1, false, true);
             set.high.pipeline = Tier("High", 1f, true, 50f, 2, true, true);
             set.low.fxaa = false; set.medium.fxaa = true; set.high.fxaa = true;
