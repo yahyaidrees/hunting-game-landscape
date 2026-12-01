@@ -107,10 +107,11 @@ namespace Game.Editor
             // Earlier note: at 0.6 scale with no edge smoothing, fence rails, branches and leaf edges crawled
             // as the view moved. On the Galaxy A30s 2x measured free (29.3-29.5 fps, as without); 4x cost 6-7 ms (28 fps).
             // The foliage shader (SV_Baked) uses alpha to coverage, so cut-out leaf edges are smoothed too.
-            // render scale 0.7 (owner chose 2026-12-01 after trying 0.6, 0.7, 0.85 and 1.0 on the A30s): with the decal
+            // render scale 0.85 (owner chose 2026-12-01 after trying 0.6, 0.7, 0.85 and 1.0 on the A30s; 0.7 still flickered
+            // too much for them): with the decal
             // feature off and post-processing off there was room; at the farm view it held 29.2-29.9 fps capped, and far
-            // rails, branches and leaf edges flicker much less than at 0.6
-            set.low.pipeline = Tier("Low", 0.7f, true, 0f, 1, false, false, 1, EnsureLowRenderer(log));
+            // rails, branches and leaf edges flicker much less than at 0.6; 1.0 held 28.6-29.3
+            set.low.pipeline = Tier("Low", 0.85f, true, 0f, 1, false, false, 1, EnsureLowRenderer(log));
             set.medium.pipeline = Tier("Medium", 0.85f, true, 25f, 1, false, true);
             set.high.pipeline = Tier("High", 1f, true, 50f, 2, true, true);
             set.low.fxaa = false; set.medium.fxaa = true; set.high.fxaa = true;
@@ -133,7 +134,7 @@ namespace Game.Editor
             set.low.meshDecals = true; set.medium.meshDecals = set.high.meshDecals = false;
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
-            log.AppendLine("graphics tiers: Low 0.7 no real-time shadows, no HDR, no FXAA, no colour grade (light lifted); Medium 0.85 shadows 25 m; High 1.0 soft shadows 50 m in 2 cascades");
+            log.AppendLine("graphics tiers: Low 0.85 no real-time shadows, no HDR, no FXAA, no colour grade (light lifted); Medium 0.85 shadows 25 m; High 1.0 soft shadows 50 m in 2 cascades");
             return set;
         }
 
