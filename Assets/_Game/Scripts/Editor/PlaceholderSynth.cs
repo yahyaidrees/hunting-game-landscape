@@ -220,6 +220,35 @@ namespace Game.Editor
             return Normalize(x, 0.8f);
         }
 
+        // Night ambience for the intro: a few crickets at different distances, an 8-second seamless loop (every
+        // cricket's chirp period divides the loop, and notes past the end wrap round to the start).
+        public static float[] Crickets(int seed)
+        {
+            var rng = new System.Random(seed * 7907 + 11);
+            int n = Rate * 8;
+            var x = new float[n];
+            for (int v = 0; v < 5; v++)
+            {
+                float hz = 4100f + (float)rng.NextDouble() * 900f;
+                float period = 8f / (9 + rng.Next(4));             // 0.67 to 0.89 s
+                float gain = v == 0 ? 1f : 0.2f + (float)rng.NextDouble() * 0.45f;   // one near, the rest further off
+                int pulses = 3 + rng.Next(2);
+                float start = (float)rng.NextDouble() * period;
+                var pulse = Tone((int)(Rate * 0.018f), hz);
+                for (int i = 0; i < pulse.Length; i++) pulse[i] *= Mathf.Sin(Mathf.PI * i / pulse.Length);
+                for (float t = start; t < start + 8f - 1e-3f; t += period)
+                    for (int p = 0; p < pulses; p++)
+                    {
+                        int at = (int)(Rate * (t + p * 0.034f));
+                        for (int i = 0; i < pulse.Length; i++) x[(at + i) % n] += pulse[i] * gain * (1f - p * 0.12f);
+                    }
+            }
+            float max = 1e-6f;
+            foreach (float s in x) max = Mathf.Max(max, Mathf.Abs(s));
+            for (int i = 0; i < n; i++) x[i] *= 0.5f / max;
+            return x;
+        }
+
         // ---------- building blocks ----------
 
         static float[] Noise(int n, System.Random rng)

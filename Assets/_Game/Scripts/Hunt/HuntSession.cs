@@ -70,7 +70,10 @@ namespace Game.Hunt
             if (target) target.StateChanged += OnTargetState;
             if (health) health.Hit += OnTargetHit;
             if (weapon) weapon.Fired += OnFired;
-            Enter(HuntStage.Briefing);
+            // the night intro comes first (first launch only); the briefing follows at first light
+            var intro = FindFirstObjectByType<IntroCutscene>();
+            if (intro && intro.Pending) intro.Finished += () => Enter(HuntStage.Briefing);
+            else Enter(HuntStage.Briefing);
         }
 
         void OnDestroy()

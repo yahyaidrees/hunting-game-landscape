@@ -66,6 +66,12 @@ namespace Game.Animals
         void OnNoise(Vector3 position, float radius, NoiseKind kind)
         {
             if (kind != NoiseKind.Gunshot || (position - transform.position).sqrMagnitude > startleRadius * startleRadius) return;
+            Startle(position);
+        }
+
+        /// <summary>Bolts away from a threat for a few seconds, staying inside its area (a gunshot, the wolf in the intro).</summary>
+        public void Startle(Vector3 position)
+        {
             Vector3 away = transform.position - position; away.y = 0f;
             target = Clamp(transform.position + away.normalized * Random.Range(4f, 8f));
             mode = Mode.Run;

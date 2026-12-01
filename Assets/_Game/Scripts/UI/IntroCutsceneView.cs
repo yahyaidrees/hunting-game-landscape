@@ -1,0 +1,126 @@
+using Game.Hunt;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.UI
+{
+    /// <summary>
+    /// The intro's screen: black bars top and bottom, the speaker's subtitle with his portrait, captions (the place,
+    /// first light), the fade to and from black, and a skip button. Everything runs on unscaled time: the briefing
+    /// that follows pauses the world while the screen fades in.
+    /// </summary>
+    public sealed class IntroCutsceneView : MonoBehaviour
+    {
+        [SerializeField] IntroCutscene intro;
+        [SerializeField] Canvas canvas;
+        [Header("Bars")]
+        [SerializeField] RectTransform topBar;
+        [SerializeField] RectTransform bottomBar;
+        [SerializeField] float barHeight = 120f;
+        [Header("Subtitle")]
+        [SerializeField] CanvasGroup subtitle;
+        [SerializeField] Text speaker;
+        [SerializeField] Text line;
+        [SerializeField] Image portrait;
+        [Header("Caption")]
+        [SerializeField] CanvasGroup caption;
+        [SerializeField] Text captionText;
+        [Header("Fade and skip")]
+        [SerializeField] Image black;
+        [SerializeField] Button skip;
+        [SerializeField] CanvasGroup skipGroup;
+        [SerializeField] float skipAfterSeconds = 1.5f;
+
+        float subtitleUntil, captionUntil, fadeFrom, fadeTo, fadeStart, fadeSeconds, bars, shownAt;
+
+        void Awake()
+        {
+            if (!intro) intro = FindFirstObjectByType<IntroCutscene>();
+            subtitle.alpha = 0f;
+            caption.alpha = 0f;
+            skipGroup.alpha = 0f;
+            skip.onClick.AddListener(() => { if (intro) intro.Skip(); });
+            bool on = intro && intro.Pending;
+            canvas.enabled = on;
+            enabled = on;
+            if (on) { black.color = Color.black; fadeFrom = fadeTo = 1f; }
+        }
+
+        void OnEnable()
+        {
+            if (!intro) return;
+            intro.Subtitle += OnSubtitle;
+            intro.Caption += OnCaption;
+            intro.Fade += OnFade;
+            intro.Started += OnStarted;
+        }
+
+        void OnDisable()
+        {
+            if (!intro) return;
+            intro.Subtitle -= OnSubtitle;
+            intro.Caption -= OnCaption;
+            intro.Fade -= OnFade;
+            intro.Started -= OnStarted;
+        }
+
+        void OnStarted() => shownAt = Time.unscaledTime;
+
+        void OnSubtitle(string who, Sprite picture, string text, float seconds)
+        {
+            speaker.text = who;
+            line.text = text;
+            portrait.sprite = picture;
+            portrait.transform.parent.gameObject.SetActive(picture);
+            subtitleUntil = Time.unscaledTime + seconds;
+        }
+
+        void OnCaption(string text, float seconds)
+        {
+            captionText.text = text;
+            captionUntil = Time.unscaledTime + seconds;
+        }
+
+        void OnFade(float to, float seconds)
+        {
+            fadeFrom = black.color.a;
+            fadeTo = to;
+            fadeStart = Time.unscaledTime;
+            fadeSeconds = seconds;
+            if (seconds <= 0f) SetBlack(to);
+        }
+
+        void SetBlack(float a)
+        {
+            var c = black.color; c.a = a; black.color = c;
+            black.raycastTarget = a > 0.01f;
+        }
+
+        void Update()
+        {
+            float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
+            bool playing = intro && intro.IsPlaying;
+
+            if (fadeSeconds > 0f) SetBlack(Mathf.Lerp(fadeFrom, fadeTo, Mathf.Clamp01((now - fadeStart) / fadeSeconds)));
+            else SetBlack(fadeTo);
+
+            subtitle.alpha = Mathf.MoveTowards(subtitle.alpha, now < subtitleUntil ? 1f : 0f, dt * 4f);
+            caption.alpha = Mathf.MoveTowards(caption.alpha, now < captionUntil ? 1f : 0f, dt * 1.5f);
+            bool canSkip = intro && intro.CanSkip && now - shownAt > skipAfterSeconds;
+            skipGroup.alpha = Mathf.MoveTowards(skipGroup.alpha, canSkip ? 1f : 0f, dt * 3f);
+            skipGroup.interactable = skipGroup.blocksRaycasts = canSkip;
+
+            bars = Mathf.MoveTowards(bars, playing ? 1f : 0f, dt * 1.2f);
+            float h = barHeight * Mathf.SmoothStep(0f, 1f, bars);
+            topBar.sizeDelta = new Vector2(0f, h);
+            bottomBar.sizeDelta = new Vector2(0f, h);
+
+            // done: the picture is back and every overlay has gone
+            if (!playing && black.color.a <= 0.001f && bars <= 0f && caption.alpha <= 0f && subtitle.alpha <= 0f)
+            {
+                canvas.enabled = false;
+                enabled = false;
+            }
+        }
+    }
+}

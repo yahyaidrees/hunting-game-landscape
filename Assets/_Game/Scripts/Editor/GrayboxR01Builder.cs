@@ -497,6 +497,7 @@ namespace Game.Editor
             BuildAnimalScene(root.transform, spawn, rot, animals, log);
             BuildAlarmScene(root.transform, spawn, rot, alarmAssets, log);   // birds that give the wolf away
             BuildHuntSession(root.transform, player, log);   // after cover: the navigation mesh avoids it
+            BuildIntro(root.transform, player, spawn, yaw, log);   // the night intro before the tutorial
             AddQualityTiers(root.transform, log);
 
             EditorSceneManager.MarkSceneDirty(scene);

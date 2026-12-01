@@ -1,0 +1,438 @@
+using System.IO;
+using System.Linq;
+using System.Text;
+using Game.Animals;
+using Game.Core.Audio;
+using Game.Core.Rendering;
+using Game.Hunt;
+using Game.Player;
+using Game.Tracking;
+using Game.UI;
+using Game.Weapons;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.Events;
+using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace Game.Editor
+{
+    /// <summary>
+    /// The night intro before the tutorial (owner's idea, 2026-12-02): the cast (the farmer with the owner's rifle
+    /// animations, a wolf and a young goat stripped down to puppets, the rifle as a prop), the camp fire, the night
+    /// sounds, the shot camera and the intro's screen. IntroCutscene plays it; the positions it uses are the farm's.
+    /// </summary>
+    public static partial class GrayboxR01Builder
+    {
+        const string FarmerIntroController = "Assets/_Game/Animation/Controllers/Farmer_Intro.controller";
+        const string KevinDir = "Assets/ThirdParty/KevinIglesias_HumanSoldierAnimations/Human Animations";
+        const string RiflePropMesh = "Assets/_Game/Art/Weapons/HuntingRifle/Generated/Prop_HuntingRifle.asset";
+        static readonly Vector2 FirePit = new Vector2(0.5f, 7.1f);   // the camp's stone ring (spawn-relative)
+
+        static void BuildIntro(Transform root, GameObject player, Vector3 spawn, float yaw, StringBuilder log)
+        {
+            var farmerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterBuilder.FarmerPrefabPath);
+            if (!farmerPrefab) { log.AppendLine("WARNING: no farmer prefab (Game/Characters/Build Farmer): no intro"); return; }
+            var rot = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
+
+            var go = new GameObject("Intro");
+            go.transform.SetParent(root, false);
+            var intro = go.AddComponent<IntroCutscene>();
+
+            // the farmer, with a small controller of the owner's Kevin Iglesias clips
+            var farmer = (GameObject)PrefabUtility.InstantiatePrefab(farmerPrefab);
+            farmer.transform.SetParent(go.transform, false);
+            var farmerAnim = farmer.GetComponent<Animator>();
+            farmerAnim.runtimeAnimatorController = EnsureFarmerIntroController(log);
+            farmerAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // the shot camera is not the main camera at first
+            var hand = farmer.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hand.R");
+            var leftHand = farmer.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hand.L");
+
+            // the wolf and the young goat: their models and animators only (no brain, no colliders, no prints)
+            var wolf = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Wolf.prefab"), "IntroWolf", go.transform);
+            var goat = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Goat.prefab"), "IntroKid", go.transform);
+            goat.transform.localScale = Vector3.one * 0.48f;   // a kid, small enough to carry
+            var jaw = wolf.GetComponentsInChildren<Transform>(true).First(t => t.name == "Jaw");
+
+            // the rifle, leaning on the log by the fire until he takes it up
+            var rifle = BuildRifleProp(player, go.transform, out float butt, log);
+            rifle.transform.rotation = rot * Quaternion.Euler(-58f, 50f, 0f);   // muzzle up, leaning toward the log
+            rifle.transform.position = W(new Vector2(2.2f, 6.5f)) + rifle.transform.forward * butt + Vector3.up * 0.03f;
+
+            var fire = BuildCampfire(go.transform, W(FirePit), log);
+
+            // the shot camera: the player camera's settings, the main camera while the player's is off
+            var playerCam = player.GetComponentInChildren<Camera>();
+            var camGo = new GameObject("ShotCamera");
+            camGo.transform.SetParent(go.transform, false);
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.CopyFrom(playerCam);
+            cam.nearClipPlane = 0.1f;
+            var src = playerCam.GetComponent<UniversalAdditionalCameraData>();
+            var dst = camGo.AddComponent<UniversalAdditionalCameraData>();
+            dst.renderShadows = src.renderShadows;
+            dst.renderPostProcessing = src.renderPostProcessing;
+            dst.antialiasing = src.antialiasing;
+            dst.stopNaN = src.stopNaN;
+            camGo.AddComponent<AudioListener>();
+            camGo.SetActive(false);
+
+            // sounds: crickets for the night bed; the old game's goat and owl; the wolf's own howl
+            EnsureFolder(AudioDir + "/Livestock");
+            string cricketsPath = AudioDir + "/Ambience/AMB_Night_Crickets.wav";
+            if (WriteIfChanged(cricketsPath, Synth.Wav(Synth.Crickets(1)))) AssetDatabase.ImportAsset(cricketsPath);
+            var crickets = AssetDatabase.LoadAssetAtPath<AudioClip>(cricketsPath);
+            var bleat = CopyOldClip($"{OldGameDir}/Audio/Livestock/goatsound.mp3", AudioDir + "/Livestock/SFX_GoatBleat.mp3", true, log);
+            var owl = CopyOldClip($"{OldGameDir}/Audio/Animals/owlhowling.wav", AudioDir + "/Ambience/SFX_Owl.wav", true, log);
+            var howl = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDir + "/Animals/Wolf/WOLF_Howl_02.wav");
+            AudioMixerGroup Group(string n) => audioAssets != null && audioAssets.mixer ? audioAssets.mixer.FindMatchingGroups(n).FirstOrDefault(g => g.name == n) : null;
+            var amb = go.AddComponent<AudioSource>();
+            amb.clip = crickets; amb.loop = true; amb.playOnAwake = false; amb.spatialBlend = 0f; amb.volume = 0.35f;
+            amb.outputAudioMixerGroup = Group("Ambience");
+            var soundGo = new GameObject("Sound");
+            soundGo.transform.SetParent(go.transform, false);
+            var sound = soundGo.AddComponent<AudioSource>();
+            sound.playOnAwake = false; sound.spatialBlend = 1f; sound.rolloffMode = AudioRolloffMode.Linear;
+            sound.minDistance = 6f; sound.maxDistance = 80f; sound.dopplerLevel = 0f;
+            sound.outputAudioMixerGroup = Group("Cinematic");
+
+            // what the intro pauses: the hunter, the day ambience, the hunt HUD
+            var scene = root.gameObject.scene;
+            var hud = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "HUD_Hunt");
+            var paused = new Behaviour[] { player.GetComponent<FirstPersonController>(), player.GetComponent<WeaponController>(),
+                                           player.GetComponent<ClueInteractor>(), root.GetComponentInChildren<AmbienceLoop>(true) }
+                .Where(b => b).ToArray();
+            var penGoats = root.GetComponentsInChildren<Livestock>(true).Where(l => l.name.StartsWith("Goat")).ToArray();
+            var mentor = AssetDatabase.LoadAssetAtPath<MentorScript>(HuntsDataDir + "/Mentor_FirstHunts.asset");
+
+            var so = new SerializedObject(intro);
+            so.FindProperty("origin").vector3Value = spawn;
+            so.FindProperty("yaw").floatValue = yaw;
+            so.FindProperty("rifleForward").floatValue = 0.06f;
+            so.FindProperty("rifleRoll").floatValue = 0f;
+            so.FindProperty("goatInJawPosition").vector3Value = new Vector3(0f, -0.05f, 0.15f);
+            so.FindProperty("goatInJawEuler").vector3Value = new Vector3(0f, 90f, 90f);
+            SetArray(so.FindProperty("penGoats"), penGoats.Cast<Object>().ToArray());
+            SetArray(so.FindProperty("nightOnly"), new Object[] { fire });
+            SetArray(so.FindProperty("hiddenCanvases"), hud ? new Object[] { hud.GetComponent<Canvas>() } : new Object[0]);
+            SetArray(so.FindProperty("pausedBehaviours"), paused.Cast<Object>().ToArray());
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
+                ("rifle", rifle.transform), ("wolf", wolf.GetComponentInChildren<Animator>()), ("wolfJaw", jaw),
+                ("goat", goat.GetComponentInChildren<Animator>()), ("nightAmbience", amb), ("soundTemplate", sound),
+                ("goatBleat", bleat), ("owl", owl), ("wolfHowl", howl), ("farmerPortrait", mentor ? mentor.farmerPortrait : null));
+
+            BuildIntroScreen(scene, intro, log);
+            log.AppendLine("intro: farmer, wolf and young goat, rifle prop, camp fire, night sounds, shot camera, screen");
+        }
+
+        // A scene copy of a prefab with only what draws it: transforms, animators, renderers and LOD groups.
+        static GameObject Puppet(GameObject prefab, string name, Transform parent)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            // scripts first (they require the agents, bodies and colliders removed after them)
+            foreach (var c in go.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(c);
+            foreach (var c in go.GetComponentsInChildren<Component>(true))
+                if (c is not Transform && c is not Animator && c is not Renderer && c is not LODGroup && c is not MeshFilter)
+                    Object.DestroyImmediate(c);
+            foreach (var a in go.GetComponentsInChildren<Animator>(true))
+            {
+                a.applyRootMotion = false;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+            return go;
+        }
+
+        static AnimatorController EnsureFarmerIntroController(StringBuilder log)
+        {
+            AnimationClip Clip(string file)
+            {
+                string path = Directory.GetFiles(KevinDir, file, SearchOption.AllDirectories).FirstOrDefault()?.Replace('\\', '/');
+                return path == null ? null : AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            }
+            AvatarMask Mask(string file) =>
+                AssetDatabase.LoadAssetAtPath<AvatarMask>(Directory.GetFiles(KevinDir, file, SearchOption.AllDirectories).First().Replace('\\', '/'));
+
+            AssetDatabase.DeleteAsset(FarmerIntroController);   // rebuilt every time: it is generated
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(FarmerIntroController);
+            var sm = ctrl.layers[0].stateMachine;
+            void State(AnimatorStateMachine m, string name, AnimationClip clip, bool isDefault = false)
+            {
+                var s = m.AddState(name);
+                s.motion = clip;
+                if (isDefault) m.defaultState = s;
+            }
+            State(sm, "Idle", Clip("HumanM@Idle01.fbx"), true);
+            State(sm, "Walk", Clip("HumanM@Walk01_Forward.fbx"));
+            State(sm, "Run", Clip("HumanM@Run01_Forward.fbx"));
+
+            // rifle held: the arms take the hold pose, the hands grip; weight 0 until he takes it up
+            void Layer(string name, AvatarMask mask, AnimationClip clip)
+            {
+                ctrl.AddLayer(name);
+                var layers = ctrl.layers;
+                var l = layers[layers.Length - 1];
+                l.avatarMask = mask;
+                l.defaultWeight = 0f;
+                State(l.stateMachine, "Hold", clip, true);
+                ctrl.layers = layers;
+            }
+            Layer("Rifle", Mask("Human Arms Mask.mask"), Clip("HumanM@WeaponHold_Rifle01.fbx"));
+            Layer("Grip", Mask("Human Hands Mask.mask"), Clip("Human@ObjectGripHands01.fbx"));
+            EditorUtility.SetDirty(ctrl);
+            log.AppendLine("saved " + FarmerIntroController);
+            return ctrl;
+        }
+
+        // The hunter's own rifle (the view model's rifle, scope and clip) baked into one mesh, barrel along +z, pivot
+        // at the grip, so it can lean on a log and sit in the farmer's hand.
+        static GameObject BuildRifleProp(GameObject player, Transform parent, out float buttDistance, StringBuilder log)
+        {
+            // the rifle as modelled (its bind pose: the view model's pose moves the bolt and magazine about)
+            var smr = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "HuntingRifle");
+            var scope = player.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.name == "Scope");
+            var src = smr.sharedMesh;
+            var bind = src.bindposes;
+            int Bone(string n) => System.Array.FindIndex(smr.bones, b => b && b.name == n);
+            Vector3 BonePoint(string n) { int i = Bone(n); return i < 0 ? src.bounds.center : bind[i].inverse.MultiplyPoint3x4(Vector3.zero); }
+
+            // the frame: z along the barrel toward the muzzle (the far end from the trigger), y up toward the scope,
+            // origin at the trigger (where the right hand holds it)
+            var bb = src.bounds;
+            Vector3 axis = bb.size.x >= bb.size.y && bb.size.x >= bb.size.z ? Vector3.right : bb.size.y >= bb.size.z ? Vector3.up : Vector3.forward;
+            Vector3 grip = BonePoint("Trigger");
+            float lo = Vector3.Dot(bb.min, axis), hi = Vector3.Dot(bb.max, axis), g = Vector3.Dot(grip, axis);
+            bool muzzleHigh = hi - g > g - lo;
+            Vector3 fwd = muzzleHigh ? axis : -axis;
+            buttDistance = muzzleHigh ? g - lo : hi - g;
+            Matrix4x4 scopeM = Matrix4x4.identity;
+            Vector3 up = Vector3.Cross(fwd, Vector3.right).sqrMagnitude > 0.1f ? Vector3.ProjectOnPlane(Vector3.forward, fwd) : Vector3.up;
+            if (scope && Bone("Weapon") >= 0)
+            {
+                scopeM = bind[Bone("Weapon")].inverse * Matrix4x4.TRS(scope.transform.localPosition, scope.transform.localRotation, scope.transform.localScale);
+                Vector3 toScope = Vector3.ProjectOnPlane(scopeM.MultiplyPoint3x4(scope.GetComponent<MeshFilter>().sharedMesh.bounds.center) - grip, fwd);
+                if (toScope.sqrMagnitude > 1e-4f) up = toScope.normalized;
+            }
+            var frame = Matrix4x4.TRS(grip, Quaternion.LookRotation(fwd, up), Vector3.one).inverse;
+
+            var parts = new System.Collections.Generic.List<CombineInstance>();
+            var mats = new System.Collections.Generic.List<Material>();
+            void Add(Mesh m, Matrix4x4 world, Material[] materials)
+            {
+                for (int i = 0; i < m.subMeshCount; i++)
+                {
+                    parts.Add(new CombineInstance { mesh = m, subMeshIndex = i, transform = frame * world });
+                    mats.Add(materials[Mathf.Min(i, materials.Length - 1)]);
+                }
+            }
+            // the bind-pose mesh without its skin (a plain mesh draws it as modelled)
+            var plain = Object.Instantiate(src);
+            plain.boneWeights = null;
+            plain.bindposes = new Matrix4x4[0];
+            Add(plain, Matrix4x4.identity, smr.sharedMaterials);
+            if (scope) Add(scope.GetComponent<MeshFilter>().sharedMesh, scopeM, scope.sharedMaterials);
+            var mesh = new Mesh { name = "Prop_HuntingRifle" };
+            mesh.CombineMeshes(parts.ToArray(), false, true);
+            mesh.RecalculateBounds();
+            Object.DestroyImmediate(plain);
+
+            // a fresh asset each build (copying over the old one left its old vertices on the GPU)
+            AssetDatabase.DeleteAsset(RiflePropMesh);
+            AssetDatabase.CreateAsset(mesh, RiflePropMesh);
+
+            var go = new GameObject("IntroRifle");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats.ToArray();
+            log.AppendLine($"rifle prop: {mesh.bounds.size.z:0.00} m long, {mats.Count} materials");
+            return go;
+        }
+
+        // The camp fire for the night: flames and sparks, and a warm light that wavers.
+        static GameObject BuildCampfire(Transform parent, Vector3 at, StringBuilder log)
+        {
+            var go = new GameObject("CampFire");
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+
+            var lightGo = new GameObject("Light");
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.66f, 0.38f);
+            light.range = 8f;
+            light.intensity = 1.5f;
+            light.shadows = LightShadows.None;
+            light.renderMode = LightRenderMode.ForcePixel;
+            lightGo.AddComponent<LightFlicker>();
+
+            var mat = EnsureFireMaterial();
+            ParticleSystem Emitter(string name, float rate, float life, float speed, float size, Color a, Color b, float angle)
+            {
+                var pgo = new GameObject(name);
+                pgo.transform.SetParent(go.transform, false);
+                pgo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                var ps = pgo.AddComponent<ParticleSystem>();
+                var main = ps.main;
+                main.loop = true; main.playOnAwake = true; main.duration = 2f;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.7f, life);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.6f, speed);
+                main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
+                main.startColor = new ParticleSystem.MinMaxGradient(a, b);
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.maxParticles = 60;
+                var em = ps.emission; em.rateOverTime = rate;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = angle; sh.radius = 0.25f;
+                var sz = ps.sizeOverLifetime; sz.enabled = true;
+                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.1f)));
+                var col = ps.colorOverLifetime; col.enabled = true;
+                col.color = new Gradient
+                {
+                    colorKeys = new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 1f) },
+                    alphaKeys = new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) },
+                };
+                var r = pgo.GetComponent<ParticleSystemRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                return ps;
+            }
+            Emitter("Flames", 28f, 0.75f, 0.9f, 0.55f, new Color(1f, 0.75f, 0.3f), new Color(1f, 0.45f, 0.12f), 8f);
+            var sparks = Emitter("Sparks", 6f, 1.6f, 1.8f, 0.05f, new Color(1f, 0.8f, 0.4f), new Color(1f, 0.5f, 0.2f), 18f);
+            var noise = sparks.noise; noise.enabled = true; noise.strength = 0.4f; noise.frequency = 0.8f;
+            // embers glowing in the ring
+            var glow = Emitter("Embers", 5f, 1.2f, 0.05f, 0.9f, new Color(1f, 0.35f, 0.08f, 0.8f), new Color(0.9f, 0.25f, 0.05f, 0.8f), 0f);
+            var gsh = glow.shape; gsh.radius = 0.35f;
+            log.AppendLine("camp fire: flames, sparks, embers, flickering light");
+            return go;
+        }
+
+        static Material EnsureFireMaterial()
+        {
+            string texPath = $"{VfxDir}/T_VFX_SoftDot.png";
+            if (WriteIfChanged(texPath, MakeSoftDot()))
+            {
+                AssetDatabase.ImportAsset(texPath);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
+                ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = 128;
+                ti.SaveAndReimport();
+            }
+            string matPath = $"{VfxDir}/M_VFX_Fire.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "M_VFX_Fire" }; AssetDatabase.CreateAsset(mat, matPath); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            mat.SetColor("_BaseColor", Color.white);
+            // additive: the flames add light, never darken
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 2f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // ---------- the intro's screen ----------
+
+        static void BuildIntroScreen(UnityEngine.SceneManagement.Scene scene, IntroCutscene intro, StringBuilder log)
+        {
+            foreach (var g in scene.GetRootGameObjects()) if (g.name == "HUD_Intro") Object.DestroyImmediate(g);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Color parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);
+            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
+
+            var root = new GameObject("HUD_Intro", typeof(RectTransform));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 1f;
+            root.AddComponent<GraphicRaycaster>();
+            var rootRect = (RectTransform)root.transform;
+
+            RectTransform Bar(string name, float anchorY)
+            {
+                var r = NewRect(name, rootRect);
+                r.anchorMin = new Vector2(0f, anchorY); r.anchorMax = new Vector2(1f, anchorY);
+                r.pivot = new Vector2(0.5f, anchorY);
+                r.anchoredPosition = Vector2.zero; r.sizeDelta = Vector2.zero;
+                var img = r.gameObject.AddComponent<Image>(); img.color = Color.black; img.raycastTarget = false;
+                return r;
+            }
+            var top = Bar("TopBar", 1f);
+            var bottom = Bar("BottomBar", 0f);
+
+            var safe = NewRect("SafeArea", rootRect);
+            Stretch(safe);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+
+            // the subtitle, low in the frame over the bottom bar
+            var sub = NewRect("Subtitle", safe);
+            Anchor(sub, new Vector2(0.5f, 0f), new Vector2(0f, 112f), new Vector2(1240f, 124f));
+            var subGroup = sub.gameObject.AddComponent<CanvasGroup>();
+            subGroup.blocksRaycasts = false; subGroup.interactable = false;
+            var frame = NewRect("Portrait", sub);
+            frame.anchorMin = frame.anchorMax = new Vector2(0f, 0.5f); frame.pivot = new Vector2(0f, 0.5f);
+            frame.anchoredPosition = Vector2.zero; frame.sizeDelta = new Vector2(112f, 112f);
+            var frameImg = frame.gameObject.AddComponent<Image>(); frameImg.color = amber; frameImg.raycastTarget = false;
+            var pic = NewRect("Picture", frame);
+            Fill(pic, new Vector2(3f, 3f), new Vector2(-3f, -3f));
+            var picImg = pic.gameObject.AddComponent<Image>(); picImg.preserveAspect = true; picImg.raycastTarget = false;
+            var who = NewText("Speaker", sub, font, "Farmer", 28, amber, TextAnchor.UpperLeft);
+            who.fontStyle = FontStyle.Bold;
+            Fill(who.rectTransform, new Vector2(136f, 78f), new Vector2(0f, -6f));
+            who.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            var said = NewText("Line", sub, font, "", 40, parchment, TextAnchor.UpperLeft);
+            said.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Fill(said.rectTransform, new Vector2(136f, 0f), new Vector2(0f, -42f));
+            said.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
+
+            // the caption, upper middle
+            var cap = NewRect("Caption", safe);
+            Anchor(cap, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(1400f, 90f));
+            var capGroup = cap.gameObject.AddComponent<CanvasGroup>();
+            capGroup.blocksRaycasts = false; capGroup.interactable = false;
+            var capText = NewText("Text", cap, font, "", 54, parchment, TextAnchor.MiddleCenter);
+            capText.fontStyle = FontStyle.Italic;
+            Stretch(capText.rectTransform);
+            capText.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
+
+            // the black screen (over the picture, under the skip button)
+            var black = NewRect("Black", rootRect);
+            Stretch(black);
+            var blackImg = black.gameObject.AddComponent<Image>(); blackImg.color = Color.black;
+            cap.SetParent(rootRect, true); cap.SetAsLastSibling();   // captions show over the black
+
+            // skip, top right
+            var skipRect = NewRect("Skip", safe);
+            Anchor(skipRect, new Vector2(1f, 1f), new Vector2(-150f, -70f), new Vector2(220f, 84f));
+            safe.SetAsLastSibling();
+            var skipImg = skipRect.gameObject.AddComponent<Image>();
+            skipImg.color = new Color(0f, 0f, 0f, 0.45f);
+            var skipBtn = skipRect.gameObject.AddComponent<Button>();
+            skipBtn.targetGraphic = skipImg;
+            var skipGroup = skipRect.gameObject.AddComponent<CanvasGroup>();
+            var skipLabel = NewText("Label", skipRect, font, "Skip  ▶", 36, parchment, TextAnchor.MiddleCenter);
+            Stretch(skipLabel.rectTransform);
+
+            var view = root.AddComponent<IntroCutsceneView>();
+            SetRefs(view, ("intro", intro), ("canvas", canvas), ("topBar", top), ("bottomBar", bottom),
+                ("subtitle", subGroup), ("speaker", who), ("line", said), ("portrait", picImg),
+                ("caption", capGroup), ("captionText", capText), ("black", blackImg), ("skip", skipBtn), ("skipGroup", skipGroup));
+            log.AppendLine("intro screen: bars, subtitle with portrait, caption, fade, skip");
+        }
+    }
+}
