@@ -20,6 +20,12 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 2026-11-24 | 8 | Old purchases | Unknown whether anyone bought `removeads` / `unlockall`. Default kept: all restored. The new store (Phase 2) restores Play purchases for both product IDs and also honours the old `ShowAds = 0` / `BuyEverything = 1` PlayerPrefs flags |
 | 2026-11-24 | 2 | Old monetisation | AppLovin MAX with the AdMob adapter; products `removeads` and `unlockall` (not sold by the current code). Old players' `ShowAds` / `BuyEverything` flags must be honoured |
 | 2026-11-24 | 7★ | Old animal licences | The old game had no wolf. Its animals are the Truebones "Z-OO" pack, licensed from Truebones on Gumroad (https://truebones.gumroad.com/l/skZMC), already in staging; the wolf and the HQ FPS Weapons pack are owner Asset Store licences. Dinosaur folders (one named "PrimalCarnage") are not carried over |
+| 2026-12-01 | — | Low graphics tier on weak phones | Render scale 0.85, no post-processing (light and saturation lifted instead), no MSAA, decals drawn as ground meshes. The owner compared 0.6, 0.7, 0.85 and 1.0 on the Galaxy A30s and chose 0.85 |
+| 2026-12-01 | — | Relaunch version name | 3.0.0 (the live game is 2.0); store builds ship 32- and 64-bit ARM with native debug symbols |
+| 2026-12-02 | — | First playtest result (Gate B) | Not passed: 4 of 6 testers did not know what to do, clues were hard to see, the wolf fled. Most would play again. Fix the first hunt, then playtest again with new people |
+| 2026-12-02 | — | The first hunt is the tutorial | The goat pen becomes a guided tutorial hunt (plan section 10: inspect, follow one track, one shot): marker to the next sign, controls shown step by step, a calmer wolf, a short visible trail. The harder version moves to a later story hunt |
+| 2026-12-02 | — | Intro cutscene (owner's idea) | Before the tutorial: night at the farm, a wolf breaks into the goat pen and takes a young goat, the farmer takes his rifle and goes after it. Filmed with the farmer seen on screen (a farmer character model is needed) |
+| 2026-12-02 | — | Speaker portraits | The mentor's portrait beside his lines and the farmer's beside the farmer's own lines |
 
 ## Open (defaults in use)
 
