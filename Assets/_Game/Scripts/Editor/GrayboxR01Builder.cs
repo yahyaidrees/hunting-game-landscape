@@ -364,6 +364,7 @@ namespace Game.Editor
                 AddAlarmHud(safe, font, knob, parchment, forest);
                 AddWeaponHud((RectTransform)root.transform, safe, font, knob, weapons.scopeMask, parchment, forest);
                 AddGuidanceHud((RectTransform)root.transform, safe, font);   // after the controls it reveals step by step
+                AddCoachHud((RectTransform)root.transform, safe, font);      // the tutorial's one-step-at-a-time instructions
                 AddHuntFlowHud((RectTransform)root.transform, font, parchment, forest);   // the cards draw over the HUD
                 AddSettingsHud((RectTransform)root.transform, safe, font, knob, parchment, forest);   // last: the pause panel draws over the cards
                 AddHudLayout(safe);   // after every SafeArea child exists: left-handed mirror and button size

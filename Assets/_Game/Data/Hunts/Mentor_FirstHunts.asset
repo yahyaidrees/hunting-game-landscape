@@ -21,7 +21,7 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 1
   investigate:
-    text: First, read the pen. Walk to the glowing marks and tap Inspect.
+    text: Easy now. Before we chase anything, let's see what it left at the pen.
     voice: {fileID: 0}
     speaker: 0
   track:
@@ -72,11 +72,11 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   mapHint:
-    text: Tap Map to see the trail you've read so far.
+    text: Every sign you read draws more of the trail on your map.
     voice: {fileID: 0}
     speaker: 0
   investigateHint:
-    text: The glowing marks by the broken boards. Get close and tap Inspect.
+    text: See the glowing ring by the broken boards? Walk into it.
     voice: {fileID: 0}
     speaker: 0
   senseHint:

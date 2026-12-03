@@ -17,8 +17,16 @@ namespace Game.Tracking
         [SerializeField] Camera viewCamera;
         [Tooltip("Diameter of the ring that marks the aimed print, in metres.")]
         [SerializeField] float printMarkerSize = 0.38f;
+        [Tooltip("With ReadOnStep, a sign is read when the hunter comes this close (metres, inside its glowing ring).")]
+        [SerializeField] float stepRadius = 1.2f;
 
         DecalProjector printMarker;
+
+        /// <summary>
+        /// Walking into a sign's glowing ring reads it, no Inspect tap needed (the tutorial: the owner asked for it
+        /// after the first playtest). The Inspect button and taps still work.
+        /// </summary>
+        public bool ReadOnStep { get; set; }
 
         /// <summary>The clue near the view centre (found or not), or null.</summary>
         public Clue Target { get; private set; }
@@ -51,6 +59,18 @@ namespace Game.Tracking
                 ? sys.FindAimedPrint(transform.position, viewCamera.transform.position, viewCamera.transform.forward)
                 : null;
             UpdateMarker(sys);
+            if (ReadOnStep && sys) ReadSignUnderfoot(sys);
+        }
+
+        void ReadSignUnderfoot(TrackingSystem sys)
+        {
+            Vector3 p = transform.position;
+            foreach (var c in sys.Clues)
+            {
+                if (!c || c.Discovered) continue;
+                Vector3 d = c.Position - p;
+                if (d.x * d.x + d.z * d.z <= stepRadius * stepRadius && Mathf.Abs(d.y) < 2f) { Inspect(c); return; }
+            }
         }
 
         Clue FindAimed(TrackingSystem sys)

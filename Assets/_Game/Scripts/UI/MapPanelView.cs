@@ -10,6 +10,9 @@ namespace Game.UI
         [SerializeField] GameObject panel;
         [SerializeField] TrailMapGraphic map;
 
+        /// <summary>The map is on screen (the tutorial coach's map lesson).</summary>
+        public bool IsOpen => panel && panel.activeSelf;
+
         void Awake()
         {
             toggleButton.onClick.AddListener(() => panel.SetActive(!panel.activeSelf));

@@ -24,6 +24,8 @@ namespace Game.Hunt
         [Tooltip("The tutorial hunt: a marker shows the next sign and then the animal, the current sign glows, and the " +
                  "HUD shows each control from the step that teaches it (first playtest: testers did not know what to do).")]
         public bool guided;
+        [Tooltip("Walking into a sign's glowing ring reads it, without tapping Inspect (the tutorial).")]
+        public bool readSignsOnStep;
         [Header("Briefing (1. Alert)")]
         [TextArea(3, 8)]
         public string briefing =

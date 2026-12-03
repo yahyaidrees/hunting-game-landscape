@@ -119,6 +119,7 @@ namespace Game.Editor
         static void ConfigureTutorialHunt(HuntDefinition hunt, MentorScript m, StringBuilder log)
         {
             hunt.guided = true;
+            hunt.readSignsOnStep = true;   // owner 2026-12-03: walk into the ring, the card opens
             hunt.briefing =
                 "Last night a wolf broke into the goat pen and took a young goat.\n\n" +
                 "Read the signs at the pen, follow the wolf's tracks, and stop it with one clean shot. The ranger will show you how.";
@@ -137,8 +138,9 @@ namespace Game.Editor
             m.farmerName = "Farmer";
             // after the night intro (or without it, when it was skipped or seen before): the morning after
             m.opening = L("It took one of the young goats last night. I'm going after it.", MentorSpeaker.Farmer);
-            m.investigate = L("First, read the pen. Walk to the glowing marks and tap Inspect.");
-            m.investigateHint = L("The glowing marks by the broken boards. Get close and tap Inspect.");
+            // the coach banner says what to press; the ranger says why
+            m.investigate = L("Easy now. Before we chase anything, let's see what it left at the pen.");
+            m.investigateHint = L("See the glowing ring by the broken boards? Walk into it.");
             m.track = L("It went this way. Follow the line of prints. The marker shows the next sign.");
             m.stalk = L("The wolf is near. Crouch, move slowly, and keep the wind in your face.");
             m.followBlood = L("It's hit! Follow the blood drops. It won't get far.");
@@ -152,7 +154,7 @@ namespace Game.Editor
             };
             m.runningPrint = L("");       // the tutorial teaches one thing at a time: print speed and age come later
             m.livePrint = L("");
-            m.mapHint = L("Tap Map to see the trail you've read so far.");
+            m.mapHint = L("Every sign you read draws more of the trail on your map.");
             m.senseHint = L("Lost the trail? Tap Hunter Sense. It lights up the nearest sign.");
             m.senseHintAfterSeconds = 25f;
             m.firstScope = L("Aim just behind the shoulder. Hold your breath, then fire.");
@@ -256,6 +258,53 @@ namespace Game.Editor
             }
             list.arraySize = count;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // The tutorial coach: one instruction at a time across the top (under the wind panel and the alarm compass),
+        // an arrow at the control it is about, a sliding arrow for "swipe to look", and "Skip tips".
+        static void AddCoachHud(RectTransform root, RectTransform safe, Font font)
+        {
+            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
+            Color parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);
+            var coach = NewRect("Coach", safe);
+            Stretch(coach);
+
+            var bannerRect = NewRect("Banner", coach);
+            Anchor(bannerRect, new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(1120f, 66f));   // under the alarm compass, over the ranger's subtitle
+            var bg = bannerRect.gameObject.AddComponent<Image>();
+            bg.color = new Color(0.05f, 0.07f, 0.05f, 0.78f); bg.raycastTarget = false;
+            var group = bannerRect.gameObject.AddComponent<CanvasGroup>();
+            var text = NewText("Text", bannerRect, font, "", 34, Color.white, TextAnchor.MiddleCenter);
+            text.fontStyle = FontStyle.Bold;
+            Fill(text.rectTransform, new Vector2(20f, 0f), new Vector2(-170f, 0f));
+            var skipRect = NewRect("Skip", bannerRect);
+            skipRect.anchorMin = new Vector2(1f, 0f); skipRect.anchorMax = Vector2.one; skipRect.pivot = new Vector2(1f, 0.5f);
+            skipRect.anchoredPosition = new Vector2(-8f, 0f); skipRect.sizeDelta = new Vector2(150f, -12f);
+            var skipImg = skipRect.gameObject.AddComponent<Image>();
+            skipImg.color = new Color(1f, 1f, 1f, 0.12f);
+            var skip = skipRect.gameObject.AddComponent<Button>(); skip.targetGraphic = skipImg;
+            var skipLabel = NewText("Label", skipRect, font, "Skip tips", 24, parchment, TextAnchor.MiddleCenter);
+            Stretch(skipLabel.rectTransform);
+
+            RectTransform Arrow(string name, Vector2 size)
+            {
+                var r = NewRect(name, coach);
+                Anchor(r, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+                r.gameObject.AddComponent<CanvasRenderer>();
+                var a = r.gameObject.AddComponent<ArrowGraphic>();
+                a.color = amber; a.raycastTarget = false;
+                var sh = r.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0f, 0f, 0f, 0.6f); sh.effectDistance = new Vector2(3f, -3f);
+                return r;
+            }
+            var pointer = Arrow("Pointer", new Vector2(92f, 116f));
+            var swipe = Arrow("Swipe", new Vector2(104f, 130f));
+
+            RectTransform Ctl(string n) => (RectTransform)safe.Find(n);
+            var view = coach.gameObject.AddComponent<TutorialCoachView>();
+            SetRefs(view, ("banner", group), ("bannerText", text), ("skipButton", skip), ("area", safe), ("pointer", pointer), ("swipe", swipe),
+                ("moveStick", Ctl("MoveStick")), ("lookArea", Ctl("LookArea")), ("mapButton", Ctl("MapButton")),
+                ("crouchButton", Ctl("CrouchButton")), ("scopeButton", Ctl("ScopeButton")), ("fireButton", Ctl("FireButton")),
+                ("map", safe.GetComponentInChildren<MapPanelView>(true)));
         }
 
         // ---------- briefing and result cards ----------
