@@ -30,6 +30,10 @@ namespace Game.Tracking
         public float senseCooldownSeconds = 25f;
         public float senseDurationSeconds = 6f;
         public float senseRadius = 60f;
+        [Tooltip("Hunter Sense also lights up the trail ahead for this many metres (prints are hard to see on grass).")]
+        public float senseTrailMetres = 26f;
+        [Tooltip("Metres between the glowing marks along the trail.")]
+        public float senseTrailSpacing = 2f;
 
         [Header("Hunter's map")]
         [Tooltip("Half the width of the area the map shows, in metres.")]

@@ -29,8 +29,12 @@ namespace Game.Hunt
     /// player does (clues read, distance to the animal, hits), never from a timer. The hunt's text and rewards
     /// come from its HuntDefinition; this component ties them to the scene's clues and animal.
     /// </summary>
+    [DefaultExecutionOrder(-100)]   // picks the hunt before the trails, animals and intro wake up
     public sealed class HuntSession : MonoBehaviour
     {
+        [Tooltip("The hunts laid out in this scene, in story order. The first not yet finished with a kill is played, " +
+                 "unless the player chose one (Hunt again, Next hunt). Empty: the fields below are the hunt.")]
+        [SerializeField] HuntSetup[] hunts;
         [SerializeField] HuntDefinition hunt;
         [SerializeField] AnimalBrain target;
         [Tooltip("Signs at the attack scene, read in the Investigate step.")]
@@ -56,10 +60,47 @@ namespace Game.Hunt
         public HuntReport Report { get; } = new HuntReport();
         public event Action<HuntStage> StageChanged;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Active = null;
+        /// <summary>The hunt after this one in the scene, or null.</summary>
+        public HuntDefinition NextHunt { get; private set; }
 
-        void Awake() => Active = this;
+        /// <summary>The hunt the next scene load plays (Hunt again, Next hunt); null: the first unfinished one.</summary>
+        static string requested;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Active = null; requested = null; }
+
+        /// <summary>Saved when a hunt ends with a kill: the game then opens on the next hunt.</summary>
+        public static string DoneKey(string huntId) => "hunt_done_" + huntId;
+
+        void Awake()
+        {
+            Active = this;
+            if (hunts == null || hunts.Length == 0) return;
+            int chosen = Choose();
+            for (int i = 0; i < hunts.Length; i++)
+                foreach (var part in hunts[i].parts) if (part) part.SetActive(i == chosen);
+            var setup = hunts[chosen];
+            hunt = setup.hunt;
+            target = setup.target;
+            attackScene = setup.attackScene;
+            killSite = setup.killSite;
+            NextHunt = chosen + 1 < hunts.Length ? hunts[chosen + 1].hunt : null;
+            var map = FindFirstObjectByType<TrackingSystem>();
+            if (map && setup.mapCentre) map.transform.position = setup.mapCentre.position;
+        }
+
+        int Choose()
+        {
+            if (requested != null)
+            {
+                int asked = System.Array.FindIndex(hunts, h => h.hunt && h.hunt.huntId == requested);
+                requested = null;
+                if (asked >= 0) return asked;
+            }
+            for (int i = 0; i < hunts.Length; i++)
+                if (hunts[i].hunt && PlayerPrefs.GetInt(DoneKey(hunts[i].hunt.huntId), 0) == 0) return i;
+            return hunts.Length - 1;   // all done: the latest hunt again
+        }
 
         void Start()
         {
@@ -105,8 +146,22 @@ namespace Game.Hunt
         /// <summary>The result screen's "hunt again".</summary>
         public void Restart()
         {
-            Time.timeScale = 1f;
             AnalyticsEvents.Log("hunt_restart", ("hunt", hunt.huntId), ("outcome", Report.outcome));
+            Reload(hunt.huntId);
+        }
+
+        /// <summary>The result screen's "next hunt".</summary>
+        public void StartNextHunt()
+        {
+            if (!NextHunt) { Restart(); return; }
+            AnalyticsEvents.Log("hunt_next", ("hunt", hunt.huntId), ("next", NextHunt.huntId));
+            Reload(NextHunt.huntId);
+        }
+
+        void Reload(string huntId)
+        {
+            Time.timeScale = 1f;
+            requested = huntId;
             SceneManager.LoadScene(gameObject.scene.buildIndex >= 0 ? gameObject.scene.buildIndex : SceneManager.GetActiveScene().buildIndex);
         }
 
@@ -191,6 +246,11 @@ namespace Game.Hunt
             r.stars = r.outcome switch { HuntOutcome.CleanKill => 3, HuntOutcome.Kill => 2, _ => 0 };
             int baseCoins = r.outcome switch { HuntOutcome.CleanKill => hunt.cleanKillCoins, HuntOutcome.Kill => hunt.killCoins, _ => 0 };
             r.coins = baseCoins + (r.outcome == HuntOutcome.Escaped ? 0 : r.cluesFound * hunt.coinsPerClue);
+            if (r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill)
+            {
+                PlayerPrefs.SetInt(DoneKey(hunt.huntId), 1);   // the game opens on the next hunt from now on
+                PlayerPrefs.Save();
+            }
             AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
                                 ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("shots", r.shots), ("hits", r.hits),
                                 ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins));

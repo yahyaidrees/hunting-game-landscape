@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_Hunts
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: Another one, at the sheep this time. I know what to do now.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: Start at the fence. See what it left you.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Now its tracks. They're older than last time, so look closely.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: It's close. Low and slow, wind in your face.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: 'It''s hit. Follow the blood, and stay ready: a hurt wolf can turn on you.'
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 3
+    line:
+      text: Wool on the rail, scrapes below. It jumped out here with the sheep.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 2
+    line:
+      text: Grey hair with the wool. Same wolf, going south-east.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: 'Its droppings. Still soft: it came through in the night.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: A print, blurred by the dew. Hours old, but the toes still point the
+        way.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 5
+    line:
+      text: This is where it ate. It's lying up nearby. Get low.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Watch the bushes.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: See how far apart these are? It was running here.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: These are fresh, minutes old. Slow down, and check the wind.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: Walk along the paddock's east fence. That's where it got out.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost the tracks? Hunter Sense lights up the trail ahead.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 40
+  firstScope:
+    text: Breathe out, hold it, then squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up over there. Something's moving.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. Every animal near here heard it.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: That bird is scolding something on the ground. Could be our wolf.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. Stay calm. Wait for a clear shot.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: It ran. Its fresh prints will lead you to it. Go slower this time.
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

@@ -96,7 +96,10 @@ namespace Game.Hunt
                 if (pending == null)
                 {
                     bool seen = PlayerPrefs.GetInt(SeenKey, 0) == 1;
-                    pending = !playedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
+                    // it opens the tutorial (the goat pen): not before a later hunt
+                    var session = HuntSession.Active;
+                    bool tutorial = !session || !session.Hunt || session.Hunt.guided;
+                    pending = tutorial && !playedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
                 }
                 return pending.Value;
             }

@@ -20,6 +20,7 @@ namespace Game.Editor
     {
         const string HuntsDataDir = Data + "/Hunts";
         const string FirstHuntPath = HuntsDataDir + "/Hunt_R01_01_GoatPen.asset";
+        const string SecondHuntPath = HuntsDataDir + "/Hunt_R01_02_SheepThief.asset";
 
         // The goat pen, east of the camp (spawn-relative x right, z forward); its broken side faces the trail start.
         static readonly Vector2 PenCentre = new Vector2(7f, 6f);
@@ -84,7 +85,8 @@ namespace Game.Editor
         {
             EnsureFolder(HuntsDataDir);
             var hunt = EnsureAsset<HuntDefinition>(FirstHuntPath, log);
-            var wolf = root.GetComponentsInChildren<AnimalBrain>(true).FirstOrDefault();
+            var wolf = root.GetComponentsInChildren<AnimalBrain>(true).FirstOrDefault(b => b.name == "Wolf");
+            var wolf2 = root.GetComponentsInChildren<AnimalBrain>(true).FirstOrDefault(b => b.name == "Wolf_H02");
             Clue Find(string n) => root.GetComponentsInChildren<Clue>(true).FirstOrDefault(c => c.name == n);
             // the mentor talks the player through the first hunts (tracking stage 1)
             var mentor = EnsureAsset<MentorScript>(HuntsDataDir + "/Mentor_FirstHunts.asset", log);
@@ -104,6 +106,31 @@ namespace Game.Editor
             var so = new SerializedObject(session);
             SetArray(so.FindProperty("attackScene"), new Object[] { Find("Clue_0a_PenMarks"), Find("Clue_0b_DragMarks") });
             SetArray(so.FindProperty("pauseInMenus"), new Object[] { player.GetComponent<FirstPersonController>(), player.GetComponent<WeaponController>() });
+
+            // the region's hunts, in story order: the tutorial at the goat pen, then the sheep thief
+            var hunt2 = EnsureAsset<HuntDefinition>(SecondHuntPath, log);
+            var mentor2 = EnsureAsset<MentorScript>(HuntsDataDir + "/Mentor_R01_Hunts.asset", log);
+            if (hunt2.mentor != mentor2) { hunt2.mentor = mentor2; EditorUtility.SetDirty(hunt2); }
+            ConfigureSecondHunt(hunt2, mentor2, mentor, log);
+            var trail1 = root.Find("Trail_Wolf"); var trail2 = root.Find("Trail_Wolf2");
+            HuntSetup Setup(string name, HuntDefinition h, AnimalBrain target, Clue[] scene, Clue kill, Vector3 mapCentre, params GameObject[] parts)
+            {
+                var s = new GameObject(name).AddComponent<HuntSetup>();
+                s.transform.SetParent(go.transform, false);
+                var centre = new GameObject("MapCentre").transform;
+                centre.SetParent(s.transform, false);
+                centre.position = mapCentre;
+                s.hunt = h; s.target = target; s.attackScene = scene; s.killSite = kill; s.mapCentre = centre;
+                s.parts = parts.Where(p => p).ToArray();
+                return s;
+            }
+            var tracking = root.GetComponentInChildren<TrackingSystem>(true);
+            var setup1 = Setup("Hunt_R01_H01", hunt, wolf, new[] { Find("Clue_0a_PenMarks"), Find("Clue_0b_DragMarks") }, Find("Clue_5_KillSite"),
+                tracking ? tracking.transform.position : Vector3.zero, trail1 ? trail1.gameObject : null, wolf ? wolf.gameObject : null);
+            var centre2 = trail2 ? trail2.Find("MapCentre_H02") : null;
+            var setup2 = Setup("Hunt_R01_H02", hunt2, wolf2, new[] { Find("H2_Clue_0a_FenceMarks"), Find("H2_Clue_0b_Tuft") }, Find("H2_Clue_4_KillSite"),
+                centre2 ? centre2.position : Vector3.zero, trail2 ? trail2.gameObject : null, wolf2 ? wolf2.gameObject : null);
+            SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 });
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // "Hunt again" reloads the scene, which needs it in the build list
@@ -155,7 +182,7 @@ namespace Game.Editor
             m.runningPrint = L("");       // the tutorial teaches one thing at a time: print speed and age come later
             m.livePrint = L("");
             m.mapHint = L("Every sign you read draws more of the trail on your map.");
-            m.senseHint = L("Lost the trail? Tap Hunter Sense. It lights up the nearest sign.");
+            m.senseHint = L("Lost the trail? Tap Sense. It lights up the trail ahead and the nearest sign.");
             m.senseHintAfterSeconds = 25f;
             m.firstScope = L("Aim just behind the shoulder. Hold your breath, then fire.");
             m.alarmPredator = L("");
@@ -170,6 +197,75 @@ namespace Game.Editor
             m.mentorPortrait = PortraitSprite("P_Ranger.png", log) ?? m.mentorPortrait;
             EditorUtility.SetDirty(m);
             log.AppendLine("tutorial hunt: guided, short lines, farmer opening line");
+        }
+
+        // The second hunt (owner, 2026-12-03: "Hunt again" only replayed the tutorial, and Gate B asks whether players
+        // want another). The real game: no marker, no coach, older prints, a sharper wolf. Signs still read when walked
+        // into. The ranger speaks less: he names what a sign means, not which button to press. Written on every build.
+        static void ConfigureSecondHunt(HuntDefinition h, MentorScript m, MentorScript tutorial, StringBuilder log)
+        {
+            h.huntId = "R01_H02";
+            h.title = "The sheep thief";
+            h.targetName = "the wolf";
+            h.guided = false;
+            h.readSignsOnStep = true;
+            h.briefing =
+                "Two nights later another wolf jumped the sheep paddock east of the house and carried off a sheep.\n\n" +
+                "No marker this time. Read the signs at the fence, follow the tracks, and use Hunter Sense or the map when " +
+                "you lose them. This wolf is warier: stay low, move slowly, keep the wind in your face.";
+            h.investigateTitle = "Check the sheep paddock";
+            h.investigateDetail = "Signs read {found} of {total}";
+            h.trackTitle = "Track the wolf";
+            h.trackDetail = "Signs found {found} of {total}";
+            h.stalkTitle = "The wolf is near";
+            h.stalkDetail = "Stay low. Wind in your face.";
+            h.followBloodTitle = "Follow the blood";
+            h.followBloodDetail = "Careful: a hurt wolf may charge.";
+            h.cleanKillTitle = "Clean kill";
+            h.cleanKillText = "One shot to the heart and lungs. The sheep are safe, and you tracked it on your own.";
+            h.killTitle = "The wolf is down";
+            h.killText = "The sheep are safe. A shot just behind the shoulder would have been quicker and earned more.";
+            h.escapedTitle = "It got away";
+            h.escapedText = "The wolf escaped. Come in slower and from downwind, and wait for a clear shot.";
+            h.cleanKillCoins = 400; h.killCoins = 240; h.coinsPerClue = 15;
+            h.stalkDistance = 30f;
+            EditorUtility.SetDirty(h);
+
+            MentorLine L(string text, MentorSpeaker who = MentorSpeaker.Mentor) => new MentorLine(text, who);
+            m.speakerName = "Ranger";
+            m.farmerName = "Farmer";
+            m.mentorPortrait = tutorial.mentorPortrait;
+            m.farmerPortrait = tutorial.farmerPortrait;
+            m.opening = L("Another one, at the sheep this time. I know what to do now.", MentorSpeaker.Farmer);
+            m.investigate = L("Start at the fence. See what it left you.");
+            m.investigateHint = L("Walk along the paddock's east fence. That's where it got out.");
+            m.track = L("Now its tracks. They're older than last time, so look closely.");
+            m.stalk = L("It's close. Low and slow, wind in your face.");
+            m.followBlood = L("It's hit. Follow the blood, and stay ready: a hurt wolf can turn on you.");
+            m.firstSign = new System.Collections.Generic.List<MentorScript.SignLine>
+            {
+                new MentorScript.SignLine { kind = ClueKind.ClawMarks, line = L("Wool on the rail, scrapes below. It jumped out here with the sheep.") },
+                new MentorScript.SignLine { kind = ClueKind.FurOrTwig, line = L("Grey hair with the wool. Same wolf, going south-east.") },
+                new MentorScript.SignLine { kind = ClueKind.Scat, line = L("Its droppings. Still soft: it came through in the night.") },
+                new MentorScript.SignLine { kind = ClueKind.Footprint, line = L("A print, blurred by the dew. Hours old, but the toes still point the way.") },
+                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("This is where it ate. It's lying up nearby. Get low.") },
+                new MentorScript.SignLine { kind = ClueKind.BloodTrail, line = L("Blood. Watch the bushes.") },
+            };
+            m.runningPrint = L("See how far apart these are? It was running here.");
+            m.livePrint = L("These are fresh, minutes old. Slow down, and check the wind.");
+            m.mapHint = L("");
+            m.senseHint = L("Lost the tracks? Hunter Sense lights up the trail ahead.");
+            m.senseHintAfterSeconds = 40f;
+            m.firstScope = L("Breathe out, hold it, then squeeze.");
+            m.alarmPredator = L("Birds going up over there. Something's moving.");
+            m.alarmScold = L("That bird is scolding something on the ground. Could be our wolf.");
+            m.alarmHunter = L("You flushed those birds. Every animal near here heard it.");
+            m.miss = L("Missed. Stay calm. Wait for a clear shot.");
+            m.wounded = L("");
+            m.fled = L("It ran. Its fresh prints will lead you to it. Go slower this time.");
+            m.minGapSeconds = 2f;
+            EditorUtility.SetDirty(m);
+            log.AppendLine("second hunt: R01_H02 \"The sheep thief\", unguided, sharper wolf");
         }
 
         const string PortraitDir = "Assets/_Game/Art/UI/Portraits";
@@ -403,12 +499,15 @@ namespace Game.Editor
             var rBody = Line("Body", res, 34, ink, TextAnchor.UpperCenter, 240f, 150f);
             var rStats = Line("Stats", res, 30, new Color(ink.r, ink.g, ink.b, 0.8f), TextAnchor.UpperCenter, 410f, 50f);
             var rCoins = Line("Coins", res, 44, forest, TextAnchor.UpperCenter, 480f, 64f, FontStyle.Bold);
-            var again = ButtonAt("AgainButton", res, "Hunt again", amber);
+            var again = ButtonAt("AgainButton", res, "Hunt again", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
+            var next = ButtonAt("NextButton", res, "Next hunt", amber);   // after a kill, when there is another hunt
+            ((RectTransform)next.transform).anchoredPosition = new Vector2(210f, 80f);
+            next.gameObject.SetActive(false);
 
             var view = flow.gameObject.AddComponent<HuntFlowView>();
             SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody), ("startButton", start),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
-                ("resultStats", rStats), ("resultCoins", rCoins), ("againButton", again));
+                ("resultStats", rStats), ("resultCoins", rCoins), ("againButton", again), ("nextButton", next));
             var so = new SerializedObject(view);
             SetArray(so.FindProperty("hideWithCards"), others.Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();

@@ -24,6 +24,10 @@ namespace Game.Tracking
         FootprintPool pool, livePool;
         readonly RaycastHit[] hits = new RaycastHit[16];
         float senseReadyAt;
+        // Hunter Sense's glowing marks along the trail ahead (a fixed set, reused)
+        UnityEngine.Rendering.Universal.DecalProjector[] senseMarks;
+        float senseShownAt = -99f;
+        int senseMarksUsed;
 
         public static TrackingSystem Active { get; private set; }
         public TrackingSettings Settings => settings;
@@ -75,6 +79,24 @@ namespace Game.Tracking
                 t.Build(pool, settings);
                 clues.AddRange(t.Clues);
             }
+
+            int marks = Mathf.CeilToInt(settings.senseTrailMetres / Mathf.Max(0.5f, settings.senseTrailSpacing)) + 1;
+            senseMarks = new UnityEngine.Rendering.Universal.DecalProjector[marks];
+            var holder = new GameObject("SenseTrail").transform;
+            holder.SetParent(transform, false);
+            for (int i = 0; i < marks; i++)
+            {
+                var go = new GameObject("Mark");
+                go.transform.SetParent(holder, false);
+                go.SetActive(false);   // hidden until used (the Low tier's ground meshes pick them up)
+                var d = go.AddComponent<UnityEngine.Rendering.Universal.DecalProjector>();
+                d.material = settings.glowMaterial;
+                d.size = new Vector3(0.75f, 0.75f, 1.2f);   // readable from 20 m
+                d.pivot = new Vector3(0f, 0f, 0.6f);
+                d.drawDistance = 60f;
+                d.startAngleFade = 50f; d.endAngleFade = 75f;
+                senseMarks[i] = d;
+            }
         }
 
         void Update()
@@ -91,6 +113,59 @@ namespace Game.Tracking
                     else if (settings.glowNearbyClues && (c.Position - p).sqrMagnitude < glowR2) g = 0.25f + 0.15f * pulse;
                 }
                 c.SetGlow(g);
+            }
+            UpdateSenseTrail();
+        }
+
+        // Hunter Sense: glowing marks along the nearest trail, from where the hunter is toward where the animal went.
+        // They light up one after another (a wave running down the trail), hold, then fade. The first playtest's
+        // testers could not see prints on grass; this shows the way without a permanent marker.
+        void ShowSenseTrail(Vector3 from)
+        {
+            senseMarksUsed = 0;
+            if (senseMarks == null || !settings.glowMaterial) return;
+            Trail nearest = null;
+            float nearestD = float.MaxValue, along = 0f;
+            foreach (var t in trails)
+            {
+                if (!t || t.Length <= 0f) continue;
+                float d = t.ProjectDistance(from);
+                t.Sample(d, out Vector3 at, out _);
+                float off = new Vector2(at.x - from.x, at.z - from.z).sqrMagnitude;
+                if (off < nearestD) { nearestD = off; nearest = t; along = d; }
+            }
+            if (!nearest || nearestD > settings.senseRadius * settings.senseRadius) return;
+            for (int i = 0; i < senseMarks.Length; i++)
+            {
+                float d = along + 1f + i * settings.senseTrailSpacing;
+                if (d > nearest.Length) break;
+                nearest.Sample(d, out Vector3 at, out Vector3 dir);
+                Vector3 ground = TrackGround.Find(at, hits, out RaycastHit hit) ? hit.point : at;
+                var m = senseMarks[i];
+                m.transform.SetPositionAndRotation(ground + Vector3.up * 0.3f, Quaternion.LookRotation(Vector3.down, dir.sqrMagnitude > 0f ? dir : Vector3.forward));
+                m.fadeFactor = 0f;
+                m.gameObject.SetActive(true);
+                senseMarksUsed++;
+            }
+            for (int i = senseMarksUsed; i < senseMarks.Length; i++) senseMarks[i].gameObject.SetActive(false);
+            senseShownAt = Time.time;
+        }
+
+        void UpdateSenseTrail()
+        {
+            if (senseMarks == null || senseMarksUsed == 0) return;
+            float t = Time.time - senseShownAt, hold = settings.senseDurationSeconds;
+            if (t > hold + 0.1f)
+            {
+                for (int i = 0; i < senseMarksUsed; i++) senseMarks[i].gameObject.SetActive(false);
+                senseMarksUsed = 0;
+                return;
+            }
+            for (int i = 0; i < senseMarksUsed; i++)
+            {
+                float rise = Mathf.Clamp01((t - i * 0.09f) / 0.25f);          // one after another down the trail
+                float fall = Mathf.Clamp01((hold - t) / 1.2f);                // all fade over the last second
+                senseMarks[i].fadeFactor = rise * fall * (0.75f + 0.2f * Mathf.Sin(Time.time * 5f + i * 0.6f));
             }
         }
 
@@ -116,6 +191,7 @@ namespace Game.Tracking
                 if (d < bestD) { bestD = d; best = c; }
             }
             if (best) best.Highlight(settings.senseDurationSeconds);
+            ShowSenseTrail(p);
             senseReadyAt = Time.time + settings.senseCooldownSeconds;
             SenseUsed?.Invoke(best);
             return true;

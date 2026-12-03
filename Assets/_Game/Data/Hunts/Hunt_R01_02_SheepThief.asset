@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_02_SheepThief
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H02
+  title: The sheep thief
+  targetName: the wolf
+  mentor: {fileID: 11400000, guid: 59e8d2a977fe5d74ebc02db35bb87019, type: 2}
+  guided: 0
+  readSignsOnStep: 1
+  briefing: 'Two nights later another wolf jumped the sheep paddock east of the house
+    and carried off a sheep.
+
+
+    No marker this time. Read the signs at the fence,
+    follow the tracks, and use Hunter Sense or the map when you lose them. This wolf
+    is warier: stay low, move slowly, keep the wind in your face.'
+  investigateTitle: Check the sheep paddock
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the wolf
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The wolf is near
+  stalkDetail: Stay low. Wind in your face.
+  followBloodTitle: Follow the blood
+  followBloodDetail: 'Careful: a hurt wolf may charge.'
+  cleanKillTitle: Clean kill
+  cleanKillText: One shot to the heart and lungs. The sheep are safe, and you tracked
+    it on your own.
+  killTitle: The wolf is down
+  killText: The sheep are safe. A shot just behind the shoulder would have been quicker
+    and earned more.
+  escapedTitle: It got away
+  escapedText: The wolf escaped. Come in slower and from downwind, and wait for a
+    clear shot.
+  cleanKillCoins: 400
+  killCoins: 240
+  coinsPerClue: 15
+  stalkDistance: 30
+  resultDelay: 2.5

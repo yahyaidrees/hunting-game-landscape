@@ -24,6 +24,8 @@ namespace Game.Editor
             public AnimalBehaviourSettings wolf;
             /// <summary>The tutorial hunt's wolf: the same animal with duller senses and a gentler escape.</summary>
             public AnimalBehaviourSettings wolfTutorial;
+            /// <summary>The second hunt's wolf: sharper than the tutorial's, gentler than the story hunts' full wolf.</summary>
+            public AnimalBehaviourSettings wolfHunt2;
             public GameObject wolfPrefab;
         }
 
@@ -51,6 +53,29 @@ namespace Game.Editor
             return t;
         }
 
+        // The second hunt (no marker, no coach): a wolf that notices a careless hunter at about two thirds of the full
+        // wolf's ranges, runs 45 m when sure and then settles (a spooked wolf never ends the hunt yet), and charges when
+        // wounded and cornered. The full wolf is kept for the story hunts after the slice.
+        static AnimalBehaviourSettings EnsureSecondHuntWolf(AnimalBehaviourSettings wolf, StringBuilder log)
+        {
+            var t = EnsureAsset<AnimalBehaviourSettings>(AnimalsDataDir + "/Behaviour_Wolf_Hunt2.asset", log);
+            string name = t.name;
+            EditorUtility.CopySerialized(wolf, t);
+            t.name = name;
+            t.roamRadius = 8f; t.feedSeconds = 600f; t.fleeDistance = 45f;
+            t.fleeSettles = true;
+            t.hearingMultiplier = 0.85f; t.hearingRate = 0.75f;
+            t.smellRange = 28f; t.smellRate = 1.1f;
+            t.sightRange = 38f; t.fieldOfView = 140f; t.sightRate = 0.9f;
+            t.stillVisibility = 0.08f; t.crouchVisibility = 0.38f;
+            t.alertThreshold = 0.45f; t.suspicionDecay = 0.15f; t.panicDistance = 5f;
+            t.woundedFleeDistance = 30f; t.recoverPerSecond = 0.12f;
+            t.chargeDistance = 6f;   // wounded and cornered, it turns on the hunter
+            EditorUtility.SetDirty(t);
+            log.AppendLine("second hunt wolf: sight 38 m, smell 28 m, hearing x0.85, flees 45 m and stays, charges within 6 m when wounded");
+            return t;
+        }
+
         static AnimalAssets EnsureAnimalAssets(Material blood, StringBuilder log)
         {
             foreach (var f in new[] { AnimalsDataDir, WorldDataDir, "Assets/_Game/Prefabs/Animals" }) EnsureFolder(f);
@@ -60,6 +85,7 @@ namespace Game.Editor
                 wolf = EnsureAsset<AnimalBehaviourSettings>(AnimalsDataDir + "/Behaviour_Wolf.asset", log),
             };
             a.wolfTutorial = EnsureTutorialWolf(a.wolf, log);
+            a.wolfHunt2 = EnsureSecondHuntWolf(a.wolf, log);
             var mat = LitMaterial("GB_WolfPlaceholder", new Color(0.42f, 0.40f, 0.37f), log);
             a.wolfPrefab = BuildWolfPrefab(a.wolf, mat, blood, log);              // grey placeholder, kept as a fallback
             var real = EnsureRealWolf(a.wolf, blood, log);
@@ -163,6 +189,20 @@ namespace Game.Editor
                     if (c) SetRefs(c, ("settings", a.wolfTutorial));
             }
             log.AppendLine($"wolf placed at the kill site {pos} ({(a.wolfTutorial ? "tutorial" : "full")} senses)");
+
+            // the second hunt's wolf, lying up by its kill under the trees (switched on only in that hunt)
+            Vector3 kill2 = W(SecondWolfPath[SecondWolfPath.Length - 1]);
+            Vector3 pos2 = W(SecondWolfPath[SecondWolfPath.Length - 1] + new Vector2(1.6f, -1.2f));
+            if (NavMesh.SamplePosition(pos2, out var hit2, 5f, NavMesh.AllAreas)) pos2 = hit2.position;
+            var wolf2 = (GameObject)PrefabUtility.InstantiatePrefab(a.wolfPrefab, root.gameObject.scene);
+            wolf2.name = "Wolf_H02";
+            wolf2.transform.SetParent(root, true);
+            Vector3 face2 = kill2 - pos2; face2.y = 0f;
+            wolf2.transform.SetPositionAndRotation(pos2, face2.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face2) : Quaternion.identity);
+            if (a.wolfHunt2)
+                foreach (var c in new Component[] { wolf2.GetComponent<AnimalBrain>(), wolf2.GetComponent<AnimalSenses>(), wolf2.GetComponent<AnimalHealth>() })
+                    if (c) SetRefs(c, ("settings", a.wolfHunt2));
+            log.AppendLine($"second hunt's wolf placed at {pos2}");
         }
     }
 }

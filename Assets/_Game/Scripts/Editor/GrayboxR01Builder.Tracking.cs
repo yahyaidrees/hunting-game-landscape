@@ -421,6 +421,63 @@ namespace Game.Editor
             GroundDecal(kill.transform, "Patch", a.killSite, new Vector2(2.2f, 1.6f));
 
             log.AppendLine($"wolf trail: {trail.points.Count} points, {trail.GetComponentsInChildren<Clue>(true).Length} clues");
+            BuildSecondTrail(root, spawn, rot, a, log);
+        }
+
+        // ---------- the second hunt (R01_H02, "The sheep thief") ----------
+
+        // A wolf jumped the paddock's east fence with a sheep and went south-east, up the gentle slope, to eat under the
+        // trees about 90 m from the camp. Older than the tutorial's trail, no drag line, no guiding marker: the player
+        // reads the signs, follows the prints and uses Hunter Sense or the map when the prints fade.
+        static readonly Vector2[] SecondWolfPath =
+        {
+            new Vector2(34.5f, -12.5f), new Vector2(40f, -16f), new Vector2(46f, -22f), new Vector2(49.5f, -30f),
+            new Vector2(47f, -38f), new Vector2(51f, -46f), new Vector2(58f, -50.5f), new Vector2(64f, -55f),
+            new Vector2(70f, -60f),
+        };
+        static readonly Vector2 SecondMapCentre = new Vector2(50f, -34f);
+
+        static void BuildSecondTrail(Transform root, Vector3 spawn, Quaternion rot, TrackingAssets a, StringBuilder log)
+        {
+            Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
+            var trailGo = new GameObject("Trail_Wolf2");
+            trailGo.transform.SetParent(root, false);
+            trailGo.transform.position = W(SecondWolfPath[0]);
+            var trail = trailGo.AddComponent<Trail>();
+            trail.species = a.wolf;
+            trail.ageHours = 6f;            // a night old
+            // still readable on grass (1.15x at 0.45 could not be seen from standing height: the first playtest's problem)
+            trail.printScale = 1.35f;
+            trail.minPrintOpacity = 0.8f;
+            trail.points.Clear();
+            foreach (var p in SecondWolfPath) trail.points.Add(W(p));
+            AddDragLine(trail, a, log, fade: 0.6f, gaps: true);   // the sheep's legs dragged now and then: a broken, fainter line
+
+            // the attack scene at the paddock's east fence
+            var marks = AddClue(trail, "H2_Clue_0a_FenceMarks", ClueKind.ClawMarks, W(new Vector2(32.1f, -10.2f)), 0f,
+                "Sheep wool caught on the top rail and deep claw scrapes in the wood below it. Something jumped the fence " +
+                "here, heavy with what it carried.", a, 1.5f);
+            var tuft = AddClue(trail, "H2_Clue_0b_Tuft", ClueKind.FurOrTwig, W(new Vector2(33.6f, -11.8f)), 0f,
+                "A tuft of sheep's wool tangled with coarse grey hair: the same wolf, carrying the sheep south-east.", a, 1.4f);
+            FurAndTwig(tuft.transform, a.fur, a.twig);
+
+            // on the trail
+            var scat = AddClue(trail, "H2_Clue_1_Scat", ClueKind.Scat, W(SecondWolfPath[3]), 0f,
+                "Wolf droppings on the path, full of hair and bone. Still soft: it passed in the night.", a, 1.4f);
+            Scatter(scat.transform, a.scat);
+            var fur = AddClue(trail, "H2_Clue_2_Fur", ClueKind.FurOrTwig, W(SecondWolfPath[5]), 0f,
+                "Grey hair on a broken twig at wolf height. It pushed through here, still heading south-east.", a, 1.4f);
+            FurAndTwig(fur.transform, a.fur, a.twig);
+            AddClue(trail, "H2_Clue_3_Print", ClueKind.Footprint, W(SecondWolfPath[6]), 0f,
+                "A wolf print, softened by the dew: hours old. The toes point up the slope, toward the trees.", a, 1.4f);
+            var kill = AddClue(trail, "H2_Clue_4_KillSite", ClueKind.KillSite, W(SecondWolfPath[SecondWolfPath.Length - 1]), 0f,
+                "Wool everywhere and the ground torn up: it ate here. It is lying up close by. Get low and check the wind.", a, 2.6f);
+            GroundDecal(kill.transform, "Patch", a.killSite, new Vector2(2.2f, 1.6f));
+
+            var centre = new GameObject("MapCentre_H02").transform;
+            centre.SetParent(trailGo.transform, false);
+            centre.position = W(SecondMapCentre);
+            log.AppendLine($"second wolf trail: {trail.points.Count} points, {trail.GetComponentsInChildren<Clue>(true).Length} clues ({marks.name}, ...)");
         }
 
         static Clue AddClue(Trail trail, string name, ClueKind kind, Vector3 position, float extraAge, string hint,
@@ -442,7 +499,7 @@ namespace Game.Editor
         // Tutorial trail: the wolf dragged the goat all the way, so the scuffed drag line the player reads at the pen
         // carries on through the grass to the kill site, under the prints (draw order 2 below the prints' 5). In the
         // first playtest the prints alone were too small to follow on grass. Pieces of at most 4 m follow the ground.
-        static void AddDragLine(Trail trail, TrackingAssets a, StringBuilder log)
+        static void AddDragLine(Trail trail, TrackingAssets a, StringBuilder log, float fade = 0.95f, bool gaps = false)
         {
             if (!a.drag || trail.points.Count < 2) return;
             var line = new GameObject("DragLine").transform;
@@ -457,12 +514,13 @@ namespace Game.Editor
                 int n = Mathf.CeilToInt(length / 4f);
                 for (int k = 0; k < n; k++)
                 {
+                    if (gaps && (i + k) % 3 == 2) continue;   // every third piece missing
                     Vector3 mid = Vector3.Lerp(from, to, (k + 0.5f) / n);
                     var piece = new GameObject("Drag_" + pieces).transform;
                     piece.SetParent(line, false);
                     piece.SetPositionAndRotation(GroundPoint(mid), Quaternion.LookRotation(dir.normalized));
                     var decal = GroundDecal(piece, "Streak", a.drag, new Vector2(0.95f, length / n + 0.4f));
-                    decal.fadeFactor = 0.95f;   // 0.6 was too faint on grass from standing height
+                    decal.fadeFactor = fade;   // the tutorial's 0.95: 0.6 was too faint to follow alone on grass
                     pieces++;
                 }
             }

@@ -80,7 +80,8 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   senseHint:
-    text: Lost the trail? Tap Hunter Sense. It lights up the nearest sign.
+    text: Lost the trail? Tap Sense. It lights up the trail ahead and the nearest
+      sign.
     voice: {fileID: 0}
     speaker: 0
   senseHintAfterSeconds: 25

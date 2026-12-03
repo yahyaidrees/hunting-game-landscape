@@ -24,6 +24,8 @@ namespace Game.UI
         [SerializeField] Text resultStats;
         [SerializeField] Text resultCoins;
         [SerializeField] Button againButton;
+        [Tooltip("Shown after a kill when the scene has a hunt after this one.")]
+        [SerializeField] Button nextButton;
 
         [Tooltip("Hunt HUD parts hidden while a card shows (sticks, buttons, panels).")]
         [SerializeField] GameObject[] hideWithCards;
@@ -34,6 +36,7 @@ namespace Game.UI
         {
             startButton.onClick.AddListener(() => { if (session) session.BeginHunt(); });
             againButton.onClick.AddListener(() => { if (session) session.Restart(); });
+            if (nextButton) nextButton.onClick.AddListener(() => { if (session) session.StartNextHunt(); });
             briefing.SetActive(false);
             result.SetActive(false);
         }
@@ -74,6 +77,12 @@ namespace Game.UI
                 string shot = r.shotDistance > 0f ? $"   Shot  {r.shotDistance:0} m" : "";
                 resultStats.text = $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
                 resultCoins.text = r.coins > 0 ? $"+{r.coins} coins" : "No reward";
+                bool killed = r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill;
+                bool next = nextButton && killed && session.NextHunt;
+                if (nextButton) nextButton.gameObject.SetActive(next);
+                // side by side when both show, "Hunt again" centred alone
+                var again = (RectTransform)againButton.transform;
+                again.anchoredPosition = new Vector2(next ? -210f : 0f, again.anchoredPosition.y);
             }
         }
     }
