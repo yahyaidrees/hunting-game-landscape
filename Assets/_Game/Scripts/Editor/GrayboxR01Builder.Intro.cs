@@ -114,8 +114,10 @@ namespace Game.Editor
             so.FindProperty("yaw").floatValue = yaw;
             so.FindProperty("rifleForward").floatValue = 0.06f;
             so.FindProperty("rifleRoll").floatValue = 0f;
-            so.FindProperty("goatInJawPosition").vector3Value = new Vector3(0f, -0.05f, 0.15f);
-            so.FindProperty("goatInJawEuler").vector3Value = new Vector3(0f, 90f, 90f);
+            so.FindProperty("biteOffset").vector3Value = new Vector3(0f, -0.04f, 0.07f);
+            Transform GoatBone(string n) => goat.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
+            SetArray(so.FindProperty("goatLegs"), new Object[]
+                { GoatBone("GOAT_ L Thigh"), GoatBone("GOAT_ R Thigh"), GoatBone("GOAT_ L UpperArm"), GoatBone("GOAT_ R UpperArm") });
             SetArray(so.FindProperty("penGoats"), penGoats.Cast<Object>().ToArray());
             SetArray(so.FindProperty("nightOnly"), new Object[] { fire });
             SetArray(so.FindProperty("hiddenCanvases"), hud ? new Object[] { hud.GetComponent<Canvas>() } : new Object[0]);
@@ -123,7 +125,8 @@ namespace Game.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
                 ("rifle", rifle.transform), ("wolf", wolf.GetComponentInChildren<Animator>()), ("wolfJaw", jaw),
-                ("goat", goat.GetComponentInChildren<Animator>()), ("nightAmbience", amb), ("soundTemplate", sound),
+                ("goat", goat.GetComponentInChildren<Animator>()), ("goatNeck", goat.GetComponentsInChildren<Transform>(true).First(t => t.name == "GOAT_ Neck1")),
+                ("nightAmbience", amb), ("soundTemplate", sound),
                 ("goatBleat", bleat), ("owl", owl), ("wolfHowl", howl), ("farmerPortrait", mentor ? mentor.farmerPortrait : null));
 
             BuildIntroScreen(scene, intro, log);

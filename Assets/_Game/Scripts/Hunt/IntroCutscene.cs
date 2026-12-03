@@ -40,8 +40,12 @@ namespace Game.Hunt
         [SerializeField] Animator wolf;
         [SerializeField] Transform wolfJaw;
         [SerializeField] Animator goat;
-        [SerializeField] Vector3 goatInJawPosition;
-        [SerializeField] Vector3 goatInJawEuler;
+        [Tooltip("Where the teeth close: offset from the jaw bone in the wolf's own axes (x right, y up, z forward).")]
+        [SerializeField] Vector3 biteOffset = new Vector3(0f, -0.04f, 0.07f);
+        [Tooltip("The kid's neck, held in the jaws.")]
+        [SerializeField] Transform goatNeck;
+        [Tooltip("The kid's four leg roots: they hang loose while it is carried.")]
+        [SerializeField] Transform[] goatLegs;
         [Tooltip("The goats in the pen: they scatter when the wolf jumps in.")]
         [SerializeField] Livestock[] penGoats;
 
@@ -109,6 +113,19 @@ namespace Game.Hunt
 
         static bool playedThisRun;   // "hunt again" reloads the scene: no second intro
         bool playing, ending, holding;
+
+        // movement: each actor keeps its speed between moves, so it eases from one gait into the next
+        readonly System.Collections.Generic.Dictionary<Transform, float> speeds = new System.Collections.Generic.Dictionary<Transform, float>();
+        float wolfSpeed, wolfSpeedTarget;
+        string wolfState;
+
+        // the kid in the jaws: a pendulum hanging from the bite, legs loose
+        bool carrying;
+        float carryTime;
+        Vector3 grabFromPos, neckLocal, hang, hangVel, lastBite, lastBiteVel;
+        Quaternion grabFromRot;
+        Transform[] legTips;
+        Coroutine kidRun;
         float startTime;
         Coroutine shot;
         Clue[] clues;
@@ -130,6 +147,14 @@ namespace Game.Hunt
         {
             ShowActors(Pending);
             if (shotCamera) shotCamera.gameObject.SetActive(false);
+            // each leg's tip: three bones down (thigh, calf, hock, foot; upper arm, forearm, hand, toe)
+            legTips = new Transform[goatLegs != null ? goatLegs.Length : 0];
+            for (int i = 0; i < legTips.Length; i++)
+            {
+                var t = goatLegs[i];
+                for (int d = 0; d < 3 && t && t.childCount > 0; d++) t = t.GetChild(0);
+                legTips[i] = t;
+            }
         }
 
         void Start()
@@ -137,8 +162,18 @@ namespace Game.Hunt
             if (Pending) StartCoroutine(Play());
         }
 
+        void Update()
+        {
+            // the wolf's gait follows its real speed, eased, so walk, trot and run blend instead of popping
+            if (!playing || !wolf || !wolf.isActiveAndEnabled) return;
+            wolfSpeed = Mathf.MoveTowards(wolfSpeed, wolfSpeedTarget, 9f * Time.deltaTime);
+            wolf.SetFloat(SpeedId, wolfSpeed);
+            wolf.SetFloat(MoveScaleId, Mathf.Max(1f, wolfSpeed / WolfRunClipSpeed));
+        }
+
         void LateUpdate()
         {
+            if (carrying) UpdateCarry();
             // no glowing signs in the story: the tracking system lights them by distance every frame
             if (playing && clues != null) foreach (var c in clues) if (c) c.SetGlow(0f);
             // the rifle follows the hands' pose (after the animation)
@@ -185,7 +220,7 @@ namespace Game.Hunt
             // the cast in their places
             Place(farmer.transform, W(-0.2f, 6.4f), W(0.5f, 7.1f));
             farmer.CrossFadeInFixedTime("Idle", 0f);
-            Place(goat.transform, W(6.7f, 5.4f), W(5f, 5.4f));
+            Place(goat.transform, W(6.7f, 5.6f), W(7.8f, 5.0f));   // grazing, side-on to the torn rails
             goat.CrossFadeInFixedTime("IdleBreathe", 0f);
             Place(wolf.transform, W(-10f, 11.5f), W(-2f, 10.5f));   // out of the trees west of the camp
             wolf.gameObject.SetActive(false);
@@ -203,51 +238,59 @@ namespace Game.Hunt
             // C: something comes out of the trees
             yield return At(11.6f);
             wolf.gameObject.SetActive(true);
-            WolfGait("Locomotion", 3.2f);
+            WolfGait("Locomotion", 0f);
             Shot(C(3.5f, 0.7f, 11.5f), C(3.5f, 0.7f, 11.5f), 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 40f);
             PlayAt(owl, C(-6f, 8f, 25f), 0.8f);
-            yield return Move(wolf.transform, 3.2f, W(-2f, 10.5f), W(2.6f, 8f));
+            yield return Move(wolf.transform, 3.2f, new[] { W(-2f, 10.5f), W(2.6f, 8f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
 
-            // D: it creeps to the pen
-            Shot(C(1.2f, 0.7f, 2.8f), C(1.4f, 0.7f, 3.1f), 3.2f, Vector3.zero, Vector3.zero, wolf.transform, 0.4f, 40f);
-            WolfGait("Sneak", 0f);
-            wolf.speed = 1.9f;
-            yield return Move(wolf.transform, 0.9f, W(3.9f, 5.6f));
+            // D: it slows and creeps to the pen
+            Shot(C(1.2f, 0.7f, 2.8f), C(1.4f, 0.7f, 3.1f), 3.4f, Vector3.zero, Vector3.zero, wolf.transform, 0.4f, 40f);
+            WolfGait("Sneak", 0f, 0.4f);
+            yield return Move(wolf.transform, 0.9f, new[] { W(3.9f, 5.6f) }, onSpeed: v => wolf.speed = Mathf.Clamp(v / 0.47f, 1f, 2.2f));
             wolf.speed = 1f;
 
-            // E: into the pen, the goats scatter, it seizes the young one
-            Shot(C(9.6f, 1.6f, 2.6f), C(9.0f, 1.5f, 3.2f), 4.2f, C(5.6f, 1.2f, 5.6f), C(5.8f, 1.1f, 5.5f), fov: 45f);
+            // E: into the pen; the goats scatter, the kid bolts, the wolf runs it down and seizes it by the neck
+            Shot(C(10.6f, 2.5f, 2.4f), C(10.2f, 2.3f, 2.6f), 5.0f, C(6.0f, 0.8f, 5.4f), C(7.4f, 0.6f, 4.9f), fov: 42f);   // over the rails
             WolfGait("Attack", 0f);
-            StartCoroutine(Leap(wolf.transform, W(5.9f, 5.4f), 1.0f, 0.9f));   // clear of the rails
-            yield return Wait(0.3f);
-            foreach (var g in penGoats) if (g) g.Startle(wolf.transform.position);
+            StartCoroutine(Leap(wolf.transform, W(5.3f, 5.4f), 0.9f, 0.9f));   // clear of the rails
+            yield return Wait(0.25f);
+            // the grown goats scatter to the far corner, leaving the kid alone in the near one, in view
+            foreach (var g in penGoats) if (g) g.Startle(W(5.6f, 3.2f));
             PlayAt(goatBleat, goat.transform.position, 1f);
-            yield return Wait(0.7f);
-            WolfGait("Eat", 0f);
-            yield return Wait(0.6f);
-            GrabGoat();
+            kidRun = StartCoroutine(KidBolts());
+            yield return Wait(0.65f);
+            WolfGait("Locomotion", 0f);
+            yield return Chase(wolf.transform, goat.transform, 4.5f, 1.25f, 1.3f);
+            Vector3 toKid = Flat(goat.transform.position - wolf.transform.position).normalized;
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, Ground(goat.transform.position - toKid * 0.5f), 0.45f, 0.18f));   // the lunge
+            yield return Wait(0.28f);
+            StartGrab();
             PlayAt(goatBleat, goat.transform.position, 1f, 1.15f);
+            yield return Wait(0.3f);
             WolfGait("Alert", 0f);
-            yield return Turn(wolf.transform, W(3.4f, 4.5f), 0.5f);
+            yield return Wait(0.35f);
+            // back to the torn side with it, while we see the farmer
+            StartCoroutine(WolfToGap());
 
             // F: the farmer hears it
             Shot(C(13.2f, 1.6f, -3.0f), C(13.2f, 1.6f, -3.0f), 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 40f);
             Say(lineShout, 2.4f);
-            yield return Turn(farmer.transform, W(6f, 5f), 0.4f);
+            yield return Turn(farmer.transform, W(6f, 5f), 0.7f);
             StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(5.8f, 2.9f)));
-            yield return Wait(1.2f);
+            yield return Wait(1.3f);
 
             // G: the wolf is out and away with the goat, along the trail the player will follow
             Shot(C(0.5f, 1.2f, -1.5f), C(0.5f, 1.2f, -1.5f), 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 50f);
             WolfGait("Attack", 0f);
-            yield return Leap(wolf.transform, W(3.4f, 4.5f), 1.0f, 0.85f);
+            yield return Leap(wolf.transform, W(3.4f, 4.5f), 0.95f, 0.85f);
             WolfGait("Locomotion", 6f);
             StartCoroutine(WolfAway());
             yield return Wait(3.2f);
 
             // H: too late
             Shot(C(3.0f, 1.5f, -1.0f), C(3.0f, 1.5f, -1.0f), 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
-            yield return Turn(farmer.transform, W(-3f, -2f), 0.6f);
+            yield return Turn(farmer.transform, W(-3f, -2f), 0.9f);
             Say(lineTaken, 2.6f);
             yield return Wait(2.8f);
             yield return FarmerTo(1.5f, "Walk", W(2.3f, 5.6f));   // to the rifle by the fire
@@ -272,8 +315,45 @@ namespace Game.Hunt
 
         IEnumerator WolfAway()
         {
-            yield return Move(wolf.transform, 6f, W(2f, 4f), W(-3f, -2f), W(-6f, -7f), W(-13f, -4f), W(-20f, 2f));
+            yield return Move(wolf.transform, 6f, new[] { W(2f, 4f), W(-3f, -2f), W(-6f, -7f), W(-13f, -4f), W(-20f, 2f) },
+                              stop: false, onSpeed: v => wolfSpeedTarget = v);
             wolf.gameObject.SetActive(false);
+        }
+
+        // with the kid in its jaws, back to the torn side of the pen at a trot
+        IEnumerator WolfToGap()
+        {
+            WolfGait("Locomotion", 0f, 0.35f);
+            yield return Move(wolf.transform, 2.2f, new[] { W(6.6f, 5.2f), W(5.6f, 5.0f) }, onSpeed: v => wolfSpeedTarget = v);
+            WolfGait("Alert", 0f, 0.3f);
+            yield return Turn(wolf.transform, W(3.4f, 4.5f), 0.5f);
+        }
+
+        // the kid turns from the wolf and bolts for the far corner
+        IEnumerator KidBolts()
+        {
+            yield return Wait(0.15f);
+            goat.CrossFadeInFixedTime("Run", 0.15f);
+            yield return Move(goat.transform, 2.4f, new[] { W(7.3f, 5.0f), W(8.1f, 4.6f) }, onSpeed: v => goat.speed = Mathf.Clamp(v / 2.4f, 0.6f, 1.2f));   // the near corner, in view
+            goat.CrossFadeInFixedTime("IdleLookAround", 0.2f);
+            goat.speed = 1f;
+        }
+
+        // runs at the quarry, steering with a limited turn rate, until it is close enough to lunge
+        IEnumerator Chase(Transform hunter, Transform quarry, float speed, float catchDistance, float maxSeconds)
+        {
+            speeds.TryGetValue(hunter, out float v);
+            for (float t = 0f; t < maxSeconds; t += Time.deltaTime)
+            {
+                Vector3 to = Flat(quarry.position - hunter.position);
+                if (to.magnitude <= catchDistance) break;
+                v = Mathf.MoveTowards(v, speed, 9f * Time.deltaTime);
+                hunter.rotation = Quaternion.RotateTowards(hunter.rotation, Quaternion.LookRotation(to), 320f * Time.deltaTime);
+                hunter.position = Ground(hunter.position + hunter.forward * v * Time.deltaTime);
+                wolfSpeedTarget = v;
+                yield return null;
+            }
+            speeds[hunter] = v;
         }
 
         // ---------- start and end ----------
@@ -303,6 +383,7 @@ namespace Game.Hunt
 
             // first light: the hunter's own view, the day, the tutorial
             Caption?.Invoke(dawn, skipped ? 0.9f : 1.6f);   // gone before the picture and the briefing come back
+            carrying = false;
             ShowActors(false);
             if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(EnvTimeOfDay.Mode.Day);
             shotCamera.gameObject.SetActive(false);
@@ -323,33 +404,81 @@ namespace Game.Hunt
 
         // ---------- actors ----------
 
-        void WolfGait(string state, float speed)
+        /// <summary>Changes the wolf's animation state (blended) and the speed its gait eases toward.</summary>
+        void WolfGait(string state, float speed, float blend = 0.2f)
         {
-            wolf.SetFloat(SpeedId, speed);
-            wolf.SetFloat(MoveScaleId, Mathf.Max(1f, speed / WolfRunClipSpeed));
-            wolf.CrossFadeInFixedTime(state, 0.15f);
+            wolfSpeedTarget = speed;
+            if (state == wolfState) return;
+            wolfState = state;
+            wolf.CrossFadeInFixedTime(state, blend);
         }
 
         IEnumerator FarmerTo(float speed, string state, params Vector3[] path)
         {
-            farmer.CrossFadeInFixedTime(state, 0.2f);
-            farmer.speed = speed / (state == "Run" ? FarmerRunClipSpeed : FarmerWalkClipSpeed);
-            yield return Move(farmer.transform, speed, path);
+            float clip = state == "Run" ? FarmerRunClipSpeed : FarmerWalkClipSpeed;
+            farmer.CrossFadeInFixedTime(state, 0.3f);
+            // the steps keep pace with his real speed as he sets off and slows down
+            yield return Move(farmer.transform, speed, path, onSpeed: v => farmer.speed = Mathf.Clamp(v / clip, 0.55f, 1.2f));
             farmer.speed = 1f;
-            farmer.CrossFadeInFixedTime("Idle", 0.25f);
+            farmer.CrossFadeInFixedTime("Idle", 0.35f);
         }
 
-        void GrabGoat()
+        // the teeth close on the kid's neck; it is drawn into the jaws over a moment, not snapped there
+        void StartGrab()
         {
+            if (kidRun != null) StopCoroutine(kidRun);
+            carrying = true;
+            carryTime = 0f;
             var t = goat.transform;
-            Vector3 worldScale = t.lossyScale;
-            t.SetParent(wolfJaw, false);
-            t.localPosition = goatInJawPosition;
-            t.localRotation = Quaternion.Euler(goatInJawEuler);
-            Vector3 p = wolfJaw.lossyScale;
-            t.localScale = new Vector3(worldScale.x / p.x, worldScale.y / p.y, worldScale.z / p.z);
-            goat.CrossFadeInFixedTime("Run", 0.1f);   // legs kicking
-            goat.speed = 1.6f;
+            grabFromPos = t.position;
+            grabFromRot = t.rotation;
+            neckLocal = goatNeck ? t.InverseTransformPoint(goatNeck.position) : new Vector3(0f, 0.6f, 0.6f);
+            lastBite = BitePoint();
+            lastBiteVel = Vector3.zero;
+            hang = (Vector3.down + wolf.transform.right * 0.45f).normalized;
+            hangVel = Vector3.zero;
+            goat.CrossFadeInFixedTime("IdleBaaa", 0.25f);   // the head and mouth move: it bleats
+            goat.speed = 1f;
+        }
+
+        Vector3 BitePoint() => wolfJaw.position + wolf.transform.rotation * biteOffset;
+
+        // The kid hangs from the bite like a pendulum: gravity pulls it down, the wolf's moves swing it, it drags
+        // back when the wolf runs and drapes to the wolf's right, clear of its chest. The legs hang loose and kick
+        // for a moment after the grab.
+        void UpdateCarry()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            carryTime += dt;
+            Vector3 bite = BitePoint();
+            Vector3 vel = (bite - lastBite) / dt;
+            Vector3 acc = Vector3.ClampMagnitude((vel - lastBiteVel) / dt, 40f);
+            lastBite = bite; lastBiteVel = vel;
+
+            Vector3 right = wolf.transform.right, fwd = wolf.transform.forward;
+            Vector3 target = (Vector3.down * 9.81f - acc * 0.35f - vel * 1.2f).normalized + right * 0.5f;
+            hangVel += (target.normalized - hang) * 45f * dt;
+            hangVel *= Mathf.Exp(-4.5f * dt);
+            hang = (hang + hangVel * dt).normalized;
+
+            var t = goat.transform;
+            Quaternion want = Quaternion.LookRotation(-hang, Vector3.ProjectOnPlane(right, hang));   // head up at the bite, back outward
+            Vector3 wantPos = bite - want * Vector3.Scale(neckLocal, t.lossyScale);
+            float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(carryTime / 0.3f));
+            t.SetPositionAndRotation(Vector3.Lerp(grabFromPos, wantPos, e), Quaternion.Slerp(grabFromRot, want, e));
+
+            // loose legs: each leg turned most of the way toward the ground, swinging with the body, kicking at first
+            float limp = 0.8f * Mathf.Clamp01(carryTime / 0.5f);
+            float kick = Mathf.Clamp01(1f - (carryTime - 0.2f) / 1.4f) * Mathf.Sin(carryTime * 17f);
+            for (int i = 0; i < goatLegs.Length; i++)
+            {
+                var leg = goatLegs[i]; var tip = legTips[i];
+                if (!leg || !tip) continue;
+                Vector3 dir = tip.position - leg.position;
+                Vector3 down = (Vector3.down + fwd * (0.45f * kick * (i % 2 == 0 ? 1f : -1f)) - hangVel * 0.06f).normalized;
+                leg.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(dir, down), limp) * leg.rotation;
+            }
         }
 
         void HoldRifle()
@@ -367,36 +496,87 @@ namespace Game.Hunt
             t.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(facing - at)));
         }
 
-        IEnumerator Move(Transform actor, float speed, params Vector3[] path)
+        IEnumerator Move(Transform actor, float speed, params Vector3[] path) => Move(actor, speed, path, true, null);
+
+        /// <summary>
+        /// Walks the actor along a smooth curve through the points: the curve leaves in the direction it already faces
+        /// and bends through each point, so it turns gradually instead of snapping from one heading to the next. It
+        /// speeds up from its current speed, slows over the last metres when it stops, and reports its speed each frame
+        /// (for the animation's pace). A start facing well away from the path is a turn on the spot first.
+        /// </summary>
+        IEnumerator Move(Transform actor, float speed, Vector3[] path, bool stop = true, System.Action<float> onSpeed = null)
         {
-            foreach (var target in path)
+            if (path.Length == 0) yield break;
+            Vector3 first = Flat(path[0] - actor.position);
+            float angle = Vector3.Angle(Flat(actor.forward), first);
+            if (angle > 110f) yield return Turn(actor, path[0], angle / 200f);
+
+            var line = Curve(actor.position, Flat(actor.forward).normalized, path);
+            var along = new float[line.Count];
+            for (int i = 1; i < line.Count; i++)
+                along[i] = along[i - 1] + new Vector2(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z).magnitude;
+            float total = along[line.Count - 1];
+            speeds.TryGetValue(actor, out float v);
+            float s = 0f, y = actor.position.y;
+            int seg = 0;
+            while (s < total - 1e-3f)
             {
-                while (true)
-                {
-                    Vector3 to = Flat(target - actor.position);
-                    float dist = to.magnitude, step = speed * Time.deltaTime;
-                    if (dist <= step) { actor.position = Ground(target); break; }
-                    Vector3 dir = to / dist;
-                    actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(dir), 360f * Time.deltaTime);
-                    actor.position = Ground(actor.position + dir * step);
-                    yield return null;
-                }
+                float dt = Time.deltaTime;
+                float remaining = total - s;
+                float want = stop ? Mathf.Min(speed, Mathf.Max(0.3f * speed, remaining * 1.5f)) : speed;
+                v = Mathf.MoveTowards(v, want, (v > want ? 6f : Mathf.Max(3f, speed * 1.6f)) * dt);
+                s = Mathf.Min(total, s + Mathf.Max(v, 0.05f) * dt);
+                while (seg < line.Count - 2 && along[seg + 1] < s) seg++;
+                float u = Mathf.InverseLerp(along[seg], along[seg + 1], s);
+                Vector3 p = Vector3.Lerp(line[seg], line[seg + 1], u);
+                y = Mathf.Lerp(y, Ground(p).y, 1f - Mathf.Exp(-18f * dt));
+                actor.position = new Vector3(p.x, y, p.z);
+                Vector3 heading = Flat(line[seg + 1] - line[seg]);
+                actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(heading), 240f * dt);
+                onSpeed?.Invoke(v);
+                yield return null;
             }
+            speeds[actor] = stop ? 0f : v;
+            onSpeed?.Invoke(stop ? 0f : v);
         }
 
+        // A Hermite curve through the points on the ground plane, leaving along startDir, sampled about every 25 cm.
+        static System.Collections.Generic.List<Vector3> Curve(Vector3 start, Vector3 startDir, Vector3[] path)
+        {
+            var p = new System.Collections.Generic.List<Vector3> { start };
+            p.AddRange(path);
+            var line = new System.Collections.Generic.List<Vector3> { start };
+            for (int i = 0; i < p.Count - 1; i++)
+            {
+                Vector3 a = p[i], b = p[i + 1];
+                float len = new Vector2(b.x - a.x, b.z - a.z).magnitude;
+                Vector3 ta = i == 0 ? startDir * len : (p[i + 1] - p[i - 1]) * 0.5f;
+                Vector3 tb = i + 2 < p.Count ? (p[i + 2] - p[i]) * 0.5f : b - a;
+                int n = Mathf.Max(3, Mathf.CeilToInt(len * 4f));
+                for (int k = 1; k <= n; k++)
+                {
+                    float t = k / (float)n, t2 = t * t, t3 = t2 * t;
+                    line.Add((2f * t3 - 3f * t2 + 1f) * a + (t3 - 2f * t2 + t) * ta + (-2f * t3 + 3f * t2) * b + (t3 - t2) * tb);
+                }
+            }
+            return line;
+        }
+
+        // a jump along an arc; the body swings round to the jump's direction in its first third, not in one frame
         IEnumerator Leap(Transform actor, Vector3 to, float seconds, float height)
         {
             Vector3 from = actor.position;
-            actor.rotation = Quaternion.LookRotation(Flat(to - from));
+            Quaternion r0 = actor.rotation, r1 = Quaternion.LookRotation(Flat(to - from));
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float u = t / seconds;
                 Vector3 p = Vector3.Lerp(from, to, u);
                 p.y += Mathf.Sin(u * Mathf.PI) * height;
-                actor.position = p;
+                actor.SetPositionAndRotation(p, Quaternion.Slerp(r0, r1, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u / 0.35f))));
                 yield return null;
             }
-            actor.position = to;
+            actor.SetPositionAndRotation(to, r1);
+            speeds[actor] = Vector3.Distance(Flat(from), Flat(to)) / Mathf.Max(0.1f, seconds);   // it lands running
         }
 
         IEnumerator Turn(Transform actor, Vector3 toward, float seconds)
