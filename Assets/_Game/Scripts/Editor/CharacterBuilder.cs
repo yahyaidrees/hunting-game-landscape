@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -111,8 +112,54 @@ namespace Game.Editor
             hd.human = human.ToArray();
             mi.humanDescription = hd;
             mi.SaveAndReimport();
+            EnforceTPose(mi, log);
             var avatar = LoadAvatar();
             log.AppendLine($"farmer model: Humanoid avatar {(avatar && avatar.isValid && avatar.isHuman ? "valid" : "INVALID")}, {human.Count} bones mapped");
+        }
+
+        // The artist saved the rig mid-stride (left thigh 27 degrees forward, right thigh back, legs splayed, arms
+        // down). A Humanoid avatar measures every animation against its rest pose, so that stance was added to every
+        // clip: the owner saw him walk with his legs wide apart (2026-12-03). This writes a clean T-pose into the
+        // avatar's skeleton, as the Avatar window's "Enforce T-Pose" does: legs straight down, feet forward, arms out.
+        static void EnforceTPose(ModelImporter mi, StringBuilder log)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(FbxPath);
+            var go = Object.Instantiate(model);
+            try
+            {
+                var bones = go.GetComponentsInChildren<Transform>(true);
+                Transform B(string n) => bones.First(t => t.name == n);
+                void Aim(Transform bone, Transform child, Vector3 dir)
+                {
+                    Vector3 cur = child.position - bone.position;
+                    if (cur.sqrMagnitude > 1e-8f) bone.rotation = Quaternion.FromToRotation(cur, dir) * bone.rotation;
+                }
+                foreach (var s in new[] { "L", "R" })
+                {
+                    Aim(B("Leg." + s), B("Leg2." + s), Vector3.down);
+                    Aim(B("Leg2." + s), B("Foot1." + s), Vector3.down);
+                    var foot = B("Foot1." + s); var toe = B("Foot2." + s);
+                    Vector3 f = toe.position - foot.position; f.x = 0f;   // the foot points straight ahead, keeping its pitch
+                    Aim(foot, toe, f);
+                    Vector3 side = s == "L" ? Vector3.left : Vector3.right;   // the left side of this rig is -x
+                    Aim(B("Arm1." + s), B("Arm2." + s), side);
+                    Aim(B("Arm2." + s), B("Hand." + s), side);
+                }
+                var hd = mi.humanDescription;
+                var skeleton = hd.skeleton;
+                var byName = bones.GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+                for (int i = 0; i < skeleton.Length; i++)
+                    if (byName.TryGetValue(skeleton[i].name, out var t))
+                    {
+                        skeleton[i].rotation = t.localRotation;
+                        skeleton[i].position = t.localPosition;
+                    }
+                hd.skeleton = skeleton;
+                mi.humanDescription = hd;
+                mi.SaveAndReimport();
+                log.AppendLine("farmer model: T-pose enforced (legs straight, feet forward, arms out)");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         static Material BuildMaterial(string set, string label, StringBuilder log)
