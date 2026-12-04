@@ -24,7 +24,9 @@ namespace Game.Editor
         const string PrefabDir = "Assets/_Game/Prefabs/Characters";
         public const string FarmerPrefabPath = PrefabDir + "/Farmer.prefab";
 
-        [MenuItem("Game/Characters/Build Farmer")]
+        // Replaced on 2026-12-04 by the Meshy + Mixamo farmer (FarmerMeshyBuilder): this one's hand-mapped rig bent the
+        // hands and arms on the rifle and the goat. Kept so the old farmer can still be rebuilt for comparison.
+        [MenuItem("Game/Characters/Build Farmer (old Sketchfab model)")]
         public static void BuildMenu() => Debug.Log(BuildFarmer());
 
         public static string BuildFarmer()

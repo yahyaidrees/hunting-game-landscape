@@ -116,7 +116,7 @@ namespace Game.Hunt
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int MoveScaleId = Animator.StringToHash("MoveScale");
         const float WolfRunClipSpeed = 5.625f;   // the wolf controller's run threshold
-        const float FarmerWalkClipSpeed = 1.9f, FarmerRunClipSpeed = 3.8f;
+        const float FarmerWalkClipSpeed = 1.45f, FarmerRunClipSpeed = 3.1f, FarmerCarryClipSpeed = 1.1f;   // Mixamo walk, slow run, holding walk
 
         static bool playedThisRun;   // "hunt again" reloads the scene: no second intro
         bool playing, ending, holding;
@@ -183,7 +183,6 @@ namespace Game.Hunt
 
         void LateUpdate()
         {
-            if (kneel > 0f) ApplyKneel();
             if (armsKid) UpdateArmsKid();
             if (syringe && syringe.gameObject.activeSelf && farmerHand) syringe.SetPositionAndRotation(
                 farmerHand.position + farmer.transform.forward * 0.04f, Quaternion.LookRotation(farmer.transform.forward - Vector3.up * 0.6f));
@@ -298,8 +297,10 @@ namespace Game.Hunt
 
             // F: the farmer hears it
             Shot(C(13.2f, 1.6f, -3.0f), C(13.2f, 1.6f, -3.0f), 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 40f);
-            Say(lineShout, 2.4f);
             yield return Turn(farmer.transform, W(6f, 5f), 0.7f);
+            Say(lineShout, 2.4f);
+            farmer.CrossFadeInFixedTime("Yell", 0.2f);   // Mixamo "Yelling Out"
+            yield return Wait(0.9f);
             StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(5.8f, 2.9f)));
             yield return Wait(1.3f);
 
@@ -462,7 +463,8 @@ namespace Game.Hunt
             Vector3 yard = G(19f, 1.6f, 9f);
             Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 45f);
             Say(lineRaidShout, 2.2f);
-            StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(24.5f, 1f), W(28f, -3.2f)));
+            farmer.CrossFadeInFixedTime("Yell", 0.2f);
+            StartCoroutine(YellThenRun(0.9f, W(24.5f, 1f), W(28f, -3.2f)));
             WolfGait("Locomotion", 0f);
             StartCoroutine(Move(wolf.transform, 4f, new[] { W(31f, -11.5f) }, onSpeed: v => wolfSpeedTarget = v));
             yield return Wait(2.4f);
@@ -528,12 +530,9 @@ namespace Game.Hunt
         Transform storyKid;
         Animator storyKidAnim;
         bool armsKid;
-        float liftBlend, kneel;
+        float liftBlend;
         Vector3 liftFromPos, kidCentreLocal;
         Quaternion liftFromRot;
-        HumanPoseHandler poseHandler;
-        HumanPose humanPose;
-        int[] kneelMuscles;
 
         /// <summary>The farmer lifts the wounded goat and carries it home to the shelter.</summary>
         public void PlayRescue(Action done) => StartStory(RescueStory(), done, null);
@@ -584,10 +583,9 @@ namespace Game.Hunt
             Fade?.Invoke(1f, skipped ? 0.3f : 0.5f);
             yield return new WaitForSecondsRealtime(skipped ? 0.35f : 0.55f);
             if (skipped) storySkipped?.Invoke();
-            armsKid = false;
-            kneel = 0f;
+            armsKid = false; if (handsIK) handsIK.weight = 0f;
             holding = false;
-            foreach (var n in new[] { "Rifle", "Grip" }) { int l = farmer.GetLayerIndex(n); if (l >= 0) farmer.SetLayerWeight(l, 0f); }
+            farmer.CrossFadeInFixedTime("Idle", 0f);
             if (syringe) syringe.gameObject.SetActive(false);
             farmer.gameObject.SetActive(false);
             shotCamera.gameObject.SetActive(false);
@@ -612,15 +610,15 @@ namespace Game.Hunt
             Vector3 to = Flat(kid - from).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, to);
 
-            // by the wolf's kill: he walks up and lifts the goat
-            Place(farmer.transform, Ground(kid - to * 2.2f), kid);
+            // by the wolf's kill: he walks up, bends down and lifts the goat into his arms
+            Place(farmer.transform, Ground(kid - to * 2.4f), kid);
             farmer.CrossFadeInFixedTime("Idle", 0f);
             Vector3 cam = kid - to * 0.8f + side * 3.1f + Vector3.up * 1.3f;
-            Shot(cam, cam - side * 0.4f, 5.5f, kid + Vector3.up * 0.5f, kid + Vector3.up * 0.9f, fov: 40f);
-            yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.62f));
-            yield return Lift(0.8f, up: true);
+            Shot(cam, cam - side * 0.4f, 6f, kid + Vector3.up * 0.5f, kid + Vector3.up * 0.9f, fov: 40f);
+            yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.55f));
+            yield return Lift(up: true);
             Say(lineLift, 2.6f);
-            yield return Wait(1.8f);
+            yield return Wait(1.6f);
 
             // home: into the goat shelter, where he lays it down on the straw
             Fade?.Invoke(1f, 0.35f);
@@ -630,16 +628,14 @@ namespace Game.Hunt
             Vector3 inDir = Flat(home - start).normalized;
             Vector3 inSide = Vector3.Cross(Vector3.up, inDir);
             Place(farmer.transform, start, home);
+            farmer.CrossFadeInFixedTime("CarryIdle", 0f);
             Vector3 cam2 = start - inDir * 1.2f + inSide * 2.6f + Vector3.up * 1.6f;
-            Shot(cam2, cam2 + inDir * 1.2f, 5f, start + Vector3.up * 1.1f, home + Vector3.up * 0.6f, fov: 45f);
+            Shot(cam2, cam2 + inDir * 1.2f, 5f, start + Vector3.up * 1.1f, home + Vector3.up * 0.4f, fov: 45f);
             Fade?.Invoke(0f, 0.4f);
-            yield return FarmerTo(1.0f, "Walk", Ground(home - inDir * 0.75f));
-            liftFromPos = setup.homeSpot.position;
-            liftFromRot = setup.homeSpot.rotation;
-            yield return Lift(0.8f, up: false);
-            storyKid.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
+            yield return FarmerTo(1.0f, "CarryWalk", Ground(home - inDir * 0.6f));
+            yield return Lift(up: false);
             Say(lineHome, 2.4f);
-            yield return Wait(2.2f);
+            yield return Wait(2.0f);
         }
 
         IEnumerator TreatStory()
@@ -648,18 +644,19 @@ namespace Game.Hunt
             Vector3 kid = setup.homeSpot.position;
             Vector3 face = setup.homeSpot.forward; face.y = 0f; face.Normalize();
             Vector3 side = Vector3.Cross(Vector3.up, face);
-            // he kneels at the goat's side, by its head
-            Vector3 spot = Ground(kid + side * 0.7f + face * 0.15f);
+            // he kneels at the goat's side and works on it with both hands
+            Vector3 spot = Ground(kid + side * 0.62f);
             Place(farmer.transform, spot, kid);
             farmer.CrossFadeInFixedTime("Idle", 0f);
             // from the shelter's open side, clear of its corner posts
-            Vector3 cam = kid + face * 2.3f - side * 0.9f + Vector3.up * 0.75f;
-            Shot(cam, cam - face * 0.4f, 6f, kid + side * 0.35f + Vector3.up * 0.45f, kid + side * 0.25f + Vector3.up * 0.35f, fov: 42f);
-            for (float t = 0f; t < 0.8f; t += Time.deltaTime) { kneel = Mathf.SmoothStep(0f, 1f, t / 0.8f); yield return null; }
-            kneel = 1f;
+            Vector3 cam = kid + face * 2.3f - side * 0.9f + Vector3.up * 0.8f;
+            Shot(cam, cam - face * 0.4f, 7f, kid + side * 0.3f + Vector3.up * 0.4f, kid + side * 0.25f + Vector3.up * 0.3f, fov: 42f);
+            farmer.CrossFadeInFixedTime("KneelDown", 0.2f);
+            yield return Wait(ClipLength("KneelDown") * 0.9f);
+            farmer.CrossFadeInFixedTime("KneelWork", 0.3f);
             if (syringe) syringe.gameObject.SetActive(true);
             Say(lineInject, 2.4f);
-            yield return Wait(2.2f);
+            yield return Wait(2.6f);
             if (syringe) syringe.gameObject.SetActive(false);
             PlayAt(goatBleat, kid, 0.9f, 1.15f);
 
@@ -669,8 +666,7 @@ namespace Game.Hunt
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) { StandKid(Mathf.SmoothStep(0f, 1f, t / 1.2f)); yield return null; }
             StandKid(1f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.2f);
-            for (float t = 0f; t < 0.8f; t += Time.deltaTime) { kneel = 1f - Mathf.SmoothStep(0f, 1f, t / 0.8f); yield return null; }
-            kneel = 0f;
+            farmer.CrossFadeInFixedTime("Idle", 0.8f);
             Say(lineRecovered, 2.6f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("walk", 0.25f);
             yield return Move(storyKid, 0.45f, new[] { Ground(kid + face * 1.3f) });
@@ -678,33 +674,73 @@ namespace Game.Hunt
             yield return Wait(1.2f);
         }
 
-        // the goat between the farmer's hands (up) or set down where liftFrom says (down), over the given seconds
-        IEnumerator Lift(float seconds, bool up)
+        // The farmer's own animations lift the goat from the ground into his arms (Mixamo "Picking Up") or set it down
+        // (Mixamo "Putting Down"); the goat follows his hands once they reach it, or leaves them as they open.
+        IEnumerator Lift(bool up)
         {
             var r = storyKid.GetComponentInChildren<Renderer>();
             kidCentreLocal = r ? storyKid.InverseTransformPoint(r.bounds.center) : new Vector3(0f, 0.4f, 0f);
-            if (up) { liftFromPos = storyKid.position; liftFromRot = storyKid.rotation; }
-            armsKid = true;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            var setup = HuntSession.Active.Setup;
+            string state = up ? "PickUp" : "PutDown";
+            float len = ClipLength(state);
+            farmer.CrossFadeInFixedTime(state, 0.2f);
+            if (up)
             {
-                float e = Mathf.SmoothStep(0f, 1f, t / seconds);
-                liftBlend = up ? e : 1f - e;
-                foreach (var n in new[] { "Rifle", "Grip" }) { int l = farmer.GetLayerIndex(n); if (l >= 0) farmer.SetLayerWeight(l, liftBlend); }
-                yield return null;
+                liftFromPos = storyKid.position; liftFromRot = storyKid.rotation;
+                liftBlend = 0f;
+                armsKid = true;
+                yield return Wait(len * 0.38f);                        // his hands reach it
+                for (float t = 0f; t < 0.35f; t += Time.deltaTime) { liftBlend = Mathf.SmoothStep(0f, 1f, t / 0.35f); yield return null; }
+                liftBlend = 1f;
+                yield return Wait(Mathf.Max(0f, len * 0.62f - 0.35f));
+                farmer.CrossFadeInFixedTime("CarryIdle", 0.25f);
+                if (storyKidAnim) storyKidAnim.speed = 0.6f;
             }
-            liftBlend = up ? 1f : 0f;
-            if (!up) armsKid = false;
-            if (storyKidAnim) storyKidAnim.speed = up ? 0.6f : 0.35f;
+            else
+            {
+                liftFromPos = setup.homeSpot.position; liftFromRot = setup.homeSpot.rotation;
+                yield return Wait(len * 0.5f);                         // his hands come down to the straw
+                for (float t = 0f; t < 0.35f; t += Time.deltaTime) { liftBlend = 1f - Mathf.SmoothStep(0f, 1f, t / 0.35f); yield return null; }
+                liftBlend = 0f;
+                armsKid = false; if (handsIK) handsIK.weight = 0f;
+                storyKid.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
+                if (storyKidAnim) storyKidAnim.speed = 0.35f;
+                yield return Wait(Mathf.Max(0f, len * 0.5f - 0.35f));
+                farmer.CrossFadeInFixedTime("Idle", 0.3f);
+            }
         }
 
-        // held across the arms, upright, legs hanging
+        float ClipLength(string state)
+        {
+            if (farmer.runtimeAnimatorController)
+                foreach (var c in farmer.runtimeAnimatorController.animationClips) if (c && c.name == state) return c.length;
+            return 1.5f;
+        }
+
+        // Held across his arms in front of his chest, its back up and its legs hanging; his hands hold it from below
+        // (hand IK, so the arms reach it whatever the body animation is doing).
         void UpdateArmsKid()
         {
-            Vector3 mid = (farmerHand.position + farmerLeftHand.position) * 0.5f + farmer.transform.forward * 0.14f - Vector3.up * 0.08f;
-            Quaternion want = Quaternion.LookRotation(-farmer.transform.right, Vector3.up);
-            Vector3 wantPos = mid - want * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
+            var t = farmer.transform;
+            Vector3 cradle = t.position + t.up * 1.02f + t.forward * 0.36f;
+            // the kid prefab's own axes: its forward is its head, its up its back (it stands on its feet at identity)
+            Quaternion want = Quaternion.LookRotation(-t.right, Vector3.up);   // across his chest, head to his left, back up
+            Vector3 wantPos = cradle - want * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
             storyKid.SetPositionAndRotation(Vector3.Lerp(liftFromPos, wantPos, liftBlend), Quaternion.Slerp(liftFromRot, want, liftBlend));
+
+            if (!handsIK) handsIK = farmer.GetComponent<FarmerHandsIK>();
+            if (!handsIK) return;
+            // the hands under its chest and its belly, where they are now (blending in as it rises)
+            Vector3 centre = storyKid.TransformPoint(kidCentreLocal);
+            Vector3 along = storyKid.forward, below = -Vector3.up * 0.09f;
+            handsIK.weight = liftBlend;
+            handsIK.leftPosition = centre + along * 0.16f + below;    // the goat's head is toward his left (forward = -his right)
+            handsIK.rightPosition = centre - along * 0.16f + below;
+            handsIK.leftRotation = Quaternion.LookRotation(t.forward, Vector3.up) * Quaternion.Euler(0f, 0f, 90f);
+            handsIK.rightRotation = Quaternion.LookRotation(t.forward, Vector3.up) * Quaternion.Euler(0f, 0f, -90f);
         }
+
+        FarmerHandsIK handsIK;
 
         // 0: lying on its side where it was laid; 1: standing on its feet on the same spot
         void StandKid(float e)
@@ -716,42 +752,6 @@ namespace Game.Hunt
             Vector3 feet = setup.homeSpot.position - Vector3.up * 0.18f;   // on its straw bed (the builder's LyingLift)
             storyKid.SetPositionAndRotation(Vector3.Lerp(setup.homeSpot.position, feet, e), Quaternion.Slerp(lying, standing, e));
             if (storyKidAnim) storyKidAnim.speed = 1f;
-        }
-
-        // Bending over the goat on its straw bed, built from the humanoid muscles (the owner's animation pack has no
-        // crouch or kneel): the back and chest bent forward, the head down, both arms reaching down and forward.
-        // Blended by kneel (0 standing, 1 bent over). Tuned on screen; not readonly so a test can adjust it live.
-        // On this avatar a negative "Front-Back" bends forward (checked on screen 2026-12-04).
-        static (string muscle, float value)[] KneelPose =
-        {
-            ("Spine Front-Back", -0.45f), ("Chest Front-Back", -0.35f), ("UpperChest Front-Back", -0.2f), ("Head Nod Down-Up", -0.45f),
-            ("Right Arm Down-Up", -0.5f), ("Right Arm Front-Back", -0.6f), ("Right Forearm Stretch", 0.5f),
-            ("Left Arm Down-Up", -0.5f), ("Left Arm Front-Back", -0.6f), ("Left Forearm Stretch", 0.5f),
-        };
-        static float KneelDrop = 0f;   // metres the hips come down
-
-        void ApplyKneel()
-        {
-            if (poseHandler == null) poseHandler = new HumanPoseHandler(farmer.avatar, farmer.transform);
-            if (kneelMuscles == null || kneelMuscles.Length != KneelPose.Length)
-            {
-                var names = HumanTrait.MuscleName;
-                kneelMuscles = new int[KneelPose.Length];
-                for (int i = 0; i < KneelPose.Length; i++) kneelMuscles[i] = Array.IndexOf(names, KneelPose[i].muscle);
-            }
-            // the hips' animated place, kept: SetHumanPose reads the body position in another space than GetHumanPose
-            // gives it (the farmer jumped to twice his distance from the origin), so the hips are put back by hand
-            var hips = farmer.GetBoneTransform(HumanBodyBones.Hips);
-            Vector3 hipsAt = hips.position;
-            Quaternion hipsRot = hips.rotation;
-            poseHandler.GetHumanPose(ref humanPose);
-            for (int i = 0; i < KneelPose.Length; i++)
-            {
-                int m = kneelMuscles[i];
-                if (m >= 0) humanPose.muscles[m] = Mathf.Lerp(humanPose.muscles[m], KneelPose[i].value, kneel);
-            }
-            poseHandler.SetHumanPose(ref humanPose);
-            hips.SetPositionAndRotation(hipsAt - Vector3.up * (KneelDrop * kneel), hipsRot);   // the body's rotation is mixed up the same way
         }
 
         // ---------- start and end ----------
@@ -830,14 +830,20 @@ namespace Game.Hunt
             wolf.CrossFadeInFixedTime(state, blend);
         }
 
+        IEnumerator YellThenRun(float yell, params Vector3[] path)
+        {
+            yield return Wait(yell);
+            yield return FarmerTo(FarmerRunClipSpeed, "Run", path);
+        }
+
         IEnumerator FarmerTo(float speed, string state, params Vector3[] path)
         {
-            float clip = state == "Run" ? FarmerRunClipSpeed : FarmerWalkClipSpeed;
+            float clip = state == "Run" ? FarmerRunClipSpeed : state == "CarryWalk" ? FarmerCarryClipSpeed : FarmerWalkClipSpeed;
             farmer.CrossFadeInFixedTime(state, 0.3f);
             // the steps keep pace with his real speed as he sets off and slows down
             yield return Move(farmer.transform, speed, path, onSpeed: v => farmer.speed = Mathf.Clamp(v / clip, 0.55f, 1.2f));
             farmer.speed = 1f;
-            farmer.CrossFadeInFixedTime("Idle", 0.35f);
+            farmer.CrossFadeInFixedTime(state == "CarryWalk" ? "CarryIdle" : "Idle", 0.35f);
         }
 
         // the teeth close on the kid's neck; it is drawn into the jaws over a moment, not snapped there
@@ -901,11 +907,7 @@ namespace Game.Hunt
         void HoldRifle()
         {
             holding = true;
-            foreach (var name in new[] { "Rifle", "Grip" })
-            {
-                int layer = farmer.GetLayerIndex(name);
-                if (layer >= 0) farmer.SetLayerWeight(layer, 1f);
-            }
+            farmer.CrossFadeInFixedTime("RifleIdle", 0.2f);   // Mixamo "Rifle Idle": both hands on the rifle
         }
 
         void Place(Transform t, Vector3 at, Vector3 facing)

@@ -1,0 +1,11 @@
+{
+  "prompt": "Full body realistic game character: a Himalayan hill farmer man in his fifties, full dark beard going grey, brown fur hat with ear flaps, dark green padded work jacket over a striped wool shirt, brown wool trousers, worn leather boots, leather belt. Standing straight in a T-pose, arms straight out to the sides, palms down, fingers apart, feet shoulder width apart, neutral face, no props, nothing in the hands.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 15000,
+  "pose_mode": "t-pose",
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

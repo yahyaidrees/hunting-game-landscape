@@ -46,10 +46,10 @@ namespace Game.Editor
             var farmer = (GameObject)PrefabUtility.InstantiatePrefab(farmerPrefab);
             farmer.transform.SetParent(go.transform, false);
             var farmerAnim = farmer.GetComponent<Animator>();
-            farmerAnim.runtimeAnimatorController = EnsureFarmerIntroController(log);
+            // the Meshy + Mixamo farmer brings his own controller of Mixamo clips (FarmerMeshyBuilder)
             farmerAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // the shot camera is not the main camera at first
-            var hand = farmer.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hand.R");
-            var leftHand = farmer.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hand.L");
+            var hand = farmerAnim.GetBoneTransform(HumanBodyBones.RightHand);
+            var leftHand = farmerAnim.GetBoneTransform(HumanBodyBones.LeftHand);
 
             // the wolf and the young goat: their models and animators only (no brain, no colliders, no prints)
             var wolf = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Wolf.prefab"), "IntroWolf", go.transform);
@@ -373,7 +373,7 @@ namespace Game.Editor
         // a kid lying on its side, legs out (the goat model has no lying animation)
         static Quaternion Lying(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 82f);
         const float LyingLift = 0.18f;          // the kid's body is about this far above what it lies on
-        const float StrawBedHeight = 0.5f;
+        const float StrawBedHeight = 0.12f;     // a low bed: the farmer kneels beside it (Mixamo kneeling)
 
         static RescueProps BuildRescueProps(Transform root, Vector3 spawn, Quaternion rot, Vector3 killSite, StringBuilder log)
         {
