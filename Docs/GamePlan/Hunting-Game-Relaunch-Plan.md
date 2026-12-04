@@ -405,6 +405,25 @@ Each retention milestone has a different cause, so each gets different tools. A 
 
 Target length: 10 to 15 minutes, with the first kill inside the first 3 minutes.
 
+### The tutorial story (owner, 2026-12-02 and 2026-12-04)
+
+The first session is one continuous story on the hill farm. Each part flows into the next with no menu in between.
+
+| # | Part | What the player sees and does | Teaches |
+|---|---|---|---|
+| 1 | Night intro (cutscene, skippable) | Night at the farm. The farmer leaves the camp fire. A wolf jumps into the goat pen and carries off a young goat. The farmer runs back too late, takes his rifle and waits for first light | Why we hunt |
+| 2 | The hunt, at dawn | The tutorial plays at **dawn**, continuing the intro's "First light": low warm sun, long shadows, mist in the valleys. The coach teaches one control at a time. The marker leads from the pen's signs along the trail to the kill site | Moving, looking, reading signs, map, crouch, wind, scope, fire |
+| 3 | The goat is alive | At the kill site the **young goat lies wounded on the ground** and the wolf stands over it, trying to eat. The goat is in sight while the player stalks: a reason to hurry, and to shoot carefully. If the wolf runs, the goat stays where it is | Stalking, shot placement |
+| 4 | Rescue | After the kill, a marker on the goat says "Rescue the goat". Walking up to it plays a short cutscene: the farmer lifts the goat in his arms, carries it back to the goat shelter and lays it down | The goal is the livestock, not the trophy |
+| 5 | Treat the goat | A marker leads to the **medicine box on the farmhouse porch**. Walking there picks up the medicine. A marker then leads back to the goat in the shelter. Walking up to it plays a cutscene: the farmer kneels, gives the injection, and the goat gets up on its feet | The farm side of the game: caring for animals |
+| 6 | Tutorial complete | The result card (stars, coins) and Next hunt | |
+| 7 | The next hunt, by day | A day cutscene: a wolf takes a sheep from the paddock, the farmer runs at it shouting, and the wolf escapes with the sheep. Then the second hunt (R01_H02, "The sheep thief") starts in daylight, unguided | Hunting on your own |
+
+Choices made by the agent where the owner left them open (2026-12-04):
+- The tutorial runs at dawn, not night. The intro ends on "First light", and a night hunt through a scope would be too dark for new players.
+- The goat at the kill site lies on the ground with the wolf over it, rather than being carried. A goat that is alive and wounded makes the rescue meaningful, and the wolf's feeding animation already exists.
+- The treatment is an injection from a medicine box on the farmhouse porch.
+
 ### The first seven days
 
 D7 is won or lost here, so each day has one headline unlock. A player who leaves on any evening should already know what is waiting tomorrow.
