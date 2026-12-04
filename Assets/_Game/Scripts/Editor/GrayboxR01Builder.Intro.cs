@@ -392,20 +392,22 @@ namespace Game.Editor
             float shelterYaw = ShelterYaw;
             Vector3 shelter = W(ShelterAt);
             Vector3 openDir = Quaternion.Euler(0f, shelterYaw, 0f) * Vector3.forward;
-            // a straw bed at knee height, so the farmer can treat the goat standing (the animation pack has no kneel)
-            var bedAt = GroundPoint(shelter + openDir * 0.6f);
+            // the bed lies across the gap between the middle and the north post of the open side (the middle post stood
+            // right in front of it before, and the farmer walked through it): he walks straight in through the gap
+            Vector3 lateral = Vector3.Cross(Vector3.up, openDir);
+            var bedAt = GroundPoint(shelter + lateral * 1.05f);
             var bed = new GameObject("StrawBed").transform;
             bed.SetParent(root, false);
-            bed.SetPositionAndRotation(bedAt, Quaternion.LookRotation(openDir));
+            bed.SetPositionAndRotation(bedAt, Quaternion.LookRotation(lateral));   // long side facing the opening
             var straw = LitMaterial("GB_StrawBed", new Color(0.74f, 0.62f, 0.36f), log);
             Primitive(PrimitiveType.Cube, bed, "Straw", new Vector3(0f, StrawBedHeight * 0.5f, 0f), Quaternion.identity, new Vector3(0.75f, StrawBedHeight, 1.05f), straw);
             var home = new GameObject("KidHomeSpot").transform;
             home.SetParent(root, false);
-            home.SetPositionAndRotation(bedAt + Vector3.up * (StrawBedHeight + LyingLift), Lying(shelterYaw));
+            home.SetPositionAndRotation(bedAt + Vector3.up * (StrawBedHeight + LyingLift), Lying(shelterYaw + 90f));   // head toward the north post
             props.home = home;
             var ret = new GameObject("HunterReturnSpot").transform;
             ret.SetParent(root, false);
-            ret.SetPositionAndRotation(GroundPoint(shelter + openDir * 4.6f), Quaternion.LookRotation(-openDir));
+            ret.SetPositionAndRotation(GroundPoint(shelter + lateral * 1.05f + openDir * 4.6f), Quaternion.LookRotation(-openDir));
             props.ret = ret;
 
             // the medicine box on the farmhouse porch: a wooden box with a white lid and a red cross

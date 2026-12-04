@@ -102,6 +102,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Hunt::Game.Hunt.FarmerHandsIK
   weight: 0
+  rotationWeight: 0
   leftPosition: {x: 0, y: 0, z: 0}
   rightPosition: {x: 0, y: 0, z: 0}
   leftRotation: {x: 0, y: 0, z: 0, w: 1}

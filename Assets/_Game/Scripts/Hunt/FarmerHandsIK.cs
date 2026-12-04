@@ -11,6 +11,8 @@ namespace Game.Hunt
     public sealed class FarmerHandsIK : MonoBehaviour
     {
         [Range(0f, 1f)] public float weight;
+        [Tooltip("How much the hands also turn to the goal rotations (0: only the arms reach, the wrists stay animated).")]
+        [Range(0f, 1f)] public float rotationWeight;
         public Vector3 leftPosition, rightPosition;
         public Quaternion leftRotation = Quaternion.identity, rightRotation = Quaternion.identity;
 
@@ -28,7 +30,7 @@ namespace Game.Hunt
         void Set(AvatarIKGoal goal, Vector3 position, Quaternion rotation)
         {
             animator.SetIKPositionWeight(goal, weight);
-            animator.SetIKRotationWeight(goal, weight * 0.7f);
+            animator.SetIKRotationWeight(goal, weight * rotationWeight);
             if (weight <= 0f) return;
             animator.SetIKPosition(goal, position);
             animator.SetIKRotation(goal, rotation);

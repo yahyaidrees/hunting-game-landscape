@@ -68,7 +68,19 @@ namespace Game.Animals
                 animator.CrossFadeInFixedTime(pending, crossFadeSeconds);
                 pending = null;
             }
+            // A cross-fade asked for while the animal is off screen can be lost (the animator does not update when
+            // culled): the tutorial wolf stood upright beside the goat instead of eating it (owner, 2026-12-04). Put
+            // the state's clip back whenever the animator is somewhere else and not already blending.
+            if (pending == null && Time.time >= nextCheck)
+            {
+                nextCheck = Time.time + 0.25f;
+                string wanted = brain ? StateFor(brain.State) : null;
+                if (wanted != null && !animator.IsInTransition(0) && !animator.GetCurrentAnimatorStateInfo(0).IsName(wanted))
+                    animator.CrossFadeInFixedTime(wanted, crossFadeSeconds);
+            }
         }
+
+        float nextCheck;
 
         void OnState(AnimalState state)
         {

@@ -175,12 +175,16 @@ namespace Game.Editor
             log.AppendLine("baked " + NavMeshPath);
 
             // The wolf feeds at the end of its trail (the kill site).
+            // Owner 2026-12-04: the wolf stands beside the wounded goat, side-on to the hunter coming up the trail, its
+            // head down over the goat (its Feed state plays the eating clip; the jaw is about 0.83 m ahead of its feet,
+            // further with the head lowered).
             Vector3 kill = W(WolfPath[WolfPath.Length - 1]);
-            Vector3 pos = W(WolfPath[WolfPath.Length - 1] + new Vector2(1.8f, 1.2f));
-            if (NavMesh.SamplePosition(pos, out var hit, 5f, NavMesh.AllAreas)) pos = hit.position;
+            Vector3 approach = kill - W(WolfPath[WolfPath.Length - 2]); approach.y = 0f; approach.Normalize();
+            Vector3 face = Vector3.Cross(Vector3.up, approach);   // side-on to the hunter
+            Vector3 pos = GroundPoint(kill - face * 0.95f);
+            if (NavMesh.SamplePosition(pos, out var hit, 1.5f, NavMesh.AllAreas)) pos = hit.position;
             var wolf = (GameObject)PrefabUtility.InstantiatePrefab(a.wolfPrefab, root.gameObject.scene);
             wolf.transform.SetParent(root, true);
-            Vector3 face = kill - pos; face.y = 0f;
             wolf.transform.SetPositionAndRotation(pos, face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face) : Quaternion.identity);
             // this scene's hunt is the tutorial: its wolf uses the tutorial settings (brain, senses and health)
             if (a.wolfTutorial)
