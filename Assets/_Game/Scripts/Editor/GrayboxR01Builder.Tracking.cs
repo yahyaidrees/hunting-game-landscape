@@ -416,8 +416,8 @@ namespace Game.Editor
             AddClue(trail, "Clue_4_TrailPrint", ClueKind.Footprint, W(WolfPath[6]), 0f,
                 "Another clear print: the wolf kept going this way, carrying the goat. Stay on the line of prints.", a, 1.6f);
             var kill = AddClue(trail, "Clue_5_KillSite", ClueKind.KillSite, W(WolfPath[WolfPath.Length - 1]), 0f,
-                "The wolf killed here and ate. It will come back to feed, most likely at dusk. " +
-                "Find cover downwind and wait, or place a trail camera.", a, 2.6f);
+                "The wolf dragged the young goat here to eat it. The goat is still alive, but hurt. " +
+                "The wolf is close by: get low, check the wind, and end it with one clean shot.", a, 2.6f);
             GroundDecal(kill.transform, "Patch", a.killSite, new Vector2(2.2f, 1.6f));
 
             log.AppendLine($"wolf trail: {trail.points.Count} points, {trail.GetComponentsInChildren<Clue>(true).Length} clues");

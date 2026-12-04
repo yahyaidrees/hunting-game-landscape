@@ -113,6 +113,9 @@ namespace Game.Hunt
                 case HuntStage.Track: Say(script.track, keep: true); break;
                 case HuntStage.Stalk: Say(script.stalk, keep: true); break;
                 case HuntStage.FollowBlood: Say(script.followBlood, keep: true); break;
+                case HuntStage.Rescue: Say(script.rescue, keep: true); break;
+                case HuntStage.Medicine: Say(script.medicine, keep: true); break;
+                case HuntStage.Treat: Say(script.treat, keep: true); break;
                 case HuntStage.Result: queue.Clear(); break;
             }
         }

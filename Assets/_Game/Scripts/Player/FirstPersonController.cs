@@ -74,6 +74,17 @@ namespace Game.Player
             Attacked?.Invoke(from);
         }
 
+        /// <summary>Puts the hunter somewhere else at once (after a cutscene), looking level toward <paramref name="facing"/> degrees.</summary>
+        public void Teleport(Vector3 position, float facing)
+        {
+            body.enabled = false;
+            transform.position = position + Vector3.up * 0.05f;
+            body.enabled = true;
+            yaw = facing;
+            pitch = 0f;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
         void Awake()
         {
             body = GetComponent<CharacterController>();

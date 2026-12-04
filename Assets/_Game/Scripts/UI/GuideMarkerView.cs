@@ -82,7 +82,7 @@ namespace Game.UI
             if (diamond) diamond.color = colour;
             if (label)
             {
-                label.text = $"{(guide.TargetIsAnimal ? "Wolf" : "Sign")}  {distance:0} m";
+                label.text = $"{guide.TargetLabel}  {distance:0} m";
                 label.color = colour;
             }
         }

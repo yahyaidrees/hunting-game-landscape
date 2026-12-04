@@ -18,8 +18,8 @@ MonoBehaviour:
   mentor: {fileID: 11400000, guid: 59e8d2a977fe5d74ebc02db35bb87019, type: 2}
   guided: 0
   readSignsOnStep: 1
-  briefing: 'Two nights later another wolf jumped the sheep paddock east of the house
-    and carried off a sheep.
+  briefing: 'Two days later, in broad daylight, another wolf jumped the sheep paddock
+    and got away with a sheep.
 
 
     No marker this time. Read the signs at the fence,
@@ -33,6 +33,14 @@ MonoBehaviour:
   stalkDetail: Stay low. Wind in your face.
   followBloodTitle: Follow the blood
   followBloodDetail: 'Careful: a hurt wolf may charge.'
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
   cleanKillTitle: Clean kill
   cleanKillText: One shot to the heart and lungs. The sheep are safe, and you tracked
     it on your own.

@@ -21,6 +21,8 @@ namespace Game.Hunt
         public Vector3 TargetPosition { get; private set; }
         /// <summary>The target is the animal (not a sign).</summary>
         public bool TargetIsAnimal { get; private set; }
+        /// <summary>What the marker names: "Sign", "Wolf", "Goat", "Medicine".</summary>
+        public string TargetLabel { get; private set; } = "Sign";
 
         TrackingSystem tracking;
 
@@ -56,7 +58,21 @@ namespace Game.Hunt
                     {
                         HasTarget = true;
                         TargetIsAnimal = true;
+                        TargetLabel = "Wolf";
                         TargetPosition = animal.transform.position + Vector3.up * animalMarkerHeight;
+                    }
+                    break;
+                case HuntStage.Rescue:
+                case HuntStage.Medicine:
+                case HuntStage.Treat:
+                    // after the kill: the wounded goat, then the medicine box, then the goat in its shelter
+                    var task = session.TaskTarget;
+                    if (task && task.gameObject.activeInHierarchy)
+                    {
+                        HasTarget = true;
+                        TargetIsAnimal = false;
+                        TargetLabel = session.Stage == HuntStage.Medicine ? "Medicine" : "Goat";
+                        TargetPosition = task.position + Vector3.up * 0.4f;
                     }
                     break;
             }
@@ -67,6 +83,7 @@ namespace Game.Hunt
             if (!clue) return;
             HasTarget = true;
             TargetIsAnimal = false;
+            TargetLabel = "Sign";
             TargetPosition = clue.Position;
             clue.Highlight(0.25f);   // renewed every frame: the current sign keeps its strong glow
         }

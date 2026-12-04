@@ -10,7 +10,9 @@ using UnityEngine.SceneManagement;
 namespace Game.Hunt
 {
     /// <summary>The steps of a hunt (plan section 6, "The hunt chain").</summary>
-    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Result }
+    /// <remarks>Rescue, Medicine and Treat follow the kill in the tutorial (owner, 2026-12-04): carry the wounded goat home,
+    /// fetch the medicine, treat it.</remarks>
+    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Rescue, Medicine, Treat, Result }
 
     public enum HuntOutcome { None, CleanKill, Kill, Escaped }
 
@@ -48,7 +50,18 @@ namespace Game.Hunt
         WeaponController weapon;
         TrackingSystem tracking;
         float startTime, endAt = -1f;
-        bool finished;
+        bool finished, storyPlaying;
+        HuntSetup setup;
+
+        /// <summary>What the hunter is asked to reach in the steps after the kill (the goat, the medicine), or null.</summary>
+        public Transform TaskTarget => Stage switch
+        {
+            HuntStage.Rescue or HuntStage.Treat => setup ? setup.rescueAnimal : null,
+            HuntStage.Medicine => setup ? setup.medicine : null,
+            _ => null,
+        };
+        /// <summary>The farm spots used by the rescue story (the cutscenes read them).</summary>
+        public HuntSetup Setup => setup;
 
         public static HuntSession Active { get; private set; }
         public HuntDefinition Hunt => hunt;
@@ -62,6 +75,8 @@ namespace Game.Hunt
 
         /// <summary>The hunt after this one in the scene, or null.</summary>
         public HuntDefinition NextHunt { get; private set; }
+        /// <summary>The light this hunt is played in (the intro hands over to it at its end).</summary>
+        public EnvTimeOfDay.Mode TimeOfDay { get; private set; } = EnvTimeOfDay.Mode.Day;
 
         /// <summary>The hunt the next scene load plays (Hunt again, Next hunt); null: the first unfinished one.</summary>
         static string requested;
@@ -79,12 +94,16 @@ namespace Game.Hunt
             int chosen = Choose();
             for (int i = 0; i < hunts.Length; i++)
                 foreach (var part in hunts[i].parts) if (part) part.SetActive(i == chosen);
-            var setup = hunts[chosen];
+            setup = hunts[chosen];
             hunt = setup.hunt;
             target = setup.target;
             attackScene = setup.attackScene;
             killSite = setup.killSite;
             NextHunt = chosen + 1 < hunts.Length ? hunts[chosen + 1].hunt : null;
+            // the hunt's light, from the first frame (the environment reads NextMode when it wakes)
+            TimeOfDay = setup.timeOfDay;
+            EnvTimeOfDay.NextMode = TimeOfDay;
+            if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(TimeOfDay);
             var map = FindFirstObjectByType<TrackingSystem>();
             if (map && setup.mapCentre) map.transform.position = setup.mapCentre.position;
         }
@@ -173,7 +192,17 @@ namespace Game.Hunt
             if (endAt >= 0f)
             {
                 bool cinematic = weapon && weapon.KillCamera && weapon.KillCamera.IsPlaying;
-                if (!cinematic && Time.time >= endAt) Finish();
+                if (cinematic || Time.time < endAt) return;
+                endAt = -1f;
+                bool killed = Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill;
+                // the tutorial goes on: the goat is alive, carry it home and treat it
+                if (killed && hunt.rescueAfterKill && setup && setup.rescueAnimal) Enter(HuntStage.Rescue);
+                else Finish();
+                return;
+            }
+            if (Stage == HuntStage.Rescue || Stage == HuntStage.Medicine || Stage == HuntStage.Treat)
+            {
+                UpdateRescue();
                 return;
             }
             if (!target || !health) return;
@@ -184,6 +213,60 @@ namespace Game.Hunt
 
         Vector3 PlayerPosition => tracking && tracking.Player ? tracking.Player.position
                                 : weapon ? weapon.transform.position : transform.position;
+
+        // ---------- after the kill: rescue, medicine, treatment (the tutorial) ----------
+
+        void UpdateRescue()
+        {
+            var task = TaskTarget;
+            if (storyPlaying || !task) return;
+            Vector3 d = task.position - PlayerPosition;
+            if (new Vector2(d.x, d.z).magnitude > hunt.reachDistance) return;
+            var story = FindFirstObjectByType<IntroCutscene>();
+            switch (Stage)
+            {
+                case HuntStage.Rescue:
+                    // the farmer lifts the goat and carries it home to the shelter
+                    storyPlaying = true;
+                    AnalyticsEvents.Log("goat_rescued", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
+                    if (story) story.PlayRescue(AfterRescue); else AfterRescue();
+                    break;
+                case HuntStage.Medicine:
+                    task.gameObject.SetActive(false);   // picked up
+                    AnalyticsEvents.Log("medicine_taken", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
+                    Enter(HuntStage.Treat);
+                    break;
+                case HuntStage.Treat:
+                    // the farmer gives the injection and the goat gets up
+                    storyPlaying = true;
+                    if (story) story.PlayTreat(AfterTreat); else AfterTreat();
+                    break;
+            }
+        }
+
+        void AfterRescue()
+        {
+            storyPlaying = false;
+            // without a cutscene, the goat and the hunter are simply at home
+            if (setup.homeSpot) setup.rescueAnimal.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
+            MoveHunter(setup.returnSpot);
+            Enter(HuntStage.Medicine);
+        }
+
+        void AfterTreat()
+        {
+            storyPlaying = false;
+            AnalyticsEvents.Log("goat_treated", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
+            Finish();
+        }
+
+        /// <summary>Puts the hunter at a spot, facing its forward (after a cutscene that moved the farmer).</summary>
+        public void MoveHunter(Transform spot)
+        {
+            if (!spot) return;
+            var hunter = FindFirstObjectByType<Game.Player.FirstPersonController>();
+            if (hunter) hunter.Teleport(spot.position, spot.eulerAngles.y);
+        }
 
         void Enter(HuntStage next)
         {
@@ -265,6 +348,9 @@ namespace Game.Hunt
             HuntStage.Track => hunt.trackTitle,
             HuntStage.Stalk => hunt.stalkTitle,
             HuntStage.FollowBlood => hunt.followBloodTitle,
+            HuntStage.Rescue => hunt.rescueTitle,
+            HuntStage.Medicine => hunt.medicineTitle,
+            HuntStage.Treat => hunt.treatTitle,
             HuntStage.Result => hunt.title,
             _ => hunt.title,
         };
@@ -284,6 +370,9 @@ namespace Game.Hunt
                         return Fill(hunt.trackDetail, trailFound, trailTotal);
                     case HuntStage.Stalk: return hunt.stalkDetail;
                     case HuntStage.FollowBlood: return hunt.followBloodDetail;
+                    case HuntStage.Rescue: return hunt.rescueDetail;
+                    case HuntStage.Medicine: return hunt.medicineDetail;
+                    case HuntStage.Treat: return hunt.treatDetail;
                     default: return "";
                 }
             }

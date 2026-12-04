@@ -72,7 +72,8 @@ namespace Game.Hunt
         [SerializeField] string lineQuiet = "All quiet. I'll look in on the cows.";
         [SerializeField] string lineShout = "Hey! Get away from them!";
         [SerializeField] string lineTaken = "It took one of the young goats...";
-        [SerializeField] string lineVow = "At first light, I'll follow its tracks.";
+        [SerializeField] string lineVow = "It can't have gone far. I'm going after it.";
+        [Tooltip("Shown at the end of the intro when the hunt is played at another time of day (empty at night).")]
         [SerializeField] string dawn = "First light";
 
         [Header("Testing")]
@@ -96,10 +97,13 @@ namespace Game.Hunt
                 if (pending == null)
                 {
                     bool seen = PlayerPrefs.GetInt(SeenKey, 0) == 1;
-                    // it opens the tutorial (the goat pen): not before a later hunt
+                    // the night intro opens the tutorial (the goat pen); the day raid opens the sheep thief
                     var session = HuntSession.Active;
                     bool tutorial = !session || !session.Hunt || session.Hunt.guided;
-                    pending = tutorial && !playedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
+                    bool sheepThief = session && session.Hunt && session.Hunt.huntId == raidHuntId && raidSheep;
+                    raidMode = !tutorial && sheepThief;
+                    if (raidMode) pending = !playedThisRun && (PlayerPrefs.GetInt(RaidSeenKey, 0) == 0 || (Application.isEditor && alwaysInEditor));
+                    else pending = tutorial && !playedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
                 }
                 return pending.Value;
             }
@@ -145,6 +149,8 @@ namespace Game.Hunt
         Vector3 W(float x, float z) => Ground(origin + Frame * new Vector3(x, 0f, z));
         /// <summary>A spawn-relative point at a height above the spawn (cameras).</summary>
         Vector3 C(float x, float y, float z) => origin + Frame * new Vector3(x, y, z);
+        /// <summary>A spawn-relative point at a height above the ground there (cameras on slopes).</summary>
+        Vector3 G(float x, float y, float z) => W(x, z) + Vector3.up * y;
 
         void Awake()
         {
@@ -162,7 +168,8 @@ namespace Game.Hunt
 
         void Start()
         {
-            if (Pending) StartCoroutine(Play());
+            if (Pending) StartCoroutine(raidMode ? PlayRaid() : Play());
+            else if (NightHunt) SetUpNightHunt();
         }
 
         void Update()
@@ -176,6 +183,10 @@ namespace Game.Hunt
 
         void LateUpdate()
         {
+            if (kneel > 0f) ApplyKneel();
+            if (armsKid) UpdateArmsKid();
+            if (syringe && syringe.gameObject.activeSelf && farmerHand) syringe.SetPositionAndRotation(
+                farmerHand.position + farmer.transform.forward * 0.04f, Quaternion.LookRotation(farmer.transform.forward - Vector3.up * 0.6f));
             if (carrying) UpdateCarry();
             // no glowing signs in the story: the tracking system lights them by distance every frame
             if (playing && clues != null) foreach (var c in clues) if (c) c.SetGlow(0f);
@@ -192,15 +203,24 @@ namespace Game.Hunt
 
         void ShowActors(bool on)
         {
+            if (raidSheep) raidSheep.gameObject.SetActive(false);
             foreach (var a in new Component[] { farmer, wolf, goat, rifle }) if (a) a.gameObject.SetActive(on);
-            foreach (var g in nightOnly) if (g) g.SetActive(on);
+            foreach (var g in nightOnly) if (g) g.SetActive(on || NightHunt);
         }
 
         /// <summary>The skip button.</summary>
         public void Skip()
         {
             if (!CanSkip) return;
-            AnalyticsEvents.Log("intro_skip", ("seconds", Mathf.RoundToInt(Elapsed)));
+            if (story)
+            {
+                AnalyticsEvents.Log("story_skip", ("seconds", Mathf.RoundToInt(Elapsed)));
+                StopAllCoroutines();
+                shot = null;
+                StartCoroutine(StoryEnd(skipped: true));
+                return;
+            }
+            AnalyticsEvents.Log(raidMode ? "raid_skip" : "intro_skip", ("seconds", Mathf.RoundToInt(Elapsed)));
             StopAllCoroutines();
             shot = null;
             StartCoroutine(End(skipped: true));
@@ -333,13 +353,147 @@ namespace Game.Hunt
         }
 
         // the kid turns from the wolf and bolts for the far corner
-        IEnumerator KidBolts()
+        IEnumerator KidBolts() => Bolt(W(7.3f, 5.0f), W(8.1f, 4.6f));   // the near corner, in view
+
+        // the prey turns from the wolf and runs for a corner
+        IEnumerator Bolt(params Vector3[] path)
         {
             yield return Wait(0.15f);
             goat.CrossFadeInFixedTime("Run", 0.15f);
-            yield return Move(goat.transform, 2.4f, new[] { W(7.3f, 5.0f), W(8.1f, 4.6f) }, onSpeed: v => goat.speed = Mathf.Clamp(v / 2.4f, 0.6f, 1.2f));   // the near corner, in view
+            yield return Move(goat.transform, 2.4f, path, onSpeed: v => goat.speed = Mathf.Clamp(v / 2.4f, 0.6f, 1.2f));
             goat.CrossFadeInFixedTime("IdleLookAround", 0.2f);
             goat.speed = 1f;
+        }
+
+        // ---------- the day raid before the second hunt (owner, 2026-12-04) ----------
+
+        public const string RaidSeenKey = "raid_seen";
+
+        [Header("Day raid (before the sheep thief)")]
+        [Tooltip("The hunt the raid opens.")]
+        [SerializeField] string raidHuntId = "R01_H02";
+        [SerializeField] Animator raidSheep;
+        [SerializeField] Transform raidSheepNeck;
+        [SerializeField] Transform[] raidSheepLegs;
+        [SerializeField] string raidPlace = "Two days later";
+        [SerializeField] string lineRaidShout = "No! Not the sheep! Get away!";
+        [SerializeField] string lineRaidVow = "Not this time. I'll find you.";
+
+        bool raidMode;
+
+        // By day: a wolf comes up the slope, jumps the paddock's east fence, runs down a sheep and carries it off while
+        // the farmer runs at it shouting. It leaves along the trail the second hunt follows.
+        IEnumerator PlayRaid()
+        {
+            playing = true;
+            playedThisRun = true;
+            startTime = Time.time;
+            // the carried animal is the sheep this time
+            goat.gameObject.SetActive(false);
+            goat = raidSheep;
+            goatNeck = raidSheepNeck;
+            goatLegs = raidSheepLegs;
+            legTips = new Transform[goatLegs.Length];
+            for (int i = 0; i < legTips.Length; i++)
+            {
+                var t = goatLegs[i];
+                for (int d = 0; d < 3 && t && t.childCount > 0; d++) t = t.GetChild(0);
+                legTips[i] = t;
+            }
+            rifle.gameObject.SetActive(false);
+            raidSheep.gameObject.SetActive(true);
+            farmer.gameObject.SetActive(true);
+            wolf.gameObject.SetActive(true);
+
+            clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
+            foreach (var c in hiddenCanvases) if (c) c.enabled = false;
+            foreach (var b in pausedBehaviours) if (b && b is not Game.Core.Audio.AmbienceLoop) b.enabled = false;
+            if (playerCamera)
+            {
+                playerCamera.enabled = false;
+                playerListener = playerCamera.GetComponent<AudioListener>();
+                if (playerListener) playerListener.enabled = false;
+            }
+            shotCamera.gameObject.SetActive(true);
+            AnalyticsEvents.Log("raid_start");
+            Started?.Invoke();
+            Fade?.Invoke(1f, 0f);
+            Fade?.Invoke(0f, 1.2f);
+            Caption?.Invoke(raidPlace, 3.0f);
+
+            var paddockSheep = System.Array.FindAll(FindObjectsByType<Livestock>(FindObjectsSortMode.None), l => l.name.StartsWith("Sheep"));
+            Place(raidSheep.transform, W(28.5f, -9.5f), W(27f, -7f));
+            raidSheep.CrossFadeInFixedTime("IdleGraze", 0f);
+            Place(wolf.transform, W(50f, -30f), W(44f, -22f));
+            Place(farmer.transform, W(21.5f, 6.5f), W(23f, 2f));
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+
+            // A: the paddock by day, the sheep grazing
+            Shot(G(15f, 4f, -23f), G(16f, 3.6f, -21.5f), 4.5f, G(25f, 0.6f, -8f), G(27f, 0.6f, -9f), fov: 45f);
+            yield return At(3.2f);
+
+            // B: a wolf comes up the slope at a run (the camera low on the slope, beside its path)
+            WolfGait("Locomotion", 0f);
+            Vector3 low = G(38.5f, 0.9f, -20f);
+            Shot(low, low, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 40f);
+            yield return Move(wolf.transform, 5.5f, new[] { W(44f, -22f), W(34.5f, -12.6f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
+
+            // C: over the fence; the flock scatters; it runs one down (from high on the south side, over the animals)
+            Vector3 high = G(26f, 5f, -20f);
+            Shot(high, high + new Vector3(-0.4f, 0f, 0.6f), 3.5f, G(30f, 0.6f, -10.5f), G(27f, 0.5f, -8.5f), fov: 42f);
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, W(30f, -10.8f), 0.9f, 1.0f));
+            yield return Wait(0.3f);
+            foreach (var s in paddockSheep) if (s) s.Startle(W(31f, -11f));
+            PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.8f);
+            kidRun = StartCoroutine(Bolt(W(25.5f, -7.5f), W(23f, -6.5f)));
+            yield return Wait(0.6f);
+            WolfGait("Locomotion", 0f);
+            yield return Chase(wolf.transform, raidSheep.transform, 6f, 1.3f, 2.2f);
+            Vector3 toSheep = Flat(raidSheep.transform.position - wolf.transform.position).normalized;
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, Ground(raidSheep.transform.position - toSheep * 0.55f), 0.45f, 0.2f));
+            yield return Wait(0.28f);
+            StartGrab();
+            PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.75f);
+            yield return Wait(0.5f);
+
+            // D: the farmer runs at it, shouting
+            Vector3 yard = G(19f, 1.6f, 9f);
+            Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 45f);
+            Say(lineRaidShout, 2.2f);
+            StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(24.5f, 1f), W(28f, -3.2f)));
+            WolfGait("Locomotion", 0f);
+            StartCoroutine(Move(wolf.transform, 4f, new[] { W(31f, -11.5f) }, onSpeed: v => wolfSpeedTarget = v));
+            yield return Wait(2.4f);
+
+            // E: out over the east fence and away along the trail
+            Vector3 outside = G(41f, 1.3f, -9f);
+            Shot(outside, outside, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 48f);
+            WolfGait("Attack", 0f);
+            yield return Leap(wolf.transform, W(34.5f, -12.8f), 0.95f, 1.0f);
+            WolfGait("Locomotion", 6f);
+            StartCoroutine(RaidWolfAway());
+            yield return Wait(2.8f);
+
+            // F: the farmer at the fence, too late
+            Place(farmer.transform, W(30.2f, -4.5f), W(46f, -22f));
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            Vector3 dir = farmer.transform.forward, side = Vector3.Cross(Vector3.up, dir);
+            Vector3 head = farmer.transform.position + Vector3.up * 1.5f;
+            Vector3 camAt = farmer.transform.position + dir * 3.4f + side * 0.8f + Vector3.up * 1.0f;
+            Shot(camAt, camAt - dir * 0.4f, 4f, head, head, fov: 40f);
+            yield return Wait(0.5f);
+            Say(lineRaidVow, 2.6f);
+            yield return Wait(3.0f);
+            yield return End(skipped: false);
+        }
+
+        IEnumerator RaidWolfAway()
+        {
+            yield return Move(wolf.transform, 6f, new[] { W(40f, -16f), W(46f, -22f), W(49.5f, -30f), W(47f, -38f) },
+                              stop: false, onSpeed: v => wolfSpeedTarget = v);
+            wolf.gameObject.SetActive(false);
         }
 
         // runs at the quarry, steering with a limited turn rate, until it is close enough to lunge
@@ -359,7 +513,267 @@ namespace Game.Hunt
             speeds[hunter] = v;
         }
 
+        // ---------- the tutorial's later story: the rescue and the treatment (owner, 2026-12-04) ----------
+
+        [Header("Rescue and treatment")]
+        [Tooltip("The syringe the farmer holds in the treatment cutscene.")]
+        [SerializeField] Transform syringe;
+        [SerializeField] string lineLift = "Easy, little one. I've got you.";
+        [SerializeField] string lineHome = "There. You're home now.";
+        [SerializeField] string lineInject = "Hold still. This will help.";
+        [SerializeField] string lineRecovered = "There you go. You'll be fine now.";
+
+        bool story;
+        Action storyDone, storySkipped;
+        Transform storyKid;
+        Animator storyKidAnim;
+        bool armsKid;
+        float liftBlend, kneel;
+        Vector3 liftFromPos, kidCentreLocal;
+        Quaternion liftFromRot;
+        HumanPoseHandler poseHandler;
+        HumanPose humanPose;
+        int[] kneelMuscles;
+
+        /// <summary>The farmer lifts the wounded goat and carries it home to the shelter.</summary>
+        public void PlayRescue(Action done) => StartStory(RescueStory(), done, null);
+
+        /// <summary>The farmer kneels, gives the injection, and the goat gets up.</summary>
+        public void PlayTreat(Action done) => StartStory(TreatStory(), done, () => { if (storyKid) StandKid(1f); });
+
+        void StartStory(IEnumerator body, Action done, Action skipped)
+        {
+            storyDone = done;
+            storySkipped = skipped;
+            var setup = HuntSession.Active ? HuntSession.Active.Setup : null;
+            storyKid = setup ? setup.rescueAnimal : null;
+            storyKidAnim = storyKid ? storyKid.GetComponentInChildren<Animator>() : null;
+            if (!storyKid) { done?.Invoke(); return; }
+            StartCoroutine(StoryRoutine(body));
+        }
+
+        IEnumerator StoryRoutine(IEnumerator body)
+        {
+            story = true;
+            playing = true;
+            ending = false;
+            startTime = Time.time;
+            Started?.Invoke();
+            Fade?.Invoke(1f, 0.4f);
+            yield return new WaitForSeconds(0.45f);
+            clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
+            foreach (var c in hiddenCanvases) if (c) c.enabled = false;
+            foreach (var b in pausedBehaviours) if (b && b is not Game.Core.Audio.AmbienceLoop) b.enabled = false;   // the day's sounds go on
+            if (playerCamera)
+            {
+                playerCamera.enabled = false;
+                playerListener = playerCamera.GetComponent<AudioListener>();
+                if (playerListener) playerListener.enabled = false;
+            }
+            shotCamera.gameObject.SetActive(true);
+            farmer.gameObject.SetActive(true);
+            rifle.gameObject.SetActive(false);
+            Fade?.Invoke(0f, 0.6f);
+            yield return body;
+            yield return StoryEnd(skipped: false);
+        }
+
+        IEnumerator StoryEnd(bool skipped)
+        {
+            ending = true;
+            Fade?.Invoke(1f, skipped ? 0.3f : 0.5f);
+            yield return new WaitForSecondsRealtime(skipped ? 0.35f : 0.55f);
+            if (skipped) storySkipped?.Invoke();
+            armsKid = false;
+            kneel = 0f;
+            holding = false;
+            foreach (var n in new[] { "Rifle", "Grip" }) { int l = farmer.GetLayerIndex(n); if (l >= 0) farmer.SetLayerWeight(l, 0f); }
+            if (syringe) syringe.gameObject.SetActive(false);
+            farmer.gameObject.SetActive(false);
+            shotCamera.gameObject.SetActive(false);
+            if (playerCamera) playerCamera.enabled = true;
+            if (playerListener) playerListener.enabled = true;
+            ResumeBehaviours();
+            foreach (var c in hiddenCanvases) if (c) c.enabled = true;
+            playing = false;
+            story = false;
+            var done = storyDone;
+            storyDone = null;
+            done?.Invoke();   // the hunt moves the hunter and takes the next step while the screen is still black
+            Fade?.Invoke(0f, 0.7f);
+        }
+
+        IEnumerator RescueStory()
+        {
+            var setup = HuntSession.Active.Setup;
+            Vector3 kid = storyKid.position;
+            var hunterBody = playerCamera ? playerCamera.transform.root : null;
+            Vector3 from = hunterBody ? hunterBody.position : kid - Vector3.forward * 2f;
+            Vector3 to = Flat(kid - from).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, to);
+
+            // by the wolf's kill: he walks up and lifts the goat
+            Place(farmer.transform, Ground(kid - to * 2.2f), kid);
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            Vector3 cam = kid - to * 0.8f + side * 3.1f + Vector3.up * 1.3f;
+            Shot(cam, cam - side * 0.4f, 5.5f, kid + Vector3.up * 0.5f, kid + Vector3.up * 0.9f, fov: 40f);
+            yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.62f));
+            yield return Lift(0.8f, up: true);
+            Say(lineLift, 2.6f);
+            yield return Wait(1.8f);
+
+            // home: into the goat shelter, where he lays it down on the straw
+            Fade?.Invoke(1f, 0.35f);
+            yield return Wait(0.4f);
+            Vector3 home = setup.homeSpot.position;
+            Vector3 start = setup.returnSpot ? Ground(setup.returnSpot.position) : home - Vector3.forward * 4f;
+            Vector3 inDir = Flat(home - start).normalized;
+            Vector3 inSide = Vector3.Cross(Vector3.up, inDir);
+            Place(farmer.transform, start, home);
+            Vector3 cam2 = start - inDir * 1.2f + inSide * 2.6f + Vector3.up * 1.6f;
+            Shot(cam2, cam2 + inDir * 1.2f, 5f, start + Vector3.up * 1.1f, home + Vector3.up * 0.6f, fov: 45f);
+            Fade?.Invoke(0f, 0.4f);
+            yield return FarmerTo(1.0f, "Walk", Ground(home - inDir * 0.75f));
+            liftFromPos = setup.homeSpot.position;
+            liftFromRot = setup.homeSpot.rotation;
+            yield return Lift(0.8f, up: false);
+            storyKid.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
+            Say(lineHome, 2.4f);
+            yield return Wait(2.2f);
+        }
+
+        IEnumerator TreatStory()
+        {
+            var setup = HuntSession.Active.Setup;
+            Vector3 kid = setup.homeSpot.position;
+            Vector3 face = setup.homeSpot.forward; face.y = 0f; face.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, face);
+            // he kneels at the goat's side, by its head
+            Vector3 spot = Ground(kid + side * 0.7f + face * 0.15f);
+            Place(farmer.transform, spot, kid);
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            // from the shelter's open side, clear of its corner posts
+            Vector3 cam = kid + face * 2.3f - side * 0.9f + Vector3.up * 0.75f;
+            Shot(cam, cam - face * 0.4f, 6f, kid + side * 0.35f + Vector3.up * 0.45f, kid + side * 0.25f + Vector3.up * 0.35f, fov: 42f);
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime) { kneel = Mathf.SmoothStep(0f, 1f, t / 0.8f); yield return null; }
+            kneel = 1f;
+            if (syringe) syringe.gameObject.SetActive(true);
+            Say(lineInject, 2.4f);
+            yield return Wait(2.2f);
+            if (syringe) syringe.gameObject.SetActive(false);
+            PlayAt(goatBleat, kid, 0.9f, 1.15f);
+
+            // the goat gets up, the farmer stands
+            Vector3 wide = kid + face * 3.3f + side * 0.5f + Vector3.up * 1.2f;
+            Shot(wide, wide - face * 0.4f, 4f, kid + Vector3.up * 0.3f, kid + face * 0.6f + Vector3.up * 0.2f, fov: 48f);
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime) { StandKid(Mathf.SmoothStep(0f, 1f, t / 1.2f)); yield return null; }
+            StandKid(1f);
+            if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.2f);
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime) { kneel = 1f - Mathf.SmoothStep(0f, 1f, t / 0.8f); yield return null; }
+            kneel = 0f;
+            Say(lineRecovered, 2.6f);
+            if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("walk", 0.25f);
+            yield return Move(storyKid, 0.45f, new[] { Ground(kid + face * 1.3f) });
+            if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleBreathe", 0.25f);
+            yield return Wait(1.2f);
+        }
+
+        // the goat between the farmer's hands (up) or set down where liftFrom says (down), over the given seconds
+        IEnumerator Lift(float seconds, bool up)
+        {
+            var r = storyKid.GetComponentInChildren<Renderer>();
+            kidCentreLocal = r ? storyKid.InverseTransformPoint(r.bounds.center) : new Vector3(0f, 0.4f, 0f);
+            if (up) { liftFromPos = storyKid.position; liftFromRot = storyKid.rotation; }
+            armsKid = true;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float e = Mathf.SmoothStep(0f, 1f, t / seconds);
+                liftBlend = up ? e : 1f - e;
+                foreach (var n in new[] { "Rifle", "Grip" }) { int l = farmer.GetLayerIndex(n); if (l >= 0) farmer.SetLayerWeight(l, liftBlend); }
+                yield return null;
+            }
+            liftBlend = up ? 1f : 0f;
+            if (!up) armsKid = false;
+            if (storyKidAnim) storyKidAnim.speed = up ? 0.6f : 0.35f;
+        }
+
+        // held across the arms, upright, legs hanging
+        void UpdateArmsKid()
+        {
+            Vector3 mid = (farmerHand.position + farmerLeftHand.position) * 0.5f + farmer.transform.forward * 0.14f - Vector3.up * 0.08f;
+            Quaternion want = Quaternion.LookRotation(-farmer.transform.right, Vector3.up);
+            Vector3 wantPos = mid - want * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
+            storyKid.SetPositionAndRotation(Vector3.Lerp(liftFromPos, wantPos, liftBlend), Quaternion.Slerp(liftFromRot, want, liftBlend));
+        }
+
+        // 0: lying on its side where it was laid; 1: standing on its feet on the same spot
+        void StandKid(float e)
+        {
+            var setup = HuntSession.Active ? HuntSession.Active.Setup : null;
+            if (!setup || !setup.homeSpot) return;
+            Quaternion lying = setup.homeSpot.rotation;
+            Quaternion standing = Quaternion.LookRotation(Flat(setup.homeSpot.forward), Vector3.up);
+            Vector3 feet = setup.homeSpot.position - Vector3.up * 0.18f;   // on its straw bed (the builder's LyingLift)
+            storyKid.SetPositionAndRotation(Vector3.Lerp(setup.homeSpot.position, feet, e), Quaternion.Slerp(lying, standing, e));
+            if (storyKidAnim) storyKidAnim.speed = 1f;
+        }
+
+        // Bending over the goat on its straw bed, built from the humanoid muscles (the owner's animation pack has no
+        // crouch or kneel): the back and chest bent forward, the head down, both arms reaching down and forward.
+        // Blended by kneel (0 standing, 1 bent over). Tuned on screen; not readonly so a test can adjust it live.
+        // On this avatar a negative "Front-Back" bends forward (checked on screen 2026-12-04).
+        static (string muscle, float value)[] KneelPose =
+        {
+            ("Spine Front-Back", -0.45f), ("Chest Front-Back", -0.35f), ("UpperChest Front-Back", -0.2f), ("Head Nod Down-Up", -0.45f),
+            ("Right Arm Down-Up", -0.5f), ("Right Arm Front-Back", -0.6f), ("Right Forearm Stretch", 0.5f),
+            ("Left Arm Down-Up", -0.5f), ("Left Arm Front-Back", -0.6f), ("Left Forearm Stretch", 0.5f),
+        };
+        static float KneelDrop = 0f;   // metres the hips come down
+
+        void ApplyKneel()
+        {
+            if (poseHandler == null) poseHandler = new HumanPoseHandler(farmer.avatar, farmer.transform);
+            if (kneelMuscles == null || kneelMuscles.Length != KneelPose.Length)
+            {
+                var names = HumanTrait.MuscleName;
+                kneelMuscles = new int[KneelPose.Length];
+                for (int i = 0; i < KneelPose.Length; i++) kneelMuscles[i] = Array.IndexOf(names, KneelPose[i].muscle);
+            }
+            // the hips' animated place, kept: SetHumanPose reads the body position in another space than GetHumanPose
+            // gives it (the farmer jumped to twice his distance from the origin), so the hips are put back by hand
+            var hips = farmer.GetBoneTransform(HumanBodyBones.Hips);
+            Vector3 hipsAt = hips.position;
+            Quaternion hipsRot = hips.rotation;
+            poseHandler.GetHumanPose(ref humanPose);
+            for (int i = 0; i < KneelPose.Length; i++)
+            {
+                int m = kneelMuscles[i];
+                if (m >= 0) humanPose.muscles[m] = Mathf.Lerp(humanPose.muscles[m], KneelPose[i].value, kneel);
+            }
+            poseHandler.SetHumanPose(ref humanPose);
+            hips.SetPositionAndRotation(hipsAt - Vector3.up * (KneelDrop * kneel), hipsRot);   // the body's rotation is mixed up the same way
+        }
+
         // ---------- start and end ----------
+
+        /// <summary>The hunt is played at night (the tutorial, straight on from the night intro).</summary>
+        static bool NightHunt => HuntSession.Active && HuntSession.Active.TimeOfDay == EnvTimeOfDay.Mode.Night;
+
+        // the hunter's controls back on; the day's sound bed stays off at night (the crickets play instead)
+        void ResumeBehaviours()
+        {
+            bool night = NightHunt;
+            foreach (var b in pausedBehaviours)
+                if (b) b.enabled = !(night && b is Game.Core.Audio.AmbienceLoop);
+        }
+
+        // a night hunt without the intro (seen before, Hunt again): the fire burns and the crickets sing from the start
+        void SetUpNightHunt()
+        {
+            foreach (var g in nightOnly) if (g) g.SetActive(true);
+            foreach (var b in pausedBehaviours) if (b is Game.Core.Audio.AmbienceLoop) b.enabled = false;
+            if (nightAmbience && !nightAmbience.isPlaying) nightAmbience.Play();
+        }
 
         void Begin()
         {
@@ -382,23 +796,23 @@ namespace Game.Hunt
             ending = true;
             Fade?.Invoke(1f, skipped ? 0.35f : 1.2f);
             yield return new WaitForSecondsRealtime(skipped ? 0.4f : 1.3f);
-            if (nightAmbience) nightAmbience.Stop();
-
-            // first light: the hunter's own view, the day, the tutorial
-            Caption?.Invoke(dawn, skipped ? 0.9f : 1.6f);   // gone before the picture and the briefing come back
+            // the hunt goes on in the intro's own time (owner, 2026-12-04): at night the fire and the crickets carry on
+            bool night = NightHunt;
+            if (!night && nightAmbience) nightAmbience.Stop();
+            if (!night && !raidMode) Caption?.Invoke(dawn, skipped ? 0.9f : 1.6f);   // a later time of day is named
             carrying = false;
             ShowActors(false);
-            if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(EnvTimeOfDay.Mode.Day);
+            if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Day);
             shotCamera.gameObject.SetActive(false);
             if (playerCamera) playerCamera.enabled = true;
             if (playerListener) playerListener.enabled = true;
-            foreach (var b in pausedBehaviours) if (b) b.enabled = true;
+            ResumeBehaviours();
             yield return new WaitForSecondsRealtime(skipped ? 1.4f : 2.4f);
 
             foreach (var c in hiddenCanvases) if (c) c.enabled = true;
-            PlayerPrefs.SetInt(SeenKey, 1);
+            PlayerPrefs.SetInt(raidMode ? RaidSeenKey : SeenKey, 1);
             PlayerPrefs.Save();
-            if (!skipped) AnalyticsEvents.Log("intro_complete", ("seconds", Mathf.RoundToInt(Elapsed)));
+            if (!skipped) AnalyticsEvents.Log(raidMode ? "raid_complete" : "intro_complete", ("seconds", Mathf.RoundToInt(Elapsed)));
             playing = false;
             Pending = false;
             Fade?.Invoke(0f, 1.0f);

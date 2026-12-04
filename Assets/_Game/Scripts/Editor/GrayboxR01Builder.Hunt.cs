@@ -130,6 +130,16 @@ namespace Game.Editor
             var centre2 = trail2 ? trail2.Find("MapCentre_H02") : null;
             var setup2 = Setup("Hunt_R01_H02", hunt2, wolf2, new[] { Find("H2_Clue_0a_FenceMarks"), Find("H2_Clue_0b_Tuft") }, Find("H2_Clue_4_KillSite"),
                 centre2 ? centre2.position : Vector3.zero, trail2 ? trail2.gameObject : null, wolf2 ? wolf2.gameObject : null);
+            EnsureDawnPreset(log);
+            setup1.timeOfDay = EnvTimeOfDay.Mode.Night;   // owner 2026-12-04: the tutorial is played in the intro's own time, at night
+            // after the kill: the wounded goat, its bed in the shelter, the medicine on the porch
+            var kill1 = Find("Clue_5_KillSite");
+            var player0 = player.transform;
+            var rescue = BuildRescueProps(root, player0.position - Vector3.up * 0.05f, Quaternion.Euler(0f, player0.eulerAngles.y, 0f),
+                                          kill1 ? kill1.transform.position : Vector3.zero, log);
+            setup1.rescueAnimal = rescue.kid; setup1.homeSpot = rescue.home; setup1.returnSpot = rescue.ret; setup1.medicine = rescue.medicine;
+            setup1.parts = setup1.parts.Concat(new[] { rescue.kid.gameObject, rescue.medicine.gameObject }).ToArray();
+            setup2.timeOfDay = EnvTimeOfDay.Mode.Day;
             SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 });
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -147,8 +157,18 @@ namespace Game.Editor
         {
             hunt.guided = true;
             hunt.readSignsOnStep = true;   // owner 2026-12-03: walk into the ring, the card opens
+            // owner 2026-12-04: after the kill, carry the wounded goat home, fetch the medicine, treat it
+            hunt.rescueAfterKill = true;
+            hunt.rescueTitle = "Rescue the goat";
+            hunt.rescueDetail = "Walk to it to carry it home.";
+            hunt.medicineTitle = "Fetch the medicine";
+            hunt.medicineDetail = "The box on the farmhouse porch.";
+            hunt.treatTitle = "Treat the goat";
+            hunt.treatDetail = "Take the medicine to the shelter.";
+            hunt.cleanKillText = "One clean shot, and the young goat is back on its feet. The farm is safe.";
+            hunt.killText = "The wolf is down and the young goat is back on its feet. A shot behind the shoulder would have been quicker.";
             hunt.briefing =
-                "Last night a wolf broke into the goat pen and took a young goat.\n\n" +
+                "A wolf has just broken into the goat pen and carried off a young goat. It may still be alive.\n\n" +
                 "Read the signs at the pen, follow the wolf's tracks, and stop it with one clean shot. The ranger will show you how.";
             hunt.investigateTitle = "Read the broken pen";
             hunt.investigateDetail = "Signs read {found} of {total}";
@@ -162,7 +182,7 @@ namespace Game.Editor
 
             MentorLine L(string text, MentorSpeaker who = MentorSpeaker.Mentor) => new MentorLine(text, who);
             m.speakerName = "Ranger";
-            m.farmerName = "Farmer";
+            m.opening = L("It took one of the young goats. It can't have gone far.", MentorSpeaker.Farmer);
             // after the night intro (or without it, when it was skipped or seen before): the morning after
             m.opening = L("It took one of the young goats last night. I'm going after it.", MentorSpeaker.Farmer);
             // the coach banner says what to press; the ranger says why
@@ -176,7 +196,7 @@ namespace Game.Editor
                 new MentorScript.SignLine { kind = ClueKind.ClawMarks, line = L("Tooth marks, too wide for a fox. A wolf did this.") },
                 new MentorScript.SignLine { kind = ClueKind.DragMarks, line = L("It dragged the goat out this way. Its prints start where the marks end.") },
                 new MentorScript.SignLine { kind = ClueKind.Footprint, line = L("A wolf print. The toes point the way it went.") },
-                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("This is where it ate. The wolf is close. Get low.") },
+                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("The goat! It's alive. The wolf is right here: get low.") },
                 new MentorScript.SignLine { kind = ClueKind.BloodTrail, line = L("Fresh blood. It's close. Watch the bushes.") },
             };
             m.runningPrint = L("");       // the tutorial teaches one thing at a time: print speed and age come later
@@ -191,6 +211,9 @@ namespace Game.Editor
             m.miss = L("Missed. Stay calm, breathe, and aim again.");
             m.wounded = L("");            // the Follow the blood step says it
             m.fled = L("It ran, but not far. Follow the marker, slowly, and stay low.");
+            m.rescue = L("Well done. And look: the goat is alive! It's hurt. Carry it home.");
+            m.medicine = L("There's medicine in the box on the farmhouse porch. Fetch it.");
+            m.treat = L("Good. Now give the goat its injection. It's in the shelter.");
             m.minGapSeconds = 1.5f;
             // the painted portraits (plan IMG-15), when the owner has saved them into the portrait folder
             m.farmerPortrait = PortraitSprite("P_Farmer.png", log) ?? m.farmerPortrait;
@@ -210,7 +233,7 @@ namespace Game.Editor
             h.guided = false;
             h.readSignsOnStep = true;
             h.briefing =
-                "Two nights later another wolf jumped the sheep paddock east of the house and carried off a sheep.\n\n" +
+                "Two days later, in broad daylight, another wolf jumped the sheep paddock and got away with a sheep.\n\n" +
                 "No marker this time. Read the signs at the fence, follow the tracks, and use Hunter Sense or the map when " +
                 "you lose them. This wolf is warier: stay low, move slowly, keep the wind in your face.";
             h.investigateTitle = "Check the sheep paddock";

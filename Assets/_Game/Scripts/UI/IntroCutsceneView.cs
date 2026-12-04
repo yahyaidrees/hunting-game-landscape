@@ -40,10 +40,12 @@ namespace Game.UI
             caption.alpha = 0f;
             skipGroup.alpha = 0f;
             skip.onClick.AddListener(() => { if (intro) intro.Skip(); });
+            // the first-launch intro starts black; the later story cutscenes (the rescue, the treatment, the sheep
+            // raid) switch the screen on when they start
             bool on = intro && intro.Pending;
             canvas.enabled = on;
-            enabled = on;
             if (on) { black.color = Color.black; fadeFrom = fadeTo = 1f; }
+            else SetBlack(0f);
         }
 
         void OnEnable()
@@ -64,7 +66,11 @@ namespace Game.UI
             intro.Started -= OnStarted;
         }
 
-        void OnStarted() => shownAt = Time.unscaledTime;
+        void OnStarted()
+        {
+            shownAt = Time.unscaledTime;
+            canvas.enabled = true;
+        }
 
         void OnSubtitle(string who, Sprite picture, string text, float seconds)
         {
@@ -98,6 +104,7 @@ namespace Game.UI
 
         void Update()
         {
+            if (!canvas.enabled) return;   // nothing on screen between cutscenes
             float now = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             bool playing = intro && intro.IsPlaying;
 
@@ -117,10 +124,7 @@ namespace Game.UI
 
             // done: the picture is back and every overlay has gone
             if (!playing && black.color.a <= 0.001f && bars <= 0f && caption.alpha <= 0f && subtitle.alpha <= 0f)
-            {
                 canvas.enabled = false;
-                enabled = false;
-            }
         }
     }
 }

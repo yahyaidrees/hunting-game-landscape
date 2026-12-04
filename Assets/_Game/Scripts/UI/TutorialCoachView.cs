@@ -41,7 +41,7 @@ namespace Game.UI
         [Tooltip("Closer than this to the wolf, the coach says to scope in.")]
         [SerializeField] float shootDistance = 32f;
 
-        enum Step { Off, Move, Look, Read, Follow, Map, Crouch, Approach, Again, Scope, Fire, Blood, Finish }
+        enum Step { Off, Move, Look, Read, Follow, Map, Crouch, Approach, Again, Scope, Fire, Blood, Finish, Rescue, Medicine, Treat }
 
         Step step = Step.Off;
         float stepStarted, walked, turned, lastYaw, lookFrom = -1f;
@@ -146,6 +146,10 @@ namespace Game.UI
                 case HuntStage.FollowBlood:
                     if (weapon && weapon.IsScoped) return Step.Fire;
                     return WolfDistance() <= shootDistance * 0.8f ? Step.Finish : Step.Blood;
+
+                case HuntStage.Rescue: return Step.Rescue;
+                case HuntStage.Medicine: return Step.Medicine;
+                case HuntStage.Treat: return Step.Treat;
             }
             return Step.Off;
         }
@@ -174,6 +178,9 @@ namespace Game.UI
                 Step.Fire => "Hold Breath to steady your aim, then tap Fire",
                 Step.Blood => "Follow the blood drops to the wolf",
                 Step.Finish => "It is hurt. Tap Scope and finish it",
+                Step.Rescue => "The goat is alive. Walk to it to carry it home",
+                Step.Medicine => "Fetch the medicine from the farmhouse porch",
+                Step.Treat => "Take the medicine to the goat in the shelter",
                 _ => null,
             };
             RectTransform target = step switch

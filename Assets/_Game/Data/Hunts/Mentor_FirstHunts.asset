@@ -55,7 +55,7 @@ MonoBehaviour:
       speaker: 0
   - kind: 5
     line:
-      text: This is where it ate. The wolf is close. Get low.
+      text: 'The goat! It''s alive. The wolf is right here: get low.'
       voice: {fileID: 0}
       speaker: 0
   - kind: 6
@@ -111,6 +111,18 @@ MonoBehaviour:
     speaker: 0
   fled:
     text: It ran, but not far. Follow the marker, slowly, and stay low.
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 'Well done. And look: the goat is alive! It''s hurt. Carry it home.'
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: There's medicine in the box on the farmhouse porch. Fetch it.
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: Good. Now give the goat its injection. It's in the shelter.
     voice: {fileID: 0}
     speaker: 0
   minGapSeconds: 1.5

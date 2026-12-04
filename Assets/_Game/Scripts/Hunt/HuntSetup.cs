@@ -21,5 +21,16 @@ namespace Game.Hunt
         public Transform mapCentre;
         [Tooltip("Only there in this hunt: its trail (with its signs) and its animal.")]
         public GameObject[] parts;
+        [Header("After the kill (rescueAfterKill hunts)")]
+        [Tooltip("The wounded animal at the kill site, carried home after the kill.")]
+        public Transform rescueAnimal;
+        [Tooltip("Where it is laid down at home (the goat shelter).")]
+        public Transform homeSpot;
+        [Tooltip("Where the hunter stands after carrying it home.")]
+        public Transform returnSpot;
+        [Tooltip("The medicine to fetch (the box on the farmhouse porch).")]
+        public Transform medicine;
+        [Tooltip("The light it is played in (the tutorial: dawn, after the night intro's \"First light\").")]
+        public EnvTimeOfDay.Mode timeOfDay = EnvTimeOfDay.Mode.Day;
     }
 }

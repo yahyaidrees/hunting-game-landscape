@@ -100,6 +100,14 @@ namespace Game.Hunt
         [Tooltip("When the animal runs off unhurt and stays nearby (a hunt whose animal settles after fleeing). Said each time.")]
         public MentorLine fled = new MentorLine("");
 
+        [Header("After the kill (rescueAfterKill hunts)")]
+        [Tooltip("As the Rescue step starts: the wounded animal is alive.")]
+        public MentorLine rescue = new MentorLine("");
+        [Tooltip("As the Medicine step starts.")]
+        public MentorLine medicine = new MentorLine("");
+        [Tooltip("As the Treat step starts (the medicine is in hand).")]
+        public MentorLine treat = new MentorLine("");
+
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]
         public float minGapSeconds = 1f;

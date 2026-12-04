@@ -56,6 +56,11 @@ namespace Game.Editor
             var goat = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Goat.prefab"), "IntroKid", go.transform);
             goat.transform.localScale = Vector3.one * 0.48f;   // a kid, small enough to carry
             var jaw = wolf.GetComponentsInChildren<Transform>(true).First(t => t.name == "Jaw");
+            // the sheep the wolf takes in the day raid before the second hunt
+            var raidSheep = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab"), "RaidSheep", go.transform);
+            raidSheep.transform.localScale = Vector3.one * 0.8f;   // a young ewe: a load a wolf can carry
+            raidSheep.SetActive(false);
+            Transform SheepBone(string n) => raidSheep.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
 
             // the rifle, leaning on the log by the fire until he takes it up
             var rifle = BuildRifleProp(player, go.transform, out float butt, log);
@@ -63,6 +68,16 @@ namespace Game.Editor
             rifle.transform.position = W(new Vector2(2.2f, 6.5f)) + rifle.transform.forward * butt + Vector3.up * 0.03f;
 
             var fire = BuildCampfire(go.transform, W(FirePit), log);
+
+            // the syringe for the treatment cutscene: a clear barrel, a plunger, a thin needle (z points to the needle)
+            var syringe = new GameObject("Syringe").transform;
+            syringe.SetParent(go.transform, false);
+            var glass = LitMaterial("GB_SyringeBarrel", new Color(0.86f, 0.9f, 0.92f), log);
+            var steel = LitMaterial("GB_SyringeNeedle", new Color(0.7f, 0.72f, 0.75f), log);
+            Primitive(PrimitiveType.Cylinder, syringe, "Barrel", new Vector3(0f, 0f, 0.02f), Quaternion.Euler(90f, 0f, 0f), new Vector3(0.022f, 0.055f, 0.022f), glass);
+            Primitive(PrimitiveType.Cylinder, syringe, "Plunger", new Vector3(0f, 0f, -0.05f), Quaternion.Euler(90f, 0f, 0f), new Vector3(0.03f, 0.008f, 0.03f), glass);
+            Primitive(PrimitiveType.Cylinder, syringe, "Needle", new Vector3(0f, 0f, 0.1f), Quaternion.Euler(90f, 0f, 0f), new Vector3(0.004f, 0.025f, 0.004f), steel);
+            syringe.gameObject.SetActive(false);
 
             // the shot camera: the player camera's settings, the main camera while the player's is off
             var playerCam = player.GetComponentInChildren<Camera>();
@@ -118,6 +133,10 @@ namespace Game.Editor
             Transform GoatBone(string n) => goat.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
             SetArray(so.FindProperty("goatLegs"), new Object[]
                 { GoatBone("GOAT_ L Thigh"), GoatBone("GOAT_ R Thigh"), GoatBone("GOAT_ L UpperArm"), GoatBone("GOAT_ R UpperArm") });
+            SetArray(so.FindProperty("raidSheepLegs"), new Object[]
+                { SheepBone("SHEEP_ L Thigh"), SheepBone("SHEEP_ R Thigh"), SheepBone("SHEEP_ L UpperArm"), SheepBone("SHEEP_ R UpperArm") });
+            so.FindProperty("raidSheep").objectReferenceValue = raidSheep.GetComponentInChildren<Animator>();
+            so.FindProperty("raidSheepNeck").objectReferenceValue = SheepBone("SHEEP_ Neck1");
             SetArray(so.FindProperty("penGoats"), penGoats.Cast<Object>().ToArray());
             SetArray(so.FindProperty("nightOnly"), new Object[] { fire });
             SetArray(so.FindProperty("hiddenCanvases"), hud ? new Object[] { hud.GetComponent<Canvas>() } : new Object[0]);
@@ -126,7 +145,7 @@ namespace Game.Editor
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
                 ("rifle", rifle.transform), ("wolf", wolf.GetComponentInChildren<Animator>()), ("wolfJaw", jaw),
                 ("goat", goat.GetComponentInChildren<Animator>()), ("goatNeck", goat.GetComponentsInChildren<Transform>(true).First(t => t.name == "GOAT_ Neck1")),
-                ("nightAmbience", amb), ("soundTemplate", sound),
+                ("nightAmbience", amb), ("soundTemplate", sound), ("syringe", syringe),
                 ("goatBleat", bleat), ("owl", owl), ("wolfHowl", howl), ("farmerPortrait", mentor ? mentor.farmerPortrait : null));
 
             BuildIntroScreen(scene, intro, log);
@@ -343,6 +362,107 @@ namespace Game.Editor
             mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        // ---------- the tutorial's rescue (owner, 2026-12-04) ----------
+
+        /// <summary>The wounded kid at the kill site, its bed in the goat shelter, where the hunter stands after carrying
+        /// it home, and the medicine box on the farmhouse porch.</summary>
+        sealed class RescueProps { public Transform kid, home, ret, medicine; }
+
+        // a kid lying on its side, legs out (the goat model has no lying animation)
+        static Quaternion Lying(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 82f);
+        const float LyingLift = 0.18f;          // the kid's body is about this far above what it lies on
+        const float StrawBedHeight = 0.5f;
+
+        static RescueProps BuildRescueProps(Transform root, Vector3 spawn, Quaternion rot, Vector3 killSite, StringBuilder log)
+        {
+            Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
+            var props = new RescueProps();
+
+            // the young goat the wolf carried off: alive, hurt, lying where the wolf meant to eat it
+            var kid = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Goat.prefab"), "WoundedKid", root);
+            kid.transform.localScale = Vector3.one * 0.48f;
+            kid.transform.SetPositionAndRotation(killSite + Vector3.up * LyingLift, Lying(rot.eulerAngles.y + 30f));
+            var anim = kid.GetComponentInChildren<Animator>();
+            if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            props.kid = kid.transform;
+
+            // its bed of straw in the goat shelter, the open side facing the pen; the hunter outside, looking in
+            float shelterYaw = ShelterYaw;
+            Vector3 shelter = W(ShelterAt);
+            Vector3 openDir = Quaternion.Euler(0f, shelterYaw, 0f) * Vector3.forward;
+            // a straw bed at knee height, so the farmer can treat the goat standing (the animation pack has no kneel)
+            var bedAt = GroundPoint(shelter + openDir * 0.6f);
+            var bed = new GameObject("StrawBed").transform;
+            bed.SetParent(root, false);
+            bed.SetPositionAndRotation(bedAt, Quaternion.LookRotation(openDir));
+            var straw = LitMaterial("GB_StrawBed", new Color(0.74f, 0.62f, 0.36f), log);
+            Primitive(PrimitiveType.Cube, bed, "Straw", new Vector3(0f, StrawBedHeight * 0.5f, 0f), Quaternion.identity, new Vector3(0.75f, StrawBedHeight, 1.05f), straw);
+            var home = new GameObject("KidHomeSpot").transform;
+            home.SetParent(root, false);
+            home.SetPositionAndRotation(bedAt + Vector3.up * (StrawBedHeight + LyingLift), Lying(shelterYaw));
+            props.home = home;
+            var ret = new GameObject("HunterReturnSpot").transform;
+            ret.SetParent(root, false);
+            ret.SetPositionAndRotation(GroundPoint(shelter + openDir * 4.6f), Quaternion.LookRotation(-openDir));
+            props.ret = ret;
+
+            // the medicine box on the farmhouse porch: a wooden box with a white lid and a red cross
+            Vector3 house = W(HouseAt);
+            Vector3 door = Quaternion.Euler(0f, HouseYaw + 180f, 0f) * Vector3.forward;   // the gabled side faces the camp
+            var box = new GameObject("MedicineBox").transform;
+            box.SetParent(root, false);
+            box.SetPositionAndRotation(GroundPoint(house + door * 4.4f), Quaternion.LookRotation(door));
+            var wood = LitMaterial("GB_MedicineWood", new Color(0.42f, 0.28f, 0.16f), log);
+            var white = LitMaterial("GB_MedicineWhite", new Color(0.9f, 0.88f, 0.82f), log);
+            var red = LitMaterial("GB_MedicineRed", new Color(0.75f, 0.1f, 0.08f), log);
+            Primitive(PrimitiveType.Cube, box, "Box", new Vector3(0f, 0.18f, 0f), Quaternion.identity, new Vector3(0.55f, 0.36f, 0.38f), wood);
+            Primitive(PrimitiveType.Cube, box, "Lid", new Vector3(0f, 0.37f, 0f), Quaternion.identity, new Vector3(0.57f, 0.03f, 0.4f), white);
+            Primitive(PrimitiveType.Cube, box, "CrossA", new Vector3(0f, 0.39f, 0f), Quaternion.identity, new Vector3(0.24f, 0.012f, 0.07f), red);
+            Primitive(PrimitiveType.Cube, box, "CrossB", new Vector3(0f, 0.39f, 0f), Quaternion.identity, new Vector3(0.07f, 0.012f, 0.24f), red);
+            props.medicine = box;
+            log.AppendLine("rescue: wounded kid at the kill site, its bed in the shelter, medicine box on the porch");
+            return props;
+        }
+
+        // ---------- first light ----------
+
+        const string DawnPresetPath = "Assets/_Game/Art/Environment/AlpineEnv/Lighting/AL_Dawn.asset";
+
+        // The tutorial hunt goes on at first light after the night intro (owner, 2026-12-04). The Meadow's art has its
+        // light baked in, so dawn is a grade, as night is: a warm tint over part of the night blend, a pink-and-amber
+        // horizon, and the night sky's "moon" used as the rising sun, low in the east-north-east with a wide warm
+        // glow. The few things lit in real time (the wolf, the livestock, the farmer, the rifle) get a low warm sun
+        // from the same side.
+        static EnvLightingPreset EnsureDawnPreset(StringBuilder log)
+        {
+            var p = EnsureAsset<EnvLightingPreset>(DawnPresetPath, log);
+            // tuned on screen 2026-12-04: weaker values read as a plain day (the day sky and art dominate the blend)
+            p.night = 0.8f;
+            p.gradeTint = new Color(1.45f, 0.86f, 0.6f);
+            p.desaturate = 0.2f; p.deepenShadows = 0.3f; p.backdropHaze = 0.85f; p.fogFromSky = 0.85f;
+            p.nearShade = 0.9f; p.nearShadeDistance = 40f;
+            p.skyZenith = new Color(0.30f, 0.42f, 0.66f);
+            p.skyHorizon = new Color(1.1f, 0.62f, 0.38f);
+            p.skyGradientHeight = 24f;
+            p.moonAzimuth = 72f; p.moonElevation = 9f; p.moonRadius = 2.2f;
+            p.moonColor = new Color(1f, 0.9f, 0.68f);
+            p.haloColor = new Color(1f, 0.66f, 0.36f); p.haloWidth = 5f;
+            p.glowColor = new Color(0.8f, 0.46f, 0.26f); p.glowWidth = 40f; p.glowSquash = 2.2f;
+            p.fogColor = new Color(0.9f, 0.7f, 0.58f); p.fogStart = 60f; p.fogEnd = 900f;
+            p.ambientSky = new Color(0.56f, 0.6f, 0.74f);
+            p.ambientEquator = new Color(0.6f, 0.52f, 0.46f);
+            p.ambientGround = new Color(0.28f, 0.26f, 0.2f);
+            p.lightColor = new Color(1f, 0.76f, 0.52f);
+            p.lightIntensity = 1.15f;
+            p.lightRotation = new Vector3(14f, 252f, 0f);   // from the east-north-east, low
+            p.cameraBackground = new Color(0.8f, 0.66f, 0.58f);
+            EditorUtility.SetDirty(p);
+            var tod = Object.FindFirstObjectByType<EnvTimeOfDay>();
+            if (tod) { tod.dawn = p; EditorUtility.SetDirty(tod); }
+            log.AppendLine("dawn preset: warm grade, amber horizon, low sun in the east-north-east");
+            return p;
         }
 
         // ---------- the intro's screen ----------

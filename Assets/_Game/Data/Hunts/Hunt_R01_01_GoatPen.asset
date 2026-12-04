@@ -18,12 +18,12 @@ MonoBehaviour:
   mentor: {fileID: 11400000, guid: 922283b673452ed45897cdcf80e81cfa, type: 2}
   guided: 1
   readSignsOnStep: 1
-  briefing: 'Last night a wolf broke into the goat pen and took a young goat.
+  briefing: 'A wolf has just broken into the goat pen and carried off a young goat.
+    It may still be alive.
 
 
-    Read
-    the signs at the pen, follow the wolf''s tracks, and stop it with one clean shot.
-    The ranger will show you how.'
+    Read the signs at the pen, follow the wolf''s tracks,
+    and stop it with one clean shot. The ranger will show you how.'
   investigateTitle: Read the broken pen
   investigateDetail: Signs read {found} of {total}
   trackTitle: Follow the wolf's tracks
@@ -32,12 +32,20 @@ MonoBehaviour:
   stalkDetail: Crouch, move slowly, wind in your face.
   followBloodTitle: Follow the blood
   followBloodDetail: It is hurt and slowing down.
+  rescueAfterKill: 1
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
   cleanKillTitle: Clean kill
-  cleanKillText: One shot to the heart and lungs. The goats are safe, and the farm
-    will hear about this.
+  cleanKillText: One clean shot, and the young goat is back on its feet. The farm
+    is safe.
   killTitle: The wolf is down
-  killText: The farm is safe. A shot to the heart and lungs would have been quicker
-    and earned more.
+  killText: The wolf is down and the young goat is back on its feet. A shot behind
+    the shoulder would have been quicker.
   escapedTitle: It got away
   escapedText: The wolf escaped. It will be back for the goats. Read the wind, move
     slowly and wait for a clear shot.

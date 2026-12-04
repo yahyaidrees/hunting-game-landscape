@@ -13,11 +13,13 @@ using UnityEngine.Rendering;
 [ExecuteAlways]
 public class EnvTimeOfDay : MonoBehaviour
 {
-    public enum Mode { Day, Night }
+    public enum Mode { Day, Night, Dawn }
 
     public Mode mode = Mode.Day;
     public EnvLightingPreset day;
     public EnvLightingPreset night;
+    [Tooltip("First light: the tutorial hunt after the night intro (owner, 2026-12-04).")]
+    public EnvLightingPreset dawn;
     [Tooltip("The scene's directional light (sun by day, moonlight by night). Uses RenderSettings.sun when empty.")]
     public Light sun;
 
@@ -25,7 +27,7 @@ public class EnvTimeOfDay : MonoBehaviour
     public static Mode? NextMode;
 
     public static EnvTimeOfDay Active { get; private set; }
-    public EnvLightingPreset Current => mode == Mode.Night ? night : day;
+    public EnvLightingPreset Current => mode == Mode.Night ? night : mode == Mode.Dawn && dawn ? dawn : day;
 
     static readonly int NightId = Shader.PropertyToID("_EnvNight");
     static readonly int GradeId = Shader.PropertyToID("_EnvGrade");

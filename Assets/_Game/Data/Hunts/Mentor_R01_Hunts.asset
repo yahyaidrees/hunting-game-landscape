@@ -117,4 +117,16 @@ MonoBehaviour:
     text: It ran. Its fresh prints will lead you to it. Go slower this time.
     voice: {fileID: 0}
     speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   minGapSeconds: 2

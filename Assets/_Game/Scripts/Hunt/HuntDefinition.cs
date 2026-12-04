@@ -43,6 +43,17 @@ namespace Game.Hunt
         public string followBloodTitle = "Follow the blood trail";
         public string followBloodDetail = "Find it before it recovers.";
 
+        [Header("After the kill (the tutorial: rescue the goat, fetch the medicine, treat it)")]
+        [Tooltip("The hunt goes on after the kill: carry the wounded animal home, fetch medicine, treat it (owner, 2026-12-04).")]
+        public bool rescueAfterKill;
+        public string rescueTitle = "Rescue the goat";
+        public string rescueDetail = "Walk to it to carry it home.";
+        public string medicineTitle = "Fetch the medicine";
+        public string medicineDetail = "The box on the farmhouse porch.";
+        public string treatTitle = "Treat the goat";
+        public string treatDetail = "Take the medicine to the shelter.";
+        [Tooltip("How close the hunter must come to the goat or the medicine (metres).")]
+        public float reachDistance = 2.3f;
         [Header("Result")]
         public string cleanKillTitle = "Clean kill";
         [TextArea(2, 4)] public string cleanKillText = "One shot to the heart and lungs. The goats are safe, and the farm will hear about this.";
