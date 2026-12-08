@@ -384,7 +384,7 @@ namespace Game.Hunt
         [SerializeField] Transform raidSheepNeck;
         [SerializeField] Transform[] raidSheepLegs;
         [SerializeField] string raidPlace = "Two days later";
-        [SerializeField] string lineRaidShout = "No! Not the sheep! Get away!";
+        [SerializeField] string lineRaidShout = "No! Not the lamb! Get away!";
         [SerializeField] string lineRaidVow = "Not this time. I'll find you.";
 
         bool raidMode;
