@@ -102,8 +102,8 @@ namespace Game.Hunt
                     bool tutorial = !session || !session.Hunt || session.Hunt.guided;
                     bool sheepThief = session && session.Hunt && session.Hunt.huntId == raidHuntId && raidSheep;
                     raidMode = !tutorial && sheepThief;
-                    if (raidMode) pending = !playedThisRun && (PlayerPrefs.GetInt(RaidSeenKey, 0) == 0 || (Application.isEditor && alwaysInEditor));
-                    else pending = tutorial && !playedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
+                    if (raidMode) pending = !raidPlayedThisRun && (PlayerPrefs.GetInt(RaidSeenKey, 0) == 0 || (Application.isEditor && alwaysInEditor));
+                    else pending = tutorial && !introPlayedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
                 }
                 return pending.Value;
             }
@@ -118,7 +118,9 @@ namespace Game.Hunt
         const float WolfRunClipSpeed = 5.625f;   // the wolf controller's run threshold
         const float FarmerWalkClipSpeed = 1.45f, FarmerRunClipSpeed = 3.1f, FarmerCarryClipSpeed = 1.67f;   // Mixamo walk, slow run, carrying-someone walk (its stride measured against the walk's)
 
-        static bool playedThisRun;   // "hunt again" reloads the scene: no second intro
+        // "hunt again" reloads the scene: no second intro. One flag each: with a single one, the night intro played
+        // earlier blocked the raid when "next hunt" opened the sheep thief (owner, 2026-12-08)
+        static bool introPlayedThisRun, raidPlayedThisRun;
         bool playing, ending, holding;
 
         // movement: each actor keeps its speed between moves, so it eases from one gait into the next
@@ -140,7 +142,7 @@ namespace Game.Hunt
         readonly RaycastHit[] hits = new RaycastHit[8];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => playedThisRun = false;
+        static void ResetStatics() => introPlayedThisRun = raidPlayedThisRun = false;
 
         Quaternion Frame => Quaternion.Euler(0f, yaw, 0f);
         float Elapsed => Time.time - startTime;
@@ -235,7 +237,7 @@ namespace Game.Hunt
         IEnumerator Play()
         {
             playing = true;
-            playedThisRun = true;
+            introPlayedThisRun = true;
             startTime = Time.time;
             Begin();
             AnalyticsEvents.Log("intro_start");
@@ -392,7 +394,7 @@ namespace Game.Hunt
         IEnumerator PlayRaid()
         {
             playing = true;
-            playedThisRun = true;
+            raidPlayedThisRun = true;
             startTime = Time.time;
             // the carried animal is the sheep this time
             goat.gameObject.SetActive(false);
