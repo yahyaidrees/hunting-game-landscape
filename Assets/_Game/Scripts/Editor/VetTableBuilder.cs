@@ -20,9 +20,9 @@ namespace Game.Editor
         /// <summary>Length of the table along its long side once scaled: it fits the shelter's right half, clear of the
         /// middle post and the haystack.</summary>
         public const float Length = 1.3f;
-        /// <summary>Height of the flat tabletop: a work table at the farmer's waist (the model comes low and long, so its
-        /// legs are stretched).</summary>
-        public const float TopHeight = 0.8f;
+        /// <summary>Height of the flat work surface, measured on the mesh. Just under the farmer's hips (0.72 m): at 0.8 m
+        /// the goat lay at his chest (owner, 2026-12-08).</summary>
+        public const float TopHeight = 0.68f;
 
         [MenuItem("Game/Props/Build Vet Table (Meshy)")]
         public static void BuildMenu() => Debug.Log("vet table: " + AssetDatabase.GetAssetPath(Build()));
@@ -47,7 +47,7 @@ namespace Game.Editor
                 // scale to the wanted length and height, then stand it on the ground at the centre
                 var b = Bounds(mesh);
                 float scale = Length / Mathf.Max(0.01f, Mathf.Max(b.size.x, b.size.z));
-                float lift = TopHeight / Mathf.Max(0.01f, b.size.y);
+                float lift = TopHeight / Mathf.Max(0.01f, SurfaceHeight(mesh, b));
                 // the FBX root carries its own x100 file scale; it is not turned, so its Y is the world's up
                 mesh.transform.localScale = Vector3.Scale(mesh.transform.localScale, new Vector3(scale, lift, scale));
                 if (b.size.z > b.size.x) mesh.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * mesh.transform.localRotation;
@@ -62,6 +62,46 @@ namespace Game.Editor
                 return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        // The work surface above the model's lowest point: where a ray straight down first meets the mesh, over the
+        // middle of the top and a little either side of it along its length (the lowest of the three, should one hit
+        // something standing on it). By the triangles: the top is a few large faces, with no vertices in its middle
+        // (this model's top is flat and its highest point, but a regenerated one may carry a rim or a tray).
+        static float SurfaceHeight(GameObject go, Bounds b)
+        {
+            float surface = float.MaxValue;
+            foreach (float u in new[] { -0.2f, 0f, 0.2f })
+            {
+                float x = b.center.x + u * b.size.x, z = b.center.z;
+                float hit = float.MinValue;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!mf.sharedMesh) continue;
+                    var m = mf.transform.localToWorldMatrix;
+                    var v = mf.sharedMesh.vertices;
+                    var tris = mf.sharedMesh.triangles;
+                    for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    for (int i = 0; i < tris.Length; i += 3)
+                        if (HeightOver(v[tris[i]], v[tris[i + 1]], v[tris[i + 2]], x, z, out float y)) hit = Mathf.Max(hit, y);
+                }
+                if (hit > float.MinValue) surface = Mathf.Min(surface, hit);
+            }
+            return surface == float.MaxValue ? b.size.y : surface - b.min.y;
+        }
+
+        // the height of triangle abc over the point (x, z), if it lies over it
+        static bool HeightOver(Vector3 a, Vector3 b, Vector3 c, float x, float z, out float y)
+        {
+            y = 0f;
+            float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+            if (Mathf.Abs(d) < 1e-9f) return false;
+            float wa = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+            float wb = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+            float wc = 1f - wa - wb;
+            if (wa < 0f || wb < 0f || wc < 0f) return false;
+            y = wa * a.y + wb * b.y + wc * c.y;
+            return true;
         }
 
         static Bounds Bounds(GameObject go)

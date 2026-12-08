@@ -24,6 +24,8 @@ namespace Game.Editor
         const string FbxPath = ArtDir + "/Farmer_Meshy.fbx";
         const string AnimDir = "Assets/_Game/Animation/Human/Farmer";
         public const string ControllerPath = "Assets/_Game/Animation/Controllers/Farmer_Story.controller";
+        // the Lean state's frame (normalized time of the put-down clip); IntroCutscene sets it
+        public const string LeanTimeParameter = "LeanTime";
         const float Height = 1.75f;           // metres, a grown man (the file is about 1.02 m tall)
         const float FileHeight = 1.016f;
 
@@ -138,6 +140,8 @@ namespace Game.Editor
             ctrl.layers = layers;
             var sm = ctrl.layers[0].stateMachine;
             foreach (var old in sm.states) sm.RemoveState(old.state);
+            foreach (var p in ctrl.parameters) ctrl.RemoveParameter(p);
+            ctrl.AddParameter(LeanTimeParameter, AnimatorControllerParameterType.Float);
             foreach (var (_, state, _) in Clips)
             {
                 var s = sm.AddState(state);
@@ -145,7 +149,17 @@ namespace Game.Editor
                 if (state == "Idle") sm.defaultState = s;
                 // "Tender Placement" kneels to a low bed in its middle; the table is at his waist, so the cutscene plays
                 // its lean (to n 0.28) and then cross-fades to its rise (from n 0.75) in this second state
-                if (state == "PutDown") sm.AddState("PutDownRise").motion = clips[state];
+                if (state == "PutDown")
+                {
+                    sm.AddState("PutDownRise").motion = clips[state];
+                    // and one pose of it held, leaning over the goat to treat it: its frame comes from the LeanTime
+                    // parameter (a state at speed 0 entered with a time offset stays on its first frame: Unity
+                    // scales the offset by the speed), which the cutscene sets to the knee-dip lean
+                    var lean = sm.AddState("Lean");
+                    lean.motion = clips[state];
+                    lean.timeParameterActive = true;
+                    lean.timeParameter = LeanTimeParameter;
+                }
             }
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();

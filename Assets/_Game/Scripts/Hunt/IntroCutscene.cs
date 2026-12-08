@@ -643,12 +643,12 @@ namespace Game.Hunt
             Vector3 cam2 = start - inDir * 1.6f + inSide * 0.7f + Vector3.up * 1.7f;
             Shot(cam2, cam2 + inDir * 2.4f, 6f, start + inDir * 1.2f + Vector3.up * 1.0f, floor + Vector3.up * 0.95f, fov: 45f);
             Fade?.Invoke(0f, 0.4f);
-            yield return FarmerTo(0.95f, "CarryWalk", Ground(home - inDir * 0.52f));
+            yield return FarmerTo(0.95f, "CarryWalk", Ground(home - inDir * 0.47f));   // against the table's edge
             // the put-down seen from inside, by the back wall, facing him across the table (under the low back roof)
             Vector3 cam3 = floor + inDir * 0.95f - inSide * 0.6f + Vector3.up * 1.45f;
-            Vector3 look3 = floor + Vector3.up * 0.98f - inDir * 0.3f;
+            Vector3 look3 = floor + Vector3.up * 0.88f - inDir * 0.3f;   // (the table top at 0.68 m)
             Shot(cam3, cam3, 0f, look3, look3, fov: 52f);
-            yield return Turn(farmer.transform, home, 0.25f);
+            yield return Turn(farmer.transform, home - inSide * 0.12f, 0.25f);   // a little to his left: his left hand reaches it
             yield return PutDownKid();
             Say(lineHome, 2.4f);
             yield return Wait(2.0f);
@@ -664,8 +664,9 @@ namespace Game.Hunt
             Vector3 side = Vector3.Cross(Vector3.up, outward);
             // he stands at the table's edge (owner, 2026-12-07: his hands floated above the goat when he knelt by the
             // low bed): one hand steadies it at the shoulder, the other gives the injection at its hip, leaning over it
-            Vector3 spot = Ground(kid + outward * 0.5f);
-            Place(farmer.transform, spot, kid);
+            Vector3 spot = Ground(kid + outward * 0.46f);   // against the table's edge (his arms are short)
+            // turned a little to his left, toward its shoulder: his left hand reaches it
+            Place(farmer.transform, spot, kid + side * 0.12f);
             farmer.CrossFadeInFixedTime("Idle", 0f);
             if (!handsIK) handsIK = farmer.GetComponent<FarmerHandsIK>();
             KidCentre();
@@ -676,6 +677,9 @@ namespace Game.Hunt
             Vector3 look = kid + outward * 0.18f - side * 0.08f + Vector3.up * 0.1f;
             Shot(cam, cam + outward * 0.2f - side * 0.15f - Vector3.up * 0.05f, 9f, look, look, fov: 46f);
             yield return Wait(0.3f);
+            // he bends his knees a little and leans over it (standing straight, his hands fell short of it)
+            farmer.SetFloat("LeanTime", LayTo);   // the Lean state's frame (FarmerMeshyBuilder.LeanTimeParameter)
+            farmer.CrossFadeInFixedTime("Lean", 0.9f);
             for (float t = 0f; t < 0.9f; t += Time.deltaTime) { treatBlend = Mathf.SmoothStep(0f, 1f, t / 0.9f); yield return null; }
             treatBlend = 1f;
             if (syringe) syringe.gameObject.SetActive(true);
@@ -691,7 +695,8 @@ namespace Game.Hunt
             // a calming hand along its back
             for (float t = 0f; t < 1.6f; t += Time.deltaTime) { stroke = t / 1.6f; yield return null; }
             stroke = 0f;
-            // hands off; he steps back from the table and aside, out of its way
+            // hands off; he straightens up, steps back from the table and aside, out of its way
+            farmer.CrossFadeInFixedTime("Idle", 0.7f);
             for (float t = 0f; t < 0.6f; t += Time.deltaTime) { treatBlend = 1f - Mathf.SmoothStep(0f, 1f, t / 0.6f); yield return null; }
             treating = false;
             if (handsIK) handsIK.Clear();
@@ -726,17 +731,23 @@ namespace Game.Hunt
         // Its upper flank as it lies on its side: a hand flat on it near its shoulder (his left) and one near its hip
         // (his right), palms down, fingers over its back. The IK goal is the wrist, a palm's length behind where the
         // palm touches.
-        void RestHands(Vector3 centre, out Vector3 left, out Vector3 right, out Quaternion leftRot, out Quaternion rightRot)
+        // (rightSlide 0..1: the right hand slides along its back from its hip toward the left hand, on the skin)
+        void RestHands(Vector3 centre, out Vector3 left, out Vector3 right, out Quaternion leftRot, out Quaternion rightRot,
+                       float rightSlide = 0f)
         {
             var t = farmer.transform;
             Vector3 head = Flat(storyKid.forward).normalized;
             Vector3 toLeft = Vector3.Dot(head, -t.right) >= 0f ? head : -head;   // the end of the goat on his left
             Vector3 toward = Flat(t.position - centre).normalized;               // the near side of its back
-            Vector3 top = centre + Vector3.up * KidFlankTop + toward * 0.07f;   // its flank, near its back
             Vector3 fingersL = (-toward * 0.8f - Vector3.up * 0.45f - toLeft * 0.25f).normalized;
             Vector3 fingersR = (-toward * 0.8f - Vector3.up * 0.45f + toLeft * 0.25f).normalized;
-            left = top + toLeft * 0.17f - fingersL * 0.08f + Vector3.up * 0.025f;
-            right = top - toLeft * 0.16f - fingersR * 0.08f + Vector3.up * 0.025f;
+            // the palms on the skin of its upper flank (near its shoulder on his left, near its hip on his right), a
+            // little toward him: the wrists a palm's length back along the fingers and a palm's thickness above it
+            bool headLeft = Vector3.Dot(head, toLeft) > 0f;
+            float alongL = headLeft ? 0.64f : 0.36f;   // (further out, his left hand fell short of its shoulder)
+            float reach = PalmReach();
+            left = KidBodyPoint(alongL, 1f, toward * 1.0f) - fingersL * reach + Vector3.up * PalmThick;   // (the near part of its flank)
+            right = KidBodyPoint(Mathf.Lerp(1f - alongL, alongL, rightSlide), 1f, toward * 0.3f) - fingersR * reach + Vector3.up * PalmThick;
             leftRot = handsIK.HandAim(true, fingersL, Vector3.down);
             rightRot = handsIK.HandAim(false, fingersR, Vector3.down);
         }
@@ -774,14 +785,16 @@ namespace Game.Hunt
             {
                 // the syringe hand above its hip, the needle down: in a little for the injection
                 Vector3 fingers = (t.forward * 0.35f - Vector3.up * 0.9f).normalized;
-                Vector3 site = centre + (hip - centre) * 0.9f;
-                site.y = centre.y + KidFlankTop + 0.01f;
+                // its hip, on the skin of its upper flank
+                Vector3 head = Flat(storyKid.forward).normalized;
+                bool headLeft = Vector3.Dot(head, -t.right) >= 0f;
+                Vector3 site = KidBodyPoint(headLeft ? 0.25f : 0.75f, 1f, Flat(t.position - centre).normalized * 0.3f) + Vector3.up * 0.01f;
                 right = site - fingers * Mathf.Lerp(0.2f, 0.13f, injectPush);
                 rightRot = handsIK.HandAim(false, fingers, -t.right);
                 syringeAim = fingers;
             }
-            // after it, a slow stroke along its back, from the hip toward the shoulder and back
-            right = Vector3.Lerp(right, Vector3.Lerp(left, right, 0.4f), Mathf.Sin(stroke * Mathf.PI));
+            // after it, a slow stroke along its back, from the hip toward the shoulder and back, on its skin
+            if (stroke > 0f) RestHands(centre, out _, out right, out _, out rightRot, 0.6f * Mathf.Sin(stroke * Mathf.PI));
             handsIK.weight = treatBlend;
             handsIK.rotationWeight = handsIK.CanAim ? 0.9f : 0f;
             handsIK.leftPosition = left;
@@ -789,10 +802,12 @@ namespace Game.Hunt
             handsIK.leftRotation = leftRot;
             handsIK.rightRotation = rightRot;
             ElbowHints(0.7f, 0.22f, 0.12f);
+            // his back leans toward the middle of it, between his hands (turned toward the injection on his right, it
+            // drew his left shoulder back and his left hand fell short); his eyes follow the needle
             handsIK.lookWeight = treatBlend;
-            handsIK.lookBody = 0.45f;
+            handsIK.lookBody = 0.35f;
             handsIK.lookHead = 0.9f;
-            handsIK.lookPosition = Vector3.Lerp(centre, hip, 0.5f);
+            handsIK.lookPosition = Vector3.Lerp(Vector3.Lerp(left, right, 0.5f), hip, 0.2f) - Vector3.up * 0.05f;
         }
 
         Vector3 syringeAim;
@@ -813,12 +828,82 @@ namespace Game.Hunt
         bool carrySmoothed;
         Transform[] kidLegs, kidLegTips;
 
+        // ---------- the goat's body ----------
+        // Its skinned mesh's bounds are loose (0.47 to 1.13 m high for a kid 0.27 m tall): placed by them, it hung in
+        // the air over the table and his hands missed it by a hand's width (owner, 2026-12-08). So the hands and the
+        // table go by its body itself: the vertices of its spine, pelvis and shoulders, baked once, in its own space.
+        Vector3[] kidBody;
+        float kidRearZ, kidFrontZ;
+        const float PalmThick = 0.02f;     // from the palm's skin to the middle of the hand
+
+        void LearnKidBody()
+        {
+            if (kidBody != null || !storyKid) return;
+            SkinnedMeshRenderer skin = null;
+            foreach (var r in storyKid.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.sharedMesh && (!skin || r.name.Contains("LOD0"))) skin = r;
+            if (!skin) { kidBody = new[] { Vector3.zero }; return; }
+            var baked = new Mesh();
+            skin.BakeMesh(baked, false);
+            var verts = baked.vertices;
+            var weights = skin.sharedMesh.boneWeights;
+            var bones = skin.bones;
+            var toKid = storyKid.worldToLocalMatrix * skin.transform.localToWorldMatrix;
+            var body = new System.Collections.Generic.List<Vector3>();
+            for (int i = 0; i < verts.Length && i < weights.Length; i++)
+            {
+                var b = bones[weights[i].boneIndex0];
+                if (b && (b.name.Contains("Spine") || b.name.Contains("Pelvis") || b.name.Contains("Clavicle")))
+                    body.Add(toKid.MultiplyPoint3x4(verts[i]));
+            }
+            Destroy(baked);
+            if (body.Count == 0) { kidBody = new[] { Vector3.zero }; return; }
+            int step = Mathf.Max(1, body.Count / 400);   // a few hundred points are plenty
+            var thin = new System.Collections.Generic.List<Vector3>();
+            Vector3 sum = Vector3.zero;
+            kidRearZ = float.MaxValue; kidFrontZ = float.MinValue;
+            for (int i = 0; i < body.Count; i += step)
+            {
+                thin.Add(body[i]); sum += body[i];
+                kidRearZ = Mathf.Min(kidRearZ, body[i].z); kidFrontZ = Mathf.Max(kidFrontZ, body[i].z);
+            }
+            kidBody = thin.ToArray();
+            kidCentreLocal = sum / kidBody.Length;
+        }
+
         // the goat's middle, in the goat's own space (where the hands hold it)
         Vector3 KidCentre()
         {
-            var r = storyKid.GetComponentInChildren<Renderer>();
-            if (r) kidCentreLocal = storyKid.InverseTransformPoint(r.bounds.center);
+            LearnKidBody();
             return storyKid.TransformPoint(kidCentreLocal);
+        }
+
+        // A point on the skin of its body, in the cross-section `along` its length (0: its rump, 1: its shoulders): the
+        // lowest (sign -1, where a palm holds it from below) or the highest (sign +1, where a palm rests on it), tipped
+        // toward `lean` (a world direction, its length the weight).
+        Vector3 KidBodyPoint(float along, float sign, Vector3 lean)
+        {
+            LearnKidBody();
+            float z = Mathf.Lerp(kidRearZ, kidFrontZ, along);
+            float band = 0.035f / Mathf.Max(0.01f, storyKid.lossyScale.z);   // a cross-section 7 cm thick
+            Vector3 best = storyKid.TransformPoint(kidCentreLocal);
+            float bestScore = float.MinValue;
+            foreach (var v in kidBody)
+            {
+                if (Mathf.Abs(v.z - z) > band) continue;
+                Vector3 p = storyKid.TransformPoint(v);
+                float score = sign * p.y + Vector3.Dot(p, lean);
+                if (score > bestScore) { bestScore = score; best = p; }
+            }
+            return best;
+        }
+
+        // from the middle of the palm to the wrist (the IK goal), along the fingers
+        float PalmReach()
+        {
+            var h = farmer.GetBoneTransform(HumanBodyBones.LeftHand);
+            var k = farmer.GetBoneTransform(HumanBodyBones.LeftIndexProximal);
+            return h && k ? Vector3.Distance(h.position, k.position) * 0.55f : 0.05f;
         }
 
         float PutDownLength()
@@ -928,7 +1013,10 @@ namespace Game.Hunt
             carryRot = Quaternion.Slerp(carryRot, want, k);
             float e = holdBlend;
             Vector3 pos = Vector3.Lerp(holdFromPos, carryPos, e);
-            pos += Vector3.up * Mathf.Sin(e * Mathf.PI) * 0.06f;   // lifted, not slid, off the ground
+            // lifted, not slid, off the ground: up first, then in to his chest (the pick-up clip reaches with his right
+            // hand, his left shoulder high: low and out in front, the goat was out of his left hand's reach)
+            float eUp = hold == KidHold.Lifting ? 1f - (1f - e) * (1f - e) : e;
+            pos.y = Mathf.Lerp(holdFromPos.y, carryPos.y, eUp) + Mathf.Sin(e * Mathf.PI) * 0.06f;
             storyKid.SetPositionAndRotation(pos, Quaternion.Slerp(holdFromRot, carryRot, e));
 
             // both hands under it: the left under its chest, the right under its belly, a little toward him
@@ -936,13 +1024,26 @@ namespace Game.Hunt
             if (handsIK)
             {
                 Vector3 centre = storyKid.TransformPoint(kidCentreLocal);
-                Vector3 along = storyKid.forward, under = -storyKid.up * 0.11f, toward = -t.forward * 0.03f;
-                // the palms against its underside: the wrists a palm's length back along the fingers, a little lower
+                // the palms flat against its underside, under its chest (his left) and its belly (his right), a little
+                // toward him: the wrists a palm's length back along the fingers and a palm's thickness lower
                 Vector3 inL = (t.forward * 0.55f + t.right * 0.8f).normalized, inR = (t.forward * 0.55f - t.right * 0.8f).normalized;
-                Vector3 left = centre + along * 0.15f + under + toward - inL * 0.07f - Vector3.up * 0.025f;
-                Vector3 right = centre - along * 0.17f + under + toward - inR * 0.07f - Vector3.up * 0.025f;
+                Vector3 nearHim = -t.forward * 0.15f;
+                float reach = PalmReach();
+                // (in his arms its head is on his left; on the ground it may lie either way round: no crossed arms)
+                float alongL = Vector3.Dot(storyKid.forward, -t.right) >= 0f ? 0.75f : 0.25f;
+                Vector3 left = KidBodyPoint(alongL, -1f, nearHim) - inL * reach - Vector3.up * PalmThick;
+                Vector3 right = KidBodyPoint(1f - alongL, -1f, nearHim) - inR * reach - Vector3.up * PalmThick;
                 // laid on the table: the hands come out from under it onto its flank
                 CarryHandTurns(out var leftRot, out var rightRot);
+                // picked up: his right hand scoops it (the clip's one-handed reach); his left, short of its underside
+                // on the ground, steadies it on its flank and slides under it as it comes up
+                if (hold == KidHold.Lifting)
+                {
+                    RestHands(centre, out var restL, out _, out var restLRot, out _);
+                    float r = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.1f, holdBlend));
+                    left = Vector3.Lerp(left, restL, r);
+                    leftRot = Quaternion.Slerp(leftRot, restLRot, r);
+                }
                 if (hold == KidHold.Lowering)
                 {
                     RestHands(centre, out var restL, out var restR, out var restLRot, out var restRRot);
@@ -1038,21 +1139,23 @@ namespace Game.Hunt
         }
 
         const float LyingLift = 0.18f;      // the builder's: the home spot is this far above the blanket
-        const float KidHalfThickness = 0.05f;   // measured: its flank lies about this far below its middle
-        const float KidFlankTop = 0.05f;        // where the hands rest, above its middle
 
         // Lying on its side on the table, its body (not its feet, where its pivot is) over the middle of the blanket and
-        // resting on it: on its side the body swings a leg's length off the pivot, which left it hanging over the
-        // table's edge, a hand's width up in the air.
+        // resting on it, the lowest point of its body on the blanket.
         Vector3 LyingPose(Transform spot, out Quaternion rotation)
         {
             rotation = spot.rotation;
-            if (kidCentreLocal == Vector3.zero) KidCentre();
+            LearnKidBody();
             Vector3 surface = spot.position - Vector3.up * LyingLift;
-            Vector3 toCentre = rotation * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
+            Vector3 scale = storyKid.lossyScale;
+            Vector3 toCentre = rotation * Vector3.Scale(kidCentreLocal, scale);
+            float low = float.MaxValue;
+            foreach (var v in kidBody) low = Mathf.Min(low, (rotation * Vector3.Scale(v, scale)).y);
             // a little toward its back, the side he stands at, so his hands reach it without stretching
             Vector3 back = Flat(rotation * Vector3.up).normalized;
-            return surface + Vector3.up * KidHalfThickness + back * 0.07f - toCentre;
+            Vector3 pos = surface + back * 0.17f - new Vector3(toCentre.x, 0f, toCentre.z);   // (its back still in from the edge)
+            pos.y = surface.y - low + 0.004f;   // sunk a few millimetres into the wool
+            return pos;
         }
 
         // ---------- start and end ----------

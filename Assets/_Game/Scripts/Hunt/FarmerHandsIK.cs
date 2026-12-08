@@ -94,8 +94,16 @@ namespace Game.Hunt
         /// <summary>True once the hand turn can be worked out (a frame without IK has been seen).</summary>
         public bool CanAim => measured[0] && measured[1];
 
+        // Where he stood when the goals were set (in LateUpdate, from where the goat is). The IK pass that uses them comes
+        // in the next frame, after he has walked on: so the goals move with him. Without it the hands trailed behind
+        // the goat he carried by a frame's walk, and by 20 to 30 cm after a slow frame (owner, 2026-12-08).
+        Vector3 anchorPos;
+        Quaternion anchorRot = Quaternion.identity;
+        bool anchored;
+
         void LateUpdate()
         {
+            anchorPos = transform.position; anchorRot = transform.rotation; anchored = true;
             // a frame with no IK at all: the bones are the animation's, so the goal offset can be read off
             if (!sawPass || usedIK) return;
             for (int h = 0; h < 2; h++)
@@ -113,12 +121,15 @@ namespace Game.Hunt
             sawPass = true;
             pendingGoal[0] = animator.GetIKRotation(AvatarIKGoal.LeftHand);
             pendingGoal[1] = animator.GetIKRotation(AvatarIKGoal.RightHand);
-            Set(AvatarIKGoal.LeftHand, leftPosition, leftRotation);
-            Set(AvatarIKGoal.RightHand, rightPosition, rightRotation);
-            Hint(AvatarIKHint.LeftElbow, leftElbowHint);
-            Hint(AvatarIKHint.RightElbow, rightElbowHint);
+            // from where he stood when they were set to where he stands now
+            Quaternion turn = anchored ? transform.rotation * Quaternion.Inverse(anchorRot) : Quaternion.identity;
+            Vector3 Moved(Vector3 p) => anchored ? transform.position + turn * (p - anchorPos) : p;
+            Set(AvatarIKGoal.LeftHand, Moved(leftPosition), turn * leftRotation);
+            Set(AvatarIKGoal.RightHand, Moved(rightPosition), turn * rightRotation);
+            Hint(AvatarIKHint.LeftElbow, Moved(leftElbowHint));
+            Hint(AvatarIKHint.RightElbow, Moved(rightElbowHint));
             animator.SetLookAtWeight(lookWeight, lookBody, lookHead, 1f, 0.6f);
-            if (lookWeight > 0f) animator.SetLookAtPosition(lookPosition);
+            if (lookWeight > 0f) animator.SetLookAtPosition(Moved(lookPosition));
         }
 
         void Set(AvatarIKGoal goal, Vector3 position, Quaternion rotation)
