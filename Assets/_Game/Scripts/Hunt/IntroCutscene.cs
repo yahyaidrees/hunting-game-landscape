@@ -388,6 +388,7 @@ namespace Game.Hunt
         [SerializeField] string lineRaidVow = "Not this time. I'll find you.";
 
         bool raidMode;
+        const float RaidDragSpeed = 4.5f;   // the wolf dragging the sheep: a run, slower than with the kid (6)
 
         // By day: a wolf comes up the slope, jumps the paddock's east fence, runs down a sheep and carries it off while
         // the farmer runs at it shouting. It leaves along the trail the second hunt follows.
@@ -436,9 +437,11 @@ namespace Game.Hunt
             Place(farmer.transform, W(21.5f, 6.5f), W(23f, 2f));
             farmer.CrossFadeInFixedTime("Idle", 0f);
 
-            // A: the paddock by day, the sheep grazing
+            // A: the paddock by day, then close on the sheep grazing (from the wide shot alone it was a speck)
             Shot(G(15f, 4f, -23f), G(16f, 3.6f, -21.5f), 4.5f, G(25f, 0.6f, -8f), G(27f, 0.6f, -9f), fov: 45f);
-            yield return At(3.2f);
+            yield return At(2.2f);
+            Shot(G(29.6f, 0.75f, -12.9f), G(29.4f, 0.7f, -12.4f), 2.6f, G(28.5f, 0.4f, -9.5f), G(28.4f, 0.38f, -9.4f), fov: 38f);
+            yield return At(4.4f);
 
             // B: a wolf comes up the slope at a run (the camera low on the slope, beside its path)
             WolfGait("Locomotion", 0f);
@@ -459,21 +462,28 @@ namespace Game.Hunt
             WolfGait("Locomotion", 0f);
             yield return Chase(wolf.transform, raidSheep.transform, 6f, 1.3f, 2.2f);
             Vector3 toSheep = Flat(raidSheep.transform.position - wolf.transform.position).normalized;
+            // close on the lunge, from beside it, low (from the high shot alone, the grab was too small to read)
+            Vector3 lunge = raidSheep.transform.position + Vector3.Cross(Vector3.up, toSheep) * 3.2f - toSheep * 0.6f;
+            lunge = Ground(lunge) + Vector3.up * 0.9f;
+            Shot(lunge, lunge + toSheep * 0.4f, 1.6f, Vector3.zero, Vector3.zero, wolf.transform, 0.4f, 40f);
             WolfGait("Attack", 0f);
             StartCoroutine(Leap(wolf.transform, Ground(raidSheep.transform.position - toSheep * 0.55f), 0.45f, 0.2f));
             yield return Wait(0.28f);
             StartGrab();
             PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.75f);
-            yield return Wait(0.5f);
+            yield return Wait(0.9f);   // long enough to see it lift the lamb
 
-            // D: the farmer runs at it, shouting
-            Vector3 yard = G(19f, 1.6f, 9f);
-            Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 45f);
+            // D: the farmer runs at it, shouting: seen from ahead of him and to the side (from behind, his yell was
+            // lost), he runs past the camera
+            Vector3 f0 = farmer.transform.position, runDir = Flat(W(24.5f, 1f) - f0).normalized;
+            Vector3 yard = f0 + runDir * 3.4f + Vector3.Cross(Vector3.up, runDir) * 2.6f + Vector3.up * 1.5f;
+            Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
             Say(lineRaidShout, 2.2f);
             farmer.CrossFadeInFixedTime("Yell", 0.2f);
             StartCoroutine(YellThenRun(0.9f, W(24.5f, 1f), W(28f, -3.2f)));
             WolfGait("Locomotion", 0f);
-            StartCoroutine(Move(wolf.transform, 4f, new[] { W(31f, -11.5f) }, onSpeed: v => wolfSpeedTarget = v));
+            // the sheep is heavy: it drags it at a trot
+            StartCoroutine(Move(wolf.transform, RaidDragSpeed * 0.8f, new[] { W(31f, -11.5f) }, onSpeed: v => wolfSpeedTarget = v));
             yield return Wait(2.4f);
 
             // E: out over the east fence and away along the trail
@@ -481,17 +491,20 @@ namespace Game.Hunt
             Shot(outside, outside, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 48f);
             WolfGait("Attack", 0f);
             yield return Leap(wolf.transform, W(34.5f, -12.8f), 0.95f, 1.0f);
-            WolfGait("Locomotion", 6f);
+            WolfGait("Locomotion", RaidDragSpeed);
             StartCoroutine(RaidWolfAway());
             yield return Wait(2.8f);
 
             // F: the farmer at the fence, too late
             Place(farmer.transform, W(30.2f, -4.5f), W(46f, -22f));
             farmer.CrossFadeInFixedTime("Idle", 0f);
+            // from his side, along the fence, his face turned to where it went (from the far side, the rails crossed
+            // his face; from behind, we saw only his back)
             Vector3 dir = farmer.transform.forward, side = Vector3.Cross(Vector3.up, dir);
             Vector3 head = farmer.transform.position + Vector3.up * 1.5f;
-            Vector3 camAt = farmer.transform.position + dir * 3.4f + side * 0.8f + Vector3.up * 1.0f;
-            Shot(camAt, camAt - dir * 0.4f, 4f, head, head, fov: 40f);
+            Vector3 camAt = farmer.transform.position + side * 2.3f + dir * 0.35f + Vector3.up * 1.55f;
+            Vector3 lookAt = head + dir * 0.5f;
+            Shot(camAt, camAt - side * 0.45f, 4f, lookAt, lookAt, fov: 40f);
             yield return Wait(0.5f);
             Say(lineRaidVow, 2.6f);
             yield return Wait(3.0f);
@@ -500,7 +513,7 @@ namespace Game.Hunt
 
         IEnumerator RaidWolfAway()
         {
-            yield return Move(wolf.transform, 6f, new[] { W(40f, -16f), W(46f, -22f), W(49.5f, -30f), W(47f, -38f) },
+            yield return Move(wolf.transform, RaidDragSpeed, new[] { W(40f, -16f), W(46f, -22f), W(49.5f, -30f), W(47f, -38f) },
                               stop: false, onSpeed: v => wolfSpeedTarget = v);
             wolf.gameObject.SetActive(false);
         }
@@ -1282,9 +1295,28 @@ namespace Game.Hunt
             hangVel = Vector3.zero;
             goat.CrossFadeInFixedTime("IdleBaaa", 0.25f);   // the head and mouth move: it bleats
             goat.speed = 1f;
+            carryReach = MeasureReach();
         }
 
         Vector3 BitePoint() => wolfJaw.position + wolf.transform.rotation * biteOffset;
+
+        // how far its body reaches from the bite (the farthest point of its skin from its neck)
+        float carryReach;
+        float MeasureReach()
+        {
+            if (!goatNeck) return 0f;
+            float far = 0f;
+            foreach (var r in goat.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!r.sharedMesh || !r.name.Contains("LOD0")) continue;
+                var m = new Mesh();
+                r.BakeMesh(m, false);
+                var toWorld = r.transform.localToWorldMatrix;
+                foreach (var v in m.vertices) far = Mathf.Max(far, Vector3.Distance(toWorld.MultiplyPoint3x4(v), goatNeck.position));
+                Destroy(m);
+            }
+            return far * 0.9f;   // (its legs hang loose, folded a little)
+        }
 
         // The kid hangs from the bite like a pendulum: gravity pulls it down, the wolf's moves swing it, it drags
         // back when the wolf runs and drapes to the wolf's right, clear of its chest. The legs hang loose and kick
@@ -1304,6 +1336,16 @@ namespace Game.Hunt
             hangVel += (target.normalized - hang) * 45f * dt;
             hangVel *= Mathf.Exp(-4.5f * dt);
             hang = (hang + hangVel * dt).normalized;
+            // never into the ground: a body too long for the bite's height swings back along its trail instead
+            float floor = Ground(bite).y + 0.04f;
+            if (carryReach > 0.01f && bite.y + hang.y * carryReach < floor)
+            {
+                float hy = Mathf.Clamp((floor - bite.y) / carryReach, -1f, 0f);
+                Vector3 across = Flat(hang);
+                if (across.sqrMagnitude < 1e-4f) across = -fwd + right * 0.5f;
+                hang = across.normalized * Mathf.Sqrt(1f - hy * hy) + Vector3.up * hy;
+                hangVel = Vector3.ProjectOnPlane(hangVel, hang);
+            }
 
             var t = goat.transform;
             Quaternion want = Quaternion.LookRotation(-hang, Vector3.ProjectOnPlane(right, hang));   // head up at the bite, back outward

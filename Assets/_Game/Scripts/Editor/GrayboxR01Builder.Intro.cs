@@ -58,7 +58,8 @@ namespace Game.Editor
             var jaw = wolf.GetComponentsInChildren<Transform>(true).First(t => t.name == "Jaw");
             // the sheep the wolf takes in the day raid before the second hunt
             var raidSheep = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab"), "RaidSheep", go.transform);
-            raidSheep.transform.localScale = Vector3.one * 0.8f;   // a young ewe: a load a wolf can carry
+            raidSheep.transform.localScale = Vector3.one * 0.55f;   // a lamb: what a wolf carries off in its jaws (a ewe at 0.8
+            // hung from the jaws stood taller than the wolf, its rump in the ground; owner, 2026-12-08)
             raidSheep.SetActive(false);
             Transform SheepBone(string n) => raidSheep.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
 
