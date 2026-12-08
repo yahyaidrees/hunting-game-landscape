@@ -41,6 +41,7 @@ namespace Game.Editor
             t.name = name;
             t.roamRadius = 6f; t.feedSeconds = 600f; t.fleeDistance = 30f;
             t.fleeSettles = true;   // a spooked wolf or a miss never ends the tutorial: it runs, stops, and waits
+            t.guardsKill = true;    // owner, 2026-12-07: always found eating beside the goat, with look-around pauses
             t.hearingMultiplier = 0.5f; t.hearingRate = 0.5f;
             t.smellRange = 14f; t.smellRate = 0.8f;
             t.sightRange = 25f; t.fieldOfView = 160f; t.sightRate = 0.7f;

@@ -71,16 +71,46 @@ namespace Game.Animals
             // A cross-fade asked for while the animal is off screen can be lost (the animator does not update when
             // culled): the tutorial wolf stood upright beside the goat instead of eating it (owner, 2026-12-04). Put
             // the state's clip back whenever the animator is somewhere else and not already blending.
+            FeedBreaks();
             if (pending == null && Time.time >= nextCheck)
             {
                 nextCheck = Time.time + 0.25f;
                 string wanted = brain ? StateFor(brain.State) : null;
+                if (wanted == Eat && pause != null) wanted = pause;   // a look-around pause in its meal
                 if (wanted != null && !animator.IsInTransition(0) && !animator.GetCurrentAnimatorStateInfo(0).IsName(wanted))
                     animator.CrossFadeInFixedTime(wanted, crossFadeSeconds);
             }
         }
 
         float nextCheck;
+
+        // A meal is not one long chew (owner, 2026-12-07): bouts of eating, then a pause to look left, look right or
+        // sniff the air, then back to the meal. Only the controller states that exist are used.
+        static readonly string[] PauseStates = { "LookLeft", "LookRight", "Sniff" };
+        string pause;
+        float pauseUntil = -1f, nextPauseAt = -1f;
+
+        void FeedBreaks()
+        {
+            bool feeding = brain && brain.State == AnimalState.Feed;
+            if (!feeding) { pause = null; nextPauseAt = -1f; return; }
+            var bout = brain.Settings ? brain.Settings.eatBout : new Vector2(6f, 10f);
+            if (nextPauseAt < 0f) nextPauseAt = Time.time + Random.Range(bout.x, bout.y);
+            if (pause == null && Time.time >= nextPauseAt)
+            {
+                pause = PauseStates[Random.Range(0, PauseStates.Length)];
+                if (!animator.HasState(0, Animator.StringToHash(pause))) pause = "Sniff";
+                if (!animator.HasState(0, Animator.StringToHash(pause))) { pause = null; nextPauseAt = Time.time + bout.y; return; }
+                animator.CrossFadeInFixedTime(pause, 0.35f);
+                pauseUntil = Time.time + Random.Range(2.2f, 3.5f);
+            }
+            else if (pause != null && Time.time >= pauseUntil)
+            {
+                pause = null;
+                animator.CrossFadeInFixedTime(Eat, 0.4f);
+                nextPauseAt = Time.time + Random.Range(bout.x, bout.y);
+            }
+        }
 
         void OnState(AnimalState state)
         {

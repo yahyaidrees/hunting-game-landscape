@@ -40,7 +40,8 @@ namespace Game.Animals
 
         NavMeshAgent agent;
         FirstPersonController hunter;
-        Vector3 home;
+        Vector3 home, feedSpot;
+        Quaternion feedRotation;
         float stateUntil, waitUntil, nextRepath;
         bool moving;
 
@@ -70,7 +71,8 @@ namespace Game.Animals
             agent = GetComponent<NavMeshAgent>();
             if (!senses) senses = GetComponent<AnimalSenses>();
             if (!health) health = GetComponent<AnimalHealth>();
-            home = transform.position;
+            home = feedSpot = transform.position;
+            feedRotation = transform.rotation;   // the builder faces it to its kill
             if (health) health.Hit += OnHit;
             senses.HeardLoudNoise += OnLoudNoise;
         }
@@ -90,11 +92,25 @@ namespace Game.Animals
             {
                 case AnimalState.Feed:
                     if (s >= settings.alertThreshold) Enter(AnimalState.Alert);
-                    else if (Time.time > stateUntil) Enter(AnimalState.Roam);
+                    else if (settings.guardsKill && (transform.position - feedSpot).sqrMagnitude < 1f)
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, feedRotation, 120f * Time.deltaTime);   // turns back to its prey
+                    else if (!settings.guardsKill && Time.time > stateUntil) Enter(AnimalState.Roam);
                     break;
 
                 case AnimalState.Roam:
                     if (s >= settings.alertThreshold) { Enter(AnimalState.Alert); break; }
+                    if (settings.guardsKill)
+                    {
+                        // back to the kill: walk to the feeding spot, turn to the prey, eat
+                        if (Time.time < waitUntil) break;
+                        if (!moving) { agent.SetDestination(feedSpot); moving = true; }
+                        if (Arrived(0.4f))
+                        {
+                            Stop();
+                            Enter(AnimalState.Feed);
+                        }
+                        break;
+                    }
                     if (moving && Arrived(0.5f))
                     {
                         moving = false;
@@ -111,9 +127,16 @@ namespace Game.Animals
 
                 case AnimalState.Flee:
                     if (!Arrived(1.5f)) break;
-                    if (settings.fleeSettles && !health.IsWounded)
+                    if (settings.fleeSettles && !health.IsWounded && settings.guardsKill)
                     {
-                        // the tutorial wolf stops where it ran to and stays: the hunter follows and tries again
+                        // the tutorial wolf waits where it ran to, then goes back to its kill
+                        senses.Calm();
+                        Enter(AnimalState.Roam);
+                        waitUntil = Time.time + 6f;
+                    }
+                    else if (settings.fleeSettles && !health.IsWounded)
+                    {
+                        // it stops where it ran to and stays: the hunter follows and tries again
                         home = transform.position;
                         senses.Calm();
                         Enter(AnimalState.Feed);

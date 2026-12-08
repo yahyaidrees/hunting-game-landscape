@@ -184,8 +184,13 @@ namespace Game.Hunt
         void LateUpdate()
         {
             if (armsKid) UpdateArmsKid();
-            if (syringe && syringe.gameObject.activeSelf && farmerHand) syringe.SetPositionAndRotation(
-                farmerHand.position + farmer.transform.forward * 0.04f, Quaternion.LookRotation(farmer.transform.forward - Vector3.up * 0.6f));
+            if (treating) UpdateTreat();
+            if (syringe && syringe.gameObject.activeSelf && farmerHand)
+            {
+                // in his palm, the needle toward the goat's hip
+                Vector3 aim = treating && syringeAim.sqrMagnitude > 0.5f ? syringeAim : (farmer.transform.forward - Vector3.up * 0.6f).normalized;
+                syringe.SetPositionAndRotation(farmerHand.position + aim * 0.05f, Quaternion.LookRotation(aim));
+            }
             if (carrying) UpdateCarry();
             // no glowing signs in the story: the tracking system lights them by distance every frame
             if (playing && clues != null) foreach (var c in clues) if (c) c.SetGlow(0f);
@@ -535,7 +540,7 @@ namespace Game.Hunt
         /// <summary>The farmer lifts the wounded goat and carries it home to the shelter.</summary>
         public void PlayRescue(Action done) => StartStory(RescueStory(), done, null);
 
-        /// <summary>The farmer kneels, gives the injection, and the goat gets up.</summary>
+        /// <summary>The farmer, standing at the table, gives the injection, and the goat gets up and hops down.</summary>
         public void PlayTreat(Action done) => StartStory(TreatStory(), done, () => { if (storyKid) StandKid(1f); });
 
         void StartStory(IEnumerator body, Action done, Action skipped)
@@ -581,7 +586,7 @@ namespace Game.Hunt
             Fade?.Invoke(1f, skipped ? 0.3f : 0.5f);
             yield return new WaitForSecondsRealtime(skipped ? 0.35f : 0.55f);
             if (skipped) storySkipped?.Invoke();
-            armsKid = false; hold = KidHold.None; handsWeight = 0f; farmer.speed = 1f; if (handsIK) handsIK.weight = 0f;
+            armsKid = false; treating = false; hold = KidHold.None; handsWeight = 0f; farmer.speed = 1f; if (handsIK) handsIK.Clear();
             holding = false;
             farmer.CrossFadeInFixedTime("Idle", 0f);
             if (syringe) syringe.gameObject.SetActive(false);
@@ -623,10 +628,11 @@ namespace Game.Hunt
             Say(lineLift, 2.6f);
             yield return Wait(1.6f);
 
-            // home: in through the gap in the shelter's front, where he lays it down on the straw
+            // home: in through the gap in the shelter's front, where he lays it down on the treatment table
             Fade?.Invoke(1f, 0.35f);
             yield return Wait(0.4f);
             Vector3 home = setup.homeSpot.position;
+            Vector3 floor = Ground(home);
             Vector3 start = setup.returnSpot ? Ground(setup.returnSpot.position) : home - Vector3.forward * 4f;
             Vector3 inDir = Flat(home - start).normalized;
             Vector3 inSide = Vector3.Cross(Vector3.up, inDir);
@@ -635,12 +641,13 @@ namespace Game.Hunt
             carrySmoothed = false;
             // behind him, a little to his right, through the gap (clear of the middle post and the side wall)
             Vector3 cam2 = start - inDir * 1.6f + inSide * 0.7f + Vector3.up * 1.7f;
-            Shot(cam2, cam2 + inDir * 2.4f, 6f, start + inDir * 1.2f + Vector3.up * 1.0f, home + Vector3.up * 0.6f, fov: 45f);
+            Shot(cam2, cam2 + inDir * 2.4f, 6f, start + inDir * 1.2f + Vector3.up * 1.0f, floor + Vector3.up * 0.95f, fov: 45f);
             Fade?.Invoke(0f, 0.4f);
-            yield return FarmerTo(0.95f, "CarryWalk", Ground(home - inDir * 0.62f));
-            // the put-down seen from inside, by the back wall, facing him over the straw bed
-            Vector3 cam3 = home + inDir * 0.95f - inSide * 0.55f + Vector3.up * 1.25f;
-            Shot(cam3, cam3, 0f, home + Vector3.up * 0.5f - inDir * 0.4f, home + Vector3.up * 0.5f - inDir * 0.4f, fov: 55f);
+            yield return FarmerTo(0.95f, "CarryWalk", Ground(home - inDir * 0.52f));
+            // the put-down seen from inside, by the back wall, facing him across the table (under the low back roof)
+            Vector3 cam3 = floor + inDir * 0.95f - inSide * 0.6f + Vector3.up * 1.45f;
+            Vector3 look3 = floor + Vector3.up * 0.98f - inDir * 0.3f;
+            Shot(cam3, cam3, 0f, look3, look3, fov: 52f);
             yield return Turn(farmer.transform, home, 0.25f);
             yield return PutDownKid();
             Say(lineHome, 2.4f);
@@ -651,44 +658,152 @@ namespace Game.Hunt
         {
             var setup = HuntSession.Active.Setup;
             Vector3 kid = setup.homeSpot.position;
-            // "out" points from the bed to the shelter's opening, where the farmer kneels and the camera looks in
+            Vector3 floor = Ground(kid);
+            // "out" points from the table to the shelter's opening, where the farmer stands and the camera looks in
             Vector3 outward = setup.returnSpot ? Flat(setup.returnSpot.position - kid).normalized : -Flat(setup.homeSpot.right);
             Vector3 side = Vector3.Cross(Vector3.up, outward);
-            Vector3 spot = Ground(kid + outward * 0.62f);
+            // he stands at the table's edge (owner, 2026-12-07: his hands floated above the goat when he knelt by the
+            // low bed): one hand steadies it at the shoulder, the other gives the injection at its hip, leaning over it
+            Vector3 spot = Ground(kid + outward * 0.5f);
             Place(farmer.transform, spot, kid);
             farmer.CrossFadeInFixedTime("Idle", 0f);
-            // through the gap, from the opening's far side, clear of the posts
-            Vector3 cam = kid + outward * 2.4f - side * 1.0f + Vector3.up * 0.95f;
-            Shot(cam, cam - outward * 0.4f, 7f, kid + outward * 0.3f + Vector3.up * 0.4f, kid + outward * 0.25f + Vector3.up * 0.3f, fov: 42f);
-            farmer.CrossFadeInFixedTime("KneelDown", 0.2f);
-            yield return Wait(ClipLength("KneelDown") * 0.9f);
-            farmer.CrossFadeInFixedTime("KneelWork", 0.3f);
+            if (!handsIK) handsIK = farmer.GetComponent<FarmerHandsIK>();
+            KidCentre();
+            treatBlend = 0f; injectPush = 0f; stroke = 0f;
+            treating = true;
+            // from inside, by the back wall, facing him across the goat (his face, his hands on it), slowly closer
+            Vector3 cam = floor - outward * 0.95f + side * 0.75f + Vector3.up * 1.42f;
+            Vector3 look = kid + outward * 0.18f - side * 0.08f + Vector3.up * 0.1f;
+            Shot(cam, cam + outward * 0.2f - side * 0.15f - Vector3.up * 0.05f, 9f, look, look, fov: 46f);
+            yield return Wait(0.3f);
+            for (float t = 0f; t < 0.9f; t += Time.deltaTime) { treatBlend = Mathf.SmoothStep(0f, 1f, t / 0.9f); yield return null; }
+            treatBlend = 1f;
             if (syringe) syringe.gameObject.SetActive(true);
             Say(lineInject, 2.4f);
-            yield return Wait(2.6f);
+            yield return Wait(0.6f);
+            // the needle in, the plunger down, out again
+            for (float t = 0f; t < 0.35f; t += Time.deltaTime) { injectPush = Mathf.SmoothStep(0f, 1f, t / 0.35f); yield return null; }
+            PlayAt(goatBleat, kid, 0.6f, 1.25f);
+            yield return Wait(1.0f);
+            for (float t = 0f; t < 0.3f; t += Time.deltaTime) { injectPush = 1f - Mathf.SmoothStep(0f, 1f, t / 0.3f); yield return null; }
+            injectPush = 0f;
             if (syringe) syringe.gameObject.SetActive(false);
+            // a calming hand along its back
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime) { stroke = t / 1.6f; yield return null; }
+            stroke = 0f;
+            // hands off; he steps back from the table and aside, out of its way
+            for (float t = 0f; t < 0.6f; t += Time.deltaTime) { treatBlend = 1f - Mathf.SmoothStep(0f, 1f, t / 0.6f); yield return null; }
+            treating = false;
+            if (handsIK) handsIK.Clear();
             PlayAt(goatBleat, kid, 0.9f, 1.15f);
 
-            // the goat gets up and steps out toward the opening; the farmer stands
-            Vector3 wide = kid + outward * 3.3f + side * 0.9f + Vector3.up * 1.2f;
-            Shot(wide, wide - outward * 0.4f, 4f, kid + Vector3.up * 0.3f, kid + outward * 0.6f + Vector3.up * 0.2f, fov: 48f);
+            // the goat gets up on the table, looks about, hops down and steps out toward the opening
+            Vector3 wide = floor + outward * 3.0f - side * 0.3f + Vector3.up * 1.6f;   // he steps aside to the other side
+            Vector3 landing = Ground(kid + outward * 0.8f - side * 0.85f);
+            Shot(wide, wide - outward * 0.4f, 5f, kid + Vector3.up * 0.1f, landing + Vector3.up * 0.4f, fov: 48f);
+            StartCoroutine(FarmerTo(0.8f, "Walk", Ground(kid + outward * 1.05f + side * 0.55f)));
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) { StandKid(Mathf.SmoothStep(0f, 1f, t / 1.2f)); yield return null; }
             StandKid(1f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.2f);
-            farmer.CrossFadeInFixedTime("Idle", 0.8f);
             Say(lineRecovered, 2.6f);
+            yield return Turn(farmer.transform, landing, 0.4f);
+            yield return Wait(0.6f);
+            if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("Run", 0.15f);
+            yield return Leap(storyKid, landing, 0.5f, 0.28f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("walk", 0.25f);
-            yield return Move(storyKid, 0.45f, new[] { Ground(kid + outward * 0.4f - side * 0.9f) });
+            yield return Move(storyKid, 0.45f, new[] { Ground(landing + outward * 0.8f) });
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleBreathe", 0.25f);
             yield return Wait(1.2f);
         }
 
-        // ---------- carrying the goat ----------
-        // Mixamo's "Picking Up" and "Putting Down" reach with one hand and its carry clips keep the hands at the sides,
-        // so the goat leads: its place is set here, and both hands are bent onto it with IK (FarmerHandsIK) under its
-        // chest and its belly. The body clips still give the stoop, the steps and the breathing.
+        // ---------- treating the goat on the table ----------
 
-        const float PickSpeed = 1.6f;      // the Mixamo pick-up and put-down are slow (9.6 s and 10.3 s)
+        bool treating;
+        float treatBlend;    // 0: his hands as the animation has them, 1: on the goat
+        float injectPush;    // 0: the needle just above its hip, 1: in
+        float stroke;        // 0..1: one slow stroke of his free hand along its back, there and back
+
+        // Its upper flank as it lies on its side: a hand flat on it near its shoulder (his left) and one near its hip
+        // (his right), palms down, fingers over its back. The IK goal is the wrist, a palm's length behind where the
+        // palm touches.
+        void RestHands(Vector3 centre, out Vector3 left, out Vector3 right, out Quaternion leftRot, out Quaternion rightRot)
+        {
+            var t = farmer.transform;
+            Vector3 head = Flat(storyKid.forward).normalized;
+            Vector3 toLeft = Vector3.Dot(head, -t.right) >= 0f ? head : -head;   // the end of the goat on his left
+            Vector3 toward = Flat(t.position - centre).normalized;               // the near side of its back
+            Vector3 top = centre + Vector3.up * KidFlankTop + toward * 0.07f;   // its flank, near its back
+            Vector3 fingersL = (-toward * 0.8f - Vector3.up * 0.45f - toLeft * 0.25f).normalized;
+            Vector3 fingersR = (-toward * 0.8f - Vector3.up * 0.45f + toLeft * 0.25f).normalized;
+            left = top + toLeft * 0.17f - fingersL * 0.08f + Vector3.up * 0.025f;
+            right = top - toLeft * 0.16f - fingersR * 0.08f + Vector3.up * 0.025f;
+            leftRot = handsIK.HandAim(true, fingersL, Vector3.down);
+            rightRot = handsIK.HandAim(false, fingersR, Vector3.down);
+        }
+
+        // under it in his arms: palms up, fingers forward and in toward the middle of its body
+        void CarryHandTurns(out Quaternion leftRot, out Quaternion rightRot)
+        {
+            var t = farmer.transform;
+            leftRot = handsIK.HandAim(true, t.forward * 0.55f + t.right * 0.8f, Vector3.up);
+            rightRot = handsIK.HandAim(false, t.forward * 0.55f - t.right * 0.8f, Vector3.up);
+        }
+
+        // where the elbows go, from the shoulders: in the carry, down at his sides (the forearms level under the goat);
+        // at the table, further out and back, as when leaning on the hands
+        void ElbowHints(float w, float outward, float back)
+        {
+            var t = farmer.transform;
+            var ls = farmer.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var rs = farmer.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            Vector3 l = ls ? ls.position : t.position + Vector3.up * 1.2f - t.right * 0.18f;
+            Vector3 r = rs ? rs.position : t.position + Vector3.up * 1.2f + t.right * 0.18f;
+            handsIK.hintWeight = w;
+            handsIK.leftElbowHint = l - t.right * outward - Vector3.up * 0.25f - t.forward * back;
+            handsIK.rightElbowHint = r + t.right * outward - Vector3.up * 0.25f - t.forward * back;
+        }
+
+        void UpdateTreat()
+        {
+            if (!handsIK || !storyKid) return;
+            var t = farmer.transform;
+            Vector3 centre = storyKid.TransformPoint(kidCentreLocal);
+            RestHands(centre, out var left, out var right, out var leftRot, out var rightRot);
+            Vector3 hip = right;
+            if (syringe && syringe.gameObject.activeSelf)
+            {
+                // the syringe hand above its hip, the needle down: in a little for the injection
+                Vector3 fingers = (t.forward * 0.35f - Vector3.up * 0.9f).normalized;
+                Vector3 site = centre + (hip - centre) * 0.9f;
+                site.y = centre.y + KidFlankTop + 0.01f;
+                right = site - fingers * Mathf.Lerp(0.2f, 0.13f, injectPush);
+                rightRot = handsIK.HandAim(false, fingers, -t.right);
+                syringeAim = fingers;
+            }
+            // after it, a slow stroke along its back, from the hip toward the shoulder and back
+            right = Vector3.Lerp(right, Vector3.Lerp(left, right, 0.4f), Mathf.Sin(stroke * Mathf.PI));
+            handsIK.weight = treatBlend;
+            handsIK.rotationWeight = handsIK.CanAim ? 0.9f : 0f;
+            handsIK.leftPosition = left;
+            handsIK.rightPosition = right;
+            handsIK.leftRotation = leftRot;
+            handsIK.rightRotation = rightRot;
+            ElbowHints(0.7f, 0.22f, 0.12f);
+            handsIK.lookWeight = treatBlend;
+            handsIK.lookBody = 0.45f;
+            handsIK.lookHead = 0.9f;
+            handsIK.lookPosition = Vector3.Lerp(centre, hip, 0.5f);
+        }
+
+        Vector3 syringeAim;
+
+        // ---------- carrying the goat ----------
+        // Mixamo's "Picking Up" reaches with one hand and its carry clips keep the hands at the sides, so the goat
+        // leads: its place is set here, and both hands are bent onto it with IK (FarmerHandsIK) under its chest and
+        // its belly, the elbows down and out, his head on it or on the way. The body clips still give the stoop, the
+        // steps and the breathing. It is laid on a waist-high table without a clip (PutDownKid).
+
+        const float PickSpeed = 1.6f;      // the Mixamo pick-up is slow (9.6 s)
 
         enum KidHold { None, Lifting, Carried, Lowering }
         KidHold hold;
@@ -748,28 +863,29 @@ namespace Game.Hunt
         IEnumerator PutDownKid()
         {
             var setup = HuntSession.Active.Setup;
-            holdFromPos = setup.homeSpot.position; holdFromRot = setup.homeSpot.rotation;
+            holdFromPos = LyingPose(setup.homeSpot, out holdFromRot);
             hold = KidHold.Lowering;
-            farmer.CrossFadeInFixedTime("PutDown", 0.25f);
-            farmer.speed = PickSpeed;
-            yield return null;
-            // bends and lowers it onto the straw, lets go, straightens up
-            for (float guard = 0f; guard < 12f; guard += Time.deltaTime)
+            // The table is at his waist (owner, 2026-12-07), so there is no stoop to the floor (Mixamo's "Putting
+            // Down"): he stands at its edge, leans over it and lays the goat down out of his arms onto its side, slowly,
+            // its back toward him; his hands slide from under it onto its flank and stay a moment, then he lets go
+            // and straightens up.
+            farmer.CrossFadeInFixedTime("CarryIdle", 0.25f);
+            const float lower = 2.0f;
+            for (float t = 0f; t < lower; t += Time.deltaTime)
             {
-                float n = StateTime("PutDown");
-                holdBlend = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.5f, n));
-                handsWeight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.7f, n));
-                if (n >= 0.8f) break;
+                holdBlend = 1f - Mathf.SmoothStep(0f, 1f, t / lower);
                 yield return null;
             }
-            holdBlend = 0f; handsWeight = 0f;
+            holdBlend = 0f;
+            if (storyKidAnim) storyKidAnim.speed = 0.35f;
+            yield return Wait(0.8f);   // a steadying hand on it
+            farmer.CrossFadeInFixedTime("Idle", 1.0f);
+            for (float t = 0f; t < 0.9f; t += Time.deltaTime) { handsWeight = 1f - Mathf.SmoothStep(0f, 1f, t / 0.9f); yield return null; }
+            handsWeight = 0f;
             hold = KidHold.None;
             armsKid = false;
-            if (handsIK) handsIK.weight = 0f;
-            storyKid.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
-            if (storyKidAnim) storyKidAnim.speed = 0.35f;
-            farmer.speed = 1f;
-            farmer.CrossFadeInFixedTime("Idle", 0.4f);
+            if (handsIK) handsIK.Clear();
+            storyKid.SetPositionAndRotation(LyingPose(setup.homeSpot, out var restRot), restRot);
         }
 
         float handsWeight;
@@ -780,8 +896,10 @@ namespace Game.Hunt
         void UpdateArmsKid()
         {
             var t = farmer.transform;
-            var chest = farmer.GetBoneTransform(HumanBodyBones.Chest);
-            Vector3 cradle = (chest ? chest.position : t.position + Vector3.up * 1.25f) + t.forward * 0.34f - Vector3.up * 0.22f;
+            // on his forearms, level with his upper chest (the rig's "Chest" is low, at his belly: carried from there the
+            // goat hung at his hips with his arms straight down)
+            var chest = farmer.GetBoneTransform(HumanBodyBones.UpperChest) ?? farmer.GetBoneTransform(HumanBodyBones.Chest);
+            Vector3 cradle = (chest ? chest.position : t.position + Vector3.up * 1.1f) + t.forward * 0.3f - Vector3.up * 0.06f;
             // across his chest, head to his left, back up; rolled a little toward him, the rear a little lower
             Quaternion want = Quaternion.LookRotation(-t.right, Vector3.up) * Quaternion.Euler(-8f, 0f, -12f);
             Vector3 wantPos = cradle - want * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
@@ -800,13 +918,58 @@ namespace Game.Hunt
             if (handsIK)
             {
                 Vector3 centre = storyKid.TransformPoint(kidCentreLocal);
-                Vector3 along = storyKid.forward, under = -storyKid.up * 0.1f, toward = -t.forward * 0.04f;
+                Vector3 along = storyKid.forward, under = -storyKid.up * 0.11f, toward = -t.forward * 0.03f;
+                // the palms against its underside: the wrists a palm's length back along the fingers, a little lower
+                Vector3 inL = (t.forward * 0.55f + t.right * 0.8f).normalized, inR = (t.forward * 0.55f - t.right * 0.8f).normalized;
+                Vector3 left = centre + along * 0.15f + under + toward - inL * 0.07f - Vector3.up * 0.025f;
+                Vector3 right = centre - along * 0.17f + under + toward - inR * 0.07f - Vector3.up * 0.025f;
+                // laid on the table: the hands come out from under it onto its flank
+                CarryHandTurns(out var leftRot, out var rightRot);
+                if (hold == KidHold.Lowering)
+                {
+                    RestHands(centre, out var restL, out var restR, out var restLRot, out var restRRot);
+                    float r = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0f, holdBlend));
+                    left = Vector3.Lerp(left, restL, r);
+                    right = Vector3.Lerp(right, restR, r);
+                    leftRot = Quaternion.Slerp(leftRot, restLRot, r);
+                    rightRot = Quaternion.Slerp(rightRot, restRRot, r);
+                }
                 handsIK.weight = handsWeight;
-                handsIK.rotationWeight = 0f;
-                handsIK.leftPosition = centre + along * 0.15f + under + toward;
-                handsIK.rightPosition = centre - along * 0.17f + under + toward;
+                handsIK.rotationWeight = handsIK.CanAim ? 0.85f : 0f;
+                handsIK.leftPosition = left;
+                handsIK.rightPosition = right;
+                handsIK.leftRotation = leftRot;
+                handsIK.rightRotation = rightRot;
+                ElbowHints(0.6f, 0.1f, 0.05f);
+                CarryLook(centre);
             }
             HangKidLegs(e);
+        }
+
+        // where he looks while he has the goat: at it as he lifts it, mostly ahead on the way with now and then a
+        // glance down at it, and at it again as he lays it on the table, leaning over it
+        void CarryLook(Vector3 centre)
+        {
+            var t = farmer.transform;
+            Vector3 ahead = t.position + t.forward * 3f + Vector3.up * 0.9f;
+            float glance = Mathf.Clamp01((Mathf.Sin(Time.time * 0.9f) - 0.55f) * 3f);
+            switch (hold)
+            {
+                case KidHold.Lifting:
+                    handsIK.lookWeight = handsWeight; handsIK.lookBody = 0.15f; handsIK.lookHead = 0.85f;
+                    handsIK.lookPosition = centre;
+                    break;
+                case KidHold.Carried:
+                    handsIK.lookWeight = Mathf.MoveTowards(handsIK.lookWeight, 0.75f, Time.deltaTime);
+                    handsIK.lookBody = 0f; handsIK.lookHead = 0.8f;
+                    handsIK.lookPosition = Vector3.Lerp(ahead, centre, glance * 0.8f);
+                    break;
+                case KidHold.Lowering:
+                    handsIK.lookWeight = 0.9f * handsWeight;
+                    handsIK.lookBody = Mathf.Lerp(0.1f, 0.4f, 1f - holdBlend); handsIK.lookHead = 0.9f;
+                    handsIK.lookPosition = centre;
+                    break;
+            }
         }
 
         // loose legs: turned most of the way toward the ground while it is off the ground
@@ -849,11 +1012,29 @@ namespace Game.Hunt
         {
             var setup = HuntSession.Active ? HuntSession.Active.Setup : null;
             if (!setup || !setup.homeSpot) return;
-            Quaternion lying = setup.homeSpot.rotation;
+            Vector3 lyingPos = LyingPose(setup.homeSpot, out var lying);
             Quaternion standing = Quaternion.LookRotation(Flat(setup.homeSpot.forward), Vector3.up);
-            Vector3 feet = setup.homeSpot.position - Vector3.up * 0.18f;   // on its straw bed (the builder's LyingLift)
-            storyKid.SetPositionAndRotation(Vector3.Lerp(setup.homeSpot.position, feet, e), Quaternion.Slerp(lying, standing, e));
+            Vector3 feet = setup.homeSpot.position - Vector3.up * LyingLift;   // on the table's blanket
+            storyKid.SetPositionAndRotation(Vector3.Lerp(lyingPos, feet, e), Quaternion.Slerp(lying, standing, e));
             if (storyKidAnim) storyKidAnim.speed = 1f;
+        }
+
+        const float LyingLift = 0.18f;      // the builder's: the home spot is this far above the blanket
+        const float KidHalfThickness = 0.05f;   // measured: its flank lies about this far below its middle
+        const float KidFlankTop = 0.05f;        // where the hands rest, above its middle
+
+        // Lying on its side on the table, its body (not its feet, where its pivot is) over the middle of the blanket and
+        // resting on it: on its side the body swings a leg's length off the pivot, which left it hanging over the
+        // table's edge, a hand's width up in the air.
+        Vector3 LyingPose(Transform spot, out Quaternion rotation)
+        {
+            rotation = spot.rotation;
+            if (kidCentreLocal == Vector3.zero) KidCentre();
+            Vector3 surface = spot.position - Vector3.up * LyingLift;
+            Vector3 toCentre = rotation * Vector3.Scale(kidCentreLocal, storyKid.lossyScale);
+            // a little toward its back, the side he stands at, so his hands reach it without stretching
+            Vector3 back = Flat(rotation * Vector3.up).normalized;
+            return surface + Vector3.up * KidHalfThickness + back * 0.07f - toCentre;
         }
 
         // ---------- start and end ----------

@@ -1,0 +1,10 @@
+{
+  "prompt": "A rustic wooden veterinary treatment table for small farm animals, Himalayan hill farm style: a solid plank tabletop about waist height, four sturdy square wooden legs with cross braces, a folded wool blanket on the top, a small wooden tray with a glass medicine bottle and a roll of cloth bandage on a lower shelf between the legs. Weathered hand-made wood, realistic, game asset, single object, no animals, no people.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 4000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

@@ -21,6 +21,8 @@ MonoBehaviour:
   feedSeconds: 600
   fleeDistance: 45
   fleeSettles: 1
+  guardsKill: 0
+  eatBout: {x: 5, y: 10}
   hearingMultiplier: 0.85
   hearingRate: 0.75
   smellRange: 28

@@ -250,6 +250,7 @@ namespace Game.Editor
             State(AnimalAnimator.Hit, "Wolfr_Damage_Front_L");
             State("Howl", "Wolfr_Howl");
             State("Sniff", "Wolfr_Idle_Smell");
+            State("LookLeft", "Wolfr_Idle Look Left"); State("LookRight", "Wolfr_Idle Look Right");   // pauses in a meal
             State("Sneak", "Wolfr_Sneak_Forward");
             log.AppendLine($"wolf controller: walk {Spd("Wolfr_Walk_Forward", 1.3f):0.0} m/s, trot {Spd("Wolfr_Trot_Forward", 3.8f):0.0}, run {Spd("Wolfr_Run_Forward", 8.5f):0.0}");
             return ctrl;

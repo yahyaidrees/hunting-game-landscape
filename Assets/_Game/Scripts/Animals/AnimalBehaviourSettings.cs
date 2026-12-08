@@ -26,6 +26,11 @@ namespace Game.Animals
         [Tooltip("Tutorial: after fleeing it stops, calms down and stays (a new home) instead of leaving the area, so a " +
                  "spooked wolf or a missed shot never ends the hunt. First playtest: the sudden end felt like a hidden timer.")]
         public bool fleeSettles;
+        [Tooltip("Tutorial (owner, 2026-12-07): it stays at its kill, eating with pauses to look around, never roams " +
+                 "off; when calm again after an alarm or a flight it walks back to the kill and eats.")]
+        public bool guardsKill;
+        [Tooltip("Seconds of eating between look-around pauses (min, max).")]
+        public Vector2 eatBout = new Vector2(5f, 10f);
 
         [Header("Hearing (uses the hunter's noise)")]
         [Tooltip("Multiplies the distance at which the hunter's noise is heard.")]

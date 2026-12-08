@@ -373,7 +373,8 @@ namespace Game.Editor
         // a kid lying on its side, legs out (the goat model has no lying animation)
         static Quaternion Lying(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 82f);
         const float LyingLift = 0.18f;          // the kid's body is about this far above what it lies on
-        const float StrawBedHeight = 0.12f;     // a low bed: the farmer kneels beside it (Mixamo kneeling)
+        const float TableTop = VetTableBuilder.TopHeight;   // a waist-high table: he stands at it to treat the goat
+        const float BlanketThickness = 0.035f;
 
         static RescueProps BuildRescueProps(Transform root, Vector3 spawn, Quaternion rot, Vector3 killSite, StringBuilder log)
         {
@@ -388,22 +389,27 @@ namespace Game.Editor
             if (anim) anim.speed = 0.35f;   // slow, shallow breathing
             props.kid = kid.transform;
 
-            // its bed of straw in the goat shelter, the open side facing the pen; the hunter outside, looking in
+            // its treatment table in the goat shelter, the open side facing the pen; the hunter outside, looking in
             float shelterYaw = ShelterYaw;
             Vector3 shelter = W(ShelterAt);
             Vector3 openDir = Quaternion.Euler(0f, shelterYaw, 0f) * Vector3.forward;
-            // the bed lies across the gap between the middle and the north post of the open side (the middle post stood
-            // right in front of it before, and the farmer walked through it): he walks straight in through the gap
+            // the table stands behind the gap between the middle and the north post of the open side (the middle post
+            // stood right in front of the old bed, and the farmer walked through it): he walks straight in through the gap
             Vector3 lateral = Vector3.Cross(Vector3.up, openDir);
             var bedAt = GroundPoint(shelter + lateral * 1.05f);
-            var bed = new GameObject("StrawBed").transform;
+            // a proper table, not a cube of straw (owner, 2026-12-07): the Meshy farm work table, waist high, its long
+            // side facing the opening, with a folded wool blanket where the goat lies
+            var tablePrefab = VetTableBuilder.Build();
+            var bed = tablePrefab ? ((GameObject)PrefabUtility.InstantiatePrefab(tablePrefab, root)).transform : new GameObject("TreatmentTable").transform;
+            bed.name = "TreatmentTable";
             bed.SetParent(root, false);
-            bed.SetPositionAndRotation(bedAt, Quaternion.LookRotation(lateral));   // long side facing the opening
-            var straw = LitMaterial("GB_StrawBed", new Color(0.74f, 0.62f, 0.36f), log);
-            Primitive(PrimitiveType.Cube, bed, "Straw", new Vector3(0f, StrawBedHeight * 0.5f, 0f), Quaternion.identity, new Vector3(0.75f, StrawBedHeight, 1.05f), straw);
+            bed.SetPositionAndRotation(bedAt, Quaternion.LookRotation(openDir));   // its long side (local X) along the opening
+            var wool = LitMaterial("GB_Blanket", new Color(0.46f, 0.2f, 0.15f), log);
+            Primitive(PrimitiveType.Cube, bed, "Blanket", new Vector3(0.05f, TableTop + BlanketThickness * 0.5f, -0.04f),
+                      Quaternion.Euler(0f, 4f, 0f), new Vector3(0.82f, BlanketThickness, 0.5f), wool);
             var home = new GameObject("KidHomeSpot").transform;
             home.SetParent(root, false);
-            home.SetPositionAndRotation(bedAt + Vector3.up * (StrawBedHeight + LyingLift), Lying(shelterYaw + 90f));   // head toward the north post
+            home.SetPositionAndRotation(bedAt + Vector3.up * (TableTop + BlanketThickness + LyingLift), Lying(shelterYaw + 90f));   // head toward the north post
             props.home = home;
             var ret = new GameObject("HunterReturnSpot").transform;
             ret.SetParent(root, false);
