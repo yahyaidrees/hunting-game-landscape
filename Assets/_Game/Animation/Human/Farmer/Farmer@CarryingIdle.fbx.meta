@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e948a34efce7eb643860f63b99c876f8
+guid: b7f273cb89a878942a8ac46ac03f16d8
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: CarryWalk
+      name: CarryIdle
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 41
+      lastFrame: 300
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

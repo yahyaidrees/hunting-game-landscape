@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f52de712db32eef48b61c028c4f67ab5
+guid: 718f6c40f60876449917a2a11ad5143f
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -32,22 +32,22 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: CarryIdle
+      name: PutDown
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 189
+      lastFrame: 278
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
-      loopTime: 1
-      loopBlend: 1
+      loopTime: 0
+      loopBlend: 0
       loopBlendOrientation: 1
       loopBlendPositionY: 1
-      loopBlendPositionXZ: 1
+      loopBlendPositionXZ: 0
       keepOriginalOrientation: 1
       keepOriginalPositionY: 1
       keepOriginalPositionXZ: 1

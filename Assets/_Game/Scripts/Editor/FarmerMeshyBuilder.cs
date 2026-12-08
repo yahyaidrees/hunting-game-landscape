@@ -35,9 +35,9 @@ namespace Game.Editor
             ("Farmer@SlowRun.fbx", "Run", true),
             ("Farmer@RifleIdle.fbx", "RifleIdle", true),
             ("Farmer@PickingUp.fbx", "PickUp", false),
-            ("Farmer@HoldingWalk.fbx", "CarryWalk", true),
-            ("Farmer@BoxIdle.fbx", "CarryIdle", true),
-            ("Farmer@PuttingDown.fbx", "PutDown", false),
+            ("Farmer@CarryingWalk.fbx", "CarryWalk", true),        // Mixamo "Walking" (carrying someone), in place
+            ("Farmer@CarryingIdle.fbx", "CarryIdle", true),        // Mixamo "Carrying" (someone, idle): both arms cradle at the chest
+            ("Farmer@TenderPlacement.fbx", "PutDown", false),      // Mixamo "Tender Placement": laying someone on a bed
             ("Farmer@KneelingDown.fbx", "KneelDown", false),
             ("Farmer@KneelingInspecting.fbx", "KneelWork", true),
             ("Farmer@YellingOut.fbx", "Yell", false),
@@ -88,6 +88,9 @@ namespace Game.Editor
                     c.lockRootRotation = true; c.keepOriginalOrientation = true;          // turning is the cutscene's job
                     c.lockRootHeightY = true; c.keepOriginalPositionY = true;             // feet stay on the ground
                     c.lockRootPositionXZ = true; c.keepOriginalPositionXZ = true;         // so is moving
+                    // "Tender Placement" steps 0.4 m forward to the bed: left out of the pose (root motion, which the
+                    // farmer does not apply), he stays at the table's edge and only leans over it
+                    if (state == "PutDown") c.lockRootPositionXZ = false;
                 }
                 ai.clipAnimations = defaults;
                 ai.SaveAndReimport();
@@ -126,19 +129,26 @@ namespace Game.Editor
 
         static UnityEditor.Animations.AnimatorController BuildController(System.Collections.Generic.Dictionary<string, AnimationClip> clips, StringBuilder log)
         {
-            AssetDatabase.DeleteAsset(ControllerPath);
-            var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            // kept and emptied, not deleted and made again: a controller remade at the same path left the prefab
+            // (and the intro's farmer) without one until the next reimport
+            var ctrl = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ControllerPath)
+                    ?? UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             var layers = ctrl.layers;
             layers[0].iKPass = true;   // FarmerHandsIK: the hands on the goat he carries
             ctrl.layers = layers;
             var sm = ctrl.layers[0].stateMachine;
+            foreach (var old in sm.states) sm.RemoveState(old.state);
             foreach (var (_, state, _) in Clips)
             {
                 var s = sm.AddState(state);
                 s.motion = clips[state];
                 if (state == "Idle") sm.defaultState = s;
+                // "Tender Placement" kneels to a low bed in its middle; the table is at his waist, so the cutscene plays
+                // its lean (to n 0.28) and then cross-fades to its rise (from n 0.75) in this second state
+                if (state == "PutDown") sm.AddState("PutDownRise").motion = clips[state];
             }
             EditorUtility.SetDirty(ctrl);
+            AssetDatabase.SaveAssets();
             log.AppendLine("saved " + ControllerPath);
             return ctrl;
         }

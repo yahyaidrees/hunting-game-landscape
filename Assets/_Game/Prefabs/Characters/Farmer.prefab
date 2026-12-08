@@ -107,3 +107,10 @@ MonoBehaviour:
   rightPosition: {x: 0, y: 0, z: 0}
   leftRotation: {x: 0, y: 0, z: 0, w: 1}
   rightRotation: {x: 0, y: 0, z: 0, w: 1}
+  hintWeight: 0
+  leftElbowHint: {x: 0, y: 0, z: 0}
+  rightElbowHint: {x: 0, y: 0, z: 0}
+  lookWeight: 0
+  lookBody: 0
+  lookHead: 0.8
+  lookPosition: {x: 0, y: 0, z: 0}

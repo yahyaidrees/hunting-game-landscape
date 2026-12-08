@@ -116,7 +116,7 @@ namespace Game.Hunt
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int MoveScaleId = Animator.StringToHash("MoveScale");
         const float WolfRunClipSpeed = 5.625f;   // the wolf controller's run threshold
-        const float FarmerWalkClipSpeed = 1.45f, FarmerRunClipSpeed = 3.1f, FarmerCarryClipSpeed = 1.1f;   // Mixamo walk, slow run, holding walk
+        const float FarmerWalkClipSpeed = 1.45f, FarmerRunClipSpeed = 3.1f, FarmerCarryClipSpeed = 1.67f;   // Mixamo walk, slow run, carrying-someone walk (its stride measured against the walk's)
 
         static bool playedThisRun;   // "hunt again" reloads the scene: no second intro
         bool playing, ending, holding;
@@ -798,10 +798,10 @@ namespace Game.Hunt
         Vector3 syringeAim;
 
         // ---------- carrying the goat ----------
-        // Mixamo's "Picking Up" reaches with one hand and its carry clips keep the hands at the sides, so the goat
-        // leads: its place is set here, and both hands are bent onto it with IK (FarmerHandsIK) under its chest and
-        // its belly, the elbows down and out, his head on it or on the way. The body clips still give the stoop, the
-        // steps and the breathing. It is laid on a waist-high table without a clip (PutDownKid).
+        // The goat leads: its place is set here, and both hands are bent onto it with IK (FarmerHandsIK) under its
+        // chest and its belly, the elbows down and out, his head on it or on the way. The body clips give the stoop,
+        // the steps and the breathing: Mixamo's "Picking Up", then its carrying-someone idle and walk (both arms
+        // cradled at the chest), and "Tender Placement" to lay it on the waist-high table (PutDownKid).
 
         const float PickSpeed = 1.6f;      // the Mixamo pick-up is slow (9.6 s)
 
@@ -819,6 +819,14 @@ namespace Game.Hunt
             var r = storyKid.GetComponentInChildren<Renderer>();
             if (r) kidCentreLocal = storyKid.InverseTransformPoint(r.bounds.center);
             return storyKid.TransformPoint(kidCentreLocal);
+        }
+
+        float PutDownLength()
+        {
+            if (farmer.runtimeAnimatorController)
+                foreach (var c in farmer.runtimeAnimatorController.animationClips)
+                    if (c.name == "PutDown") return c.length;
+            return 10f;
         }
 
         float StateTime(string state)
@@ -860,28 +868,38 @@ namespace Game.Hunt
             if (storyKidAnim) storyKidAnim.speed = 0.6f;
         }
 
+        // Mixamo's "Tender Placement" (laying someone on a bed), in normalized time: the lean forward with the arms
+        // out at waist height, then (after a kneel to a low bed we skip) the rise back to standing
+        // (the kneel past n 0.3 is too low for the waist-high table; the rise at 0.75 has the hips where they were at 0.28)
+        const float LayStart = 0.12f, LayFrom = 0.15f, LayTo = 0.28f, RiseFrom = 0.75f, RiseTo = 0.86f;
+
         IEnumerator PutDownKid()
         {
             var setup = HuntSession.Active.Setup;
             holdFromPos = LyingPose(setup.homeSpot, out holdFromRot);
             hold = KidHold.Lowering;
-            // The table is at his waist (owner, 2026-12-07), so there is no stoop to the floor (Mixamo's "Putting
-            // Down"): he stands at its edge, leans over it and lays the goat down out of his arms onto its side, slowly,
-            // its back toward him; his hands slide from under it onto its flank and stay a moment, then he lets go
-            // and straightens up.
-            farmer.CrossFadeInFixedTime("CarryIdle", 0.25f);
-            const float lower = 2.0f;
-            for (float t = 0f; t < lower; t += Time.deltaTime)
+            // The table is at his waist (owner, 2026-12-07): he stands at its edge, leans over it (the clip) and lays
+            // the goat down out of his arms onto its side, slowly, its back toward him; his hands slide from under it
+            // onto its flank and stay a moment, then he lets go and straightens up (the clip's rise).
+            farmer.CrossFadeInFixedTime("PutDown", 0.35f, 0, LayStart * PutDownLength());
+            yield return null;
+            for (float guard = 0f; guard < 8f; guard += Time.deltaTime)
             {
-                holdBlend = 1f - Mathf.SmoothStep(0f, 1f, t / lower);
+                float n = StateTime("PutDown");
+                holdBlend = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LayFrom, LayTo, n));
+                if (n >= LayTo) break;
                 yield return null;
             }
             holdBlend = 0f;
             if (storyKidAnim) storyKidAnim.speed = 0.35f;
-            yield return Wait(0.8f);   // a steadying hand on it
-            farmer.CrossFadeInFixedTime("Idle", 1.0f);
+            farmer.speed = 0.15f;      // a steadying hand on it, still leaning over it
+            yield return Wait(0.9f);
+            farmer.speed = 1f;
+            farmer.CrossFadeInFixedTime("PutDownRise", 0.5f, 0, RiseFrom * PutDownLength());
             for (float t = 0f; t < 0.9f; t += Time.deltaTime) { handsWeight = 1f - Mathf.SmoothStep(0f, 1f, t / 0.9f); yield return null; }
             handsWeight = 0f;
+            for (float guard = 0f; guard < 4f && StateTime("PutDownRise") < RiseTo; guard += Time.deltaTime) yield return null;
+            farmer.CrossFadeInFixedTime("Idle", 0.6f);
             hold = KidHold.None;
             armsKid = false;
             if (handsIK) handsIK.Clear();
