@@ -36,7 +36,7 @@ namespace Game.Editor
             ("Farmer@Walking.fbx", "Walk", true),
             ("Farmer@SlowRun.fbx", "Run", true),
             ("Farmer@RifleIdle.fbx", "RifleIdle", true),
-            ("Farmer@PickingUp.fbx", "PickUp", false),
+            ("Farmer@LiftingObject.fbx", "PickUp", false),         // Mixamo "Lifting Object": a squat, both hands under it, up
             ("Farmer@CarryingWalk.fbx", "CarryWalk", true),        // Mixamo "Walking" (carrying someone), in place
             ("Farmer@CarryingIdle.fbx", "CarryIdle", true),        // Mixamo "Carrying" (someone, idle): both arms cradle at the chest
             ("Farmer@TenderPlacement.fbx", "PutDown", false),      // Mixamo "Tender Placement": laying someone on a bed

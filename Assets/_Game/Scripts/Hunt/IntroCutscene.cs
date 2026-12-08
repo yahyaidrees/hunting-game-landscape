@@ -622,7 +622,7 @@ namespace Game.Hunt
             // in front of him and a little to the side, high enough to see over the wolf: the goat lies across his arms side-on
             Vector3 cam = kid + to * 2.6f + side * 1.5f + Vector3.up * 1.6f;
             Shot(cam, cam + side * 0.3f, 7f, kid + Vector3.up * 0.4f, kid - to * 0.4f + Vector3.up * 1.0f, fov: 42f);
-            yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.5f));
+            yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.36f));   // close: squatting, his hands are 0.3 m ahead
             yield return Turn(farmer.transform, kid, 0.25f);
             yield return PickUpKid();
             Say(lineLift, 2.6f);
@@ -815,10 +815,17 @@ namespace Game.Hunt
         // ---------- carrying the goat ----------
         // The goat leads: its place is set here, and both hands are bent onto it with IK (FarmerHandsIK) under its
         // chest and its belly, the elbows down and out, his head on it or on the way. The body clips give the stoop,
-        // the steps and the breathing: Mixamo's "Picking Up", then its carrying-someone idle and walk (both arms
+        // the steps and the breathing: Mixamo's "Lifting Object", then its carrying-someone idle and walk (both arms
         // cradled at the chest), and "Tender Placement" to lay it on the waist-high table (PutDownKid).
 
-        const float PickSpeed = 1.6f;      // the Mixamo pick-up is slow (9.6 s)
+        // Mixamo's "Lifting Object" (a heavy load, both hands), 11.5 s, in normalized time: squatting by 0.12, the
+        // hands under it from there, the load up to his knees from 0.2 to 0.44 (then, unused, it goes down again).
+        // His hands stop short of the ground, so the goat (light) comes up to them from the bottom of the squat.
+        const float PickSpeed = 2f;        // the goat is light
+        const float PickReachFrom = 0.05f, PickReachTo = 0.13f, PickLiftFrom = 0.13f, PickLiftTo = 0.44f;
+        const float PickKneeHold = 0.34f;  // holdBlend with it at his knees,
+        const float PickKneeUp = 0.56f;    // and how far up from the ground to his chest it is there
+        const float PickStandUp = 0.9f;    // the cross-fade from the squat to the carry, seconds
 
         enum KidHold { None, Lifting, Carried, Lowering }
         KidHold hold;
@@ -937,19 +944,27 @@ namespace Game.Hunt
             farmer.CrossFadeInFixedTime("PickUp", 0.2f);
             farmer.speed = PickSpeed;
             yield return null;
-            // stoops (the hands come to it), then rises with it in his arms
+            // squats, both hands under it, and lifts it to his knees (the clip's first half: it then sets the load
+            // down again and stands up empty-handed)
             for (float guard = 0f; guard < 12f; guard += Time.deltaTime)
             {
                 float n = StateTime("PickUp");
-                handsWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.2f, n));
-                holdBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 0.62f, n));
-                if (n >= 0.7f) break;
+                handsWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PickReachFrom, PickReachTo, n));
+                holdBlend = PickKneeHold * Mathf.InverseLerp(PickLiftFrom, PickLiftTo, n);
+                if (n >= PickLiftTo) break;
                 yield return null;
             }
-            holdBlend = 1f; handsWeight = 1f;
-            hold = KidHold.Carried;
+            handsWeight = 1f;
+            // then stands up with it, into the carry: the goat comes up to his chest as he rises
             farmer.speed = 1f;
-            farmer.CrossFadeInFixedTime("CarryIdle", 0.4f);
+            farmer.CrossFadeInFixedTime("CarryIdle", PickStandUp);
+            for (float t = 0f; t < PickStandUp; t += Time.deltaTime)
+            {
+                holdBlend = Mathf.Lerp(PickKneeHold, 1f, t / PickStandUp);   // (the cross-fade is even too)
+                yield return null;
+            }
+            holdBlend = 1f;
+            hold = KidHold.Carried;
             if (storyKidAnim) storyKidAnim.speed = 0.6f;
         }
 
@@ -1013,9 +1028,17 @@ namespace Game.Hunt
             carryRot = Quaternion.Slerp(carryRot, want, k);
             float e = holdBlend;
             Vector3 pos = Vector3.Lerp(holdFromPos, carryPos, e);
-            // lifted, not slid, off the ground: up first, then in to his chest (the pick-up clip reaches with his right
-            // hand, his left shoulder high: low and out in front, the goat was out of his left hand's reach)
-            float eUp = hold == KidHold.Lifting ? 1f - (1f - e) * (1f - e) : e;
+            // lifted, not slid, off the ground: up first, then in to his chest (low and out in front, it was out of
+            // his hands' reach)
+            // picked up: quickly off the ground to his hands in the squat, at his knees by PickKneeHold, then evenly
+            // with him as he stands (sooner, it rose out of his hands)
+            float eUp = e;
+            if (hold == KidHold.Lifting)
+            {
+                float a = Mathf.Clamp01(e / PickKneeHold);
+                eUp = e <= PickKneeHold ? PickKneeUp * (1f - (1f - a) * (1f - a))
+                                        : Mathf.Lerp(PickKneeUp, 1f, (e - PickKneeHold) / (1f - PickKneeHold));
+            }
             pos.y = Mathf.Lerp(holdFromPos.y, carryPos.y, eUp) + Mathf.Sin(e * Mathf.PI) * 0.06f;
             storyKid.SetPositionAndRotation(pos, Quaternion.Slerp(holdFromRot, carryRot, e));
 
@@ -1035,15 +1058,6 @@ namespace Game.Hunt
                 Vector3 right = KidBodyPoint(1f - alongL, -1f, nearHim) - inR * reach - Vector3.up * PalmThick;
                 // laid on the table: the hands come out from under it onto its flank
                 CarryHandTurns(out var leftRot, out var rightRot);
-                // picked up: his right hand scoops it (the clip's one-handed reach); his left, short of its underside
-                // on the ground, steadies it on its flank and slides under it as it comes up
-                if (hold == KidHold.Lifting)
-                {
-                    RestHands(centre, out var restL, out _, out var restLRot, out _);
-                    float r = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.1f, holdBlend));
-                    left = Vector3.Lerp(left, restL, r);
-                    leftRot = Quaternion.Slerp(leftRot, restLRot, r);
-                }
                 if (hold == KidHold.Lowering)
                 {
                     RestHands(centre, out var restL, out var restR, out var restLRot, out var restRRot);
