@@ -9,7 +9,11 @@
         "Game.Weapons",
         "Game.Hunt",
         "UnityEngine.UI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Game.Save",
+        "Game.Economy",
+        "Unity.Localization",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

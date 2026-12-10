@@ -17,17 +17,34 @@ namespace Game.Core.Analytics
     /// </summary>
     public static class AnalyticsEvents
     {
-        public static IAnalyticsSink Sink { get; set; }
+        const int MaxEarly = 50;
+        static IAnalyticsSink sink;
+        /// <summary>Events logged before any sink was set (the save loads before Firebase hooks in).</summary>
+        static readonly System.Collections.Generic.List<(string, (string, object)[])> early = new System.Collections.Generic.List<(string, (string, object)[])>();
+
+        /// <summary>Setting the first sink sends the events logged before it.</summary>
+        public static IAnalyticsSink Sink
+        {
+            get => sink;
+            set
+            {
+                sink = value;
+                if (sink == null || early.Count == 0) return;
+                foreach (var (name, parameters) in early) sink.Send(name, parameters);
+                early.Clear();
+            }
+        }
 
         /// <summary>Raised for every event (tests and the dev overlay).</summary>
         public static event Action<string> Logged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Sink = null; Logged = null; }
+        static void ResetStatics() { sink = null; early.Clear(); Logged = null; }
 
         public static void Log(string eventName, params (string key, object value)[] parameters)
         {
-            Sink?.Send(eventName, parameters);
+            if (sink != null) sink.Send(eventName, parameters);
+            else if (early.Count < MaxEarly) early.Add((eventName, parameters));
             if (Application.isEditor || Debug.isDebugBuild)   // also with Firebase on: the funnel stays checkable by hand
             {
                 var sb = new StringBuilder("[analytics] ").Append(eventName);

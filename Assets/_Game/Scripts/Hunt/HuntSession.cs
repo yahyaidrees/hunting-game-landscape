@@ -2,10 +2,12 @@ using System;
 using System.Linq;
 using Game.Animals;
 using Game.Core.Analytics;
+using Game.Core.Flow;
+using Game.Economy;
+using Game.Save;
 using Game.Tracking;
 using Game.Weapons;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Game.Hunt
 {
@@ -22,6 +24,9 @@ namespace Game.Hunt
         public HuntOutcome outcome;
         public float seconds;
         public int cluesFound, cluesTotal, shots, hits, senseUses, stars, coins;
+        /// <summary>The material paid besides the coins, and how much of it.</summary>
+        public Currency material;
+        public int materials;
         public float shotDistance;
     }
 
@@ -78,14 +83,8 @@ namespace Game.Hunt
         /// <summary>The light this hunt is played in (the intro hands over to it at its end).</summary>
         public EnvTimeOfDay.Mode TimeOfDay { get; private set; } = EnvTimeOfDay.Mode.Day;
 
-        /// <summary>The hunt the next scene load plays (Hunt again, Next hunt); null: the first unfinished one.</summary>
-        static string requested;
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Active = null; requested = null; }
-
-        /// <summary>Saved when a hunt ends with a kill: the game then opens on the next hunt.</summary>
-        public static string DoneKey(string huntId) => "hunt_done_" + huntId;
+        static void ResetStatics() { Active = null; }
 
         void Awake()
         {
@@ -110,14 +109,16 @@ namespace Game.Hunt
 
         int Choose()
         {
+            var requested = SceneFlow.RequestedHunt;
             if (requested != null)
             {
                 int asked = System.Array.FindIndex(hunts, h => h.hunt && h.hunt.huntId == requested);
-                requested = null;
+                SceneFlow.RequestedHunt = null;
                 if (asked >= 0) return asked;
             }
+            var save = SaveGame.Data;
             for (int i = 0; i < hunts.Length; i++)
-                if (hunts[i].hunt && PlayerPrefs.GetInt(DoneKey(hunts[i].hunt.huntId), 0) == 0) return i;
+                if (hunts[i].hunt && !save.IsHuntDone(hunts[i].hunt.huntId)) return i;
             return hunts.Length - 1;   // all done: the latest hunt again
         }
 
@@ -169,20 +170,15 @@ namespace Game.Hunt
             Reload(hunt.huntId);
         }
 
-        /// <summary>The result screen's "next hunt".</summary>
-        public void StartNextHunt()
+        /// <summary>The result screen's "back to the farm" (the home screen, Phase 2).</summary>
+        public void ToFarm()
         {
-            if (!NextHunt) { Restart(); return; }
-            AnalyticsEvents.Log("hunt_next", ("hunt", hunt.huntId), ("next", NextHunt.huntId));
-            Reload(NextHunt.huntId);
+            AnalyticsEvents.Log("hunt_to_farm", ("hunt", hunt.huntId), ("outcome", Report.outcome));
+            if (SceneFlow.CanLoad(SceneFlow.FarmScene)) SceneFlow.ToFarm();
+            else Reload(null);   // a test scene without the farm in the build: the region's next hunt
         }
 
-        void Reload(string huntId)
-        {
-            Time.timeScale = 1f;
-            requested = huntId;
-            SceneManager.LoadScene(gameObject.scene.buildIndex >= 0 ? gameObject.scene.buildIndex : SceneManager.GetActiveScene().buildIndex);
-        }
+        void Reload(string huntId) => SceneFlow.ToHunt(gameObject.scene.name, huntId);
 
         void Update()
         {
@@ -330,17 +326,19 @@ namespace Game.Hunt
             var r = Report;
             r.seconds = Elapsed;
             r.cluesTotal = tracking ? tracking.Clues.Count : r.cluesFound;
-            r.stars = r.outcome switch { HuntOutcome.CleanKill => 3, HuntOutcome.Kill => 2, _ => 0 };
-            int baseCoins = r.outcome switch { HuntOutcome.CleanKill => hunt.cleanKillCoins, HuntOutcome.Kill => hunt.killCoins, _ => 0 };
-            r.coins = baseCoins + (r.outcome == HuntOutcome.Escaped ? 0 : r.cluesFound * hunt.coinsPerClue);
-            if (r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill)
-            {
-                PlayerPrefs.SetInt(DoneKey(hunt.huntId), 1);   // the game opens on the next hunt from now on
-                PlayerPrefs.Save();
-            }
+            r.stars = r.outcome switch { HuntOutcome.CleanKill => 3, HuntOutcome.Kill => 2, _ => 0 };   // optional goals come in M3
+            bool killed = r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill;
+            (r.coins, r.materials) = EconomyValues.HuntReward(killed, r.stars);
+            r.material = hunt.rewardMaterial;
             AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
                                 ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("shots", r.shots), ("hits", r.hits),
-                                ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins));
+                                ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars));
+            // paid and saved before the card shows: closing the app on the result card keeps it all
+            string source = "hunt_" + hunt.huntId;
+            if (killed) SaveGame.Data.MarkHuntDone(hunt.huntId);   // the game opens on the next hunt from now on
+            Wallet.Add(Currency.Coins, r.coins, source, false);
+            Wallet.Add(r.material, r.materials, source, false);
+            SaveGame.Save();
             Enter(HuntStage.Result);
         }
 

@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+
+namespace Game.Save
+{
+    /// <summary>The game's currencies (plan section 9). Hunter marks come with events and the pass.</summary>
+    public enum Currency { Coins, Gems, Wood, Iron, Leather }
+
+    /// <summary>
+    /// Everything the player has earned, in one versioned object written to one file (Phase 2 plan, M1). New
+    /// fields are added with a default and need no migration; renames and meaning changes bump
+    /// <see cref="CurrentVersion"/> and get a step in <see cref="SaveMigrations"/>. Device settings (sound,
+    /// graphics, controls) stay in PlayerPrefs: they belong to the phone, not to the player.
+    /// </summary>
+    [Serializable]
+    public sealed class SaveData
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        /// <summary>Unix seconds (UTC).</summary>
+        public long createdUtc, savedUtc;
+        public int saveCount;
+        /// <summary>The app version that last wrote the file.</summary>
+        public string appVersion = "";
+
+        public WalletData wallet = new WalletData();
+        public StoryData story = new StoryData();
+        /// <summary>Hunts finished with a kill (HuntDefinition.huntId).</summary>
+        public List<string> huntsDone = new List<string>();
+        /// <summary>Items owned for good: skins, weapons, gear (ids).</summary>
+        public List<string> owned = new List<string>();
+        public EntitlementData entitlements = new EntitlementData();
+        public VeteranData veteran = new VeteranData();
+
+        public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
+
+        /// <summary>True when it was newly marked.</summary>
+        public bool MarkHuntDone(string huntId)
+        {
+            if (string.IsNullOrEmpty(huntId) || huntsDone.Contains(huntId)) return false;
+            huntsDone.Add(huntId);
+            return true;
+        }
+
+        public bool Owns(string itemId) => !string.IsNullOrEmpty(itemId) && owned.Contains(itemId);
+
+        /// <summary>True when it was newly added.</summary>
+        public bool Grant(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId) || owned.Contains(itemId)) return false;
+            owned.Add(itemId);
+            return true;
+        }
+
+        /// <summary>Lists can come back null from an old or hand-edited file.</summary>
+        internal void FillNulls()
+        {
+            wallet ??= new WalletData();
+            story ??= new StoryData();
+            huntsDone ??= new List<string>();
+            owned ??= new List<string>();
+            entitlements ??= new EntitlementData();
+            veteran ??= new VeteranData();
+            appVersion ??= "";
+        }
+    }
+
+    [Serializable]
+    public sealed class WalletData
+    {
+        public int coins, gems, wood, iron, leather;
+        /// <summary>The new-player balance was given (once per save).</summary>
+        public bool startGiven;
+
+        public int Get(Currency c) => c switch
+        {
+            Currency.Coins => coins,
+            Currency.Gems => gems,
+            Currency.Wood => wood,
+            Currency.Iron => iron,
+            Currency.Leather => leather,
+            _ => 0,
+        };
+
+        public void Set(Currency c, int value)
+        {
+            value = Math.Max(0, value);
+            switch (c)
+            {
+                case Currency.Coins: coins = value; break;
+                case Currency.Gems: gems = value; break;
+                case Currency.Wood: wood = value; break;
+                case Currency.Iron: iron = value; break;
+                case Currency.Leather: leather = value; break;
+            }
+        }
+    }
+
+    [Serializable]
+    public sealed class StoryData
+    {
+        /// <summary>The night intro (the goat raid) was watched or skipped.</summary>
+        public bool introSeen;
+        /// <summary>The day raid before hunt 2 (the lamb) was watched or skipped.</summary>
+        public bool raidSeen;
+    }
+
+    /// <summary>What the player paid for. Purchases restore these; the old game's flags seed them once.</summary>
+    [Serializable]
+    public sealed class EntitlementData
+    {
+        /// <summary>No interstitial ads (the old "removeads", the new no-interstitial pack).</summary>
+        public bool noAds;
+        /// <summary>The old "unlockall" purchase.</summary>
+        public bool unlockAll;
+    }
+
+    /// <summary>A player of the old game (same app id, its PlayerPrefs survive the update).</summary>
+    [Serializable]
+    public sealed class VeteranData
+    {
+        /// <summary>The old game's keys were read (once, when the save was created).</summary>
+        public bool oldSaveChecked;
+        public bool isVeteran;
+        /// <summary>Coins the old game showed, kept for analytics and support only.</summary>
+        public int oldCoins;
+        public bool rewardGiven;
+        /// <summary>The "what's new" welcome was shown.</summary>
+        public bool welcomeSeen;
+    }
+}

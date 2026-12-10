@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: d981683f9ad4ff244ad5d204305ab149, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6256594944
+    m_Localized: Loading...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6604722176
+    m_Localized: Hunt again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6617305088
+    m_Localized: Back to the farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6617305089
+    m_Localized: No reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888000
+    m_Localized: +{0} coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888001
+    m_Localized: +{0} coins   +{1} {2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888002
+    m_Localized: coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888003
+    m_Localized: gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888004
+    m_Localized: wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888005
+    m_Localized: iron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888006
+    m_Localized: leather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888007
+    m_Localized: Your farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888008
+    m_Localized: The farm, its animals and buildings arrive in the next update.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888009
+    m_Localized: Next hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888010
+    m_Localized: Hunt again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888011
+    m_Localized: Go hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888012
+    m_Localized: You have finished every hunt in the Meadow. New hunts are coming.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888013
+    m_Localized: Welcome back, hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888014
+    m_Localized: 'Thank you for playing our hunting game. It has been rebuilt from
+      the ground up: real tracking, a farm to protect, and more hunts to come.
+
+
+      As
+      a thank-you: {0} gems and a veteran rifle skin.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888015
+    m_Localized: Your ad-free purchase is kept.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888016
+    m_Localized: Thanks!
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

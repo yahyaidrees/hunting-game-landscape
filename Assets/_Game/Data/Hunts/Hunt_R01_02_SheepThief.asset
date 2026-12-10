@@ -52,8 +52,6 @@ MonoBehaviour:
   escapedTitle: It got away
   escapedText: The wolf got away, and the lamb is still out there. Come in slower
     and from downwind, and wait for a clear shot.
-  cleanKillCoins: 400
-  killCoins: 240
-  coinsPerClue: 15
+  rewardMaterial: 4
   stalkDistance: 30
   resultDelay: 2.5

@@ -97,7 +97,7 @@ namespace Game.Editor
                 McpBuildExclusion.BuildingWithDefine = true;
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { "Assets/_Game/Scenes/Graybox/R01_Meadow_Graybox.unity" },
+                    scenes = GameScenes.Paths,
                     locationPathName = output,
                     target = BuildTarget.Android,
                     options = BuildOptions.None,

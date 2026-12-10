@@ -50,6 +50,8 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* the tutorial ends on the farm instead of the result card loop; coins earned in a hunt are still there after closing and reopening the app.
 
+**Status (2026-12-10): built, checked in the editor, waiting for a phone build.** Save file (`Scripts/Save`), wallet and economy values (`Scripts/Economy`, `Data/Economy/Resources/EconomyConfig`, Remote Config keys `eco_*`), Boot and Farm scenes (`Game/Flow/Build Boot and Farm Scenes`), the story hunt list (`Data/Hunts/HuntCatalog_Story`), the "UI" string table (`Game/Localization/Sync UI String Table`), and 13 edit-mode tests (`Assets/_Game/Tests/EditMode`). `Game/Save/Start As New Player` resets the editor's progress. Still to come in later milestones: the 3D farm (M2), and moving the Phase 1 hunt HUD's text into the string table screen by screen.
+
 ### M2. The farm home screen
 
 - **The farm as a real 3D scene:** the camera glides over the farm, the animals walk in their pens, tap a building to open it (plan section 8). Built from the farm we already have, as its own light scene so it loads fast on the A30s.

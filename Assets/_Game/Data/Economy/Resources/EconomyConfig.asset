@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5efabaedf7818b40b8d0a866229d9ac, type: 3}
+  m_Name: EconomyConfig
+  m_EditorClassIdentifier: Game.Economy::Game.Economy.EconomyConfig
+  huntCoins: 100
+  huntCoinsPerStar: 50
+  huntMaterialsMin: 1
+  huntMaterialsMax: 3
+  startCoins: 0
+  startGems: 0
+  veteranGems: 100
+  veteranSkin: skin_rifle_veteran
+  upgradeTimers: 3c0000002c01000008070000201c000080700000
+  storageHours: 8
+  freeUpgrades: 1

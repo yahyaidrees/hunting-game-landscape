@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82f7369cf20b66d4ba803e6d3ee84d00, type: 3}
+  m_Name: HuntCatalog_Story
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntCatalog
+  story:
+  - hunt: {fileID: 11400000, guid: 724e51b512250d64fa590fd6fe4223d1, type: 2}
+    scene: R01_Meadow_Graybox
+  - hunt: {fileID: 11400000, guid: 818c4cd8a59fbe44aa78ef8c4d0bad05, type: 2}
+    scene: R01_Meadow_Graybox

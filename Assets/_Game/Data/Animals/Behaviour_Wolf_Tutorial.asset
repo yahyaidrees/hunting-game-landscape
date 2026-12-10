@@ -21,6 +21,7 @@ MonoBehaviour:
   feedSeconds: 600
   fleeDistance: 30
   fleeSettles: 1
+  settleWalkSeconds: {x: 4, y: 7}
   guardsKill: 1
   eatBout: {x: 5, y: 10}
   hearingMultiplier: 0.5

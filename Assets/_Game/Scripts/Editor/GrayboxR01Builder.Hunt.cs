@@ -150,8 +150,7 @@ namespace Game.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // "Hunt again" reloads the scene, which needs it in the build list
-            var scenes = EditorBuildSettings.scenes.ToList();
-            if (!scenes.Any(s => s.path == ScenePath)) { scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); EditorBuildSettings.scenes = scenes.ToArray(); }
+            GameScenes.ApplyToBuildSettings();
             log.AppendLine($"hunt session: {hunt.huntId} \"{hunt.title}\", target {(wolf ? wolf.name : "MISSING")}");
         }
 
@@ -262,7 +261,6 @@ namespace Game.Editor
             h.killText = "The wolf is down and the lamb is back with its mother. A shot just behind the shoulder would have been quicker.";
             h.escapedTitle = "It got away";
             h.escapedText = "The wolf got away, and the lamb is still out there. Come in slower and from downwind, and wait for a clear shot.";
-            h.cleanKillCoins = 400; h.killCoins = 240; h.coinsPerClue = 15;
             h.stalkDistance = 30f;
             EditorUtility.SetDirty(h);
 
@@ -536,14 +534,13 @@ namespace Game.Editor
             var rStats = Line("Stats", res, 30, new Color(ink.r, ink.g, ink.b, 0.8f), TextAnchor.UpperCenter, 410f, 50f);
             var rCoins = Line("Coins", res, 44, forest, TextAnchor.UpperCenter, 480f, 64f, FontStyle.Bold);
             var again = ButtonAt("AgainButton", res, "Hunt again", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
-            var next = ButtonAt("NextButton", res, "Next hunt", amber);   // after a kill, when there is another hunt
-            ((RectTransform)next.transform).anchoredPosition = new Vector2(210f, 80f);
-            next.gameObject.SetActive(false);
+            var farm = ButtonAt("FarmButton", res, UiStrings.ResultToFarm.english, amber);   // the home screen (Phase 2)
+            ((RectTransform)farm.transform).anchoredPosition = new Vector2(210f, 80f);
 
             var view = flow.gameObject.AddComponent<HuntFlowView>();
             SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody), ("startButton", start),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
-                ("resultStats", rStats), ("resultCoins", rCoins), ("againButton", again), ("nextButton", next));
+                ("resultStats", rStats), ("resultCoins", rCoins), ("againButton", again), ("farmButton", farm));
             var so = new SerializedObject(view);
             SetArray(so.FindProperty("hideWithCards"), others.Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();

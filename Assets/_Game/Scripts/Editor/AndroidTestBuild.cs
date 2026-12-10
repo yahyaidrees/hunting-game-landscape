@@ -55,7 +55,7 @@ namespace Game.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
             var opts = new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/_Game/Scenes/Graybox/R01_Meadow_Graybox.unity" },
+                scenes = GameScenes.Paths,
                 locationPathName = development ? OutputPath.Replace("-test", "-dev") : OutputPath,
                 target = BuildTarget.Android,
                 options = development ? BuildOptions.Development : BuildOptions.None,

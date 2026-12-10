@@ -7,7 +7,9 @@
         "Game.Animals",
         "Game.Weapons",
         "Game.Player",
-        "Game.Environment"
+        "Game.Environment",
+        "Game.Save",
+        "Game.Economy"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

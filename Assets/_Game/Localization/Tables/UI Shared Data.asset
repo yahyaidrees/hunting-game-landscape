@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: d981683f9ad4ff244ad5d204305ab149
+  m_Entries:
+  - m_Id: 6256594944
+    m_Key: boot.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6604722176
+    m_Key: result.hunt_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6617305088
+    m_Key: result.to_farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6617305089
+    m_Key: result.no_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888000
+    m_Key: result.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888001
+    m_Key: result.coins_material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888002
+    m_Key: currency.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888003
+    m_Key: currency.gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888004
+    m_Key: currency.wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888005
+    m_Key: currency.iron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888006
+    m_Key: currency.leather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888007
+    m_Key: farm.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888008
+    m_Key: farm.coming_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888009
+    m_Key: farm.next_hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888010
+    m_Key: farm.replay_hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888011
+    m_Key: farm.go_hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888012
+    m_Key: farm.all_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888013
+    m_Key: welcome.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888014
+    m_Key: welcome.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888015
+    m_Key: welcome.ads_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629888016
+    m_Key: welcome.ok
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 908413439556452470
+  references:
+    version: 2
+    RefIds:
+    - rid: 908413439556452470
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796904140234

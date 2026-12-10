@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Game.Animals;
 using Game.Core.Analytics;
+using Game.Save;
 using Game.Tracking;
 using UnityEngine;
 
@@ -18,8 +19,6 @@ namespace Game.Hunt
     /// </summary>
     public sealed class IntroCutscene : MonoBehaviour
     {
-        public const string SeenKey = "intro_seen";
-
         [Tooltip("The hunter's spawn point and facing: every position below is relative to it.")]
         [SerializeField] Vector3 origin;
         [SerializeField] float yaw;
@@ -96,13 +95,14 @@ namespace Game.Hunt
             {
                 if (pending == null)
                 {
-                    bool seen = PlayerPrefs.GetInt(SeenKey, 0) == 1;
+                    var story = SaveGame.Data.story;
+                    bool seen = story.introSeen;
                     // the night intro opens the tutorial (the goat pen); the day raid opens the sheep thief
                     var session = HuntSession.Active;
                     bool tutorial = !session || !session.Hunt || session.Hunt.guided;
                     bool sheepThief = session && session.Hunt && session.Hunt.huntId == raidHuntId && raidSheep;
                     raidMode = !tutorial && sheepThief;
-                    if (raidMode) pending = !raidPlayedThisRun && (PlayerPrefs.GetInt(RaidSeenKey, 0) == 0 || (Application.isEditor && alwaysInEditor));
+                    if (raidMode) pending = !raidPlayedThisRun && (!story.raidSeen || (Application.isEditor && alwaysInEditor));
                     else pending = tutorial && !introPlayedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
                 }
                 return pending.Value;
@@ -374,8 +374,6 @@ namespace Game.Hunt
         }
 
         // ---------- the day raid before the second hunt (owner, 2026-12-04) ----------
-
-        public const string RaidSeenKey = "raid_seen";
 
         [Header("Day raid (before the sheep thief)")]
         [Tooltip("The hunt the raid opens.")]
@@ -1439,8 +1437,8 @@ namespace Game.Hunt
             yield return new WaitForSecondsRealtime(skipped ? 1.4f : 2.4f);
 
             foreach (var c in hiddenCanvases) if (c) c.enabled = true;
-            PlayerPrefs.SetInt(raidMode ? RaidSeenKey : SeenKey, 1);
-            PlayerPrefs.Save();
+            if (raidMode) SaveGame.Data.story.raidSeen = true; else SaveGame.Data.story.introSeen = true;
+            SaveGame.Save();
             if (!skipped) AnalyticsEvents.Log(raidMode ? "raid_complete" : "intro_complete", ("seconds", Mathf.RoundToInt(Elapsed)));
             playing = false;
             Pending = false;

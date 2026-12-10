@@ -38,6 +38,12 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 2026-12-10 | — | Notifications | Scheduled on the phone (Unity Mobile Notifications), no server |
 | 2026-12-10 | 12 | Farmer's look | One farmer for now; the choice of two looks comes with the style items in Phase 3 |
 | 2026-12-10 | — | Third ad network | Unity Ads, alongside AppLovin MAX and AdMob; checked against fill rates in the soft launch |
+| 2026-12-10 | — | Asset tools (owner rule) | Images and UI art: ChatGPT through the Codex CLI on the owner's Plus plan. 3D models: Meshy API, or Sketchfab API (CC0 / CC BY only, each download confirmed). Sound and voice: ElevenLabs API |
+| 2026-12-10 | — | M1 save format | One JSON file (save.json) with a checksum line, written to a temporary file and swapped in, the previous copy kept as a backup; versioned, with a migration step per version. A file from a newer build is read but never overwritten. Device settings stay in PlayerPrefs |
+| 2026-12-10 | — | M1 old-player detection | A player is a veteran if any old-game key exists (Coins, OpenLevels, levelno, Gun, OtherGun, LevelSelected, ModeSelected) or they bought removeads/unlockall. Old keys are read once and never changed. The playtest builds' own keys (intro_seen, raid_seen, hunt_done_*) are imported, so testers keep their place |
+| 2026-12-10 | — | M1 hunt rewards | Plan section 9 values from now on: 100 coins + 50 per star, and 1 to 3 of the hunt's material (leather for predators). Until M3's optional goals, a clean kill is 3 stars and any other kill 2, so hunt 1 pays 250 coins + 3 leather (it paid 400 + clues before) |
+| 2026-12-10 | — | M1 result card | "Next hunt" is replaced by "Back to the farm"; "Hunt again" stays. The next story hunt is started from the farm |
+| 2026-12-10 | — | M1 farm screen | A plain placeholder home screen (wallet, next hunt, Go hunting, the veteran welcome) until M2 builds the 3D farm and the field-journal UI kit |
 
 ## Open (defaults in use)
 
@@ -59,7 +65,7 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 15 | Launch languages | English, then top languages from #1 | Default |
 | 16 | Mentor voice | Text with subtitles plus about 40 AI-voiced lines | Default |
 | 17 | AI-generated music acceptable? | Yes, from section 14 prompts | Default |
-| 18 | Which AI sound tool and image tool | Sound: ElevenLabs (decided 2026-12-10). Image tool: prompts stay general | Partly decided |
+| 18 | Which AI sound tool and image tool | Sound: ElevenLabs (decided 2026-12-10). Images: ChatGPT through the Codex CLI (2026-12-10) | Decided |
 | 20★ | Three test phones (low, mid, high) | Owner names three; Low budget set from the weakest | Default |
 | 21 | Paid Asset Store packs as fallback | Yes, after asking each time | Default |
 | 22 | Five outside playtesters for gate B | Friends or family who have not seen the game | Default |

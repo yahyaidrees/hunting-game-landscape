@@ -1,12 +1,14 @@
 using Game.Hunt;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Game.UI
 {
     /// <summary>
     /// The hunt's two full-screen cards: the briefing before it starts (title, story, Start) and the result after
-    /// it ends (outcome, stars, the numbers, coins, Hunt again). The hunt HUD underneath is hidden while a card shows.
+    /// it ends (outcome, stars, the numbers, the reward, Hunt again and Back to the farm). The hunt HUD underneath is
+    /// hidden while a card shows.
     /// </summary>
     public sealed class HuntFlowView : MonoBehaviour
     {
@@ -24,8 +26,9 @@ namespace Game.UI
         [SerializeField] Text resultStats;
         [SerializeField] Text resultCoins;
         [SerializeField] Button againButton;
-        [Tooltip("Shown after a kill when the scene has a hunt after this one.")]
-        [SerializeField] Button nextButton;
+        [Tooltip("Back to the farm (the home screen).")]
+        [FormerlySerializedAs("nextButton")]
+        [SerializeField] Button farmButton;
 
         [Tooltip("Hunt HUD parts hidden while a card shows (sticks, buttons, panels).")]
         [SerializeField] GameObject[] hideWithCards;
@@ -36,7 +39,9 @@ namespace Game.UI
         {
             startButton.onClick.AddListener(() => { if (session) session.BeginHunt(); });
             againButton.onClick.AddListener(() => { if (session) session.Restart(); });
-            if (nextButton) nextButton.onClick.AddListener(() => { if (session) session.StartNextHunt(); });
+            if (farmButton) farmButton.onClick.AddListener(() => { if (session) session.ToFarm(); });
+            SetLabel(againButton, UiStrings.ResultHuntAgain);
+            SetLabel(farmButton, UiStrings.ResultToFarm);
             briefing.SetActive(false);
             result.SetActive(false);
         }
@@ -48,6 +53,12 @@ namespace Game.UI
             if (!session) return;
             session.StageChanged += Show;
             Show(session.Stage);
+        }
+
+        static void SetLabel(Button b, Str s)
+        {
+            var t = b ? b.GetComponentInChildren<Text>(true) : null;
+            if (t) t.text = s.Text;
         }
 
         void OnDestroy()
@@ -76,13 +87,14 @@ namespace Game.UI
                 int minutes = Mathf.FloorToInt(r.seconds / 60f), secs = Mathf.FloorToInt(r.seconds % 60f);
                 string shot = r.shotDistance > 0f ? $"   Shot  {r.shotDistance:0} m" : "";
                 resultStats.text = $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
-                resultCoins.text = r.coins > 0 ? $"+{r.coins} coins" : "No reward";
-                bool killed = r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill;
-                bool next = nextButton && killed && session.NextHunt;
-                if (nextButton) nextButton.gameObject.SetActive(next);
-                // side by side when both show, "Hunt again" centred alone
+                resultCoins.text = r.coins <= 0 ? UiStrings.ResultNoReward.Text
+                                 : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins, r.materials, UiStrings.Currency(r.material).Text)
+                                 : UiStrings.ResultCoins.Format(r.coins);
+                // side by side when both show, "Hunt again" centred alone (a test scene without the farm)
+                bool farm = farmButton;
+                if (farmButton) farmButton.gameObject.SetActive(true);
                 var again = (RectTransform)againButton.transform;
-                again.anchoredPosition = new Vector2(next ? -210f : 0f, again.anchoredPosition.y);
+                again.anchoredPosition = new Vector2(farm ? -210f : 0f, again.anchoredPosition.y);
             }
         }
     }

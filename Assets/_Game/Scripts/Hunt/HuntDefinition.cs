@@ -1,3 +1,4 @@
+using Game.Save;
 using UnityEngine;
 
 namespace Game.Hunt
@@ -66,10 +67,8 @@ namespace Game.Hunt
         [TextArea(2, 4)] public string escapedText = "The wolf escaped. It will be back for the goats. Read the wind, move slowly and wait for a clear shot.";
 
         [Header("Rewards")]
-        public int cleanKillCoins = 300;
-        public int killCoins = 180;
-        [Tooltip("Extra coins for every clue found (tracking is part of the reward).")]
-        public int coinsPerClue = 10;
+        [Tooltip("The material a kill pays, besides the coins (the amounts are in the EconomyConfig): a predator's hide gives leather.")]
+        public Currency rewardMaterial = Currency.Leather;
 
         [Header("Pacing")]
         [Tooltip("The wolf counts as close (stalk step) within this distance, even before the kill site is found.")]

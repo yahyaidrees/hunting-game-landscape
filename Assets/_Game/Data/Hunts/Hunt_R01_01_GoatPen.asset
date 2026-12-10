@@ -17,6 +17,7 @@ MonoBehaviour:
   targetName: the wolf
   mentor: {fileID: 11400000, guid: 922283b673452ed45897cdcf80e81cfa, type: 2}
   guided: 1
+  pointFirstSign: 0
   readSignsOnStep: 1
   briefing: 'A wolf has just broken into the goat pen and carried off a young goat.
     It may still be alive.
@@ -49,8 +50,6 @@ MonoBehaviour:
   escapedTitle: It got away
   escapedText: The wolf escaped. It will be back for the goats. Read the wind, move
     slowly and wait for a clear shot.
-  cleanKillCoins: 300
-  killCoins: 180
-  coinsPerClue: 10
+  rewardMaterial: 4
   stalkDistance: 25
   resultDelay: 2.5

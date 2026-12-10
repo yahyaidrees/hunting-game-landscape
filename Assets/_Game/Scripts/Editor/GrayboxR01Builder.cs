@@ -505,9 +505,7 @@ namespace Game.Editor
             EditorSceneManager.SaveScene(scene);
             log.AppendLine($"saved {ScenePath} (spawn {spawn}, yaw {yaw:0})");
 
-            var list = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-            EditorBuildSettings.scenes = list.ToArray();
+            GameScenes.ApplyToBuildSettings();
         }
 
         // The lowest solid hit below the point: the ground, not the top of a tree-trunk or rock collider.
