@@ -26,6 +26,18 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 2026-12-02 | — | The first hunt is the tutorial | The goat pen becomes a guided tutorial hunt (plan section 10: inspect, follow one track, one shot): marker to the next sign, controls shown step by step, a calmer wolf, a short visible trail. The harder version moves to a later story hunt |
 | 2026-12-02 | — | Intro cutscene (owner's idea) | Before the tutorial: night at the farm, a wolf breaks into the goat pen and takes a young goat, the farmer takes his rifle and goes after it. Filmed with the farmer seen on screen (a farmer character model is needed) |
 | 2026-12-02 | — | Speaker portraits | The mentor's portrait beside his lines and the farmer's beside the farmer's own lines |
+| 2026-12-10 | 18 | AI sound tool | ElevenLabs on the owner's paid subscription (sound effects and text to speech). The farmer's voice is the premade voice "Bill" (Eleven v3). Every clip gets a licence log row |
+| 2026-12-10 | — | Phase 2 plan | `Docs/GamePlan/Phase2-Plan.md`: milestones M1 to M6 toward Gate C. Phase 2 starts after Gate B passes; Gate B fixes come first. The owner accepted all ten recommendations below |
+| 2026-12-10 | — | Farm home screen | Its own light Farm scene, built from the existing farm pieces |
+| 2026-12-10 | — | Day 3 and Region 2 at Gate C | Gate C checks day 3's systems (starter pack expiry, first legend clue teaser) with Region 2 shown as "coming next"; the pine forest is built in Phase 3 |
+| 2026-12-10 | — | The hunting dog in Phase 2 | Arrives on day 1 and lives on the farm (kennel, name, walk and rest), and comes on hunts with one skill: it stops and points toward the nearest sign. Scent tracking comes in Phase 3 |
+| 2026-12-10 | — | Purchase receipt checks | On the phone (Google's signed receipt) for now; a server check (Firebase Cloud Functions) before the soft launch |
+| 2026-12-10 | — | Store prices | Starter pack at the lowest regional tier (about $0.99–1.99), no-interstitial pack about $2.99, five gem packs from $0.99 to $19.99 with a clearly best-value tier. Final prices are set in Play Console |
+| 2026-12-10 | — | Hunter pass in Phase 2 | The pass system with one placeholder season (free and premium tracks), visible from day 2. Real seasons come with live operations |
+| 2026-12-10 | — | Veteran reward | A rifle skin and 100 gems, plus a short "what's new" screen |
+| 2026-12-10 | — | Notifications | Scheduled on the phone (Unity Mobile Notifications), no server |
+| 2026-12-10 | 12 | Farmer's look | One farmer for now; the choice of two looks comes with the style items in Phase 3 |
+| 2026-12-10 | — | Third ad network | Unity Ads, alongside AppLovin MAX and AdMob; checked against fill rates in the soft launch |
 
 ## Open (defaults in use)
 
@@ -41,13 +53,13 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 8 | Existing purchases that must keep working | Yes, all restored | Default |
 | 10 | Keep current name or new title | Same name, new subtitle | Default |
 | 11 | Blood level and age rating | Light blood with an off switch, teen rating | Default |
-| 12 | Fixed farmer or choice of look; third person on farm | Choice of two looks; first person in hunts | Default |
+| 12 | Fixed farmer or choice of look; third person on farm | One farmer for now (2026-12-10); choice of two looks in Phase 3; first person in hunts | Partly decided |
 | 13 | Setting (fictional South Asian foothills) | Accepted as in section 4 | Default |
 | 14 | Fully offline? | Hunts and farm offline; ads, store, cloud save and on-demand packs need a connection | Default |
 | 15 | Launch languages | English, then top languages from #1 | Default |
 | 16 | Mentor voice | Text with subtitles plus about 40 AI-voiced lines | Default |
 | 17 | AI-generated music acceptable? | Yes, from section 14 prompts | Default |
-| 18 | Which AI sound tool and image tool | Prompts stay general | Default |
+| 18 | Which AI sound tool and image tool | Sound: ElevenLabs (decided 2026-12-10). Image tool: prompts stay general | Partly decided |
 | 20★ | Three test phones (low, mid, high) | Owner names three; Low budget set from the weakest | Default |
 | 21 | Paid Asset Store packs as fallback | Yes, after asking each time | Default |
 | 22 | Five outside playtesters for gate B | Friends or family who have not seen the game | Default |

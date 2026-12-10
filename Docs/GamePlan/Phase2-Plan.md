@@ -107,11 +107,11 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* progress made on the A30s appears on the A06 after signing in.
 
-## 5. Decisions I need from you
+## 5. Decisions
 
-Each has my recommendation, which I use until you decide otherwise. These go into the decisions log when answered.
+**Decided 2026-12-10:** the owner accepted every recommendation below. They are recorded in `Docs/DecisionsLog.md`.
 
-| # | Decision | My recommendation |
+| # | Decision | Answer |
 |---|---|---|
 | 1 | Is the farm home screen its own scene, or the hunt region seen from a farm camera? | **Its own light Farm scene**, built from the existing farm pieces: faster to load, easier to keep at 30 fps on the A30s, and the base download holds it anyway |
 | 2 | Day 3 unlocks Region 2, but regions 2 and 3 are Phase 3 content. How does Gate C treat day 3? | **Gate C covers day 3's systems** (the starter pack expiring, the first legend clue as a teaser) **with Region 2 shown as "coming next"**. The pine forest itself is built in Phase 3. The alternative is a small pine-forest edge in Phase 2, which costs about a milestone |
