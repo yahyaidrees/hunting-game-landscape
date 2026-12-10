@@ -55,6 +55,8 @@ public class EnvTimeOfDay : MonoBehaviour
     {
         Active = this;
         if (Application.isPlaying && NextMode.HasValue) { mode = NextMode.Value; NextMode = null; }
+        // the graphics tier's light lift is applied here, to the current preset (the tier no longer sets the light)
+        if (Application.isPlaying) Game.Core.Settings.QualityTiers.LightLiftChanged += Apply;
         Apply();
     }
 
@@ -66,6 +68,7 @@ public class EnvTimeOfDay : MonoBehaviour
 
     void OnDisable()
     {
+        Game.Core.Settings.QualityTiers.LightLiftChanged -= Apply;
         if (Active == this) Active = null;
         Shader.SetGlobalFloat(NightId, 0f);
     }
@@ -104,20 +107,29 @@ public class EnvTimeOfDay : MonoBehaviour
         RenderSettings.fogColor = p.fogColor;
         RenderSettings.fogStartDistance = p.fogStart;
         RenderSettings.fogEndDistance = p.fogEnd;
+        // the graphics tier's lift (Low brightens to make up for no post-processing); never in the editor's edit mode,
+        // where it would be saved into the scene
+        bool lift = Application.isPlaying;
+        float sunK = lift ? Game.Core.Settings.QualityTiers.SunScale : 1f;
+        float ambK = lift ? Game.Core.Settings.QualityTiers.AmbientScale : 1f;
+        Color tint = lift ? Game.Core.Settings.QualityTiers.SunTint : Color.white;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = p.ambientSky;
-        RenderSettings.ambientEquatorColor = p.ambientEquator;
-        RenderSettings.ambientGroundColor = p.ambientGround;
+        RenderSettings.ambientSkyColor = Scale(p.ambientSky, ambK);
+        RenderSettings.ambientEquatorColor = Scale(p.ambientEquator, ambK);
+        RenderSettings.ambientGroundColor = Scale(p.ambientGround, ambK);
+        RenderSettings.reflectionIntensity = p.reflectionIntensity;
 
         var light = sun ? sun : RenderSettings.sun;
         if (light)
         {
-            light.color = p.lightColor;
-            light.intensity = p.lightIntensity;
+            light.color = p.lightColor * tint;
+            light.intensity = p.lightIntensity * sunK;
             light.transform.rotation = Quaternion.Euler(p.lightRotation);
         }
         ApplyCamera(p, Camera.main);
     }
+
+    static Color Scale(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
 
     static void ApplyCamera(EnvLightingPreset p, Camera cam)
     {

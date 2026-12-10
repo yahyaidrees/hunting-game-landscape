@@ -85,7 +85,31 @@ namespace Game.Core.Settings
 
         internal static void RaiseApplied() => Applied?.Invoke(Current);
 
+        /// <summary>The tier's lift on the scene's light: sun (or moon) brightness and tint, ambient brightness.</summary>
+        public static float SunScale { get; internal set; } = 1f;
+        public static UnityEngine.Color SunTint { get; internal set; } = UnityEngine.Color.white;
+        public static float AmbientScale { get; internal set; } = 1f;
+
+        /// <summary>
+        /// Raised when the light lift changes. A time-of-day system that owns the scene's light listens and applies the
+        /// lift to its current preset; while something listens, the applier leaves the light to it (it used to restore a
+        /// copy of the light taken at load, which brought the DAY light back at night when Auto re-applied the tier).
+        /// </summary>
+        public static event Action LightLiftChanged;
+
+        /// <summary>Tells the light's owner the lift changed; false when nothing owns the light.</summary>
+        internal static bool RaiseLightLift()
+        {
+            if (LightLiftChanged == null) return false;
+            LightLiftChanged();
+            return true;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Applied = null; DetailDensity = -1f; HasApplied = false; ViewModelGloss = 1f; Current = QualityTier.High; MeasurementAllowed = false; Cinematic = false; CinematicChanged = null; }
+        static void ResetStatics()
+        {
+            Applied = null; DetailDensity = -1f; HasApplied = false; ViewModelGloss = 1f; Current = QualityTier.High; MeasurementAllowed = false; Cinematic = false; CinematicChanged = null;
+            SunScale = 1f; SunTint = UnityEngine.Color.white; AmbientScale = 1f; LightLiftChanged = null;
+        }
     }
 }

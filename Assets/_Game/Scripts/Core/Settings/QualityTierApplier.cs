@@ -145,6 +145,14 @@ namespace Game.Core.Settings
 
         void SetLight(QualityTierSet.Tier t)
         {
+            QualityTiers.SunScale = t.sunScale;
+            QualityTiers.SunTint = t.sunTint;
+            QualityTiers.AmbientScale = t.ambientScale;
+            Shader.SetGlobalFloat(LowSatId, t.extraSaturation);   // EnvNight.cginc: ground, sky and backdrop
+            // a time-of-day owner applies the lift to its own preset (day, night or dawn)
+            if (QualityTiers.RaiseLightLift()) return;
+
+            // no owner: scale the scene's own light, read once so tiers do not compound
             if (!haveSceneLight)
             {
                 sun = RenderSettings.sun;
@@ -166,7 +174,6 @@ namespace Game.Core.Settings
             RenderSettings.ambientEquatorColor = Scale(sceneEquator, a);
             RenderSettings.ambientGroundColor = Scale(sceneGround, a);
             RenderSettings.ambientLight = Scale(sceneFlat, a);
-            Shader.SetGlobalFloat(LowSatId, t.extraSaturation);   // EnvNight.cginc: ground, sky and backdrop
         }
 
         static readonly int LowSatId = Shader.PropertyToID("_EnvLowSat");

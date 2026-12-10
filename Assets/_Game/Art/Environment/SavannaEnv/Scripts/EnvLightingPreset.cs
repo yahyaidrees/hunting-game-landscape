@@ -54,6 +54,9 @@ public class EnvLightingPreset : ScriptableObject
     public Color ambientGround = new Color(0.42f, 0.48f, 0.28f);
     public Color lightColor = new Color(1f, 0.96f, 0.88f);
     public float lightIntensity = 1f;
+    [Tooltip("Strength of the sky's reflection on glossy real-time materials (the farmer, the rifle). The reflection is the " +
+             "day sky's, so at night keep it low or their edges shine blue-white (owner, 2026-12-10).")]
+    [Range(0f, 1f)] public float reflectionIntensity = 1f;
     [Tooltip("Euler angles of the directional light. Keep it where the baked sun was, so live shadows agree with the art.")]
     public Vector3 lightRotation = new Vector3(52f, 238f, 0f);
     [Tooltip("Camera clear colour (only seen through gaps in the sky).")]
