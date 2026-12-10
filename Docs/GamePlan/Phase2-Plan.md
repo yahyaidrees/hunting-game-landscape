@@ -1,0 +1,147 @@
+# Phase 2 build plan: Farm and store
+
+Written 2026-12-10, while the Gate B playtest of build 105 runs. Source: the game plan (sections 7 to 12, 17, 19 and 21), the decisions log and what is in the project today. Phase 2 starts once Gate B has passed; fixes that Gate B turns up come first.
+
+## 1. The goal
+
+Phase 2 turns one good hunt into a game people come back to. The plan's roadmap gives it four jobs: the **farm home screen**, the **economy and progression**, the **store, ads and daily loop**, and **saves** (the story tutorial is already done).
+
+**Gate C** (the end of Phase 2) passes when:
+
+1. A new player can play **days 0 to 3** of the first-week calendar (plan section 10) from start to finish.
+2. A **test purchase** works, and **every rewarded ad placement** works.
+3. **Saves survive an app update and a change of phone.**
+
+## 2. What is already there
+
+| Ready | Not started |
+|---|---|
+| The hunt chain, the wolf, tracking, shooting, the kill camera | Any farm, economy, store, ads or save code (those folders are empty) |
+| The tutorial story and hunt 2, with sound and voice | A Boot scene and scene flow (today the game is one scene) |
+| The farm buildings and livestock as scenery in the Meadow | A wallet (coins, gems, materials), levels, unlocks |
+| Result card with stars and coins (shown, not kept) | Hunt board, briefing and loadout screens |
+| Firebase: Analytics, Crashlytics, Remote Config | Google Play Games sign-in, cloud save |
+| Play Asset Delivery, store builds, quality tiers | Google Play Billing, AppLovin MAX ads, consent |
+| Staged models: fox, coyote (stands in for the jackal), dog, more livestock | A UI kit in the field-journal style (section 12) |
+
+## 3. What Gate C needs from the calendar
+
+The calendar's days 0 to 3 decide most of the scope. Each line says what must exist for that day to play.
+
+| Day | Headline (plan) | Systems it needs |
+|---|---|---|
+| 0 | First hunt and the farm reveal; free first upgrade; first trail camera placed; starter rifle | Farm scene, building upgrade with timers, trail camera, wallet, save |
+| 1 | The hunting dog arrives; camera photos reveal a wolf; hunts 3 to 5; daily missions; starter pack offer | Dog on the farm, camera photos, 3 more hunts, daily missions, store with one offer |
+| 2 | Workshop and first craft; daily hunt; hunter pass visible; first scope | Workshop and crafting, generated daily hunt, pass panel, weapon attachment |
+| 3 | Region 2, the pine forest; first wolf pack; wind taught; starter pack expires | A second region (**Phase 3 content**: see decision 2), offer timer |
+
+## 4. The milestones
+
+Each milestone ends with a phone build you can play and a short checklist. They are in build order: each one stands on the ones before it.
+
+### M1. Foundations (save, wallet, scene flow)
+
+- **Save system:** one versioned save file (JSON) on the phone, written safely (a temporary file, then swap) so a crash mid-save can't lose progress. Every later system keeps its state here.
+- **Old players:** on first launch, read the old game's PlayerPrefs once: give the veteran reward, and honour `ShowAds = 0` (remove ads) and `BuyEverything = 1` (unlock all).
+- **Wallet:** coins, gems, materials (wood, iron, leather), with every change logged to analytics.
+- **Scene flow:** a small Boot scene (loads the save, checks asset packs), then the Farm, then a hunt, then the result, then back to the Farm. The first launch still goes straight into the night intro and the tutorial (no menu before the first hunt).
+- **Economy values as data:** rewards, prices and timers in data assets, overridable from Remote Config (plan section 9's starting values).
+- **Text in string tables** from here on (Localization package), so languages can be added later without touching screens.
+
+*You check:* the tutorial ends on the farm instead of the result card loop; coins earned in a hunt are still there after closing and reopening the app.
+
+### M2. The farm home screen
+
+- **The farm as a real 3D scene:** the camera glides over the farm, the animals walk in their pens, tap a building to open it (plan section 8). Built from the farm we already have, as its own light scene so it loads fast on the A30s.
+- **Top bar and side panels:** level, coins, gems, settings; daily missions and events on the left; raid alerts and the big Hunt button on the right (section 12).
+- **Livestock income:** healthy animals earn coins over time; collect on opening the game; storage fills in about 8 hours.
+- **Predator pressure:** after a day without hunting a raid appears and lowers income. Animals are never lost.
+- **Buildings and upgrades with timers** (1 min, 5 min, 30 min, 2 h, 8 h): pens and fences first, then the vet hut, workshop, kennel and camera station as the calendar needs them. The first upgrade is free.
+- **The field-journal UI kit:** parchment panels, leather-tag buttons, the palette and fonts from section 12, as shared prefabs so every later screen is built from the same parts.
+
+*You check:* the farm runs at 30 fps on the A30s; collecting income, starting an upgrade and seeing it finish after closing the app all work.
+
+### M3. Hunts, stars and progression
+
+- **Hunt board:** the Meadow map with pins (story hunts, later the daily hunt), each showing the predator, the reward and the stars earned.
+- **Briefing and loadout:** what happened, the suspected predator, the wind, the three optional goals.
+- **Stars:** every hunt gets three optional goals (for example clean shot, no livestock lost, under a time); stars pay more (section 9: 100 coins, plus 50 per star).
+- **Hunter level and farm level**, with unlocks tied to them.
+- **Hunts 3 to 5 in the Meadow**, so day 1 has its hunts: a fox hunt, a coyote (jackal) hunt and a harder wolf hunt, built from the staged models through the same quality gate as the wolf.
+
+*You check:* the five Meadow hunts can be played in order from the board; stars and levels add up as expected.
+
+### M4. The daily loop
+
+- **Daily missions** (3 a day) and a **free daily chest**.
+- **Login ladder:** 7 days, forgiving (a missed day pauses the streak, it never resets to zero), ending in a weapon.
+- **Daily hunt:** one hunt a day generated from the hunt data (animal, trail, weather), with a streak bonus.
+- **Trail camera:** placed on day 0; photos arrive after a few hours and reveal the next predator.
+- **The dog arrives on day 1:** see decision 3 for how much of the dog Phase 2 includes.
+- **Workshop and first craft:** craft the first scope from materials (day 2).
+- **Notifications:** at most two a day, opt-in, asked for only after the first win, and always about something real ("Your trail camera has new photos").
+
+*You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
+
+### M5. Store, purchases and ads
+
+- **Store screen** with tabs (Offers, Gems, Coins, Gear, Farm, Pass, Style), opening on Offers; the plus buttons on the coin and gem counters open it.
+- **Products for Gate C:** the starter pack (48 hours, from day 1), five gem packs, the no-interstitial pack, and the old `removeads` and `unlockall` restored for anyone who bought them.
+- **Google Play Billing** through Unity IAP, with receipt checks (decision 4).
+- **AppLovin MAX** (the old game's mediation, with AdMob) plus one more network so they compete.
+- **Rewarded placements:** double hunt rewards, double farm collection, cut an upgrade timer, refill Hunter Sense, retry after a failed hunt, a second daily chest, reveal camera photos early.
+- **Interstitials, carefully:** none in the first session or first 10 minutes; only after a hunt result; at least 3 minutes apart with a daily cap; never right after a rewarded ad; all of it set from Remote Config.
+- **Consent and privacy:** the consent form for regions that need it; I draft the privacy policy and the Play Data safety answers, you review and submit them.
+- **Hunter pass:** the panel is visible from day 2 (see decision 6 for how much of it Phase 2 builds).
+
+*You check:* a test purchase on a licence-tester account grants its gems once; each rewarded placement pays its reward; no interstitial appears in the first session.
+
+### M6. Cloud save and Gate C
+
+- **Google Play Games sign-in** and **cloud save** (Saved Games), merged safely with the phone's save.
+- **Gate C test run:**
+  - a new player plays days 0 to 3;
+  - the test purchase and every rewarded placement are checked;
+  - an update is installed over an existing save;
+  - the save is moved to a second phone.
+
+*You check:* progress made on the A30s appears on the A06 after signing in.
+
+## 5. Decisions I need from you
+
+Each has my recommendation, which I use until you decide otherwise. These go into the decisions log when answered.
+
+| # | Decision | My recommendation |
+|---|---|---|
+| 1 | Is the farm home screen its own scene, or the hunt region seen from a farm camera? | **Its own light Farm scene**, built from the existing farm pieces: faster to load, easier to keep at 30 fps on the A30s, and the base download holds it anyway |
+| 2 | Day 3 unlocks Region 2, but regions 2 and 3 are Phase 3 content. How does Gate C treat day 3? | **Gate C covers day 3's systems** (the starter pack expiring, the first legend clue as a teaser) **with Region 2 shown as "coming next"**. The pine forest itself is built in Phase 3. The alternative is a small pine-forest edge in Phase 2, which costs about a milestone |
+| 3 | How much of the hunting dog comes in Phase 2? | **The dog arrives and lives on the farm** (kennel, name, walking and resting animations) and **comes on hunts with one simple skill**: it stops and points toward the nearest sign. Real scent tracking comes in Phase 3 |
+| 4 | Purchase receipts: checked on a server (Firebase Cloud Functions, needs Firebase's pay-as-you-go plan with a budget alert) or on the phone? | **On the phone now** (Google's signed receipt, free), **server check before the soft launch** |
+| 5 | Store prices | **Starter pack** at the lowest regional tier (about $0.99–1.99); **no-interstitial pack** about $2.99; **gem packs** from $0.99 to $19.99 with a clearly best-value tier. You set the final prices in Play Console |
+| 6 | The hunter pass in Phase 2? | **The pass system with one placeholder season** (free and premium tracks, rewards from the existing items), so day 2 can show it. Real seasons come with live operations |
+| 7 | The veteran reward for players of the old game | **A rifle skin and 100 gems**, plus a short "what's new" screen |
+| 8 | Notifications: phone-scheduled or sent from a server? | **Scheduled on the phone** (Unity Mobile Notifications): every planned notification is caused by something on the phone, so no server is needed |
+| 9 | The farmer's look: one farmer, or a choice of two (plan decision 12)? | **One farmer for now**; the choice of two comes with the style items in Phase 3 |
+| 10 | A third ad network besides AppLovin and AdMob | **Unity Ads**, the simplest to add alongside MAX; checked against fill rates in the soft launch |
+
+## 6. What I will need from you during Phase 2
+
+- **AppLovin SDK key** as a Windows user environment variable (like the signing key), never in the repository.
+- **Play Console:** create the new in-app products once the prices are agreed, add licence testers, and later the Data safety form.
+- **Google Play Games:** turn it on in Play Console for the app (I can guide you through it in Chrome).
+- **A UI style check:** approve the first field-journal screens (the farm top bar and one building panel) before the rest are built.
+- **Playtests:** each milestone build on the A30s; a short days 0 to 3 run with one or two new players before Gate C.
+
+## 7. Risks
+
+| Risk | What could happen | Answer |
+|---|---|---|
+| Phase 2 grows too big | The farm, store and daily loop each invite more features | Build only what days 0 to 3 and Gate C need; everything else goes on a Phase 3 list |
+| The farm screen is slow on the A30s | Home screen below 30 fps | Its own light scene (decision 1), measured at the end of M2 |
+| Ads or Billing SDKs break the build | Play rejects the upload (target API, 16 KB pages) | Add each SDK alone, upload a test build to internal testing right after |
+| Economy feels wrong | Too slow (players quit) or too fast (nothing to buy) | All values in Remote Config, tuned from playtests and analytics |
+| Save bugs | Lost progress, the worst possible review | Safe writes, a versioned format, and tests for update and phone change before Gate C |
+
+## 8. Not in Phase 2
+
+These belong to Phase 3 or later and stay out unless you decide otherwise: regions 2 and 3, the other predators, legend hunts beyond a teaser, the watch post and other modes, the full skill tree, weekly events and leaderboards, the hunting club, the farmer's-club subscription, iOS.
