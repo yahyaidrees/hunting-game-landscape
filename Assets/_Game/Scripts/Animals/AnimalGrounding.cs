@@ -71,7 +71,7 @@ namespace Game.Animals
             bool rightHit = Ground(p + right * halfWidth, out float yRight);
 
             var state = brain ? brain.State : AnimalState.Feed;
-            bool lying = state == AnimalState.Rest || state == AnimalState.Dead;
+            bool lying = state == AnimalState.Rest || state == AnimalState.LieUp || state == AnimalState.Dead;
             float targetPitch = front && back ? -Mathf.Atan2(yFront - yBack, 2f * halfLength) * Mathf.Rad2Deg : 0f;
             float targetRoll = left && rightHit ? Mathf.Atan2(yRight - yLeft, 2f * halfWidth) * Mathf.Rad2Deg * (lying ? 1f : standingRoll) : 0f;
             if (!lying) targetRoll = Mathf.Clamp(targetRoll, -maxStandingRoll, maxStandingRoll);

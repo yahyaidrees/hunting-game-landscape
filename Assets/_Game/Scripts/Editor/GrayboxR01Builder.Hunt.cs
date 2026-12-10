@@ -68,13 +68,13 @@ namespace Game.Editor
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / hgt;
                 float ends = SmoothEdge(0f, 0.12f, v) * SmoothEdge(1f, 0.85f, v);
-                float a = 0.25f * (1f - SmoothEdge(0.25f, 0.5f, Mathf.Abs(u - 0.5f)));   // the wide scuff
+                float a = 0.42f * (1f - SmoothEdge(0.25f, 0.5f, Mathf.Abs(u - 0.5f)));   // the wide scuff (0.25: lost on grass)
                 foreach (var s in streaks)
                 {
                     float wobble = Mathf.Sin(v * 9f + s.x * 20f) * 0.02f;
                     a = Mathf.Max(a, s.strength * (1f - SmoothEdge(0f, s.width, Mathf.Abs(u - s.x - wobble))));
                 }
-                px[y * w + x] = new Color(0.2f, 0.16f, 0.11f, Mathf.Clamp01(a * ends) * 0.85f);
+                px[y * w + x] = new Color(0.16f, 0.12f, 0.08f, Mathf.Clamp01(a * ends));
             }
             return PngRect(px, w, hgt);
         }
@@ -239,6 +239,7 @@ namespace Game.Editor
             h.title = "The sheep thief";
             h.targetName = "the wolf";
             h.guided = false;
+            h.pointFirstSign = true;   // owner, 2026-12-10: only the first sign is pointed at
             h.readSignsOnStep = true;
             h.briefing =
                 "Two days later, in broad daylight, another wolf jumped the sheep paddock and carried off a lamb. It may still be alive.\n\n" +

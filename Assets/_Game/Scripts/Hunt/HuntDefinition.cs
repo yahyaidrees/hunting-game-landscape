@@ -24,6 +24,9 @@ namespace Game.Hunt
         [Tooltip("The tutorial hunt: a marker shows the next sign and then the animal, the current sign glows, and the " +
                  "HUD shows each control from the step that teaches it (first playtest: testers did not know what to do).")]
         public bool guided;
+        [Tooltip("Unguided hunts: the marker points at the first sign only, and is gone once any sign is read (owner, " +
+                 "2026-12-10: the first sign was hard to find without it).")]
+        public bool pointFirstSign;
         [Tooltip("Walking into a sign's glowing ring reads it, without tapping Inspect (the tutorial).")]
         public bool readSignsOnStep;
         [Header("Briefing (1. Alert)")]

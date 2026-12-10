@@ -26,6 +26,9 @@ namespace Game.Animals
         [Tooltip("Tutorial: after fleeing it stops, calms down and stays (a new home) instead of leaving the area, so a " +
                  "spooked wolf or a missed shot never ends the hunt. First playtest: the sudden end felt like a hidden timer.")]
         public bool fleeSettles;
+        [Tooltip("Settling after a flight (no kill to go back to): seconds it walks on before it stops (min, max); it " +
+                 "then stands and looks back for a moment and lies down.")]
+        public Vector2 settleWalkSeconds = new Vector2(4f, 7f);
         [Tooltip("Tutorial (owner, 2026-12-07): it stays at its kill, eating with pauses to look around, never roams " +
                  "off; when calm again after an alarm or a flight it walks back to the kill and eats.")]
         public bool guardsKill;

@@ -40,8 +40,15 @@ namespace Game.Hunt
         void Update()
         {
             HasTarget = false;
-            if (!session || !session.Hunt || !session.Hunt.guided) return;
+            if (!session || !session.Hunt) return;
             if (!tracking) tracking = TrackingSystem.Active ? TrackingSystem.Active : FindFirstObjectByType<TrackingSystem>();
+            if (!session.Hunt.guided)
+            {
+                // an unguided hunt may point at its first sign, until any sign is read; then the player is on their own
+                if (session.Hunt.pointFirstSign && session.Stage == HuntStage.Investigate && !AnyRead())
+                    PointAt(FirstUnread(session.AttackScene));
+                return;
+            }
 
             switch (session.Stage)
             {
@@ -86,6 +93,12 @@ namespace Game.Hunt
             TargetLabel = "Sign";
             TargetPosition = clue.Position;
             clue.Highlight(0.25f);   // renewed every frame: the current sign keeps its strong glow
+        }
+
+        bool AnyRead()
+        {
+            if (tracking) foreach (var c in tracking.Clues) if (c && c.Discovered) return true;
+            return false;
         }
 
         static Clue FirstUnread(System.Collections.Generic.IReadOnlyList<Clue> list)

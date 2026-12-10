@@ -8,7 +8,8 @@ namespace Game.UI
     /// <summary>
     /// The guided hunt's marker (HuntGuide): a diamond over the next sign or the animal with its distance, held at the
     /// screen edge with an arrow when the target is off screen or behind the hunter. Hidden when there is no target,
-    /// when the hunter is close to a sign (its glow takes over), while scoped, and in unguided hunts.
+    /// when the hunter is close to a sign (its glow takes over), while scoped, and in unguided hunts (except, where the
+    /// hunt asks for it, their first sign).
     /// </summary>
     public sealed class GuideMarkerView : MonoBehaviour
     {

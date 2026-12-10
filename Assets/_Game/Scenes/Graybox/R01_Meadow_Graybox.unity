@@ -938,7 +938,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.99011, z: 1.5}
+  m_Size: {x: 1.1, y: 3.99011, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -1492,8 +1492,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.3051224, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 4.3051224, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &34947811
@@ -2406,7 +2406,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.1165175, z: 1.5}
+  m_Size: {x: 1.1, y: 4.1165175, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -3156,7 +3156,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.3154757, z: 1.5}
+  m_Size: {x: 1.1, y: 3.3154757, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -3670,7 +3670,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.9, z: 1.5}
+  m_Size: {x: 1.1, y: 3.9, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -4265,8 +4265,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.15, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 4.15, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &127734891
@@ -8256,8 +8256,8 @@ MonoBehaviour:
   - {x: -33, y: -0.058598287, z: 38}
   - {x: -33, y: 4.540225, z: 52}
   - {x: -44, y: 9.695524, z: 64.00001}
-  printScale: 1.5
-  minPrintOpacity: 0.9
+  printScale: 1.8
+  minPrintOpacity: 1
 --- !u!4 &279167378
 Transform:
   m_ObjectHideFlags: 0
@@ -8684,7 +8684,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.1165175, z: 1.5}
+  m_Size: {x: 1.1, y: 4.1165175, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -8837,7 +8837,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.99011, z: 1.5}
+  m_Size: {x: 1.1, y: 3.99011, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -10320,7 +10320,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.5622776, z: 1.5}
+  m_Size: {x: 1.1, y: 3.5622776, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -11478,8 +11478,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.6596012, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.6596012, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &374231232
@@ -11645,7 +11645,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.655765, z: 1.5}
+  m_Size: {x: 1.1, y: 3.655765, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -13826,7 +13826,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.9, z: 1.5}
+  m_Size: {x: 1.1, y: 3.9, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -14021,8 +14021,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.173886, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.173886, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &461583022
@@ -16281,7 +16281,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.3051248, z: 1.5}
+  m_Size: {x: 1.1, y: 4.3051248, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -22348,8 +22348,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.15, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 4.15, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &584726123
@@ -32579,7 +32579,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.655765, z: 1.5}
+  m_Size: {x: 1.1, y: 3.655765, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -34718,8 +34718,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.381424, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.381424, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &816928330
@@ -35407,8 +35407,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.310708, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.310708, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &830188853
@@ -37272,7 +37272,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.4731812, z: 1.5}
+  m_Size: {x: 1.1, y: 3.4731812, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -38965,7 +38965,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.5622776, z: 1.5}
+  m_Size: {x: 1.1, y: 3.5622776, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -39931,8 +39931,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.1938424, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.1938424, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &988986735
@@ -42480,7 +42480,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.207887, z: 1.5}
+  m_Size: {x: 1.1, y: 4.207887, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -42942,7 +42942,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.3154757, z: 1.5}
+  m_Size: {x: 1.1, y: 3.3154757, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -43926,8 +43926,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.228427, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.228427, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1115316536
@@ -43986,8 +43986,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.1938424, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.1938424, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1115335062
@@ -44694,8 +44694,8 @@ MonoBehaviour:
   - {x: 58, y: 5.2307634, z: -50.5}
   - {x: 64, y: 7.626841, z: -55}
   - {x: 70, y: 9.153492, z: -59.999992}
-  printScale: 1.35
-  minPrintOpacity: 0.8
+  printScale: 1.7
+  minPrintOpacity: 1
 --- !u!4 &1149605306
 Transform:
   m_ObjectHideFlags: 0
@@ -45231,8 +45231,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.228427, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.228427, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1166924997
@@ -45636,8 +45636,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.310708, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.310708, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1179234567
@@ -46128,7 +46128,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.99011, z: 1.5}
+  m_Size: {x: 1.1, y: 3.99011, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -49048,7 +49048,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.3051248, z: 1.5}
+  m_Size: {x: 1.1, y: 4.3051248, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -54199,7 +54199,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.655765, z: 1.5}
+  m_Size: {x: 1.1, y: 3.655765, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -56292,8 +56292,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.9, y: 4.0059934, z: 1.5}
-  m_FadeFactor: 1
+  m_Size: {x: 1.1, y: 4.0059934, z: 1.5}
+  m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1549557512
@@ -56352,7 +56352,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.207887, z: 1.5}
+  m_Size: {x: 1.1, y: 4.207887, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -59203,7 +59203,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.655765, z: 1.5}
+  m_Size: {x: 1.1, y: 3.655765, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -60552,7 +60552,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.655765, z: 1.5}
+  m_Size: {x: 1.1, y: 3.655765, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -60815,7 +60815,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.5622776, z: 1.5}
+  m_Size: {x: 1.1, y: 3.5622776, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -63032,8 +63032,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.381424, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.381424, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1748572270
@@ -63159,7 +63159,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.1165175, z: 1.5}
+  m_Size: {x: 1.1, y: 4.1165175, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -64369,7 +64369,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 4.1165175, z: 1.5}
+  m_Size: {x: 1.1, y: 4.1165175, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -66913,7 +66913,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.9, z: 1.5}
+  m_Size: {x: 1.1, y: 3.9, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -69647,8 +69647,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.6596012, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.6596012, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1974126647
@@ -70021,8 +70021,8 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.173886, z: 1.5}
-  m_FadeFactor: 0.6
+  m_Size: {x: 1.1, y: 3.173886, z: 1.5}
+  m_FadeFactor: 0.9
   version: 1
   m_DecalLayerMask: 1
 --- !u!1 &1991297954
@@ -75558,7 +75558,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.4731812, z: 1.5}
+  m_Size: {x: 1.1, y: 3.4731812, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -78247,7 +78247,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.5622776, z: 1.5}
+  m_Size: {x: 1.1, y: 3.5622776, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -78307,7 +78307,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.9, z: 1.5}
+  m_Size: {x: 1.1, y: 3.9, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1
@@ -79370,7 +79370,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.75}
-  m_Size: {x: 0.95, y: 3.4731812, z: 1.5}
+  m_Size: {x: 1.1, y: 3.4731812, z: 1.5}
   m_FadeFactor: 0.95
   version: 1
   m_DecalLayerMask: 1

@@ -46,7 +46,7 @@ namespace Game.Animals
         {
             if (Time.time < nextHowl) return;
             var s = brain.State;
-            bool calm = s == AnimalState.Feed || s == AnimalState.Roam || (s == AnimalState.Rest && !(health && health.IsWounded));
+            bool calm = s == AnimalState.Feed || s == AnimalState.Roam || (s == AnimalState.Rest && !(health && health.IsWounded));   // (not when lying up after a flight: hiding)
             if (calm) Call(howl);
             nextHowl = Time.time + Random.Range(howlInterval.x, howlInterval.y);
         }

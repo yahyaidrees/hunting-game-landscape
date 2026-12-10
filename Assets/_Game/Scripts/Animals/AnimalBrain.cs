@@ -19,7 +19,9 @@ namespace Game.Animals
         Charge,
         Dead,
         /// <summary>Escaped (left the area).</summary>
-        Gone
+        Gone,
+        /// <summary>Unhurt, lying down where it settled after running away: watchful (added last: serialized as a number).</summary>
+        LieUp
     }
 
     /// <summary>
@@ -44,6 +46,8 @@ namespace Game.Animals
         Quaternion feedRotation;
         float stateUntil, waitUntil, nextRepath;
         bool moving;
+        bool settling;   // walking on after a flight, about to lie up
+        bool bedded;     // lay up after a flight: when an alarm passes it lies down again instead of roaming
 
         public AnimalBehaviourSettings Settings => settings;
         public AnimalSenses Senses => senses;
@@ -99,6 +103,21 @@ namespace Game.Animals
 
                 case AnimalState.Roam:
                     if (s >= settings.alertThreshold) { Enter(AnimalState.Alert); break; }
+                    if (settling)
+                    {
+                        // walks on a few seconds, stops and looks back along its trail, then lies down
+                        if (moving && (Arrived(0.5f) || Time.time > stateUntil))
+                        {
+                            Stop();
+                            waitUntil = Time.time + UnityEngine.Random.Range(1.5f, 2.5f);
+                        }
+                        if (!moving)
+                        {
+                            Face(senses.LastStimulusPosition);
+                            if (Time.time > waitUntil) Enter(AnimalState.LieUp);
+                        }
+                        break;
+                    }
                     if (settings.guardsKill)
                     {
                         // back to the kill: walk to the feeding spot, turn to the prey, eat
@@ -122,7 +141,11 @@ namespace Game.Animals
                 case AnimalState.Alert:
                     Face(senses.LastStimulusPosition);
                     if (s >= 1f) Enter(AnimalState.Flee);
-                    else if (s < settings.alertThreshold * 0.5f && Time.time > stateUntil) Enter(AnimalState.Roam);
+                    else if (s < settings.alertThreshold * 0.5f && Time.time > stateUntil) Enter(bedded ? AnimalState.LieUp : AnimalState.Roam);
+                    break;
+
+                case AnimalState.LieUp:
+                    if (s >= settings.alertThreshold) Enter(AnimalState.Alert);   // up on its feet, listening
                     break;
 
                 case AnimalState.Flee:
@@ -136,10 +159,17 @@ namespace Game.Animals
                     }
                     else if (settings.fleeSettles && !health.IsWounded)
                     {
-                        // it stops where it ran to and stays: the hunter follows and tries again
+                        // it slows to a walk, goes on a little, stops and lies up there: the hunter follows and tries
+                        // again (owner, 2026-12-10: it used to stop and eat, with nothing there to eat)
                         home = transform.position;
                         senses.Calm();
-                        Enter(AnimalState.Feed);
+                        Enter(AnimalState.Roam);
+                        settling = true;
+                        bedded = true;   // an alarm on the way: once calm, it lies down where it is
+                        float walk = UnityEngine.Random.Range(settings.settleWalkSeconds.x, settings.settleWalkSeconds.y);
+                        stateUntil = Time.time + walk;
+                        agent.SetDestination(PointAway(settings.walkSpeed * walk + 2f));
+                        moving = true;
                     }
                     else Enter(AnimalState.Gone);
                     break;
@@ -176,12 +206,16 @@ namespace Game.Animals
 
         void OnLoudNoise(Vector3 from)
         {
-            if (State == AnimalState.Feed || State == AnimalState.Roam || State == AnimalState.Alert) Enter(AnimalState.Flee);
+            if (State == AnimalState.Feed || State == AnimalState.Roam || State == AnimalState.Alert || State == AnimalState.LieUp)
+                Enter(AnimalState.Flee);
         }
 
         void Enter(AnimalState next)
         {
             State = next;
+            settling = false;
+            if (next == AnimalState.LieUp) bedded = true;
+            else if (next != AnimalState.Alert) bedded = false;
             float speedScale = health && health.LegWound ? settings.legWoundSpeed : 1f;
             switch (next)
             {
@@ -209,6 +243,9 @@ namespace Game.Animals
                 case AnimalState.Rest:
                     Stop();
                     senses.Calm();
+                    break;
+                case AnimalState.LieUp:
+                    Stop();
                     break;
                 case AnimalState.Charge:
                     if (!hunter) hunter = FindFirstObjectByType<FirstPersonController>();

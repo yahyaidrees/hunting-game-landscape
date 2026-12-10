@@ -88,9 +88,8 @@ namespace Game.Editor
         static Material DecalMaterial(string name, string textureFile, System.Func<byte[]> makeTexture, Material source, StringBuilder log, int drawOrder)
         {
             string texPath = $"{TrackTexDir}/{textureFile}";
-            if (!File.Exists(texPath))
+            if (WriteIfChanged(texPath, makeTexture()))   // (written once before: a changed generator kept the old marks)
             {
-                File.WriteAllBytes(texPath, makeTexture());
                 AssetDatabase.ImportAsset(texPath);
                 var imp = (TextureImporter)AssetImporter.GetAtPath(texPath);
                 imp.alphaIsTransparency = true;
@@ -154,6 +153,10 @@ namespace Game.Editor
             };
             float edge = old ? 0.55f : 0.18f;
             Color ink = old ? new Color(0.30f, 0.24f, 0.17f) : new Color(0.11f, 0.075f, 0.05f);
+            // around it, the grass pressed flat and the earth showing through: a soft dark patch that reads from a few
+            // metres away, the print's shape inside it (owner, 2026-12-10: the prints were hard to see from standing)
+            Color earth = old ? new Color(0.26f, 0.21f, 0.15f) : new Color(0.17f, 0.12f, 0.08f);
+            float haloAlpha = old ? 0.28f : 0.42f;
             var px = new Color[n * n];
             for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
@@ -170,7 +173,13 @@ namespace Game.Editor
                 }
                 // fresh prints are darker (moist) in the middle and lighter at the pressed-out rim
                 float shade = old ? 1f : Mathf.Lerp(1.6f, 0.85f, inside);
-                px[y * n + x] = new Color(ink.r * shade, ink.g * shade, ink.b * shade, Mathf.Clamp01(a) * (old ? 0.8f : 0.95f));
+                float printA = Mathf.Clamp01(a) * (old ? 0.8f : 0.95f);
+                float du = (u - 0.5f) / 0.41f, dv = (v - 0.55f) / 0.44f;
+                float halo = (1f - Mathf.SmoothStep(0.55f, 1f, Mathf.Sqrt(du * du + dv * dv)))
+                           * Mathf.Lerp(0.75f, 1f, Mathf.PerlinNoise(u * 9f + 1.3f, v * 9f + 5.1f)) * haloAlpha;
+                float alpha = printA + halo * (1f - printA);
+                Color col = Color.Lerp(earth, new Color(ink.r * shade, ink.g * shade, ink.b * shade), alpha > 0f ? printA / alpha : 0f);
+                px[y * n + x] = new Color(col.r, col.g, col.b, alpha);
             }
             return Png(px, n);
         }
@@ -401,8 +410,8 @@ namespace Game.Editor
             var trail = trailGo.AddComponent<Trail>();
             trail.species = a.wolf;
             trail.ageHours = 3f;
-            trail.printScale = 1.5f;        // tutorial: larger, near-full-strength prints (testers missed real-size prints on grass)
-            trail.minPrintOpacity = 0.9f;
+            trail.printScale = 1.8f;        // tutorial: larger, full-strength prints (testers missed real-size prints on grass;
+            trail.minPrintOpacity = 1f;     // owner, 2026-12-10: still hard to see at 1.5 and 0.9)
             trail.points.Clear();
             foreach (var p in WolfPath) trail.points.Add(W(p));
 
@@ -448,11 +457,11 @@ namespace Game.Editor
             trail.ageHours = 0.3f;          // minutes old: the hunt follows the day raid straight on (owner, 2026-12-08;
             // on grass the prints are drawn at minPrintOpacity either way, so they are as hard to see as when a night old)
             // still readable on grass (1.15x at 0.45 could not be seen from standing height: the first playtest's problem)
-            trail.printScale = 1.35f;
-            trail.minPrintOpacity = 0.8f;
+            trail.printScale = 1.7f;        // (owner, 2026-12-10: 1.35 at 0.8 were hard to see from standing height)
+            trail.minPrintOpacity = 1f;
             trail.points.Clear();
             foreach (var p in SecondWolfPath) trail.points.Add(W(p));
-            AddDragLine(trail, a, log, fade: 0.6f, gaps: true);   // the lamb's legs dragged now and then: a broken, fainter line
+            AddDragLine(trail, a, log, fade: 0.9f, gaps: true);   // the lamb's legs dragged now and then: a broken, fainter line
 
             // the attack scene at the paddock's east fence
             var marks = AddClue(trail, "H2_Clue_0a_FenceMarks", ClueKind.ClawMarks, W(new Vector2(32.1f, -10.2f)), 0f,
@@ -520,7 +529,7 @@ namespace Game.Editor
                     var piece = new GameObject("Drag_" + pieces).transform;
                     piece.SetParent(line, false);
                     piece.SetPositionAndRotation(GroundPoint(mid), Quaternion.LookRotation(dir.normalized));
-                    var decal = GroundDecal(piece, "Streak", a.drag, new Vector2(0.95f, length / n + 0.4f));
+                    var decal = GroundDecal(piece, "Streak", a.drag, new Vector2(1.1f, length / n + 0.4f));
                     decal.fadeFactor = fade;   // the tutorial's 0.95: 0.6 was too faint to follow alone on grass
                     pieces++;
                 }

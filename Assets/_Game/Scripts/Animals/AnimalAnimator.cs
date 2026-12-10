@@ -118,7 +118,8 @@ namespace Game.Animals
             if (target == null) return;
             if (pending != null && state != AnimalState.Dead) { pending = target; return; }   // let the flinch finish
             pending = null;
-            animator.CrossFadeInFixedTime(target, state == AnimalState.Dead ? 0.1f : crossFadeSeconds);
+            // lying down after a flight is slow, not a drop
+            animator.CrossFadeInFixedTime(target, state == AnimalState.Dead ? 0.1f : state == AnimalState.LieUp ? 0.9f : crossFadeSeconds);
         }
 
         string StateFor(AnimalState state)
@@ -128,6 +129,7 @@ namespace Game.Animals
                 case AnimalState.Feed: return Eat;
                 case AnimalState.Alert: return Alert;
                 case AnimalState.Rest: return Rest;
+                case AnimalState.LieUp: return Rest;   // the same lying-down clip, unhurt
                 case AnimalState.Dead: return Death;
                 case AnimalState.WoundedFlee: return health && health.LegWound ? InjuredLocomotion : Locomotion;
                 case AnimalState.Gone: return null;
