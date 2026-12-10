@@ -257,7 +257,7 @@ namespace Game.Hunt
             // A: the farm at night, the farmer by his fire
             Shot(C(14f, 8f, -6f), C(11f, 6f, -3.5f), 6.6f, C(2f, 1f, 6f), C(2f, 1f, 6.5f), fov: 45f);
             yield return At(3.6f);
-            Say(lineQuiet, 2.8f);
+            Say(lineQuiet, 2.8f, farmerVoice.quiet);
 
             // B: he leaves the fire for the paddock
             yield return At(6.6f);
@@ -305,7 +305,7 @@ namespace Game.Hunt
             // F: the farmer hears it
             Shot(C(13.2f, 1.6f, -3.0f), C(13.2f, 1.6f, -3.0f), 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.5f, 40f);
             yield return Turn(farmer.transform, W(6f, 5f), 0.7f);
-            Say(lineShout, 2.4f);
+            Say(lineShout, 2.4f, farmerVoice.shout);
             farmer.CrossFadeInFixedTime("Yell", 0.2f);   // Mixamo "Yelling Out"
             yield return Wait(0.9f);
             StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(5.8f, 2.9f)));
@@ -322,7 +322,7 @@ namespace Game.Hunt
             // H: too late
             Shot(C(3.0f, 1.5f, -1.0f), C(3.0f, 1.5f, -1.0f), 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
             yield return Turn(farmer.transform, W(-3f, -2f), 0.9f);
-            Say(lineTaken, 2.6f);
+            Say(lineTaken, 2.6f, farmerVoice.taken);
             yield return Wait(2.8f);
             yield return FarmerTo(1.5f, "Walk", W(2.3f, 5.6f));   // to the rifle by the fire
 
@@ -336,7 +336,7 @@ namespace Game.Hunt
             Vector3 camAt = farmer.transform.position + dir * 3.9f + side * 0.7f + Vector3.up * 0.6f;
             Shot(camAt, camAt - dir * 0.5f, 5.5f, head, head, fov: 38f);   // low, across the fire, a slow push in   // a slow push in
             yield return Wait(0.7f);
-            Say(lineVow, 3.0f);
+            Say(lineVow, 3.0f, farmerVoice.vow);
             yield return Wait(2.6f);
             PlayAt(wolfHowl, farmer.transform.position + dir * 30f + Vector3.up * 6f, 0.9f);
             yield return Wait(2.4f);
@@ -387,6 +387,16 @@ namespace Game.Hunt
         [SerializeField] string lineRaidShout = "No! Not the lamb! Get away!";
         [SerializeField] string lineRaidVow = "Not this time. I'll find you.";
         [SerializeField] RaidSounds raidSounds = new RaidSounds();
+        [SerializeField] FarmerVoice farmerVoice = new FarmerVoice();
+
+        /// <summary>The farmer's spoken lines (ElevenLabs voice "Bill"), one per subtitle. An empty one leaves that line silent.</summary>
+        [System.Serializable]
+        public class FarmerVoice
+        {
+            public AudioClip quiet, shout, taken, vow;          // the night intro
+            public AudioClip raidShout, raidVow;                // the day raid
+            public AudioClip lift, home, inject, recovered, lambHome;   // the rescues and the treatment
+        }
 
         /// <summary>The day raid's and the lamb's sounds (ElevenLabs sound effects). Any left empty falls back to the goat bleat or silence.</summary>
         [System.Serializable]
@@ -495,7 +505,7 @@ namespace Game.Hunt
             Vector3 f0 = farmer.transform.position, runDir = Flat(W(24.5f, 1f) - f0).normalized;
             Vector3 yard = f0 + runDir * 3.4f + Vector3.Cross(Vector3.up, runDir) * 2.6f + Vector3.up * 1.5f;
             Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
-            Say(lineRaidShout, 2.2f);
+            Say(lineRaidShout, 2.2f, farmerVoice.raidShout);
             farmer.CrossFadeInFixedTime("Yell", 0.2f);
             StartCoroutine(YellThenRun(0.9f, W(24.5f, 1f), W(28f, -3.2f)));
             StartCoroutine(After(0.9f, () => PlayOn(raidSounds.farmerRun, farmer.transform, 0.8f)));
@@ -528,8 +538,8 @@ namespace Game.Hunt
             Vector3 lookAt = head + dir * 0.5f;
             Shot(camAt, camAt - side * 0.45f, 4f, lookAt, lookAt, fov: 40f);
             yield return Wait(0.5f);
-            Say(lineRaidVow, 2.6f);
-            yield return Wait(3.0f);
+            Say(lineRaidVow, 2.6f, farmerVoice.raidVow);
+            yield return Wait(farmerVoice.raidVow ? 3.4f : 3.0f);   // his spoken vow is about 3.9 s, and the fade takes the rest
             yield return End(skipped: false);
         }
 
@@ -663,7 +673,7 @@ namespace Game.Hunt
             yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.36f));   // close: squatting, his hands are 0.3 m ahead
             yield return Turn(farmer.transform, kid, 0.25f);
             yield return PickUpKid();
-            Say(lineLift, 2.6f);
+            Say(lineLift, 2.6f, farmerVoice.lift);
             yield return Wait(1.6f);
             // the sheep thief's lamb is not treated: it goes back to its mother in the paddock
             if (setup.mother) { yield return LambHome(setup); yield break; }
@@ -690,7 +700,7 @@ namespace Game.Hunt
             Shot(cam3, cam3, 0f, look3, look3, fov: 52f);
             yield return Turn(farmer.transform, home - inSide * 0.12f, 0.25f);   // a little to his left: his left hand reaches it
             yield return PutDownKid();
-            Say(lineHome, 2.4f);
+            Say(lineHome, 2.4f, farmerVoice.home);
             yield return Wait(2.0f);
         }
 
@@ -792,8 +802,8 @@ namespace Game.Hunt
                  Vector3.Lerp(home, eweAt, 0.6f) + Vector3.up * 0.4f, fov: 42f);
             // on its feet facing the way its head lay in his arms (to his left): no turn in his hands
             yield return SetDownKid(home, Quaternion.LookRotation(-Flat(farmer.transform.right)));
-            Say(lineLambHome, 2.6f);
-            if (raidSounds.lambCall) PlayAt(raidSounds.lambCall, home, 0.8f);
+            Say(lineLambHome, 2.6f, farmerVoice.lambHome);
+            if (raidSounds.lambCall) StartCoroutine(After(farmerVoice.lambHome ? 1.5f : 0f, () => PlayAt(raidSounds.lambCall, home, 0.8f)));   // after his words
             else PlayAt(goatBleat, home, 0.8f, 1.35f);
 
             // it runs to her; she turns to it
@@ -839,7 +849,7 @@ namespace Game.Hunt
             for (float t = 0f; t < 0.9f; t += Time.deltaTime) { treatBlend = Mathf.SmoothStep(0f, 1f, t / 0.9f); yield return null; }
             treatBlend = 1f;
             if (syringe) syringe.gameObject.SetActive(true);
-            Say(lineInject, 2.4f);
+            Say(lineInject, 2.4f, farmerVoice.inject);
             yield return Wait(0.6f);
             // the needle in, the plunger down, out again
             for (float t = 0f; t < 0.35f; t += Time.deltaTime) { injectPush = Mathf.SmoothStep(0f, 1f, t / 0.35f); yield return null; }
@@ -866,7 +876,7 @@ namespace Game.Hunt
             for (float t = 0f; t < 1.2f; t += Time.deltaTime) { StandKid(Mathf.SmoothStep(0f, 1f, t / 1.2f)); yield return null; }
             StandKid(1f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.2f);
-            Say(lineRecovered, 2.6f);
+            Say(lineRecovered, 2.6f, farmerVoice.recovered);
             yield return Turn(farmer.transform, landing, 0.4f);
             yield return Wait(0.6f);
             if (storyKidAnim) storyKidAnim.CrossFadeInFixedTime("Run", 0.15f);
@@ -1698,7 +1708,19 @@ namespace Game.Hunt
             }
         }
 
-        void Say(string line, float seconds) => Subtitle?.Invoke(farmerName, farmerPortrait, line, seconds);
+        // the subtitle, and his voice when there is a clip for it (heard flat, not placed: the shots cut around him)
+        void Say(string line, float seconds, AudioClip voice = null)
+        {
+            if (voice && soundTemplate)
+            {
+                var s = Instantiate(soundTemplate, transform);
+                s.spatialBlend = 0f;
+                s.PlayOneShot(voice, 1f);
+                Destroy(s.gameObject, voice.length + 0.2f);
+                seconds = Mathf.Max(seconds, voice.length + 0.3f);
+            }
+            Subtitle?.Invoke(farmerName, farmerPortrait, line, seconds);
+        }
 
         void PlayAt(AudioClip clip, Vector3 at, float volume, float pitch = 1f)
         {

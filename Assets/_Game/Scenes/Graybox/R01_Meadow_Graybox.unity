@@ -31984,6 +31984,18 @@ MonoBehaviour:
     eweBleat: {fileID: 8300000, guid: 1dd0430c2b37f2a4ebbb63fad87c3488, type: 3}
     lambCall: {fileID: 8300000, guid: d4a6c5b1741c6af43b8d5a992a2a727f, type: 3}
     farmerRun: {fileID: 8300000, guid: d58eecf292b738048b17dbab7f48e984, type: 3}
+  farmerVoice:
+    quiet: {fileID: 8300000, guid: 9366ada36ec31534dbc35dcffae37cf3, type: 3}
+    shout: {fileID: 8300000, guid: ba6525c49fca3f54f9c856888b121a54, type: 3}
+    taken: {fileID: 8300000, guid: f59034852e90fd14597d41e389147cce, type: 3}
+    vow: {fileID: 8300000, guid: 0061b11334abe2447b126c618a77a7d5, type: 3}
+    raidShout: {fileID: 8300000, guid: f1fc647b9fc67ae479ea16a22234c4e0, type: 3}
+    raidVow: {fileID: 8300000, guid: 4577091de9cdbec41bf7e2625898ef8c, type: 3}
+    lift: {fileID: 8300000, guid: 30ba486f23e8ce6489f773d5fff85923, type: 3}
+    home: {fileID: 8300000, guid: 5d78ba5864fd1364cbd4597a0d00fe88, type: 3}
+    inject: {fileID: 8300000, guid: 6ff81e5bfda54e74dbfb0267114a8bf7, type: 3}
+    recovered: {fileID: 8300000, guid: a8f98bd727067794f8cee3e9bcb41904, type: 3}
+    lambHome: {fileID: 8300000, guid: ce0578247905acb4e85c65a70fa38f45, type: 3}
   syringe: {fileID: 218824547}
   lineLift: Easy, little one. I've got you.
   lineHome: There. You're home now.

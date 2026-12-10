@@ -152,6 +152,9 @@ namespace Game.Editor
                 ("eweBleat", "Livestock/SHEEP_Bleat_01.mp3"), ("lambCall", "Livestock/LAMB_Call_01.mp3"),
                 ("farmerRun", "Player/FS_Farmer_Run_01.mp3") })
                 so.FindProperty("raidSounds." + field).objectReferenceValue = Clip(path);
+            // the farmer's voice (ElevenLabs "Bill", 2026-12-10): Voice/Farmer/VO_Farmer_<Line>.mp3 per subtitle
+            foreach (var line in new[] { "quiet", "shout", "taken", "vow", "raidShout", "raidVow", "lift", "home", "inject", "recovered", "lambHome" })
+                so.FindProperty("farmerVoice." + line).objectReferenceValue = Clip($"Voice/Farmer/VO_Farmer_{char.ToUpperInvariant(line[0])}{line.Substring(1)}.mp3");
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
                 ("rifle", rifle.transform), ("wolf", wolf.GetComponentInChildren<Animator>()), ("wolfJaw", jaw),
