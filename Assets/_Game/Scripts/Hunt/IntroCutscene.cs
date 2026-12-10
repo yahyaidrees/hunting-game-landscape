@@ -544,6 +544,7 @@ namespace Game.Hunt
         [SerializeField] string lineHome = "There. You're home now.";
         [SerializeField] string lineInject = "Hold still. This will help.";
         [SerializeField] string lineRecovered = "There you go. You'll be fine now.";
+        [SerializeField] string lineLambHome = "There you go. Back to your mother.";
 
         bool story;
         Action storyDone, storySkipped;
@@ -552,8 +553,8 @@ namespace Game.Hunt
         bool armsKid;
         Vector3 kidCentreLocal;
 
-        /// <summary>The farmer lifts the wounded goat and carries it home to the shelter.</summary>
-        public void PlayRescue(Action done) => StartStory(RescueStory(), done, null);
+        /// <summary>The farmer lifts the wounded goat and carries it home to the shelter (the lamb: to its mother).</summary>
+        public void PlayRescue(Action done) => StartStory(RescueStory(), done, LambSkipped);
 
         /// <summary>The farmer, standing at the table, gives the injection, and the goat gets up and hops down.</summary>
         public void PlayTreat(Action done) => StartStory(TreatStory(), done, () => { if (storyKid) StandKid(1f); });
@@ -642,6 +643,8 @@ namespace Game.Hunt
             yield return PickUpKid();
             Say(lineLift, 2.6f);
             yield return Wait(1.6f);
+            // the sheep thief's lamb is not treated: it goes back to its mother in the paddock
+            if (setup.mother) { yield return LambHome(setup); yield break; }
 
             // home: in through the gap in the shelter's front, where he lays it down on the treatment table
             Fade?.Invoke(1f, 0.35f);
@@ -667,6 +670,118 @@ namespace Game.Hunt
             yield return PutDownKid();
             Say(lineHome, 2.4f);
             yield return Wait(2.0f);
+        }
+
+        // ---------- the sheep thief's lamb: home to its mother (owner, 2026-12-08) ----------
+
+        // The places, from the hunt's spots: he walks in from the return spot (outside the paddock's gate) to the home
+        // spot, where it is set down on its feet; its mother grazes a few steps further on, the way the home spot faces.
+        void LambSpots(HuntSetup setup, out Vector3 home, out Vector3 start, out Vector3 inDir, out Vector3 eweAt)
+        {
+            home = Ground(setup.homeSpot.position);
+            start = setup.returnSpot ? Ground(setup.returnSpot.position) : home - Flat(setup.homeSpot.forward) * 6f;
+            inDir = Flat(home - start).normalized;
+            eweAt = Ground(home + Flat(setup.homeSpot.forward).normalized * LambToEwe);
+        }
+
+        const float LambToEwe = 2.4f;        // from where it is set down to its mother
+        const float LambAtEwe = 0.75f;       // where it stops, short of her
+
+        // the lamb by its mother, as the story leaves them (also when the story is skipped)
+        void LambWithEwe(HuntSetup setup, Vector3 eweAt, Vector3 lambAt)
+        {
+            var herd = setup.mother.GetComponent<Livestock>();
+            if (herd) herd.enabled = false;   // she stays with it
+            setup.mother.SetPositionAndRotation(eweAt, Quaternion.LookRotation(Flat(lambAt - eweAt)));
+            storyKid.SetPositionAndRotation(lambAt, Quaternion.LookRotation(Flat(eweAt - lambAt)));
+            if (storyKidAnim) { storyKidAnim.speed = 1f; storyKidAnim.CrossFadeInFixedTime("IdleGraze", 0.3f); }
+        }
+
+        void LambSkipped()
+        {
+            var setup = HuntSession.Active ? HuntSession.Active.Setup : null;
+            if (!setup || !setup.mother || !setup.homeSpot || !storyKid) return;
+            LambSpots(setup, out var home, out _, out _, out var eweAt);
+            LambWithEwe(setup, eweAt, Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe));
+            ReleaseHerd();
+        }
+
+        // The paddock's other animals, grazing at its far end behind the cameras and held there for the story (it is
+        // black when they move): left to wander, a sheep walked through both shots (owner's review, 2026-12-10).
+        readonly System.Collections.Generic.List<Livestock> heldStill = new System.Collections.Generic.List<Livestock>();
+
+        void HoldHerdAway(Vector3 home, Vector3 inDir, Transform keep)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, inDir);
+            int i = 0;
+            foreach (var l in FindObjectsByType<Livestock>(FindObjectsSortMode.None))
+            {
+                if (!l || l.transform == keep || !(l.name.StartsWith("Sheep") || l.name.StartsWith("Cow"))) continue;   // the paddock's
+                l.enabled = false;
+                heldStill.Add(l);
+                Vector3 at = Ground(home + inDir * (7.5f + (i / 2) * 1.8f) + side * ((i % 2) * 3f - 1.5f));
+                l.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(side * ((i % 2) * 2f - 1f) + inDir * 0.3f)));
+                i++;
+            }
+        }
+
+        void ReleaseHerd()
+        {
+            foreach (var l in heldStill) if (l) l.enabled = true;
+            heldStill.Clear();
+        }
+
+        // In through the paddock's gate with the lamb in his arms; he crouches and sets it down on its feet, and it
+        // runs to its mother, who turns to meet it.
+        IEnumerator LambHome(HuntSetup setup)
+        {
+            Fade?.Invoke(1f, 0.35f);
+            yield return Wait(0.4f);
+            LambSpots(setup, out var home, out var start, out var inDir, out var eweAt);
+            Vector3 inSide = Vector3.Cross(Vector3.up, inDir);   // his right as he walks in
+            Vector3 stand = Ground(home - inDir * SetDownReach);   // his hands are this far ahead of him, crouched
+            Place(farmer.transform, start, home);
+            farmer.CrossFadeInFixedTime("CarryIdle", 0f);
+            carrySmoothed = false;
+            // the ewe grazes side-on to him, her wandering paused for the story
+            var ewe = setup.mother;
+            var herd = ewe.GetComponent<Livestock>();
+            if (herd) herd.enabled = false;
+            var eweAnim = ewe.GetComponentInChildren<Animator>();
+            Place(ewe, eweAt, eweAt - inSide);
+            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleGraze", 0f);
+            HoldHerdAway(home, inDir, ewe);
+
+            // from inside the paddock, ahead of him and to his right: he comes in through the gate with it
+            Vector3 cam = home + inDir * 2.8f + inSide * 2.0f + Vector3.up * 1.4f;
+            Shot(cam, cam - inSide * 0.35f, 5.5f, start + Vector3.up * 1.1f, stand + Vector3.up * 0.9f, fov: 44f);
+            Fade?.Invoke(0f, 0.4f);
+            yield return FarmerTo(0.95f, "CarryWalk", stand);
+            yield return Turn(farmer.transform, home, 0.25f);
+            // she looks up and calls to it
+            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleBaaa", 0.3f);
+            PlayAt(goatBleat, eweAt, 0.9f, 0.8f);
+
+            // low, in front of him and a little to his right: he crouches and sets it down, side-on to us, its
+            // mother beyond it
+            Vector3 cam2 = home + inDir * 2.3f + inSide * 0.8f + Vector3.up * 0.85f;
+            Shot(cam2, cam2 + inSide * 0.4f + Vector3.up * 0.15f, 7.5f, home + Vector3.up * 0.45f,
+                 Vector3.Lerp(home, eweAt, 0.6f) + Vector3.up * 0.4f, fov: 42f);
+            // on its feet facing the way its head lay in his arms (to his left): no turn in his hands
+            yield return SetDownKid(home, Quaternion.LookRotation(-Flat(farmer.transform.right)));
+            Say(lineLambHome, 2.6f);
+            PlayAt(goatBleat, home, 0.8f, 1.35f);
+
+            // it runs to her; she turns to it
+            Vector3 lambAt = Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe);
+            if (storyKidAnim) { storyKidAnim.speed = 0.85f; storyKidAnim.CrossFadeInFixedTime("Run", 0.15f); }
+            StartCoroutine(Turn(ewe, lambAt, 0.9f));
+            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleLookAround", 0.4f);
+            yield return Move(storyKid, 1.2f, Ground(Vector3.Lerp(home, lambAt, 0.5f) + inDir * 0.15f), lambAt);
+            LambWithEwe(setup, eweAt, storyKid.position);
+            PlayAt(goatBleat, lambAt, 0.7f, 1.4f);
+            yield return Wait(2.4f);
+            ReleaseHerd();   // (behind the black: the hunt's result follows)
         }
 
         IEnumerator TreatStory()
@@ -842,7 +957,14 @@ namespace Game.Hunt
         const float PickKneeUp = 0.56f;    // and how far up from the ground to his chest it is there
         const float PickStandUp = 0.9f;    // the cross-fade from the squat to the carry, seconds
 
-        enum KidHold { None, Lifting, Carried, Lowering }
+        // Setting it down on its feet (the lamb): the same clip from where the load is at his knees on to its end, where
+        // he lowers it to the ground (n 0.56 to 0.68, his hands 0.4 m ahead of his feet) and stands up without it (0.8).
+        const float SetEnter = 0.46f, SetLowerFrom = 0.56f, SetLowerTo = 0.68f, SetLetGo = 0.74f, SetStood = 0.82f;
+        const float SetCrouch = 0.9f;      // the cross-fade from the carry down to the load at his knees, seconds
+        const float SetSpeed = 1.4f;       // the lamb is light
+        const float SetDownReach = 0.4f;   // his hands ahead of his feet at the bottom
+
+        enum KidHold { None, Lifting, Carried, Lowering, Setting }
         KidHold hold;
         float holdBlend;                   // 0: where it lay (ground or bed), 1: in his arms
         Vector3 holdFromPos, carryPos;
@@ -983,6 +1105,42 @@ namespace Game.Hunt
             if (storyKidAnim) storyKidAnim.speed = 0.6f;
         }
 
+        IEnumerator SetDownKid(Vector3 feet, Quaternion facing)
+        {
+            holdFromPos = feet; holdFromRot = facing;
+            hold = KidHold.Setting;
+            farmer.speed = 1f;
+            // down from the carry into the clip's squat with the load at his knees
+            farmer.CrossFadeInFixedTime("PickUp", SetCrouch, 0, SetEnter * ClipLength("PickUp"));
+            for (float t = 0f; t < SetCrouch; t += Time.deltaTime)
+            {
+                holdBlend = Mathf.Lerp(1f, PickKneeHold, Mathf.SmoothStep(0f, 1f, t / SetCrouch));
+                yield return null;
+            }
+            holdBlend = PickKneeHold;
+            // to the ground, on its feet; then his hands come away
+            farmer.speed = SetSpeed;
+            for (float guard = 0f; guard < 8f; guard += Time.deltaTime)
+            {
+                float n = StateTime("PickUp");
+                holdBlend = PickKneeHold * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SetLowerFrom, SetLowerTo, n)));
+                handsWeight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SetLowerTo, SetLetGo, n));
+                if (n >= SetLetGo) break;
+                yield return null;
+            }
+            holdBlend = 0f;
+            handsWeight = 0f;
+            hold = KidHold.None;
+            armsKid = false;
+            if (handsIK) handsIK.Clear();
+            storyKid.SetPositionAndRotation(feet, facing);
+            if (storyKidAnim) { storyKidAnim.speed = 1f; storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.3f); }
+            // he straightens up and watches it go
+            yield return WaitStateTime("PickUp", SetStood);
+            farmer.speed = 1f;
+            farmer.CrossFadeInFixedTime("Idle", 0.6f);
+        }
+
         // Mixamo's "Tender Placement" (laying someone on a bed), in normalized time: the lean forward with the arms
         // out at waist height, then (after a kneel to a low bed we skip) the rise back to standing
         // (the kneel past n 0.3 is too low for the waist-high table; the rise at 0.75 has the hips where they were at 0.28)
@@ -1104,6 +1262,7 @@ namespace Game.Hunt
             switch (hold)
             {
                 case KidHold.Lifting:
+                case KidHold.Setting:
                     handsIK.lookWeight = handsWeight; handsIK.lookBody = 0.15f; handsIK.lookHead = 0.85f;
                     handsIK.lookPosition = centre;
                     break;
@@ -1135,13 +1294,14 @@ namespace Game.Hunt
 
         void FindKidLegs()
         {
+            // the goat's and the sheep's rigs name them alike ("GOAT_ L Thigh", "SHEEP_ L Thigh")
             var bones = storyKid.GetComponentsInChildren<Transform>(true);
-            var names = new[] { "GOAT_ L Thigh", "GOAT_ R Thigh", "GOAT_ L UpperArm", "GOAT_ R UpperArm" };
+            var names = new[] { " L Thigh", " R Thigh", " L UpperArm", " R UpperArm" };
             kidLegs = new Transform[names.Length];
             kidLegTips = new Transform[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
-                kidLegs[i] = Array.Find(bones, b => b.name == names[i]);
+                kidLegs[i] = Array.Find(bones, b => b.name.EndsWith(names[i]));
                 var tip = kidLegs[i];
                 for (int d = 0; d < 3 && tip && tip.childCount > 0; d++) tip = tip.GetChild(0);
                 kidLegTips[i] = tip;

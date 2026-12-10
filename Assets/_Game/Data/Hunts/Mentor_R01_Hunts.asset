@@ -17,7 +17,7 @@ MonoBehaviour:
   mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
   farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
   opening:
-    text: Another one, at the sheep this time. I know what to do now.
+    text: It's got the lamb. If I'm quiet, I can still get it back.
     voice: {fileID: 0}
     speaker: 1
   investigate:
@@ -25,7 +25,7 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   track:
-    text: Now its tracks. They're older than last time, so look closely.
+    text: Now its tracks. No marker this time, so look closely.
     voice: {fileID: 0}
     speaker: 0
   stalk:
@@ -39,7 +39,7 @@ MonoBehaviour:
   firstSign:
   - kind: 3
     line:
-      text: Wool on the rail, scrapes below. It jumped out here with the sheep.
+      text: Wool on the rail, scrapes below. It jumped out here with the lamb.
       voice: {fileID: 0}
       speaker: 0
   - kind: 2
@@ -49,18 +49,17 @@ MonoBehaviour:
       speaker: 0
   - kind: 1
     line:
-      text: 'Its droppings. Still soft: it came through in the night.'
+      text: Its droppings, still wet. It's only minutes ahead of us.
       voice: {fileID: 0}
       speaker: 0
   - kind: 0
     line:
-      text: A print, blurred by the dew. Hours old, but the toes still point the
-        way.
+      text: A fresh print, the edges still sharp. The toes point the way.
       voice: {fileID: 0}
       speaker: 0
   - kind: 5
     line:
-      text: This is where it ate. It's lying up nearby. Get low.
+      text: 'The lamb! It''s alive. The wolf is right by it: get low.'
       voice: {fileID: 0}
       speaker: 0
   - kind: 6
@@ -118,7 +117,7 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   rescue:
-    text: 
+    text: Good shot. And the lamb is alive! Carry it home to its mother.
     voice: {fileID: 0}
     speaker: 0
   medicine:

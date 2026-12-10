@@ -445,33 +445,34 @@ namespace Game.Editor
             trailGo.transform.position = W(SecondWolfPath[0]);
             var trail = trailGo.AddComponent<Trail>();
             trail.species = a.wolf;
-            trail.ageHours = 6f;            // a night old
+            trail.ageHours = 0.3f;          // minutes old: the hunt follows the day raid straight on (owner, 2026-12-08;
+            // on grass the prints are drawn at minPrintOpacity either way, so they are as hard to see as when a night old)
             // still readable on grass (1.15x at 0.45 could not be seen from standing height: the first playtest's problem)
             trail.printScale = 1.35f;
             trail.minPrintOpacity = 0.8f;
             trail.points.Clear();
             foreach (var p in SecondWolfPath) trail.points.Add(W(p));
-            AddDragLine(trail, a, log, fade: 0.6f, gaps: true);   // the sheep's legs dragged now and then: a broken, fainter line
+            AddDragLine(trail, a, log, fade: 0.6f, gaps: true);   // the lamb's legs dragged now and then: a broken, fainter line
 
             // the attack scene at the paddock's east fence
             var marks = AddClue(trail, "H2_Clue_0a_FenceMarks", ClueKind.ClawMarks, W(new Vector2(32.1f, -10.2f)), 0f,
-                "Sheep wool caught on the top rail and deep claw scrapes in the wood below it. Something jumped the fence " +
+                "Lamb's wool caught on the top rail and fresh claw scrapes in the wood below it. Something jumped the fence " +
                 "here, heavy with what it carried.", a, 1.5f);
             var tuft = AddClue(trail, "H2_Clue_0b_Tuft", ClueKind.FurOrTwig, W(new Vector2(33.6f, -11.8f)), 0f,
-                "A tuft of sheep's wool tangled with coarse grey hair: the same wolf, carrying the sheep south-east.", a, 1.4f);
+                "A tuft of lamb's wool tangled with coarse grey hair: the same wolf, carrying the lamb south-east.", a, 1.4f);
             FurAndTwig(tuft.transform, a.fur, a.twig);
 
             // on the trail
             var scat = AddClue(trail, "H2_Clue_1_Scat", ClueKind.Scat, W(SecondWolfPath[3]), 0f,
-                "Wolf droppings on the path, full of hair and bone. Still soft: it passed in the night.", a, 1.4f);
+                "Wolf droppings on the path, full of hair and bone. Still wet and dark: it passed only minutes ago.", a, 1.4f);
             Scatter(scat.transform, a.scat);
             var fur = AddClue(trail, "H2_Clue_2_Fur", ClueKind.FurOrTwig, W(SecondWolfPath[5]), 0f,
                 "Grey hair on a broken twig at wolf height. It pushed through here, still heading south-east.", a, 1.4f);
             FurAndTwig(fur.transform, a.fur, a.twig);
             AddClue(trail, "H2_Clue_3_Print", ClueKind.Footprint, W(SecondWolfPath[6]), 0f,
-                "A wolf print, softened by the dew: hours old. The toes point up the slope, toward the trees.", a, 1.4f);
+                "A wolf print, its edges still sharp: minutes old. The toes point up the slope, toward the trees.", a, 1.4f);
             var kill = AddClue(trail, "H2_Clue_4_KillSite", ClueKind.KillSite, W(SecondWolfPath[SecondWolfPath.Length - 1]), 0f,
-                "Wool everywhere and the ground torn up: it ate here. It is lying up close by. Get low and check the wind.", a, 2.6f);
+                "Wool everywhere, the grass flattened, and the lamb lying in it, still breathing. The wolf is right here. Get low and check the wind.", a, 2.6f);
             GroundDecal(kill.transform, "Patch", a.killSite, new Vector2(2.2f, 1.6f));
 
             var centre = new GameObject("MapCentre_H02").transform;

@@ -195,7 +195,7 @@ namespace Game.Hunt
                 if (cinematic || Time.time < endAt) return;
                 endAt = -1f;
                 bool killed = Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill;
-                // the tutorial goes on: the goat is alive, carry it home and treat it
+                // the hunt goes on: the animal it took is alive (the tutorial's goat, the sheep thief's lamb), carry it home
                 if (killed && hunt.rescueAfterKill && setup && setup.rescueAnimal) Enter(HuntStage.Rescue);
                 else Finish();
                 return;
@@ -226,10 +226,10 @@ namespace Game.Hunt
             switch (Stage)
             {
                 case HuntStage.Rescue:
-                    // the farmer lifts the goat and carries it home to the shelter
+                    // the farmer lifts it and carries it home: the goat to the shelter, the lamb to its mother
                     storyPlaying = true;
                     AnalyticsEvents.Log("goat_rescued", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
-                    if (story) story.PlayRescue(AfterRescue); else AfterRescue();
+                    if (story) story.PlayRescue(() => AfterRescue(true)); else AfterRescue(false);
                     break;
                 case HuntStage.Medicine:
                     task.gameObject.SetActive(false);   // picked up
@@ -244,13 +244,17 @@ namespace Game.Hunt
             }
         }
 
-        void AfterRescue()
+        void AfterRescue(bool played)
         {
             storyPlaying = false;
-            // without a cutscene, the goat and the hunter are simply at home
-            if (setup.homeSpot) setup.rescueAnimal.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
+            // without a cutscene, the animal and the hunter are simply at home (the lamb's cutscene leaves it by its
+            // mother, where it ran)
+            if (setup.homeSpot && (setup.medicine || !played))
+                setup.rescueAnimal.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
             MoveHunter(setup.returnSpot);
-            Enter(HuntStage.Medicine);
+            // the goat is treated next; the lamb is home, and that ends the hunt
+            if (setup.medicine) Enter(HuntStage.Medicine);
+            else Finish();
         }
 
         void AfterTreat()

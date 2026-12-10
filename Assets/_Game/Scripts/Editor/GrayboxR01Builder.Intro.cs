@@ -435,6 +435,71 @@ namespace Game.Editor
             return props;
         }
 
+        // ---------- the sheep thief's lamb (owner, 2026-12-08) ----------
+
+        /// <summary>The lamb the wolf carried off in the day raid, alive at the kill site; where the farmer sets it down
+        /// in the paddock (facing its mother), where he walks in from (outside the gate) and its mother.</summary>
+        sealed class LambProps { public Transform lamb, home, ret, mother; }
+
+        static readonly Vector2 LambGateOutside = new Vector2(10.6f, -6.6f);   // on the camp side of the paddock's gate
+        static readonly Vector2 LambSetDown = new Vector2(17f, -6.6f);         // inside, north of the open gate's leaf
+        const float LambScale = 0.55f;                                         // the raid's lamb
+
+        static LambProps BuildLambProps(Transform root, Vector3 spawn, Quaternion rot, Vector3 killSite, StringBuilder log)
+        {
+            Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
+            var props = new LambProps();
+            foreach (var n in new[] { "WoundedLamb", "LambHomeSpot", "LambReturnSpot" })
+            {
+                var old = root.Find(n);
+                if (old) Object.DestroyImmediate(old.gameObject);
+            }
+
+            // lying on its side in the grass where the wolf dropped it, breathing, the wolf feeding beside it
+            var lamb = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab"), "WoundedLamb", root);
+            lamb.transform.localScale = Vector3.one * LambScale;
+            Vector3 at = GroundPoint(killSite + rot * new Vector3(0.3f, 0f, -0.3f));
+            lamb.transform.SetPositionAndRotation(at, Lying(rot.eulerAngles.y + 120f));
+            RestOnGround(lamb.transform, at.y);
+            var anim = lamb.GetComponentInChildren<Animator>();
+            if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            props.lamb = lamb.transform;
+
+            // home: the farmer walks in through the paddock's gate and sets it down by its mother, who grazes ahead and
+            // to his left (its head lies to his left in his arms)
+            Vector3 gate = W(LambGateOutside), down = W(LambSetDown);
+            Vector3 inDir = Vector3.ProjectOnPlane(down - gate, Vector3.up).normalized;
+            Vector3 inSide = Vector3.Cross(Vector3.up, inDir);
+            var home = new GameObject("LambHomeSpot").transform;
+            home.SetParent(root, false);
+            home.SetPositionAndRotation(down, Quaternion.LookRotation(inDir * 1.0f - inSide * 2.2f));
+            props.home = home;
+            var ret = new GameObject("LambReturnSpot").transform;
+            ret.SetParent(root, false);
+            ret.SetPositionAndRotation(gate, Quaternion.LookRotation(inDir));
+            props.ret = ret;
+            props.mother = root.GetComponentsInChildren<Livestock>(true).FirstOrDefault(l => l.name.StartsWith("Sheep"))?.transform;
+            log.AppendLine($"lamb: wounded at the kill site, set down in the paddock by {(props.mother ? props.mother.name : "NO EWE")}");
+            return props;
+        }
+
+        // lowers or raises a model so the lowest point of its skin is on the ground (its pivot is at its feet: lying on
+        // its side, they stick out sideways)
+        static void RestOnGround(Transform t, float groundY)
+        {
+            float low = float.MaxValue;
+            foreach (var r in t.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!r.sharedMesh || !r.name.Contains("LOD0")) continue;
+                var m = new Mesh();
+                r.BakeMesh(m, false);   // (as IntroCutscene measures it)
+                var toWorld = r.transform.localToWorldMatrix;
+                foreach (var v in m.vertices) low = Mathf.Min(low, toWorld.MultiplyPoint3x4(v).y);
+                Object.DestroyImmediate(m);
+            }
+            if (low < float.MaxValue) t.position += Vector3.up * (groundY + 0.01f - low);
+        }
+
         // ---------- first light ----------
 
         const string DawnPresetPath = "Assets/_Game/Art/Environment/AlpineEnv/Lighting/AL_Dawn.asset";

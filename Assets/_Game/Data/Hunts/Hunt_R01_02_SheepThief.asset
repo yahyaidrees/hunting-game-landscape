@@ -19,12 +19,13 @@ MonoBehaviour:
   guided: 0
   readSignsOnStep: 1
   briefing: 'Two days later, in broad daylight, another wolf jumped the sheep paddock
-    and got away with a sheep.
+    and carried off a lamb. It may still be alive.
 
 
-    No marker this time. Read the signs at the fence,
-    follow the tracks, and use Hunter Sense or the map when you lose them. This wolf
-    is warier: stay low, move slowly, keep the wind in your face.'
+    No marker this time. Read
+    the signs at the fence, follow the tracks, and use Hunter Sense or the map when
+    you lose them. This wolf is warier: stay low, move slowly, keep the wind in your
+    face.'
   investigateTitle: Check the sheep paddock
   investigateDetail: Signs read {found} of {total}
   trackTitle: Track the wolf
@@ -33,8 +34,8 @@ MonoBehaviour:
   stalkDetail: Stay low. Wind in your face.
   followBloodTitle: Follow the blood
   followBloodDetail: 'Careful: a hurt wolf may charge.'
-  rescueAfterKill: 0
-  rescueTitle: Rescue the goat
+  rescueAfterKill: 1
+  rescueTitle: Save the lamb
   rescueDetail: Walk to it to carry it home.
   medicineTitle: Fetch the medicine
   medicineDetail: The box on the farmhouse porch.
@@ -42,14 +43,14 @@ MonoBehaviour:
   treatDetail: Take the medicine to the shelter.
   reachDistance: 2.3
   cleanKillTitle: Clean kill
-  cleanKillText: One shot to the heart and lungs. The sheep are safe, and you tracked
-    it on your own.
+  cleanKillText: One clean shot, and the lamb is back with its mother. You tracked
+    the wolf on your own.
   killTitle: The wolf is down
-  killText: The sheep are safe. A shot just behind the shoulder would have been quicker
-    and earned more.
+  killText: The wolf is down and the lamb is back with its mother. A shot just behind
+    the shoulder would have been quicker.
   escapedTitle: It got away
-  escapedText: The wolf escaped. Come in slower and from downwind, and wait for a
-    clear shot.
+  escapedText: The wolf got away, and the lamb is still out there. Come in slower
+    and from downwind, and wait for a clear shot.
   cleanKillCoins: 400
   killCoins: 240
   coinsPerClue: 15

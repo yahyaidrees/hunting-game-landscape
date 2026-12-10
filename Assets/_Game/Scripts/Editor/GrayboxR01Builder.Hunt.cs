@@ -140,6 +140,12 @@ namespace Game.Editor
             setup1.rescueAnimal = rescue.kid; setup1.homeSpot = rescue.home; setup1.returnSpot = rescue.ret; setup1.medicine = rescue.medicine;
             setup1.parts = setup1.parts.Concat(new[] { rescue.kid.gameObject, rescue.medicine.gameObject }).ToArray();
             setup2.timeOfDay = EnvTimeOfDay.Mode.Day;
+            // after the kill: the lamb from the day raid, alive; carried home to its mother in the paddock (no treatment)
+            var kill2 = Find("H2_Clue_4_KillSite");
+            var lamb = BuildLambProps(root, player0.position - Vector3.up * 0.05f, Quaternion.Euler(0f, player0.eulerAngles.y, 0f),
+                                      kill2 ? kill2.transform.position : Vector3.zero, log);
+            setup2.rescueAnimal = lamb.lamb; setup2.homeSpot = lamb.home; setup2.returnSpot = lamb.ret; setup2.mother = lamb.mother;
+            setup2.parts = setup2.parts.Concat(new[] { lamb.lamb.gameObject }).ToArray();
             SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 });
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -223,8 +229,10 @@ namespace Game.Editor
         }
 
         // The second hunt (owner, 2026-12-03: "Hunt again" only replayed the tutorial, and Gate B asks whether players
-        // want another). The real game: no marker, no coach, older prints, a sharper wolf. Signs still read when walked
-        // into. The ranger speaks less: he names what a sign means, not which button to press. Written on every build.
+        // want another). The real game: no marker, no coach, a sharper wolf. Signs still read when walked into. The ranger
+        // speaks less: he names what a sign means, not which button to press. It follows the day raid straight on, so
+        // its signs are minutes old, and the lamb the wolf took is alive at the kill site (owner, 2026-12-08): after the
+        // kill it is carried home to its mother. Written on every build.
         static void ConfigureSecondHunt(HuntDefinition h, MentorScript m, MentorScript tutorial, StringBuilder log)
         {
             h.huntId = "R01_H02";
@@ -233,7 +241,7 @@ namespace Game.Editor
             h.guided = false;
             h.readSignsOnStep = true;
             h.briefing =
-                "Two days later, in broad daylight, another wolf jumped the sheep paddock and got away with a sheep.\n\n" +
+                "Two days later, in broad daylight, another wolf jumped the sheep paddock and carried off a lamb. It may still be alive.\n\n" +
                 "No marker this time. Read the signs at the fence, follow the tracks, and use Hunter Sense or the map when " +
                 "you lose them. This wolf is warier: stay low, move slowly, keep the wind in your face.";
             h.investigateTitle = "Check the sheep paddock";
@@ -244,12 +252,15 @@ namespace Game.Editor
             h.stalkDetail = "Stay low. Wind in your face.";
             h.followBloodTitle = "Follow the blood";
             h.followBloodDetail = "Careful: a hurt wolf may charge.";
+            h.rescueAfterKill = true;
+            h.rescueTitle = "Save the lamb";
+            h.rescueDetail = "Walk to it to carry it home.";
             h.cleanKillTitle = "Clean kill";
-            h.cleanKillText = "One shot to the heart and lungs. The sheep are safe, and you tracked it on your own.";
+            h.cleanKillText = "One clean shot, and the lamb is back with its mother. You tracked the wolf on your own.";
             h.killTitle = "The wolf is down";
-            h.killText = "The sheep are safe. A shot just behind the shoulder would have been quicker and earned more.";
+            h.killText = "The wolf is down and the lamb is back with its mother. A shot just behind the shoulder would have been quicker.";
             h.escapedTitle = "It got away";
-            h.escapedText = "The wolf escaped. Come in slower and from downwind, and wait for a clear shot.";
+            h.escapedText = "The wolf got away, and the lamb is still out there. Come in slower and from downwind, and wait for a clear shot.";
             h.cleanKillCoins = 400; h.killCoins = 240; h.coinsPerClue = 15;
             h.stalkDistance = 30f;
             EditorUtility.SetDirty(h);
@@ -259,19 +270,19 @@ namespace Game.Editor
             m.farmerName = "Farmer";
             m.mentorPortrait = tutorial.mentorPortrait;
             m.farmerPortrait = tutorial.farmerPortrait;
-            m.opening = L("Another one, at the sheep this time. I know what to do now.", MentorSpeaker.Farmer);
+            m.opening = L("It's got the lamb. If I'm quiet, I can still get it back.", MentorSpeaker.Farmer);
             m.investigate = L("Start at the fence. See what it left you.");
             m.investigateHint = L("Walk along the paddock's east fence. That's where it got out.");
-            m.track = L("Now its tracks. They're older than last time, so look closely.");
+            m.track = L("Now its tracks. No marker this time, so look closely.");
             m.stalk = L("It's close. Low and slow, wind in your face.");
             m.followBlood = L("It's hit. Follow the blood, and stay ready: a hurt wolf can turn on you.");
             m.firstSign = new System.Collections.Generic.List<MentorScript.SignLine>
             {
-                new MentorScript.SignLine { kind = ClueKind.ClawMarks, line = L("Wool on the rail, scrapes below. It jumped out here with the sheep.") },
+                new MentorScript.SignLine { kind = ClueKind.ClawMarks, line = L("Wool on the rail, scrapes below. It jumped out here with the lamb.") },
                 new MentorScript.SignLine { kind = ClueKind.FurOrTwig, line = L("Grey hair with the wool. Same wolf, going south-east.") },
-                new MentorScript.SignLine { kind = ClueKind.Scat, line = L("Its droppings. Still soft: it came through in the night.") },
-                new MentorScript.SignLine { kind = ClueKind.Footprint, line = L("A print, blurred by the dew. Hours old, but the toes still point the way.") },
-                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("This is where it ate. It's lying up nearby. Get low.") },
+                new MentorScript.SignLine { kind = ClueKind.Scat, line = L("Its droppings, still wet. It's only minutes ahead of us.") },
+                new MentorScript.SignLine { kind = ClueKind.Footprint, line = L("A fresh print, the edges still sharp. The toes point the way.") },
+                new MentorScript.SignLine { kind = ClueKind.KillSite, line = L("The lamb! It's alive. The wolf is right by it: get low.") },
                 new MentorScript.SignLine { kind = ClueKind.BloodTrail, line = L("Blood. Watch the bushes.") },
             };
             m.runningPrint = L("See how far apart these are? It was running here.");
@@ -286,6 +297,7 @@ namespace Game.Editor
             m.miss = L("Missed. Stay calm. Wait for a clear shot.");
             m.wounded = L("");
             m.fled = L("It ran. Its fresh prints will lead you to it. Go slower this time.");
+            m.rescue = L("Good shot. And the lamb is alive! Carry it home to its mother.");
             m.minGapSeconds = 2f;
             EditorUtility.SetDirty(m);
             log.AppendLine("second hunt: R01_H02 \"The sheep thief\", unguided, sharper wolf");
