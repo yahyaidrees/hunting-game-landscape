@@ -386,6 +386,16 @@ namespace Game.Hunt
         [SerializeField] string raidPlace = "Two days later";
         [SerializeField] string lineRaidShout = "No! Not the lamb! Get away!";
         [SerializeField] string lineRaidVow = "Not this time. I'll find you.";
+        [SerializeField] RaidSounds raidSounds = new RaidSounds();
+
+        /// <summary>The day raid's and the lamb's sounds (ElevenLabs sound effects). Any left empty falls back to the goat bleat or silence.</summary>
+        [System.Serializable]
+        public class RaidSounds
+        {
+            public AudioClip wolfRun, wolfGrowl, wolfSnarl, wolfPant, fenceLeap;
+            public AudioClip flockPanic, lambCry, lambCryCarried, eweBleat, lambCall;
+            public AudioClip farmerRun;
+        }
 
         bool raidMode;
         const float RaidDragSpeed = 4.5f;   // the wolf dragging the sheep: a run, slower than with the kid (6)
@@ -447,6 +457,8 @@ namespace Game.Hunt
             WolfGait("Locomotion", 0f);
             Vector3 low = G(38.5f, 0.9f, -20f);
             Shot(low, low, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 40f);
+            PlayOn(raidSounds.wolfRun, wolf.transform, 0.9f);
+            StartCoroutine(After(1.3f, () => PlayOn(raidSounds.wolfGrowl, wolf.transform, 1f)));   // as it passes the camera
             yield return Move(wolf.transform, 5.5f, new[] { W(44f, -22f), W(34.5f, -12.6f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
 
             // C: over the fence; the flock scatters; it runs one down (from high on the south side, over the animals)
@@ -454,12 +466,15 @@ namespace Game.Hunt
             Shot(high, high + new Vector3(-0.4f, 0f, 0.6f), 3.5f, G(30f, 0.6f, -10.5f), G(27f, 0.5f, -8.5f), fov: 42f);
             WolfGait("Attack", 0f);
             StartCoroutine(Leap(wolf.transform, W(30f, -10.8f), 0.9f, 1.0f));
+            StartCoroutine(After(0.4f, () => PlayAt(raidSounds.fenceLeap, wolf.transform.position, 1f)));   // its paws on the rail
             yield return Wait(0.3f);
             foreach (var s in paddockSheep) if (s) s.Startle(W(31f, -11f));
-            PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.8f);
+            if (raidSounds.flockPanic) PlayAt(raidSounds.flockPanic, W(28f, -9f), 1f);
+            else PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.8f);
             kidRun = StartCoroutine(Bolt(W(25.5f, -7.5f), W(23f, -6.5f)));
             yield return Wait(0.6f);
             WolfGait("Locomotion", 0f);
+            PlayOn(raidSounds.wolfRun, wolf.transform, 0.8f);
             yield return Chase(wolf.transform, raidSheep.transform, 6f, 1.3f, 2.2f);
             Vector3 toSheep = Flat(raidSheep.transform.position - wolf.transform.position).normalized;
             // close on the lunge, from beside it, low (from the high shot alone, the grab was too small to read)
@@ -470,7 +485,9 @@ namespace Game.Hunt
             StartCoroutine(Leap(wolf.transform, Ground(raidSheep.transform.position - toSheep * 0.55f), 0.45f, 0.2f));
             yield return Wait(0.28f);
             StartGrab();
-            PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.75f);
+            PlayOn(raidSounds.wolfSnarl, wolf.transform, 1f);
+            if (raidSounds.lambCry) PlayOn(raidSounds.lambCry, raidSheep.transform, 1f);
+            else PlayAt(goatBleat, raidSheep.transform.position, 1f, 0.75f);
             yield return Wait(0.9f);   // long enough to see it lift the lamb
 
             // D: the farmer runs at it, shouting: seen from ahead of him and to the side (from behind, his yell was
@@ -481,6 +498,8 @@ namespace Game.Hunt
             Say(lineRaidShout, 2.2f);
             farmer.CrossFadeInFixedTime("Yell", 0.2f);
             StartCoroutine(YellThenRun(0.9f, W(24.5f, 1f), W(28f, -3.2f)));
+            StartCoroutine(After(0.9f, () => PlayOn(raidSounds.farmerRun, farmer.transform, 0.8f)));
+            StartCoroutine(After(1.1f, () => PlayOn(raidSounds.lambCryCarried, raidSheep.transform, 1f)));   // still crying, far off
             WolfGait("Locomotion", 0f);
             // the sheep is heavy: it drags it at a trot
             StartCoroutine(Move(wolf.transform, RaidDragSpeed * 0.8f, new[] { W(31f, -11.5f) }, onSpeed: v => wolfSpeedTarget = v));
@@ -490,8 +509,11 @@ namespace Game.Hunt
             Vector3 outside = G(41f, 1.3f, -9f);
             Shot(outside, outside, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 48f);
             WolfGait("Attack", 0f);
+            StartCoroutine(After(0.42f, () => PlayAt(raidSounds.fenceLeap, wolf.transform.position, 0.9f, 0.92f)));
             yield return Leap(wolf.transform, W(34.5f, -12.8f), 0.95f, 1.0f);
             WolfGait("Locomotion", RaidDragSpeed);
+            PlayOn(raidSounds.wolfRun, wolf.transform, 0.8f, 0.9f);   // heavier with the lamb
+            PlayOn(raidSounds.wolfPant, wolf.transform, 0.8f);
             StartCoroutine(RaidWolfAway());
             yield return Wait(2.8f);
 
@@ -760,7 +782,8 @@ namespace Game.Hunt
             yield return Turn(farmer.transform, home, 0.25f);
             // she looks up and calls to it
             if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleBaaa", 0.3f);
-            PlayAt(goatBleat, eweAt, 0.9f, 0.8f);
+            if (raidSounds.eweBleat) PlayAt(raidSounds.eweBleat, eweAt, 0.9f);
+            else PlayAt(goatBleat, eweAt, 0.9f, 0.8f);
 
             // low, in front of him and a little to his right: he crouches and sets it down, side-on to us, its
             // mother beyond it
@@ -770,7 +793,8 @@ namespace Game.Hunt
             // on its feet facing the way its head lay in his arms (to his left): no turn in his hands
             yield return SetDownKid(home, Quaternion.LookRotation(-Flat(farmer.transform.right)));
             Say(lineLambHome, 2.6f);
-            PlayAt(goatBleat, home, 0.8f, 1.35f);
+            if (raidSounds.lambCall) PlayAt(raidSounds.lambCall, home, 0.8f);
+            else PlayAt(goatBleat, home, 0.8f, 1.35f);
 
             // it runs to her; she turns to it
             Vector3 lambAt = Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe);
@@ -779,7 +803,9 @@ namespace Game.Hunt
             if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleLookAround", 0.4f);
             yield return Move(storyKid, 1.2f, Ground(Vector3.Lerp(home, lambAt, 0.5f) + inDir * 0.15f), lambAt);
             LambWithEwe(setup, eweAt, storyKid.position);
-            PlayAt(goatBleat, lambAt, 0.7f, 1.4f);
+            if (raidSounds.lambCall) PlayAt(raidSounds.lambCall, lambAt, 0.7f, 1.08f);
+            else PlayAt(goatBleat, lambAt, 0.7f, 1.4f);
+            if (raidSounds.eweBleat) StartCoroutine(After(0.9f, () => PlayAt(raidSounds.eweBleat, eweAt, 0.7f, 1.04f)));   // she answers
             yield return Wait(2.4f);
             ReleaseHerd();   // (behind the black: the hunt's result follows)
         }
@@ -1681,6 +1707,22 @@ namespace Game.Hunt
             s.pitch = pitch;
             s.PlayOneShot(clip, volume);
             Destroy(s.gameObject, clip.length / pitch + 0.2f);
+        }
+
+        // a sound that travels with a moving actor (the running wolf, the carried lamb)
+        void PlayOn(AudioClip clip, Transform on, float volume, float pitch = 1f)
+        {
+            if (!clip || !soundTemplate || !on) return;
+            var s = Instantiate(soundTemplate, on.position, Quaternion.identity, on);
+            s.pitch = pitch;
+            s.PlayOneShot(clip, volume);
+            Destroy(s.gameObject, clip.length / pitch + 0.2f);
+        }
+
+        static IEnumerator After(float seconds, System.Action act)
+        {
+            yield return new WaitForSeconds(seconds);
+            act();
         }
 
         IEnumerator At(float seconds) { while (Elapsed < seconds) yield return null; }

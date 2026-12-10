@@ -142,6 +142,16 @@ namespace Game.Editor
             SetArray(so.FindProperty("nightOnly"), new Object[] { fire });
             SetArray(so.FindProperty("hiddenCanvases"), hud ? new Object[] { hud.GetComponent<Canvas>() } : new Object[0]);
             SetArray(so.FindProperty("pausedBehaviours"), paused.Cast<Object>().ToArray());
+            // the day raid and the lamb (ElevenLabs sound effects, 2026-12-10; missing ones fall back to the goat bleat)
+            AudioClip Clip(string p) => AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDir + "/" + p);
+            foreach (var (field, path) in new[] {
+                ("wolfRun", "Animals/Wolf/WOLF_RunGrass_01.mp3"), ("wolfGrowl", "Animals/Wolf/WOLF_Growl_01.mp3"),
+                ("wolfSnarl", "Animals/Wolf/WOLF_Snarl_01.mp3"), ("wolfPant", "Animals/Wolf/WOLF_Pant_01.mp3"),
+                ("fenceLeap", "Farm/SFX_FenceLeap_01.mp3"), ("flockPanic", "Livestock/SHEEP_FlockPanic_01.mp3"),
+                ("lambCry", "Livestock/LAMB_Cry_01.mp3"), ("lambCryCarried", "Livestock/LAMB_Cry_02.mp3"),
+                ("eweBleat", "Livestock/SHEEP_Bleat_01.mp3"), ("lambCall", "Livestock/LAMB_Call_01.mp3"),
+                ("farmerRun", "Player/FS_Farmer_Run_01.mp3") })
+                so.FindProperty("raidSounds." + field).objectReferenceValue = Clip(path);
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
                 ("rifle", rifle.transform), ("wolf", wolf.GetComponentInChildren<Animator>()), ("wolfJaw", jaw),

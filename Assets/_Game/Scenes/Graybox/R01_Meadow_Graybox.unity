@@ -31972,6 +31972,18 @@ MonoBehaviour:
   raidPlace: Two days later
   lineRaidShout: No! Not the lamb! Get away!
   lineRaidVow: Not this time. I'll find you.
+  raidSounds:
+    wolfRun: {fileID: 8300000, guid: 31ecfb34611e1494b8b1ad75e9be5837, type: 3}
+    wolfGrowl: {fileID: 8300000, guid: eba0ff1a967fb4940b2a34c9da915fda, type: 3}
+    wolfSnarl: {fileID: 8300000, guid: ae1397b624470dc4189f971f4f14bcde, type: 3}
+    wolfPant: {fileID: 8300000, guid: 204ef235bd54a9e4bb29444f388ef8e2, type: 3}
+    fenceLeap: {fileID: 8300000, guid: d33bad0b68b6d7a4aa32e0be442c2958, type: 3}
+    flockPanic: {fileID: 8300000, guid: ded9ba487b417744eb6d2566d6ef914b, type: 3}
+    lambCry: {fileID: 8300000, guid: ae40d99153f216548ba1538ce99c8d99, type: 3}
+    lambCryCarried: {fileID: 8300000, guid: 462f563c08339994686e607695648a8b, type: 3}
+    eweBleat: {fileID: 8300000, guid: 1dd0430c2b37f2a4ebbb63fad87c3488, type: 3}
+    lambCall: {fileID: 8300000, guid: d4a6c5b1741c6af43b8d5a992a2a727f, type: 3}
+    farmerRun: {fileID: 8300000, guid: d58eecf292b738048b17dbab7f48e984, type: 3}
   syringe: {fileID: 218824547}
   lineLift: Easy, little one. I've got you.
   lineHome: There. You're home now.
