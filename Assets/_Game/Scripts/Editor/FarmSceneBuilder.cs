@@ -30,7 +30,7 @@ namespace Game.Editor
     /// Meadow's farm changes. The building data assets are created once and then only completed, so values tuned
     /// in the editor stay.
     /// </summary>
-    public static class FarmSceneBuilder
+    public static partial class FarmSceneBuilder
     {
         const string DataDir = "Assets/_Game/Data/Farm";
         const string CatalogPath = DataDir + "/FarmCatalog.asset";
@@ -57,6 +57,7 @@ namespace Game.Editor
             SceneManager.SetActiveScene(scene);
             try
             {
+                CaptureBoardMap(scene, log);   // M3: the hunt board's map, from the Meadow while its hunts are still in
                 var background = Strip(scene, log);
                 var buildings = PlaceBuildings(scene, catalog, log);
                 var cam = AddCamera(scene, background, out var farmCamera);
@@ -404,23 +405,24 @@ namespace Game.Editor
             var toast = Toast(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
+            var board = BoardUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var loading = Loading(root, out var loadingText);
 
             var view = new GameObject("FarmScreen").AddComponent<FarmHomeView>();
             Kit.SetRefs(view,
                 ("catalog", AssetDatabase.LoadAssetAtPath<HuntCatalog>(HuntCatalogPath)), ("farmCatalog", catalog), ("farmCamera", farmCamera),
-                ("farmLevel", refs.level), ("farmName", refs.name), ("levelFill", refs.fill), ("settingsButton", refs.settings),
+                ("farmLevel", refs.level), ("farmName", refs.name), ("hunterLevel", refs.hunter), ("levelFill", refs.fill), ("settingsButton", refs.settings),
                 ("coinsPlus", refs.coinsPlus), ("gemsPlus", refs.gemsPlus),
                 ("incomeTitle", incomeRefs.title), ("incomeAmount", incomeRefs.amount), ("incomeRate", incomeRefs.rate),
                 ("storageFill", incomeRefs.fill), ("collectButton", incomeRefs.button), ("collectLabel", incomeRefs.label),
                 ("raidAlert", rightRefs.raid), ("raidButton", rightRefs.raidButton), ("raidTitle", rightRefs.raidTitle), ("raidLoss", rightRefs.raidLoss),
                 ("huntButton", rightRefs.hunt), ("huntLabel", rightRefs.huntLabel), ("huntNext", rightRefs.huntNext),
-                ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("markerLayer", markers), ("toast", toast),
+                ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("markerLayer", markers), ("toast", toast), ("board", board),
                 ("welcome", welcome), ("welcomeTitle", welcomeRefs.title), ("welcomeBody", welcomeRefs.body),
                 ("welcomeOk", welcomeRefs.ok), ("welcomeOkLabel", welcomeRefs.okLabel),
                 ("loadingCover", loading), ("loadingText", loadingText));
-            log.Append("screen: top bar, income card, raid alert and Hunt button, building markers and panel, toast, veteran welcome; ");
+            log.Append("screen: top bar, income card, raid alert and Hunt button, building markers and panel, hunt board, toast, veteran welcome; ");
         }
 
         // the tag over a building
@@ -457,7 +459,7 @@ namespace Game.Editor
             return m;
         }
 
-        struct TopRefs { public TMP_Text level, name; public RectTransform fill; public Button settings, coinsPlus, gemsPlus; }
+        struct TopRefs { public TMP_Text level, name, hunter; public RectTransform fill; public Button settings, coinsPlus, gemsPlus; }
 
         static RectTransform TopBar(RectTransform safe, out TopRefs refs)
         {
@@ -471,6 +473,8 @@ namespace Game.Editor
             Kit.Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(166f, -18f), new Vector2(360f, 54f), new Vector2(0f, 1f));
             var xp = Kit.Bar(bar, "LevelBar", new Vector2(300f, 28f), UiPalette.Amber, 0.42f);
             Kit.Place(xp, new Vector2(0f, 1f), new Vector2(168f, -84f), new Vector2(300f, 28f), new Vector2(0f, 1f));
+            var hunter = Kit.TextChild(bar, "HunterLevel", "Hunter level 1", Kit.Font.BodyBold, 26f, Parchment, TextAlignmentOptions.TopLeft, Kit.Style.Outlined);
+            Kit.Place(hunter.rectTransform, new Vector2(0f, 1f), new Vector2(170f, -116f), new Vector2(360f, 34f), new Vector2(0f, 1f));
 
             var settings = Instance("Kit_RoundButton", bar, "Settings");
             Kit.Place(settings, Vector2.one, new Vector2(-26f, -18f), new Vector2(104f, 104f), Vector2.one);
@@ -485,7 +489,7 @@ namespace Game.Editor
 
             refs = new TopRefs
             {
-                level = Child<TMP_Text>(badge, "Level"), name = name, fill = (RectTransform)xp.Find("Fill"),
+                level = Child<TMP_Text>(badge, "Level"), name = name, hunter = hunter, fill = (RectTransform)xp.Find("Fill"),
                 settings = settings.GetComponent<Button>(), coinsPlus = Child<Button>(coins, "Plus"), gemsPlus = Child<Button>(gems, "Plus"),
             };
             return bar;
@@ -566,6 +570,7 @@ namespace Game.Editor
             r.gameObject.AddComponent<CanvasGroup>();
             var t = Kit.TextChild(r, "Text", "", Kit.Font.Body, 32f, Parchment, TextAlignmentOptions.Center);
             Kit.Stretch(t.rectTransform, 30f, 0f, 30f, 0f);
+            t.enableAutoSizing = true; t.fontSizeMin = 22f; t.fontSizeMax = 32f;   // two lines fit (an upgrade and a farm level)
             var toast = r.gameObject.AddComponent<FarmToast>();
             Kit.SetRefs(toast, ("text", t));
             return toast;

@@ -23,13 +23,15 @@ namespace Game.Farm
         public static event Action Changed;
         /// <summary>An upgrade finished: the building and its new level.</summary>
         public static event Action<BuildingDefinition, int> UpgradeFinished;
+        /// <summary>The farm reached a new level: the level before and after (after the upgrade's own event).</summary>
+        public static event Action<int, int> FarmLevelUp;
 
         static bool raidWas;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Catalog = null; Changed = null; UpgradeFinished = null; raidWas = false;
+            Catalog = null; Changed = null; UpgradeFinished = null; FarmLevelUp = null; raidWas = false;
         }
 
         public static FarmData Data => SaveGame.Data.farm;
@@ -67,6 +69,7 @@ namespace Game.Farm
             if (!Catalog) return;
             var t = Tuning;
             double before = Data.stored;
+            int levelBefore = FarmLevel;
             var done = FarmRules.Advance(Data, Catalog, t, Now);
             if (Math.Abs(Data.stored - before) > 1e-9) SaveGame.MarkDirty();
             foreach (var b in done)
@@ -75,7 +78,16 @@ namespace Game.Farm
                 AnalyticsEvents.Log("farm_upgrade_done", ("building", b.id), ("level", b.level));
                 if (def) UpgradeFinished?.Invoke(def, b.level);
             }
-            if (done.Count > 0) SaveGame.Save();
+            if (done.Count > 0)
+            {
+                int levelAfter = FarmLevel;
+                if (levelAfter > levelBefore)
+                {
+                    AnalyticsEvents.Log("level_up", ("track", "farm"), ("level", levelAfter), ("source", "upgrade"));
+                    FarmLevelUp?.Invoke(levelBefore, levelAfter);
+                }
+                SaveGame.Save();
+            }
 
             bool raid = RaidActive;
             if (raid)
@@ -101,8 +113,17 @@ namespace Game.Farm
         public static double Capacity => Catalog ? FarmRules.Capacity(Data, Catalog, Tuning) : 0;
         public static int Waiting => FarmRules.Waiting(Data);
         public static bool NextIsFree => FarmRules.NextIsFree(Data, Tuning);
-        public static int FarmLevel => FarmRules.FarmLevel(Data);
-        public static float FarmLevelProgress => FarmRules.FarmLevelProgress(Data);
+        /// <summary>Farm XP from the buildings and livestock (0 before the farm is open).</summary>
+        public static int FarmXp => Catalog ? FarmRules.FarmXp(Data, Catalog, Progression.FarmXpPerLevel, Progression.FarmXpPerAnimal) : 0;
+        public static int FarmLevel => Progression.FarmCurve.Level(FarmXp);
+        public static float FarmLevelProgress => Progression.FarmCurve.Progress(FarmXp);
+        /// <summary>True when the farm level opens this unlock id (a region); ids no level opens are open.</summary>
+        public static bool IsUnlocked(string id)
+        {
+            int level = Progression.LevelFor(id, out var track);
+            if (level <= 0) return true;
+            return track == UnlockTrack.Farm ? FarmLevel >= level : Progression.HunterLevel >= level;
+        }
 
         public static BuildingData State(BuildingDefinition def) => def ? Data.Find(def.id) : null;
 

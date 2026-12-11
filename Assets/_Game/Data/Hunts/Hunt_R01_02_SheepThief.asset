@@ -16,6 +16,17 @@ MonoBehaviour:
   title: The sheep thief
   targetName: the wolf
   mentor: {fileID: 11400000, guid: 59e8d2a977fe5d74ebc02db35bb87019, type: 2}
+  predator: Wolf
+  predatorIcon: {fileID: 21300000, guid: a7212cd67c26a304c8f1148e310afdbb, type: 3}
+  summary: In broad daylight, a wolf jumped the sheep paddock and took a lamb.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 2
+    value: 480
+  - kind: 7
+    value: 0
+  boardPin: {x: 0.80218184, y: 0.29598182}
   guided: 0
   pointFirstSign: 1
   readSignsOnStep: 1

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using UnityEngine;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
 
@@ -73,6 +74,13 @@ namespace Game.UI
         public static readonly Str ResultNoReward = new Str("result.no_reward", "No reward");
         public static readonly Str ResultCoins = new Str("result.coins", "+{0} coins");
         public static readonly Str ResultCoinsAndMaterial = new Str("result.coins_material", "+{0} coins   +{1} {2}");
+        public static readonly Str ResultXp = new Str("result.xp", "+{0} hunter XP");
+        public static readonly Str HunterLevel = new Str("level.hunter", "Hunter level {0}");
+        public static readonly Str HunterLevelUp = new Str("level.hunter_up", "Hunter level {0}!");
+        public static readonly Str FarmLevelUp = new Str("level.farm_up", "Farm level {0}!");
+        public static readonly Str LevelUnlocked = new Str("level.unlocked", "New: {0}");
+        public static readonly Str RegionLocked = new Str("level.region_locked", "{0}: opens at farm level {1}");
+        public static readonly Str RegionComingSoon = new Str("level.region_soon", "{0}: coming soon");
 
         public static readonly Str Coins = new Str("currency.coins", "coins");
         public static readonly Str Gems = new Str("currency.gems", "gems");
@@ -134,6 +142,70 @@ namespace Game.UI
             long h = seconds / 3600, m = seconds % 3600 / 60, s = seconds % 60;
             if (h == 0) return s == 0 || m >= 10 ? TimeMinutes.Format(m + (m >= 10 && s >= 30 ? 1 : 0)) : TimeMinutesSeconds.Format(m, s);
             return m == 0 ? TimeHours.Format(h) : TimeHoursMinutes.Format(h, m);
+        }
+
+        // ---------- optional goals (M3: a star each) ----------
+        public static readonly Str GoalCleanKill = new Str("goal.clean_kill", "Clean kill: heart and lungs");
+        public static readonly Str GoalOneShot = new Str("goal.one_shot", "Use only one shot");
+        public static readonly Str GoalUnderTime = new Str("goal.under_time", "Finish in under {0}");
+        public static readonly Str GoalNoSense = new Str("goal.no_sense", "Don't use Hunter Sense");
+        public static readonly Str GoalAllSigns = new Str("goal.all_signs", "Read every sign");
+        public static readonly Str GoalLongShot = new Str("goal.long_shot", "Kill shot from {0} m or more");
+        public static readonly Str GoalUnseen = new Str("goal.unseen", "Don't let it see you");
+        public static readonly Str GoalNoMiss = new Str("goal.no_miss", "Don't miss a shot");
+
+        public static string Goal(Game.Hunt.HuntGoal g) => g.kind switch
+        {
+            Game.Hunt.GoalKind.CleanKill => GoalCleanKill.Text,
+            Game.Hunt.GoalKind.OneShot => GoalOneShot.Text,
+            Game.Hunt.GoalKind.UnderTime => GoalUnderTime.Format(Duration((long)g.value)),
+            Game.Hunt.GoalKind.NoSense => GoalNoSense.Text,
+            Game.Hunt.GoalKind.AllSigns => GoalAllSigns.Text,
+            Game.Hunt.GoalKind.LongShot => GoalLongShot.Format(Mathf.RoundToInt(g.value)),
+            Game.Hunt.GoalKind.Unseen => GoalUnseen.Text,
+            Game.Hunt.GoalKind.NoMiss => GoalNoMiss.Text,
+            _ => g.kind.ToString(),
+        };
+
+        // ---------- hunt board (M3) ----------
+        public static readonly Str BoardTitle = new Str("board.title", "Hunt board");
+        public static readonly Str BoardRegionMeadow = new Str("board.region_meadow", "The Meadow");
+        public static readonly Str BoardSuspect = new Str("board.suspect", "Suspect: {0}");
+        public static readonly Str BoardReward = new Str("board.reward", "Up to {0} coins");
+        public static readonly Str BoardGoals = new Str("board.goals", "Goals");
+        public static readonly Str BoardHunt = new Str("board.hunt", "Hunt");
+        public static readonly Str BoardHuntAgain = new Str("board.hunt_again", "Hunt again");
+        public static readonly Str BoardLocked = new Str("board.locked", "Finish \"{0}\" first");
+        public static readonly Str BoardStars = new Str("board.stars", "{0} of {1} stars");
+        public static readonly Str BoardDone = new Str("board.done", "Done");
+        public static readonly Str BoardNew = new Str("board.new", "New");
+        public static readonly Str BoardFarm = new Str("board.farm", "Your farm");
+
+        // ---------- briefing (M3) ----------
+        public static readonly Str BriefSuspect = new Str("brief.suspect", "Suspected: {0}");
+        public static readonly Str BriefWind = new Str("brief.wind", "Wind: {0}, {1}");
+        public static readonly Str BriefGoals = new Str("brief.goals", "Optional goals, a star each:");
+        public static readonly Str WindCalm = new Str("wind.calm", "calm");
+        public static readonly Str WindLight = new Str("wind.light", "light");
+        public static readonly Str WindSteady = new Str("wind.steady", "steady");
+        public static readonly Str WindStrong = new Str("wind.strong", "strong");
+        public static readonly Str WindFromN = new Str("wind.from_n", "from the north");
+        public static readonly Str WindFromNE = new Str("wind.from_ne", "from the north-east");
+        public static readonly Str WindFromE = new Str("wind.from_e", "from the east");
+        public static readonly Str WindFromSE = new Str("wind.from_se", "from the south-east");
+        public static readonly Str WindFromS = new Str("wind.from_s", "from the south");
+        public static readonly Str WindFromSW = new Str("wind.from_sw", "from the south-west");
+        public static readonly Str WindFromW = new Str("wind.from_w", "from the west");
+        public static readonly Str WindFromNW = new Str("wind.from_nw", "from the north-west");
+
+        /// <summary>The wind in words: <paramref name="towardDegrees"/> is where it blows to (clockwise from north).</summary>
+        public static string Wind(float towardDegrees, float strength)
+        {
+            float from = Mathf.Repeat(towardDegrees + 180f, 360f);
+            var dirs = new[] { WindFromN, WindFromNE, WindFromE, WindFromSE, WindFromS, WindFromSW, WindFromW, WindFromNW };
+            var dir = dirs[Mathf.RoundToInt(from / 45f) % 8];
+            var power = strength < 0.15f ? WindCalm : strength < 0.45f ? WindLight : strength < 0.75f ? WindSteady : WindStrong;
+            return BriefWind.Format(power.Text, dir.Text);
         }
 
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");

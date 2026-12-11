@@ -146,7 +146,8 @@ namespace Game.Editor
                                       kill2 ? kill2.transform.position : Vector3.zero, log);
             setup2.rescueAnimal = lamb.lamb; setup2.homeSpot = lamb.home; setup2.returnSpot = lamb.ret; setup2.mother = lamb.mother;
             setup2.parts = setup2.parts.Concat(new[] { lamb.lamb.gameObject }).ToArray();
-            SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 });
+            var later = BuildLaterHuntSetups(root, go.transform, mentor, log);   // hunts 3 to 5 (M3)
+            SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 }.Concat(later).ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // "Hunt again" reloads the scene, which needs it in the build list
@@ -161,6 +162,11 @@ namespace Game.Editor
         static void ConfigureTutorialHunt(HuntDefinition hunt, MentorScript m, StringBuilder log)
         {
             hunt.guided = true;
+            // M3: the board and briefing; three easy goals for the tutorial (the guide shows the way, the shot is the skill)
+            hunt.predator = "Wolf";
+            hunt.predatorIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_Wolf.png");
+            hunt.summary = "A wolf broke into the goat pen at night and carried off a young goat.";
+            hunt.goals = new[] { new HuntGoal(GoalKind.CleanKill), new HuntGoal(GoalKind.AllSigns), new HuntGoal(GoalKind.OneShot) };
             hunt.readSignsOnStep = true;   // owner 2026-12-03: walk into the ring, the card opens
             // owner 2026-12-04: after the kill, carry the wounded goat home, fetch the medicine, treat it
             hunt.rescueAfterKill = true;
@@ -238,6 +244,11 @@ namespace Game.Editor
             h.title = "The sheep thief";
             h.targetName = "the wolf";
             h.guided = false;
+            // M3: the board and briefing; the goals ask for the skills this hunt teaches (time: tune from playtest data)
+            h.predator = "Wolf";
+            h.predatorIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_Wolf.png");
+            h.summary = "In broad daylight, a wolf jumped the sheep paddock and took a lamb.";
+            h.goals = new[] { new HuntGoal(GoalKind.CleanKill), new HuntGoal(GoalKind.UnderTime, 480f), new HuntGoal(GoalKind.NoMiss) };
             h.pointFirstSign = true;   // owner, 2026-12-10: only the first sign is pointed at
             h.readSignsOnStep = true;
             h.briefing =
@@ -522,25 +533,35 @@ namespace Game.Editor
                 return b;
             }
 
-            var brief = Card("Briefing", new Vector2(1180f, 760f));
+            // M3: the briefing names the suspect and the wind and lists the three optional goals (a star each)
+            var brief = Card("Briefing", new Vector2(1180f, 940f));
             var bTitle = Line("Title", brief, 58, ink, TextAnchor.UpperLeft, 50f, 76f, FontStyle.Bold);
-            var bBody = Line("Body", brief, 34, ink, TextAnchor.UpperLeft, 150f, 400f);
+            var bFacts = Line("Facts", brief, 32, forest, TextAnchor.UpperLeft, 136f, 44f, FontStyle.Bold);
+            var bBody = Line("Body", brief, 34, ink, TextAnchor.UpperLeft, 200f, 330f);
+            var bGoals = Line("Goals", brief, 32, ink, TextAnchor.UpperLeft, 548f, 190f);
+            bGoals.lineSpacing = 1.15f;
             var start = ButtonAt("StartButton", brief, "Start hunt", amber);
+            ((RectTransform)start.transform).anchoredPosition = new Vector2(0f, 70f);
 
-            var res = Card("Result", new Vector2(1180f, 800f));
+            var res = Card("Result", new Vector2(1180f, 960f));
             var rTitle = Line("Title", res, 62, ink, TextAnchor.UpperCenter, 46f, 80f, FontStyle.Bold);
             var rStars = Line("Stars", res, 76, amber, TextAnchor.UpperCenter, 130f, 96f);
-            var rBody = Line("Body", res, 34, ink, TextAnchor.UpperCenter, 240f, 150f);
-            var rStats = Line("Stats", res, 30, new Color(ink.r, ink.g, ink.b, 0.8f), TextAnchor.UpperCenter, 410f, 50f);
-            var rCoins = Line("Coins", res, 44, forest, TextAnchor.UpperCenter, 480f, 64f, FontStyle.Bold);
+            var rBody = Line("Body", res, 34, ink, TextAnchor.UpperCenter, 240f, 120f);
+            var rGoals = Line("Goals", res, 30, ink, TextAnchor.UpperLeft, 380f, 140f);
+            rGoals.lineSpacing = 1.1f;
+            ((RectTransform)rGoals.transform).sizeDelta = new Vector2(-380f, 140f);   // a centred block, left aligned
+            var rStats = Line("Stats", res, 30, new Color(ink.r, ink.g, ink.b, 0.8f), TextAnchor.UpperCenter, 540f, 50f);
+            var rCoins = Line("Coins", res, 44, forest, TextAnchor.UpperCenter, 610f, 64f, FontStyle.Bold);
+            var rLevel = Line("Level", res, 32, ink, TextAnchor.UpperCenter, 680f, 90f, FontStyle.Bold);   // M3: hunter XP and level
             var again = ButtonAt("AgainButton", res, "Hunt again", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
             var farm = ButtonAt("FarmButton", res, UiStrings.ResultToFarm.english, amber);   // the home screen (Phase 2)
             ((RectTransform)farm.transform).anchoredPosition = new Vector2(210f, 80f);
 
             var view = flow.gameObject.AddComponent<HuntFlowView>();
-            SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody), ("startButton", start),
+            SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody),
+                ("briefingFacts", bFacts), ("briefingGoals", bGoals), ("startButton", start),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
-                ("resultStats", rStats), ("resultCoins", rCoins), ("againButton", again), ("farmButton", farm));
+                ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm));
             var so = new SerializedObject(view);
             SetArray(so.FindProperty("hideWithCards"), others.Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();

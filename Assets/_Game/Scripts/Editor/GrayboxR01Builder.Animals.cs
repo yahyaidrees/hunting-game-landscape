@@ -27,6 +27,9 @@ namespace Game.Editor
             /// <summary>The second hunt's wolf: sharper than the tutorial's, gentler than the story hunts' full wolf.</summary>
             public AnimalBehaviourSettings wolfHunt2;
             public GameObject wolfPrefab;
+            /// <summary>M3 predators (null when their source is not in staging).</summary>
+            public AnimalBehaviourSettings fox, jackal;
+            public GameObject foxPrefab, jackalPrefab;
         }
 
         // The first hunt is the tutorial (plan section 10, first session: "inspect one clue, follow one track, one
@@ -91,6 +94,10 @@ namespace Game.Editor
             a.wolfPrefab = BuildWolfPrefab(a.wolf, mat, blood, log);              // grey placeholder, kept as a fallback
             var real = EnsureRealWolf(a.wolf, blood, log);
             if (real) a.wolfPrefab = real;
+            a.fox = EnsureFoxBehaviour(a.wolf, log);
+            a.foxPrefab = EnsurePredator(FoxSpec(), a.fox, blood, log);
+            a.jackal = EnsureJackalBehaviour(a.wolf, log);
+            a.jackalPrefab = EnsurePredator(JackalSpec(), a.jackal, blood, log);
             return a;
         }
 
@@ -208,6 +215,7 @@ namespace Game.Editor
                 foreach (var c in new Component[] { wolf2.GetComponent<AnimalBrain>(), wolf2.GetComponent<AnimalSenses>(), wolf2.GetComponent<AnimalHealth>() })
                     if (c) SetRefs(c, ("settings", a.wolfHunt2));
             log.AppendLine($"second hunt's wolf placed at {pos2}");
+            PlaceLaterPredators(root, spawn, rot, a, log);   // hunts 3 to 5: the fox, the jackal, the grey wolf
         }
     }
 }

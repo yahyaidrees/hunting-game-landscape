@@ -30,6 +30,8 @@ namespace Game.UI
         [SerializeField] TMP_Text farmLevel;
         [SerializeField] TMP_Text farmName;
         [SerializeField] RectTransform levelFill;
+        [Tooltip("The hunter level under the farm's level bar (M3).")]
+        [SerializeField] TMP_Text hunterLevel;
         [SerializeField] Button settingsButton;
         [SerializeField] Button coinsPlus, gemsPlus;
 
@@ -49,6 +51,9 @@ namespace Game.UI
         [SerializeField] Button huntButton;
         [SerializeField] TMP_Text huntLabel;
         [SerializeField] TMP_Text huntNext;
+
+        [Tooltip("The hunt board (M3): the Hunt button and the raid alert open it.")]
+        [SerializeField] HuntBoardPanel board;
 
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
@@ -73,8 +78,9 @@ namespace Game.UI
 
         void Awake()
         {
-            huntButton.onClick.AddListener(GoHunting);
-            raidButton.onClick.AddListener(GoHunting);
+            huntButton.onClick.AddListener(OpenBoard);
+            raidButton.onClick.AddListener(OpenBoard);
+            if (board) board.Hunt += GoHunting;
             collectButton.onClick.AddListener(Collect);
             settingsButton.onClick.AddListener(() => toast.Show(UiStrings.FarmSettingsSoon.Text));
             if (coinsPlus) coinsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
@@ -89,6 +95,7 @@ namespace Game.UI
             SceneFlow.Leaving += OnLeaving;
             Game.Farm.Farm.Changed += ShowFarm;
             Game.Farm.Farm.UpgradeFinished += OnUpgradeFinished;
+            Game.Farm.Farm.FarmLevelUp += OnFarmLevelUp;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
         }
 
@@ -97,6 +104,7 @@ namespace Game.UI
             SceneFlow.Leaving -= OnLeaving;
             Game.Farm.Farm.Changed -= ShowFarm;
             Game.Farm.Farm.UpgradeFinished -= OnUpgradeFinished;
+            Game.Farm.Farm.FarmLevelUp -= OnFarmLevelUp;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
         }
 
@@ -146,7 +154,7 @@ namespace Game.UI
 
         void Update()
         {
-            if (farmCamera) farmCamera.InputEnabled = !buildingPanel.IsOpen && !(welcome && welcome.IsOpen) && !SceneFlow.Loading;
+            if (farmCamera) farmCamera.InputEnabled = !buildingPanel.IsOpen && !(welcome && welcome.IsOpen) && !(board && board.IsOpen) && !SceneFlow.Loading;
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
             Game.Farm.Farm.Tick();
@@ -157,6 +165,7 @@ namespace Game.UI
         {
             farmLevel.text = Game.Farm.Farm.FarmLevel.ToString(CultureInfo.CurrentCulture);
             levelFill.anchorMax = new Vector2(Mathf.Max(0.04f, Game.Farm.Farm.FarmLevelProgress), 1f);
+            if (hunterLevel) hunterLevel.text = UiStrings.HunterLevel.Format(Game.Economy.Progression.HunterLevel);
             bool raid = Game.Farm.Farm.RaidActive;
             raidAlert.SetActive(raid);
             if (raid) raidLoss.text = UiStrings.FarmRaidLoss.Format(Mathf.RoundToInt((float)(Game.Farm.Farm.RaidLoss * 100)));
@@ -191,17 +200,40 @@ namespace Game.UI
             AnalyticsEvents.Log("farm_building_open", ("building", b.Definition.id), ("level", Game.Farm.Farm.State(b.Definition)?.level ?? 0));
         }
 
+        string lastUpgrade;
+
         void OnUpgradeFinished(BuildingDefinition def, int level)
         {
-            toast.Show(UiStrings.FarmUpgradeDone.Format(def.title, level));
+            lastUpgrade = UiStrings.FarmUpgradeDone.Format(def.title, level);
+            toast.Show(lastUpgrade);
             ShowFarm();
         }
 
-        void GoHunting()
+        // comes right after the upgrade that caused it: one toast with both
+        void OnFarmLevelUp(int before, int after)
         {
-            if (!next.hunt || SceneFlow.Loading) return;
-            AnalyticsEvents.Log("farm_hunt", ("hunt", next.hunt.huntId), ("raid", Game.Farm.Farm.RaidActive));
-            SceneFlow.ToHunt(next.scene, next.hunt.huntId);
+            string line = UiStrings.FarmLevelUp.Format(after);
+            var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Farm, before, after);
+            if (opened.Count > 0) line += "  " + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
+            toast.Show(string.IsNullOrEmpty(lastUpgrade) ? line : lastUpgrade + "\n" + line);
+            lastUpgrade = null;
+            ShowFarm();
+        }
+
+        void OpenBoard()
+        {
+            if (SceneFlow.Loading || buildingPanel.IsOpen) return;
+            // a farm built before the board: straight to the next hunt, as in M2
+            if (!board) { GoHunting(next); return; }
+            board.Open(catalog);
+        }
+
+        void GoHunting(HuntCatalog.Entry e)
+        {
+            if (!e.hunt || SceneFlow.Loading) return;
+            AnalyticsEvents.Log("farm_hunt", ("hunt", e.hunt.huntId), ("raid", Game.Farm.Farm.RaidActive),
+                                ("replay", SaveGame.Data.IsHuntDone(e.hunt.huntId)));
+            SceneFlow.ToHunt(e.scene, e.hunt.huntId);
         }
 
         void CloseWelcome()

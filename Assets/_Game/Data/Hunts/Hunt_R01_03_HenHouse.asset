@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_03_HenHouse
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H03
+  title: The hen house
+  targetName: the fox
+  mentor: {fileID: 11400000, guid: 7a539c758a49db84da78a2ef737b9d90, type: 2}
+  predator: Fox
+  predatorIcon: {fileID: 21300000, guid: 10001c6785dc9824889415ba04ec1e55, type: 3}
+  summary: At first light, a fox slipped into the yard and took a hen.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 3
+    value: 0
+  - kind: 2
+    value: 420
+  boardPin: {x: 0.6565951, y: 0.6968372}
+  guided: 0
+  pointFirstSign: 1
+  readSignsOnStep: 1
+  briefing: 'At first light a fox squeezed under the wire by the hen house and carried
+    off a hen. It will be back for the rest.
+
+
+    A fox is small and quick, with
+    sharp ears and a sharp nose. Its prints are small and run in a straight line.
+    Read the signs by the hen house and follow it to its den.'
+  investigateTitle: Check the hen house
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the fox
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The fox is near
+  stalkDetail: 'Small and sharp-eared: move slowly.'
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find it before it goes to ground.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  cleanKillTitle: Clean kill
+  cleanKillText: One clean shot. The hens are safe, and that fox won't be back.
+  killTitle: The fox is down
+  killText: The fox is down and the hens are safe. A shot just behind the shoulder
+    would have been quicker.
+  escapedTitle: It got away
+  escapedText: The fox slipped away. It knows the way to the hen house now. Come
+    in slower, from downwind.
+  rewardMaterial: 4
+  stalkDistance: 22
+  resultDelay: 2.5

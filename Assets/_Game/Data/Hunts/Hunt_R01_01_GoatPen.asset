@@ -16,6 +16,17 @@ MonoBehaviour:
   title: The goat pen
   targetName: the wolf
   mentor: {fileID: 11400000, guid: 922283b673452ed45897cdcf80e81cfa, type: 2}
+  predator: Wolf
+  predatorIcon: {fileID: 21300000, guid: a7212cd67c26a304c8f1148e310afdbb, type: 3}
+  summary: A wolf broke into the goat pen at night and carried off a young goat.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 4
+    value: 0
+  - kind: 1
+    value: 0
+  boardPin: {x: 0.41145855, y: 0.6918204}
   guided: 1
   pointFirstSign: 0
   readSignsOnStep: 1

@@ -6,6 +6,7 @@
         "Game.Save",
         "Game.Economy",
         "Game.Farm",
+        "Game.Hunt",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

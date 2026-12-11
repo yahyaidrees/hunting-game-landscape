@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_04_Jackal
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H04
+  title: Under the fence
+  targetName: the jackal
+  mentor: {fileID: 11400000, guid: 57e84ee45a1456c4ca7b2f42363c91d4, type: 2}
+  predator: Jackal
+  predatorIcon: {fileID: 21300000, guid: c6bc8d0314e16ce49894dffe162435b5, type: 3}
+  summary: In the night, a jackal dug under the paddock fence and took a lamb.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 4
+    value: 0
+  - kind: 1
+    value: 0
+  boardPin: {x: 0.49261332, y: 0.35313448}
+  guided: 0
+  pointFirstSign: 0
+  readSignsOnStep: 1
+  briefing: 'In the night something dug under the paddock''s south fence and took
+    a lamb. The ranger heard jackals calling before dawn.
+
+
+    A jackal is bolder
+    than a fox and comes back to its kill. Its prints are bigger than a fox''s and
+    smaller than a wolf''s. Find where it got in, and follow it in the half light.'
+  investigateTitle: Check the paddock fence
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the jackal
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The jackal is near
+  stalkDetail: Stay low. Wind in your face.
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find it before it recovers.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  cleanKillTitle: Clean kill
+  cleanKillText: One clean shot. The lambs are safe, and the jackals will keep away
+    from this farm.
+  killTitle: The jackal is down
+  killText: The jackal is down and the flock is safe. A shot just behind the shoulder
+    would have been quicker.
+  escapedTitle: It got away
+  escapedText: The jackal got away. It knows where the lambs are now. Come in slower,
+    and from downwind.
+  rewardMaterial: 4
+  stalkDistance: 25
+  resultDelay: 2.5

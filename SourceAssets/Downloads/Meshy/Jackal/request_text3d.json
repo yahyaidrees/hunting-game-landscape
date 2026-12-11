@@ -1,0 +1,13 @@
+{
+  "mode": "preview",
+  "prompt": "A realistic adult golden jackal (Canis aureus), wild canine, slender body, long thin legs, narrow pointed muzzle, large upright pointed ears, bushy black-tipped tail hanging down. Short coarse fur, golden tan and sandy yellow with a grizzled grey-black saddle on the back, pale cream throat and belly, rufous legs. Standing on all four legs in a neutral side pose, head forward, mouth closed. Photorealistic, natural proportions, game-ready.",
+  "ai_model": "latest",
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 20000,
+  "symmetry_mode": "auto",
+  "target_formats": ["fbx", "glb"]
+}

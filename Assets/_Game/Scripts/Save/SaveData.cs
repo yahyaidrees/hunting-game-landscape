@@ -15,7 +15,7 @@ namespace Game.Save
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         /// <summary>Unix seconds (UTC).</summary>
@@ -33,8 +33,46 @@ namespace Game.Save
         public EntitlementData entitlements = new EntitlementData();
         public VeteranData veteran = new VeteranData();
         public FarmData farm = new FarmData();
+        /// <summary>The optional goals met in each hunt, over all its plays (M3: one star per goal).</summary>
+        public List<HuntStarsData> huntStars = new List<HuntStarsData>();
+        /// <summary>Hunter XP from hunts (M3); the hunter level is worked out from it (Game.Economy.Progression).</summary>
+        public int hunterXp;
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
+
+        /// <summary>The goals met so far in a hunt, as a bit mask (bit i: goal i).</summary>
+        public int StarsMask(string huntId)
+        {
+            foreach (var s in huntStars) if (s.id == huntId) return s.mask;
+            return 0;
+        }
+
+        /// <summary>Adds the goals met in a play; returns the bits that are new.</summary>
+        public int AddStars(string huntId, int mask)
+        {
+            if (string.IsNullOrEmpty(huntId) || mask == 0) return 0;
+            foreach (var s in huntStars)
+            {
+                if (s.id != huntId) continue;
+                int fresh = mask & ~s.mask;
+                s.mask |= mask;
+                return fresh;
+            }
+            huntStars.Add(new HuntStarsData { id = huntId, mask = mask });
+            return mask;
+        }
+
+        /// <summary>Stars earned in all hunts.</summary>
+        public int TotalStars
+        {
+            get
+            {
+                int n = 0;
+                foreach (var s in huntStars)
+                    for (int m = s.mask; m != 0; m &= m - 1) n++;
+                return n;
+            }
+        }
 
         /// <summary>True when it was newly marked.</summary>
         public bool MarkHuntDone(string huntId)
@@ -65,6 +103,8 @@ namespace Game.Save
             veteran ??= new VeteranData();
             farm ??= new FarmData();
             farm.buildings ??= new List<BuildingData>();
+            huntStars ??= new List<HuntStarsData>();
+            huntStars.RemoveAll(s => s == null);
             appVersion ??= "";
         }
     }
@@ -98,6 +138,14 @@ namespace Game.Save
                 case Currency.Leather: leather = value; break;
             }
         }
+    }
+
+    /// <summary>The optional goals met in one hunt (bit i: goal i of its HuntDefinition).</summary>
+    [Serializable]
+    public sealed class HuntStarsData
+    {
+        public string id;
+        public int mask;
     }
 
     [Serializable]

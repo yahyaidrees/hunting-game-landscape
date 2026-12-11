@@ -197,12 +197,26 @@ namespace Game.Farm
             return Math.Max(1, (int)Math.Ceiling(secondsLeft / per));
         }
 
-        // ---------- the farm level (until M3 brings the real levels) ----------
+        // ---------- the farm level (M3: earned from buildings and livestock, plan section 9) ----------
 
-        /// <summary>A stand-in for the farm level until M3: one level for every two finished upgrades.</summary>
-        public static int FarmLevel(FarmData f) => 1 + f.upgradesDone / 2;
-
-        /// <summary>0 to 1 toward the next stand-in level.</summary>
-        public static float FarmLevelProgress(FarmData f) => (f.upgradesDone % 2) / 2f;
+        /// <summary>
+        /// Farm XP, worked out from what stands on the farm: a building reaching level L gives <paramref name="perLevel"/> × L
+        /// (levels 2 and up), and every animal beyond the starting herd gives <paramref name="perAnimal"/>. Nothing is
+        /// saved for it, so it always matches the buildings.
+        /// </summary>
+        public static int FarmXp(FarmData f, FarmCatalog c, int perLevel, int perAnimal)
+        {
+            long xp = 0;
+            foreach (var def in c.buildings)
+            {
+                if (!def) continue;
+                var b = f.Find(def.id);
+                int level = b != null ? Math.Min(b.level, def.MaxLevel) : 1;
+                for (int l = 2; l <= level; l++) xp += (long)perLevel * l;
+                if (def.kind == BuildingKind.Livestock)
+                    xp += (long)perAnimal * Math.Max(0, def.Level(level).animals - def.Level(1).animals);
+            }
+            return (int)Math.Min(int.MaxValue, Math.Max(0, xp));
+        }
     }
 }

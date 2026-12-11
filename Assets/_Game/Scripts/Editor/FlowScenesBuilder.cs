@@ -23,11 +23,15 @@ namespace Game.Editor
     public static class FlowScenesBuilder
     {
         const string EconomyPath = "Assets/_Game/Data/Economy/Resources/" + EconomyConfig.ResourceName + ".asset";
+        const string ProgressionPath = "Assets/_Game/Data/Economy/Resources/" + ProgressionConfig.ResourceName + ".asset";
         const string CatalogPath = "Assets/_Game/Data/Hunts/HuntCatalog_Story.asset";
         static readonly string[] StoryHunts =
         {
             "Assets/_Game/Data/Hunts/Hunt_R01_01_GoatPen.asset",
             "Assets/_Game/Data/Hunts/Hunt_R01_02_SheepThief.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_03_HenHouse.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_04_Jackal.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_05_GreyWolf.asset",
         };
 
         static readonly Color Parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);
@@ -43,6 +47,7 @@ namespace Game.Editor
         {
             var log = new StringBuilder("[flow] ");
             EnsureEconomy(log);
+            EnsureProgression(log);
             EnsureCatalog(log);
             log.AppendLine().Append(LocalizationSetup.Sync()).AppendLine();
             AssetDatabase.SaveAssets();
@@ -62,6 +67,14 @@ namespace Game.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(EconomyPath));
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<EconomyConfig>(), EconomyPath);
             log.Append("economy config created; ");
+        }
+
+        static void EnsureProgression(StringBuilder log)
+        {
+            if (AssetDatabase.LoadAssetAtPath<ProgressionConfig>(ProgressionPath)) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(ProgressionPath));
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<ProgressionConfig>(), ProgressionPath);
+            log.Append("progression config created; ");
         }
 
         static void EnsureCatalog(StringBuilder log)

@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H04
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: Jackals. I heard them calling in the night. Now a lamb is gone.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: Walk the south fence. It came in low.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Bigger than a fox, smaller than a wolf. Follow it.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: A jackal comes back to its kill. It's close. Slow.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: It's hit. Follow the blood.
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 3
+    line:
+      text: 'It dug under the rail. Narrow claws: not a wolf.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 4
+    line:
+      text: It pulled the lamb out here and went south-west.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: Seven centimetres, middle toes forward. A jackal.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: Seeds and hair. A jackal eats anything.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 5
+    line:
+      text: 'There''s the lamb. The jackal won''t be far: get low.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Watch the grass ahead.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: Far apart. It ran here.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: These are fresh. It came back this way.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: Look along the bottom of the south fence.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Hard to see in this light? Hunter Sense shows the next sign.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 45
+  firstScope:
+    text: Easy. Breathe out, hold it, then squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up over there. Something's moving.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. Everything nearby heard.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: That bird's scolding. Could be our jackal.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. Stay still. It may stop to look back.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: It ran. Its fresh prints will lead you to it. Go slower.
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

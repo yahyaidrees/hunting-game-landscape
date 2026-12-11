@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_05_GreyWolf
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H05
+  title: The grey wolf
+  targetName: the wolf
+  mentor: {fileID: 11400000, guid: b721542233b445441aacb9cadd7166bd, type: 2}
+  predator: Wolf
+  predatorIcon: {fileID: 21300000, guid: a7212cd67c26a304c8f1148e310afdbb, type: 3}
+  summary: A big grey wolf dragged a calf from the paddock, far to the west.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 6
+    value: 0
+  - kind: 5
+    value: 60
+  boardPin: {x: 0.31033477, y: 0.53452766}
+  guided: 0
+  pointFirstSign: 0
+  readSignsOnStep: 1
+  briefing: 'A big grey wolf pulled a calf out under the paddock gate and dragged
+    it far to the west. This is the one that has been watching the farm.
+
+
+    It
+    is older, warier and stronger than the others. It sees and smells you from much
+    further away, and a wounded wolf this size will turn on you. Take your time,
+    keep the wind in your face, and only take a clean shot.'
+  investigateTitle: Check the paddock gate
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the grey wolf
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The grey wolf is near
+  stalkDetail: It sees far. Use cover, stay low.
+  followBloodTitle: Follow the blood
+  followBloodDetail: 'Careful: a hurt wolf this size will charge.'
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  cleanKillTitle: Clean kill
+  cleanKillText: One clean shot on the wariest wolf of them all. The Meadow is quiet
+    again.
+  killTitle: The grey wolf is down
+  killText: 'The grey wolf is down. It took more than one shot: wait for it to stand
+    side-on, then aim behind the shoulder.'
+  escapedTitle: It got away
+  escapedText: The grey wolf got away. It saw you long before you saw it. Come in
+    slower, use the bushes, keep the wind in your face.
+  rewardMaterial: 4
+  stalkDistance: 32
+  resultDelay: 2.5

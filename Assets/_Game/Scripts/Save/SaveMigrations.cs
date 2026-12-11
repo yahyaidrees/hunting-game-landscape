@@ -14,7 +14,9 @@ namespace Game.Save
         /// <summary>Step from version N to N+1, keyed by N.</summary>
         static readonly Dictionary<int, Action<SaveData>> steps = new Dictionary<int, Action<SaveData>>
         {
-            // { 1, d => { ... } },   // the first change of meaning goes here
+            // 2 (M3): hunter XP arrived. Players who already won hunts get what those wins and stars would have paid at
+            // the first values (100 a win, 50 a star), so nobody starts again at level 1.
+            { 1, d => { if (d.hunterXp == 0) d.hunterXp = d.huntsDone.Count * 100 + d.TotalStars * 50; } },
         };
 
         /// <summary>True when anything changed.</summary>

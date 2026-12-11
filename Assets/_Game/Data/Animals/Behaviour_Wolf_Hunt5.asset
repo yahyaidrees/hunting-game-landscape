@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79381b5cfb1e7df4495bb63351a201bb, type: 3}
+  m_Name: Behaviour_Wolf_Hunt5
+  m_EditorClassIdentifier: Game.Animals::Game.Animals.AnimalBehaviourSettings
+  displayName: Wolf
+  causesAlarmCalls: 1
+  walkSpeed: 1.4
+  fleeSpeed: 9
+  roamRadius: 8
+  roamPause: {x: 3, y: 8}
+  feedSeconds: 600
+  fleeDistance: 70
+  fleeSettles: 1
+  settleWalkSeconds: {x: 4, y: 7}
+  guardsKill: 1
+  eatBout: {x: 5, y: 10}
+  hearingMultiplier: 1.05
+  hearingRate: 0.85
+  smellRange: 38
+  scentHalfAngle: 25
+  smellRate: 1.3
+  sightRange: 46
+  fieldOfView: 180
+  sightRate: 1.05
+  stillVisibility: 0.09
+  crouchVisibility: 0.42
+  eyeHeight: 0.7
+  alertThreshold: 0.4
+  suspicionDecay: 0.13
+  alertListenSeconds: 6
+  panicDistance: 6
+  maxHealth: 120
+  bodyDamage: 60
+  legDamage: 35
+  legWoundSpeed: 0.6
+  woundedFleeDistance: 40
+  recoverPerSecond: 0.2
+  chargeDistance: 8
+  chargeSpeed: 9.5
+  chargeKnockback: 7
+  chargeGiveUpSeconds: 6

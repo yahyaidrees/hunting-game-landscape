@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H03
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: A fox, after my hens. It'll be back every morning unless I stop it.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: Start at the hen house. A fox leaves little, so look closely.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Small prints, one in front of the other. That's a fox. Follow them.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: Its den is close. A fox hears a twig snap at fifty paces. Slow.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: It's hit. Follow the blood before it gets into the rocks.
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 2
+    line:
+      text: Red hair with white tips. A fox, no doubt.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: See how the prints run in one line? Only a fox walks that neatly.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: It marks its way home. The den isn't far.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 5
+    line:
+      text: Feathers everywhere. It's right here, get down.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Quick, before it goes to ground.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: These are far apart. It ran here.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: Fresh prints. Slow down, it's close.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: Feathers by the hen house. That's where it got in.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost it? Hunter Sense lights up the trail ahead.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 45
+  firstScope:
+    text: Small target. Breathe out, hold, squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up. Something small is moving over there.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. The fox heard that too.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: Hear that bird scolding? It's found our fox.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. It'll bolt. Breathe, and wait for it to stop.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: It ran. Give it a minute, then follow the fresh prints. Slower this time.
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

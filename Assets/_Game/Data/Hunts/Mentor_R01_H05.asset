@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H05
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: A calf this time. It's the big grey one, I know it.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: Start at the gate. Then we follow it, however far it went.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: 'A long way west. Read every sign: this one doesn''t make mistakes.'
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: It's close, and it sees further than the others. Bushes, wind, slow.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: 'It''s hit. Careful now: this one will charge.'
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 3
+    line:
+      text: Wide tooth holes. The biggest wolf yet.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 4
+    line:
+      text: It dragged a whole calf. Strong animal.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: Over twelve centimetres, pressed deep. Heavy.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: It marks this path. It's been here before.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 2
+    line:
+      text: Long grey hair where it rested. Still going west.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 5
+    line:
+      text: 'The calf. It''s here somewhere: don''t move fast.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Stay ready, it may turn on you.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: It ran here. Something spooked it.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: Fresh, minutes old. Slow right down.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: The paddock's west gate. That's where it pulled the calf out.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost the trail? Hunter Sense will show the way.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 50
+  firstScope:
+    text: Wait for it to stand side-on. Then breathe out, and squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up. That could be him.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. He'll know you're here.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: A bird scolding on the ground. He's there.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. Don't rush the next one.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: Hit, not clean. Ready yourself, he may come at you.
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: He ran. He'll stop when he thinks he's safe. Follow, slowly.
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

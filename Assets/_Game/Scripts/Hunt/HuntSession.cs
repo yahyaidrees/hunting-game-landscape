@@ -24,10 +24,16 @@ namespace Game.Hunt
         public HuntOutcome outcome;
         public float seconds;
         public int cluesFound, cluesTotal, shots, hits, senseUses, stars, coins;
+        /// <summary>The optional goals met in this play (bit i: goal i), and those met for the first time.</summary>
+        public int goalsMet, goalsNew;
+        /// <summary>The animal ran from the hunter before it was hit.</summary>
+        public bool fled;
         /// <summary>The material paid besides the coins, and how much of it.</summary>
         public Currency material;
         public int materials;
         public float shotDistance;
+        /// <summary>Hunter XP paid, and the hunter level before and after it (M3).</summary>
+        public int xp, levelBefore, levelAfter;
     }
 
     /// <summary>
@@ -315,6 +321,8 @@ namespace Game.Hunt
 
         void OnTargetState(AnimalState state)
         {
+            // the Unseen goal: it ran from the hunter before any hit
+            if (Report.hits == 0 && (state == AnimalState.Flee || state == AnimalState.LieUp || state == AnimalState.Charge)) Report.fled = true;
             if (state != AnimalState.Gone || endAt >= 0f || health && health.IsDead) return;
             Report.outcome = HuntOutcome.Escaped;
             endAt = Time.time + hunt.resultDelay * 0.6f;
@@ -326,14 +334,24 @@ namespace Game.Hunt
             var r = Report;
             r.seconds = Elapsed;
             r.cluesTotal = tracking ? tracking.Clues.Count : r.cluesFound;
-            r.stars = r.outcome switch { HuntOutcome.CleanKill => 3, HuntOutcome.Kill => 2, _ => 0 };   // optional goals come in M3
             bool killed = r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill;
+            // a star for each optional goal met (M3); goals count only with the predator down
+            var facts = new HuntFacts
+            {
+                killed = killed, cleanKill = r.outcome == HuntOutcome.CleanKill, fled = r.fled,
+                shots = r.shots, hits = r.hits, senseUses = r.senseUses,
+                signsRead = r.cluesFound, signsTotal = r.cluesTotal, seconds = r.seconds, shotDistance = r.shotDistance,
+            };
+            r.goalsMet = HuntGoals.Evaluate(hunt.goals, facts);
+            r.stars = HuntGoals.Count(r.goalsMet);
             (r.coins, r.materials) = EconomyValues.HuntReward(killed, r.stars);
             r.material = hunt.rewardMaterial;
+            // paid and saved before the card shows: closing the app on the result card keeps it all
+            r.goalsNew = SaveGame.Data.AddStars(hunt.huntId, r.goalsMet);
             AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
                                 ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("shots", r.shots), ("hits", r.hits),
-                                ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars));
-            // paid and saved before the card shows: closing the app on the result card keeps it all
+                                ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars),
+                                ("goals", r.goalsMet), ("new_stars", HuntGoals.Count(r.goalsNew)), ("total_stars", SaveGame.Data.TotalStars));
             string source = "hunt_" + hunt.huntId;
             if (killed)
             {
@@ -342,6 +360,8 @@ namespace Game.Hunt
             }
             Wallet.Add(Currency.Coins, r.coins, source, false);
             Wallet.Add(r.material, r.materials, source, false);
+            r.xp = Progression.HuntXp(killed, r.stars);
+            (r.levelBefore, r.levelAfter) = Progression.AddHunterXp(r.xp, source);
             SaveGame.Save();
             Enter(HuntStage.Result);
         }

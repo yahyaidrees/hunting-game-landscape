@@ -1,0 +1,8 @@
+{
+  "mode": "refine",
+  "preview_task_id": "01a263d2-cd4a-735a-b549-d3089e232a2f",
+  "ai_model": "latest",
+  "enable_pbr": true,
+  "texture_prompt": "Realistic golden jackal fur: golden tan and sandy yellow body, grizzled grey and black saddle across the back and shoulders, pale cream throat, chest and belly, rufous orange-tan legs and ears backs, black-tipped bushy tail, dark brown eyes, black nose. Natural wildlife photo colours, matte fur, no stylisation.",
+  "target_formats": ["fbx", "glb"]
+}

@@ -16,6 +16,10 @@ namespace Game.UI
         [SerializeField] GameObject briefing;
         [SerializeField] Text briefingTitle;
         [SerializeField] Text briefingBody;
+        [Tooltip("The suspect and the wind (M3).")]
+        [SerializeField] Text briefingFacts;
+        [Tooltip("The three optional goals, a star each, earned ones filled (M3).")]
+        [SerializeField] Text briefingGoals;
         [SerializeField] Button startButton;
 
         [Header("Result")]
@@ -24,7 +28,11 @@ namespace Game.UI
         [SerializeField] Text resultStars;
         [SerializeField] Text resultBody;
         [SerializeField] Text resultStats;
+        [Tooltip("Each optional goal, met or not, and the stars new this time (M3).")]
+        [SerializeField] Text resultGoals;
         [SerializeField] Text resultCoins;
+        [Tooltip("Hunter XP paid and the hunter level, with what a new level opens (M3).")]
+        [SerializeField] Text resultLevel;
         [SerializeField] Button againButton;
         [Tooltip("Back to the farm (the home screen).")]
         [FormerlySerializedAs("nextButton")]
@@ -66,6 +74,34 @@ namespace Game.UI
             if (session) session.StageChanged -= Show;
         }
 
+        /// <summary>One line per goal: a filled star when met, an empty one when not (the result marks new stars).</summary>
+        static string GoalLines(HuntDefinition hunt, int met, int fresh, bool result)
+        {
+            if (hunt.goals == null || hunt.goals.Length == 0) return "";
+            var sb = new System.Text.StringBuilder();
+            if (!result) sb.Append(UiStrings.BriefGoals.Text).Append('\n');
+            for (int i = 0; i < hunt.goals.Length && i < HuntGoals.Max; i++)
+            {
+                bool on = HuntGoals.Has(met, i);
+                sb.Append(on ? "★  " : "☆  ").Append(UiStrings.Goal(hunt.goals[i]));
+                if (result && HuntGoals.Has(fresh, i)) sb.Append("   <b>").Append(UiStrings.BoardNew.Text).Append("!</b>");
+                if (i < hunt.goals.Length - 1) sb.Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>"+250 hunter XP · Hunter level 2", or on a new level "Hunter level 3!" and what it opens.</summary>
+        static string LevelLine(HuntReport r)
+        {
+            if (r.xp <= 0) return "";
+            string xp = UiStrings.ResultXp.Format(r.xp);
+            if (r.levelAfter <= r.levelBefore) return xp + "   ·   " + UiStrings.HunterLevel.Format(r.levelAfter);
+            string line = xp + "   ·   " + UiStrings.HunterLevelUp.Format(r.levelAfter);
+            var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Hunter, r.levelBefore, r.levelAfter);
+            if (opened.Count > 0) line += "\n" + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
+            return line;
+        }
+
         void Show(HuntStage stage)
         {
             bool brief = stage == HuntStage.Briefing, done = stage == HuntStage.Result;
@@ -77,6 +113,14 @@ namespace Game.UI
             {
                 briefingTitle.text = hunt.title;
                 briefingBody.text = hunt.briefing;
+                if (briefingFacts)
+                {
+                    var wind = Game.Core.Wind.WindSystem.Active;
+                    string facts = UiStrings.BriefSuspect.Format(hunt.predator);
+                    if (wind) facts += "      " + UiStrings.Wind(wind.DirectionDegrees, wind.Strength);
+                    briefingFacts.text = facts;
+                }
+                if (briefingGoals) briefingGoals.text = GoalLines(hunt, Game.Save.SaveGame.Data.StarsMask(hunt.huntId), 0, false);
             }
             if (done)
             {
@@ -87,9 +131,11 @@ namespace Game.UI
                 int minutes = Mathf.FloorToInt(r.seconds / 60f), secs = Mathf.FloorToInt(r.seconds % 60f);
                 string shot = r.shotDistance > 0f ? $"   Shot  {r.shotDistance:0} m" : "";
                 resultStats.text = $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
+                if (resultGoals) resultGoals.text = GoalLines(hunt, r.goalsMet, r.goalsNew, true);
                 resultCoins.text = r.coins <= 0 ? UiStrings.ResultNoReward.Text
                                  : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins, r.materials, UiStrings.Currency(r.material).Text)
                                  : UiStrings.ResultCoins.Format(r.coins);
+                if (resultLevel) resultLevel.text = LevelLine(r);
                 // side by side when both show, "Hunt again" centred alone (a test scene without the farm)
                 bool farm = farmButton;
                 if (farmButton) farmButton.gameObject.SetActive(true);

@@ -107,6 +107,318 @@ MonoBehaviour:
     m_Localized: Thanks!
     m_Metadata:
       m_Items: []
+  - m_Id: 286897937846272
+    m_Localized: Hill Farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286784
+    m_Localized: Hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286785
+    m_Localized: Collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286786
+    m_Localized: '{0}/h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286787
+    m_Localized: Storage full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286788
+    m_Localized: Livestock income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286789
+    m_Localized: Wolves near the paddock!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286790
+    m_Localized: Income -{0}% until you hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286791
+    m_Localized: The store opens in a coming update.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286792
+    m_Localized: Settings for the farm come in a coming update.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286793
+    m_Localized: +{0} coins collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286794
+    m_Localized: '{0} reached level {1}!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286795
+    m_Localized: 'Upgrade started: ready in {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286796
+    m_Localized: Not enough {0}. Hunt to earn more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286797
+    m_Localized: Your builder is busy. One upgrade at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286798
+    m_Localized: Not enough gems.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286799
+    m_Localized: Level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286800
+    m_Localized: "Level {0}  \u203A  {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286801
+    m_Localized: Income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286802
+    m_Localized: Raid loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286803
+    m_Localized: Build time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286804
+    m_Localized: Cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286805
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286806
+    m_Localized: Upgrade free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286807
+    m_Localized: Your first upgrade is on the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286808
+    m_Localized: Upgrading to level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286809
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286810
+    m_Localized: Finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286811
+    m_Localized: Highest level reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286812
+    m_Localized: Wait for the other upgrade to finish.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286813
+    m_Localized: Done!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286814
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286815
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286816
+    m_Localized: '{0} min {1} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286817
+    m_Localized: '{0} h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286818
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286819
+    m_Localized: 'Clean kill: heart and lungs'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286820
+    m_Localized: Use only one shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286821
+    m_Localized: Finish in under {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286822
+    m_Localized: Don't use Hunter Sense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286823
+    m_Localized: Read every sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286824
+    m_Localized: Kill shot from {0} m or more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286825
+    m_Localized: Don't let it see you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286826
+    m_Localized: Don't miss a shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286827
+    m_Localized: Hunt board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286828
+    m_Localized: The Meadow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286829
+    m_Localized: 'Suspect: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286830
+    m_Localized: Up to {0} coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286831
+    m_Localized: Goals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286832
+    m_Localized: Hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286833
+    m_Localized: Hunt again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286834
+    m_Localized: Finish "{0}" first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286835
+    m_Localized: '{0} of {1} stars'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286836
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286837
+    m_Localized: New
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286838
+    m_Localized: Your farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286839
+    m_Localized: 'Suspected: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286840
+    m_Localized: 'Wind: {0}, {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286841
+    m_Localized: 'Optional goals, a star each:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286842
+    m_Localized: calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286843
+    m_Localized: light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286844
+    m_Localized: steady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286845
+    m_Localized: strong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286846
+    m_Localized: from the north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286847
+    m_Localized: from the north-east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286848
+    m_Localized: from the east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286849
+    m_Localized: from the south-east
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286850
+    m_Localized: from the south
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286851
+    m_Localized: from the south-west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286852
+    m_Localized: from the west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286853
+    m_Localized: from the north-west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255456526336
+    m_Localized: +{0} hunter XP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246592
+    m_Localized: Hunter level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246593
+    m_Localized: Hunter level {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246594
+    m_Localized: Farm level {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246595
+    m_Localized: 'New: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246596
+    m_Localized: '{0}: opens at farm level {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246597
+    m_Localized: '{0}: coming soon'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

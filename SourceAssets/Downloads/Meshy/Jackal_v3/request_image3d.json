@@ -1,0 +1,11 @@
+{
+ "image_url": "<SourceAssets/Generated/Images/Animals/Jackal_Neutral_side_ref.png as base64 data URI>",
+ "ai_model": "latest",
+ "should_texture": true,
+ "enable_pbr": true,
+ "should_remesh": true,
+ "topology": "triangle",
+ "target_polycount": 20000,
+ "texture_prompt": "golden jackal fur, sandy golden coat with grizzled grey-black saddle, cream belly and throat, black-tipped tail",
+ "texture_model": "meshy-7"
+}

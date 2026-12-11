@@ -20,11 +20,24 @@ namespace Game.Editor
         {
             public TrackingSettings settings;
             public ClueCatalog catalog;
-            public SpeciesTrackDefinition wolf;
+            public SpeciesTrackDefinition wolf, fox, jackal;
             public Material glow, killSite, scat, fur, twig, drag;
         }
 
         // ---------- assets ----------
+
+        static SpeciesTrackDefinition EnsureTracks(string id, string display, Vector2 size, float step, float halfWidth, string hint,
+            Material fresh, Material old, StringBuilder log)
+        {
+            string path = $"{TrackingDataDir}/Tracks_{char.ToUpperInvariant(id[0]) + id.Substring(1)}.asset";
+            var t = AssetDatabase.LoadAssetAtPath<SpeciesTrackDefinition>(path);
+            if (!t) { t = ScriptableObject.CreateInstance<SpeciesTrackDefinition>(); AssetDatabase.CreateAsset(t, path); log.AppendLine("created " + path); }
+            t.speciesId = id; t.displayName = display; t.family = TrackFamily.DogFamily;
+            t.printSize = size; t.walkStep = step; t.trackHalfWidth = halfWidth; t.printHint = hint;
+            t.freshPrintMaterial = fresh; t.oldPrintMaterial = old;
+            EditorUtility.SetDirty(t);
+            return t;
+        }
 
         static TrackingAssets EnsureTrackingAssets(StringBuilder log)
         {
@@ -65,6 +78,14 @@ namespace Game.Editor
             a.wolf.freshPrintMaterial = fresh;
             a.wolf.oldPrintMaterial = old;
             EditorUtility.SetDirty(a.wolf);
+
+            // M3 predators. Prints drawn 1.5x real size like the wolf's, so they read on a phone.
+            a.fox = EnsureTracks("fox", "Fox", new Vector2(0.075f, 0.09f), 0.45f, 0.03f,
+                "A small dog-family print, about 6 cm long, narrow and oval, the toes tight together. " +
+                "Too small for a wolf or a jackal: a fox passed here.", fresh, old, log);
+            a.jackal = EnsureTracks("jackal", "Golden jackal", new Vector2(0.095f, 0.115f), 0.55f, 0.04f,
+                "A dog-family print about 7 cm long: bigger than a fox's, much smaller than a wolf's, with the two middle " +
+                "toes well ahead of the side toes. A jackal passed here.", fresh, old, log);
 
             string catPath = TrackingDataDir + "/ClueCatalog.asset";
             a.catalog = AssetDatabase.LoadAssetAtPath<ClueCatalog>(catPath);
@@ -431,6 +452,7 @@ namespace Game.Editor
 
             log.AppendLine($"wolf trail: {trail.points.Count} points, {trail.GetComponentsInChildren<Clue>(true).Length} clues");
             BuildSecondTrail(root, spawn, rot, a, log);
+            BuildLaterTrails(root, spawn, rot, a, log);   // hunts 3 to 5 (M3)
         }
 
         // ---------- the second hunt (R01_H02, "The sheep thief") ----------

@@ -99,6 +99,318 @@ MonoBehaviour:
     m_Key: welcome.ok
     m_Metadata:
       m_Items: []
+  - m_Id: 286897937846272
+    m_Key: farm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286784
+    m_Key: farm.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286785
+    m_Key: farm.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286786
+    m_Key: farm.per_hour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286787
+    m_Key: farm.storage_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286788
+    m_Key: farm.income_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286789
+    m_Key: farm.raid_alert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286790
+    m_Key: farm.raid_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286791
+    m_Key: farm.store_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286792
+    m_Key: farm.settings_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286793
+    m_Key: farm.collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286794
+    m_Key: farm.upgrade_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286795
+    m_Key: farm.upgrade_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286796
+    m_Key: farm.not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286797
+    m_Key: farm.builder_busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286798
+    m_Key: farm.not_enough_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286799
+    m_Key: building.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286800
+    m_Key: building.level_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286801
+    m_Key: building.income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286802
+    m_Key: building.raid_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286803
+    m_Key: building.build_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286804
+    m_Key: building.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286805
+    m_Key: building.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286806
+    m_Key: building.upgrade_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286807
+    m_Key: building.free_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286808
+    m_Key: building.upgrading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286809
+    m_Key: building.time_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286810
+    m_Key: building.finish_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286811
+    m_Key: building.max_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286812
+    m_Key: building.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286813
+    m_Key: building.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286814
+    m_Key: time.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286815
+    m_Key: time.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286816
+    m_Key: time.minutes_seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286817
+    m_Key: time.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286818
+    m_Key: time.hours_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286819
+    m_Key: goal.clean_kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286820
+    m_Key: goal.one_shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286821
+    m_Key: goal.under_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286822
+    m_Key: goal.no_sense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286823
+    m_Key: goal.all_signs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286824
+    m_Key: goal.long_shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286825
+    m_Key: goal.unseen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286826
+    m_Key: goal.no_miss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286827
+    m_Key: board.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286828
+    m_Key: board.region_meadow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286829
+    m_Key: board.suspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286830
+    m_Key: board.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286831
+    m_Key: board.goals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286832
+    m_Key: board.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286833
+    m_Key: board.hunt_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286834
+    m_Key: board.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286835
+    m_Key: board.stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286836
+    m_Key: board.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286837
+    m_Key: board.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286838
+    m_Key: board.farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286839
+    m_Key: brief.suspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286840
+    m_Key: brief.wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286841
+    m_Key: brief.goals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286842
+    m_Key: wind.calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286843
+    m_Key: wind.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286844
+    m_Key: wind.steady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286845
+    m_Key: wind.strong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286846
+    m_Key: wind.from_n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286847
+    m_Key: wind.from_ne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286848
+    m_Key: wind.from_e
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286849
+    m_Key: wind.from_se
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286850
+    m_Key: wind.from_s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286851
+    m_Key: wind.from_sw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286852
+    m_Key: wind.from_w
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286898055286853
+    m_Key: wind.from_nw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255456526336
+    m_Key: result.xp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246592
+    m_Key: level.hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246593
+    m_Key: level.hunter_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246594
+    m_Key: level.farm_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246595
+    m_Key: level.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246596
+    m_Key: level.region_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349255515246597
+    m_Key: level.region_soon
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

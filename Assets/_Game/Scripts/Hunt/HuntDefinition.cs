@@ -21,6 +21,22 @@ namespace Game.Hunt
         [Tooltip("The mentor's lines for this hunt (tracking stage 1, hunts 1 to 5). Empty: no mentor.")]
         public MentorScript mentor;
 
+        [Header("Hunt board and briefing (M3)")]
+        [Tooltip("The suspected predator, as the board and the briefing name it (\"Wolf\").")]
+        public string predator = "Wolf";
+        public Sprite predatorIcon;
+        [Tooltip("One line for the hunt board's card.")]
+        [TextArea(2, 3)] public string summary = "Something broke into the goat pen and took a young goat.";
+        [Tooltip("Three optional goals; each one met is a star (plan section 7).")]
+        public HuntGoal[] goals =
+        {
+            new HuntGoal(GoalKind.CleanKill),
+            new HuntGoal(GoalKind.OneShot),
+            new HuntGoal(GoalKind.NoSense),
+        };
+        [Tooltip("Where its pin sits on the region map (0..1 from the bottom left). The farm builder writes it from the attack scene.")]
+        public Vector2 boardPin = new Vector2(0.5f, 0.5f);
+
         [Header("Guidance")]
         [Tooltip("The tutorial hunt: a marker shows the next sign and then the animal, the current sign glows, and the " +
                  "HUD shows each control from the step that teaches it (first playtest: testers did not know what to do).")]

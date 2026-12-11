@@ -20,7 +20,7 @@ namespace Game.Editor.UiKit
         public const string IconDir = "Assets/_Game/Art/UI/Icons";
 
         public static readonly string[] Icons = { "Coin", "Gem", "Badge", "Wood", "Iron", "Leather", "Settings", "Timer", "GoatPen", "Income",
-                                                     "Paddock", "Fence", "Shield", "Wolf", "Sheep" };
+                                                     "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal" };
 
         static readonly Color Ink = UiPalette.Ink;
 
@@ -268,9 +268,30 @@ namespace Game.Editor.UiKit
                                                 Shape.Segment(p, new Vector2(34, 48), new Vector2(52, 32)))) - 5f);
             Glyph("S_Check", 64, p => Mathf.Min(Shape.Segment(p, new Vector2(12, 32), new Vector2(26, 18)),
                                                 Shape.Segment(p, new Vector2(26, 18), new Vector2(52, 46))) - 6f);
+            Glyph("S_Star", 96, p => StarDistance(p, new Vector2(48f, 46f), 44f, 19f) - 1.5f);
             Glyph("S_Divider", 128, p => Mathf.Abs(p.y - 4f) - 1.3f + Mathf.Max(0f, 14f - Mathf.Min(p.x, 128 - p.x)) * 0.12f, 8);
             borders[$"{SpriteDir}/S_Divider.png"] = new Vector4(32, 0, 32, 0);
             log.AppendLine("glyphs: circle, cross, plus, arrow, divider");
+        }
+
+        /// <summary>Signed distance to a five-pointed star (point up), negative inside.</summary>
+        static float StarDistance(Vector2 p, Vector2 c, float outer, float inner)
+        {
+            var v = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float a = Mathf.PI * 0.5f + i * Mathf.PI / 5f;
+                float r = i % 2 == 0 ? outer : inner;
+                v[i] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            }
+            float d = float.MaxValue;
+            bool inside = false;
+            for (int i = 0, j = 9; i < 10; j = i++)
+            {
+                d = Mathf.Min(d, Shape.Segment(p, v[j], v[i]));
+                if ((v[i].y > p.y) != (v[j].y > p.y) && p.x < (v[j].x - v[i].x) * (p.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) inside = !inside;
+            }
+            return inside ? -d : d;
         }
 
         static void Glyph(string name, int size, System.Func<Vector2, float> sdf, int height = 0)
