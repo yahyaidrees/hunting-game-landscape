@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 4827427889084196105}
   - component: {fileID: 1097868426774718916}
   - component: {fileID: 4974737725807423775}
+  - component: {fileID: 7192373599732089997}
   - component: {fileID: 6440251360728122524}
   - component: {fileID: 1721381706742758624}
   - component: {fileID: 1876242942410387258}
@@ -222,6 +223,27 @@ MonoBehaviour:
   spacing: 1.4
   dropSize: {x: 0.2, y: 0.2}
   poolSize: 160
+--- !u!114 &7192373599732089997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156905852325608334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab705a3d000c50458e1bcb7427bb507, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Animals::Game.Animals.AnimalVoice
+  brain: {fileID: 4827427889084196105}
+  howl: {fileID: 11400000, guid: b1409a7aef088514ba24e8f03f4b1e56, type: 2}
+  alarm: {fileID: 11400000, guid: 4d2fe1b9ab7e9404ebc1eb964b2248a2, type: 2}
+  charge: {fileID: 11400000, guid: 4d2fe1b9ab7e9404ebc1eb964b2248a2, type: 2}
+  hurt: {fileID: 11400000, guid: 70782875d2ba3584e9c99533f06cb5f5, type: 2}
+  firstHowl: {x: 6, y: 14}
+  howlInterval: {x: 40, y: 90}
+  alarmChance: 0.6
+  mouthHeight: 0.4
 --- !u!114 &6440251360728122524
 MonoBehaviour:
   m_ObjectHideFlags: 0

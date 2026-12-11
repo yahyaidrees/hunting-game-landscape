@@ -35,6 +35,7 @@ namespace Game.Editor
             public AudioMixer mixer;
             public SoundCue shot, bolt, dryFire, reload, scope, hitAnimal, killCameraWhoosh, defaultImpact;
             public SoundCue knockedDown, defaultSteps, wolfHowl, wolfAlarm, wolfCharge, wolfHurt, ambience;
+            public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt;
             public ParticleSystem impactDust, hitPuff, barrelSmoke;
             public Material muzzleFlash;
         }
@@ -122,6 +123,35 @@ namespace Game.Editor
             a.wolfAlarm = Cue("Cue_Wolf_Alarm", c => { c.clips = new[] { bark }; c.output = G("Animals"); c.minDistance = 6f; c.maxDistance = 160f; c.priority = 30; c.placeholderFor = "PRD-01 wolf: low warning growl (old bark for now)"; }, log);
             a.wolfCharge = Cue("Cue_Wolf_Charge", c => { c.clips = new[] { barkDouble }; c.output = G("Animals"); c.minDistance = 5f; c.maxDistance = 100f; c.priority = 10; c.pitch = new Vector2(0.82f, 0.9f); c.placeholderFor = "PRD-01 wolf: snarling attack (old double bark for now)"; }, log);
             a.wolfHurt = Cue("Cue_Wolf_Hurt", c => { c.clips = new[] { whine }; c.output = G("Animals"); c.minDistance = 4f; c.maxDistance = 90f; c.priority = 20; }, log);
+            // the fox and jackal (M3, ElevenLabs): mono 3D calls, a little under full scale
+            AudioClip[] Calls(string species, params string[] names)
+            {
+                var list = new List<AudioClip>();
+                foreach (var n in names)
+                {
+                    string path = $"{AudioDir}/Animals/{species}/{n}.mp3";
+                    if (AssetImporter.GetAtPath(path) is AudioImporter ai)
+                    {
+                        var st = ai.defaultSampleSettings;
+                        if (!ai.forceToMono || st.loadType != AudioClipLoadType.DecompressOnLoad || st.compressionFormat != AudioCompressionFormat.Vorbis || Math.Abs(st.quality - 0.7f) > 0.01f)
+                        {
+                            ai.forceToMono = true;
+                            st.loadType = AudioClipLoadType.DecompressOnLoad; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = 0.7f;
+                            ai.defaultSampleSettings = st;
+                            ai.SaveAndReimport();
+                        }
+                    }
+                    var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                    if (clip) list.Add(clip); else log.AppendLine("WARNING: missing " + path);
+                }
+                return list.ToArray();
+            }
+            a.foxCall = Cue("Cue_Fox_Call", c => { c.clips = Calls("Fox", "FOX_Bark_01", "FOX_Bark_02", "FOX_Scream_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 12f; c.maxDistance = 260f; c.priority = 25; c.pitch = new Vector2(0.96f, 1.05f); c.placeholderFor = ""; }, log);
+            a.foxAlarm = Cue("Cue_Fox_Alarm", c => { c.clips = Calls("Fox", "FOX_Alarm_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 5f; c.maxDistance = 120f; c.priority = 30; c.placeholderFor = ""; }, log);
+            a.foxHurt = Cue("Cue_Fox_Hurt", c => { c.clips = Calls("Fox", "FOX_Yelp_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 4f; c.maxDistance = 80f; c.priority = 20; c.placeholderFor = ""; }, log);
+            a.jackalCall = Cue("Cue_Jackal_Call", c => { c.clips = Calls("Jackal", "JACKAL_Howl_01", "JACKAL_Howl_02", "JACKAL_Yips_01"); c.output = G("Animals"); c.volume = 0.8f; c.minDistance = 18f; c.maxDistance = 380f; c.priority = 22; c.pitch = new Vector2(0.96f, 1.04f); c.placeholderFor = ""; }, log);
+            a.jackalAlarm = Cue("Cue_Jackal_Alarm", c => { c.clips = Calls("Jackal", "JACKAL_Alarm_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 6f; c.maxDistance = 140f; c.priority = 30; c.placeholderFor = ""; }, log);
+            a.jackalHurt = Cue("Cue_Jackal_Hurt", c => { c.clips = Calls("Jackal", "JACKAL_Yelp_01"); c.output = G("Animals"); c.volume = 0.75f; c.minDistance = 4f; c.maxDistance = 90f; c.priority = 20; c.placeholderFor = ""; }, log);
             a.ambience = Cue("Cue_Ambience_Meadow", c => { c.clips = new[] { meadowClip }; c.output = G("Ambience"); c.spatialBlend = 0f; c.loop = true; c.volume = 0.55f; c.volumeJitter = 0f; c.pitch = Vector2.one; c.priority = 64; c.placeholderFor = "AMB-03 meadow, day (old 7 s loop for now)"; }, log);
 
             // ---- the owner's added sounds take over from the placeholders ----

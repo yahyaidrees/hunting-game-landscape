@@ -50,6 +50,10 @@ namespace Game.Editor
             public Action<GameObject, StringBuilder> dress;   // materials, levels of detail and hit zones on the model
             /// <summary>Makes clips the source lacks from the imported ones (the fox's head-down eating), before the controller.</summary>
             public Action<Dictionary<string, AnimationClip>, StringBuilder> makeClips;
+            /// <summary>Its calls (AnimalVoice): the calm call heard from afar, the alarm when it turns to listen, the hurt cry.</summary>
+            public Game.Core.Audio.SoundCue call, alarm, hurt;
+            public float mouthHeight = 0.4f;     // where the calls come from (m, real size)
+            public Vector2 firstCall = new Vector2(6f, 14f), callInterval = new Vector2(45f, 100f);
         }
 
         static string PredatorArt(PredatorSpec s) => $"Assets/_Game/Art/Animals/Predators/{s.id}";
@@ -198,7 +202,18 @@ namespace Game.Editor
                 var bso = new SerializedObject(bloodTrail);
                 bso.FindProperty("dropSize").vector2Value = new Vector2(0.2f, 0.2f);   // a smaller animal bleeds less
                 bso.ApplyModifiedPropertiesWithoutUndo();
-                // no AnimalVoice yet: the fox and jackal calls come with the ElevenLabs sound pass
+                if (s.call || s.alarm || s.hurt)
+                {
+                    // never charges: its alarm call stands in for the charge cry
+                    var voice = root.AddComponent<AnimalVoice>();
+                    SetRefs(voice, ("brain", brain), ("howl", s.call), ("alarm", s.alarm), ("charge", s.alarm), ("hurt", s.hurt));
+                    var vso = new SerializedObject(voice);
+                    vso.FindProperty("firstHowl").vector2Value = s.firstCall;
+                    vso.FindProperty("howlInterval").vector2Value = s.callInterval;
+                    vso.FindProperty("mouthHeight").floatValue = s.mouthHeight;
+                    vso.ApplyModifiedPropertiesWithoutUndo();
+                }
+                else log.AppendLine($"WARNING: {s.id} has no calls");
 
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath));
                 model.name = "Model";
@@ -439,6 +454,10 @@ namespace Game.Editor
                 hit = "Fox_GetHitFront", sniff = "Fox_IdleLookAround",
                 agentRadius = 0.18f, agentHeight = 0.45f, halfLength = 0.16f, halfWidth = 0.05f,
                 blobShadow = new Vector2(0.4f, 0.9f), tracks = "Tracks_Fox.asset", trackRunSpeed = 2.4f,
+                // ElevenLabs calls: a hoarse bark series or a vixen's scream, now and then while it feeds; a fox is
+                // quieter than a jackal, so the first call comes later and they are further apart
+                call = audioAssets?.foxCall, alarm = audioAssets?.foxAlarm, hurt = audioAssets?.foxHurt,
+                mouthHeight = 0.3f, firstCall = new Vector2(10f, 20f), callInterval = new Vector2(60f, 120f),
             };
             // The pack has no eating clip and its bite is level and turned aside (it read as the fox holding the hen up,
             // 2026-12-11): the breathing idle with the back and neck bent down (mouth about 6 cm off the ground, 0.35 m
@@ -518,6 +537,9 @@ namespace Game.Editor
                 hit = "Jackal_Flinch", sniff = "Jackal_Sniff",
                 agentRadius = 0.22f, agentHeight = 0.65f, halfLength = 0.26f, halfWidth = 0.07f,
                 blobShadow = new Vector2(0.45f, 1.0f), tracks = "Tracks_Jackal.asset", trackRunSpeed = 2.8f,
+                // ElevenLabs calls: a wailing howl breaking into yips, the jackal's evening call over farmland
+                call = audioAssets?.jackalCall, alarm = audioAssets?.jackalAlarm, hurt = audioAssets?.jackalHurt,
+                mouthHeight = 0.4f, firstCall = new Vector2(6f, 14f), callInterval = new Vector2(40f, 90f),
             };
             // Meshy's dog_eat eats from a bowl: the nose stays 0.24 m up, over the lamb instead of in it (2026-12-11).
             // On the second (straight) jackal: chest and base of the neck bent down, upper neck and head pitched back
