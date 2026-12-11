@@ -128,4 +128,8 @@ MonoBehaviour:
     text: 
     voice: {fileID: 0}
     speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   minGapSeconds: 2

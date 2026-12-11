@@ -122,15 +122,21 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   rescue:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: The calf's alive! Go to him.
+    voice: {fileID: 8300000, guid: cbf9f40108f18b54a99d7e229754aa07, type: 3}
+    speaker: 1
   medicine:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: That wolf bit him. He needs the rabies vaccine. It's in the medicine chest
+      on the porch.
+    voice: {fileID: 8300000, guid: 69630253769f42d4db94d0e55cd46545, type: 3}
+    speaker: 1
   treat:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: Got it. Now, back to the calf.
+    voice: {fileID: 8300000, guid: 61e5c9303acf3234ab8ed4bfa82a011c, type: 3}
+    speaker: 1
+  predatorFirst:
+    text: Leave the calf. The wolf is still out there, and he'll be back. Deal with
+      him first.
+    voice: {fileID: 8300000, guid: dadfcf3f8fd770449b20ebee4af67156, type: 3}
+    speaker: 1
   minGapSeconds: 2

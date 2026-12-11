@@ -117,15 +117,20 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   rescue:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: The lamb... she's still breathing. Go to her.
+    voice: {fileID: 8300000, guid: 25bc53fd82804404f87c63d0960681d6, type: 3}
+    speaker: 1
   medicine:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: She's alive, but she's weak... She needs water. There's the pond, down
+      by the paddock.
+    voice: {fileID: 8300000, guid: 57b48518658b7284c99ffedd1798394d, type: 3}
+    speaker: 1
   treat:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: Now take the water back to the lamb.
+    voice: {fileID: 8300000, guid: b917e88dcf8d3be4eb8ad0a4296e02a4, type: 3}
+    speaker: 1
+  predatorFirst:
+    text: Not yet. The jackal will come back for the lamb. Deal with it first.
+    voice: {fileID: 8300000, guid: 53025b1b5c441874f8bcf7038e6632f1, type: 3}
+    speaker: 1
   minGapSeconds: 2

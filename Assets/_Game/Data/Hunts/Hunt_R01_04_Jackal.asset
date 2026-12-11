@@ -45,20 +45,22 @@ MonoBehaviour:
   stalkDetail: Stay low. Wind in your face.
   followBloodTitle: Follow the blood
   followBloodDetail: Find it before it recovers.
-  rescueAfterKill: 0
-  rescueTitle: Rescue the goat
-  rescueDetail: Walk to it to carry it home.
-  medicineTitle: Fetch the medicine
-  medicineDetail: The box on the farmhouse porch.
-  treatTitle: Treat the goat
-  treatDetail: Take the medicine to the shelter.
+  rescueAfterKill: 1
+  rescueTitle: Save the lamb
+  rescueDetail: Walk to her.
+  medicineTitle: Fetch water
+  medicineDetail: Fill the bucket at the pond by the paddock.
+  treatTitle: Water the lamb
+  treatDetail: Take the bucket back to her.
   reachDistance: 2.3
+  rescueLabel: Lamb
+  medicineLabel: Pond
   cleanKillTitle: Clean kill
-  cleanKillText: One clean shot. The lambs are safe, and the jackals will keep away
-    from this farm.
+  cleanKillText: One clean shot, and the lamb is on her feet again. The jackals will
+    keep away from this farm.
   killTitle: The jackal is down
-  killText: The jackal is down and the flock is safe. A shot just behind the shoulder
-    would have been quicker.
+  killText: The jackal is down and the lamb is drinking again. A shot just behind
+    the shoulder would have been quicker.
   escapedTitle: It got away
   escapedText: The jackal got away. It knows where the lambs are now. Come in slower,
     and from downwind.

@@ -1,0 +1,10 @@
+{
+  "prompt": "A small rustic wooden chicken coop for a hill farm: a hen house box raised on four short wooden legs, a sloping plank roof with a slight overhang, a small square door opening on the front with a narrow wooden ramp with cross slats leading down to the ground, weathered vertical planks, hand-made, realistic, game asset, single object, about one and a half metres wide, no chickens, no fence, no ground, no people.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 5000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

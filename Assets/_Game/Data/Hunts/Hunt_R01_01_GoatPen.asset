@@ -52,6 +52,8 @@ MonoBehaviour:
   treatTitle: Treat the goat
   treatDetail: Take the medicine to the shelter.
   reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
   cleanKillTitle: Clean kill
   cleanKillText: One clean shot, and the young goat is back on its feet. The farm
     is safe.

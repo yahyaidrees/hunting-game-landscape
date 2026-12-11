@@ -500,6 +500,9 @@ namespace Game.Editor
             (new Vector2(30.6f, 9.5f), new Vector2(2.4f, 2.2f), 0f, false),   // hay stacks
             (new Vector2(18.2f, 5.6f), new Vector2(1.1f, 1.1f), 0f, false),
             (WoodPileAt, new Vector2(1.6f, 0.9f), WoodPileYaw, false),
+            // (literals: static fields of another part of this class may not be set yet when this one is)
+            (new Vector2(17.4f, 14.2f), new Vector2(2.8f, 2.6f), 0f, false),   // the hen run (Stories: RunMin, RunMax)
+            (new Vector2(6f, -7f), new Vector2(3.4f, 2.5f), 0f, false),        // the pond and its bank (Stories: PondAt, PondRadii)
         };
 
         /// <summary>True when a spawn-relative point is inside the farm (grass and flowers may stay where keepGrass).</summary>
@@ -523,6 +526,8 @@ namespace Game.Editor
             PaintBlob(px, origin, world(HouseAt + new Vector2(-5.5f, -2.5f)), rot, new Vector2(3.2f, 2.6f), 0, 0.8f, 0.3f);   // the yard by the door
             PaintBlob(px, origin, world(ShelterAt), rot, new Vector2(2.6f, 2.2f), 1, 0.8f, 0.2f);                      // the shelter floor: mud
             PaintBlob(px, origin, world(new Vector2(14f, -7.2f)), rot, new Vector2(2.2f, 1.8f), 1, 0.8f, 0.4f);        // the paddock gate
+            PaintBlob(px, origin, world((RunMin + RunMax) * 0.5f), rot, (RunMax - RunMin) * 0.5f, 0, 0.6f, 0.3f);          // the hen run: scratched earth
+            PaintBlob(px, origin, world(PondAt), rot, PondRadii + new Vector2(0.9f, 0.8f), 1, 0.7f, 0.15f);             // the pond's muddy bank
         }
 
         // ---------- building it ----------
@@ -596,6 +601,9 @@ namespace Game.Editor
                 m.Build("Farm_HayAndWood", farm, mats);
             }
             log.AppendLine("farm: house, goat shelter, paddock with gate, dry-stone walls, hay stacks, firewood");
+            // for the later hunts' stories (owner, 2026-12-11): the hens' house and run, the pond and its bucket
+            BuildHenRun(farm, col, W, rot, mats, log);
+            BuildPond(farm, W, rot, log);
             PlaceLivestock(farm, spawn, rot, log);
         }
 

@@ -147,6 +147,9 @@ namespace Game.Editor
             setup2.rescueAnimal = lamb.lamb; setup2.homeSpot = lamb.home; setup2.returnSpot = lamb.ret; setup2.mother = lamb.mother;
             setup2.parts = setup2.parts.Concat(new[] { lamb.lamb.gameObject }).ToArray();
             var later = BuildLaterHuntSetups(root, go.transform, mentor, log);   // hunts 3 to 5 (M3)
+            // their rescues (owner, 2026-12-11): the hen home to the run, water for the lamb, the calf led home and vaccinated
+            ConfigureLaterRescues(root, player0.position - Vector3.up * 0.05f, Quaternion.Euler(0f, player0.eulerAngles.y, 0f),
+                                  later.ElementAtOrDefault(0), later.ElementAtOrDefault(1), later.ElementAtOrDefault(2), rescue.medicine, log);
             SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 }.Concat(later).ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -265,6 +268,7 @@ namespace Game.Editor
             h.followBloodDetail = "Careful: a hurt wolf may charge.";
             h.rescueAfterKill = true;
             h.rescueTitle = "Save the lamb";
+            h.rescueLabel = "Lamb";
             h.rescueDetail = "Walk to it to carry it home.";
             h.cleanKillTitle = "Clean kill";
             h.cleanKillText = "One clean shot, and the lamb is back with its mother. You tracked the wolf on your own.";

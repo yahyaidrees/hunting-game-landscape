@@ -107,6 +107,9 @@ namespace Game.Hunt
         public MentorLine medicine = new MentorLine("");
         [Tooltip("As the Treat step starts (the medicine is in hand).")]
         public MentorLine treat = new MentorLine("");
+        [Tooltip("The hunter reaches the living animal while the predator is still alive (owner, 2026-12-11): deal with it " +
+                 "first, it will be back. Said again each time, after a pause.")]
+        public MentorLine predatorFirst = new MentorLine("");
 
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]

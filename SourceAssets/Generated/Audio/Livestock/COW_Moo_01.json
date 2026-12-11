@@ -1,0 +1,8 @@
+{
+ "text": "a cow mooing, calling for her calf, outdoors",
+ "duration_seconds": 2.5,
+ "prompt_influence": 0.5,
+ "tool": "ElevenLabs Sound Effects API",
+ "date": "2026-12-11",
+ "bytes": 40585
+}

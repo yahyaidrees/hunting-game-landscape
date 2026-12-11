@@ -46,20 +46,22 @@ MonoBehaviour:
   stalkDetail: It sees far. Use cover, stay low.
   followBloodTitle: Follow the blood
   followBloodDetail: 'Careful: a hurt wolf this size will charge.'
-  rescueAfterKill: 0
-  rescueTitle: Rescue the goat
-  rescueDetail: Walk to it to carry it home.
-  medicineTitle: Fetch the medicine
-  medicineDetail: The box on the farmhouse porch.
-  treatTitle: Treat the goat
-  treatDetail: Take the medicine to the shelter.
+  rescueAfterKill: 1
+  rescueTitle: Save the calf
+  rescueDetail: Walk to him to lead him home.
+  medicineTitle: Fetch the vaccine
+  medicineDetail: The medicine box by the farmhouse.
+  treatTitle: Vaccinate the calf
+  treatDetail: Take the vaccine back to him.
   reachDistance: 2.3
+  rescueLabel: Calf
+  medicineLabel: Vaccine
   cleanKillTitle: Clean kill
-  cleanKillText: One clean shot on the wariest wolf of them all. The Meadow is quiet
-    again.
+  cleanKillText: One clean shot on the wariest wolf of them all, and the calf is
+    back with its mother. The Meadow is quiet again.
   killTitle: The grey wolf is down
-  killText: 'The grey wolf is down. It took more than one shot: wait for it to stand
-    side-on, then aim behind the shoulder.'
+  killText: 'The grey wolf is down and the calf is safe. It took more than one shot:
+    wait for it to stand side-on, then aim behind the shoulder.'
   escapedTitle: It got away
   escapedText: The grey wolf got away. It saw you long before you saw it. Come in
     slower, use the bushes, keep the wind in your face.

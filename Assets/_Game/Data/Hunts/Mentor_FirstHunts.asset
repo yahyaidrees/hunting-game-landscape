@@ -125,4 +125,8 @@ MonoBehaviour:
     text: Good. Now give the goat its injection. It's in the shelter.
     voice: {fileID: 0}
     speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   minGapSeconds: 1.5

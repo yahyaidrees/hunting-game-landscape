@@ -153,7 +153,9 @@ namespace Game.Editor
                 ("farmerRun", "Player/FS_Farmer_Run_01.mp3") })
                 so.FindProperty("raidSounds." + field).objectReferenceValue = Clip(path);
             // the farmer's voice (ElevenLabs "Bill", 2026-12-10): Voice/Farmer/VO_Farmer_<Line>.mp3 per subtitle
-            foreach (var line in new[] { "quiet", "shout", "taken", "vow", "raidShout", "raidVow", "lift", "home", "inject", "recovered", "lambHome" })
+            foreach (var line in new[] { "quiet", "shout", "taken", "vow", "raidShout", "raidVow", "lift", "home", "inject", "recovered", "lambHome",
+                                         "foxShout", "foxVow", "jackalShout", "jackalVow", "wolfShout", "wolfVow",
+                                         "henLift", "henHome", "bucketFill", "lambDrink", "calfRope", "calfDown", "calfInject", "calfHome" })
                 so.FindProperty("farmerVoice." + line).objectReferenceValue = Clip($"Voice/Farmer/VO_Farmer_{char.ToUpperInvariant(line[0])}{line.Substring(1)}.mp3");
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
@@ -162,6 +164,7 @@ namespace Game.Editor
                 ("nightAmbience", amb), ("soundTemplate", sound), ("syringe", syringe),
                 ("goatBleat", bleat), ("owl", owl), ("wolfHowl", howl), ("farmerPortrait", mentor ? mentor.farmerPortrait : null));
 
+            BuildStoryCast(go.transform, intro, farmerAnim, W, rot, log);   // hunts 3 to 5: the openings' cast, the rescues' props
             BuildIntroScreen(scene, intro, log);
             log.AppendLine("intro: farmer, wolf and young goat, rifle prop, camp fire, night sounds, shot camera, screen");
         }

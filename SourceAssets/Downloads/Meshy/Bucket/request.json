@@ -1,0 +1,10 @@
+{
+  "prompt": "An old wooden farm water bucket made of vertical wooden staves held by two dark iron hoops, with a curved iron wire handle with a small wooden grip, standing upright, open top, empty inside, slightly tapered, weathered wood, realistic, game asset, single object, no water, no ground, no people.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 2500,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

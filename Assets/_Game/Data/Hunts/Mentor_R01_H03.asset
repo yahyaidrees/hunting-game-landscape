@@ -112,9 +112,9 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   rescue:
-    text: 
-    voice: {fileID: 0}
-    speaker: 0
+    text: The hen's still alive! Get to her, quick.
+    voice: {fileID: 8300000, guid: d99f28377fa15ac46af08bb210eb1c88, type: 3}
+    speaker: 1
   medicine:
     text: 
     voice: {fileID: 0}
@@ -123,4 +123,9 @@ MonoBehaviour:
     text: 
     voice: {fileID: 0}
     speaker: 0
+  predatorFirst:
+    text: Leave the hen for now. That fox will be back for her. Deal with the fox
+      first.
+    voice: {fileID: 8300000, guid: 826c452d28df5cc4ea4a14a81050147d, type: 3}
+    speaker: 1
   minGapSeconds: 2

@@ -97,8 +97,10 @@ namespace Game.Hunt
             Active = this;
             if (hunts == null || hunts.Length == 0) return;
             int chosen = Choose();
+            // the others' parts off, then this hunt's on (a part two hunts share, like the medicine box, stays on)
             for (int i = 0; i < hunts.Length; i++)
-                foreach (var part in hunts[i].parts) if (part) part.SetActive(i == chosen);
+                if (i != chosen) foreach (var part in hunts[i].parts) if (part) part.SetActive(false);
+            foreach (var part in hunts[chosen].parts) if (part) part.SetActive(true);
             setup = hunts[chosen];
             hunt = setup.hunt;
             target = setup.target;
@@ -197,7 +199,7 @@ namespace Game.Hunt
                 if (cinematic || Time.time < endAt) return;
                 endAt = -1f;
                 bool killed = Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill;
-                // the hunt goes on: the animal it took is alive (the tutorial's goat, the sheep thief's lamb), carry it home
+                // the hunt goes on: the animal it took is alive (the goat, the lambs, the hen, the calf): save it
                 if (killed && hunt.rescueAfterKill && setup && setup.rescueAnimal) Enter(HuntStage.Rescue);
                 else Finish();
                 return;
@@ -216,7 +218,13 @@ namespace Game.Hunt
         Vector3 PlayerPosition => tracking && tracking.Player ? tracking.Player.position
                                 : weapon ? weapon.transform.position : transform.position;
 
-        // ---------- after the kill: rescue, medicine, treatment (the tutorial) ----------
+        /// <summary>Where the hunter is now.</summary>
+        public Vector3 HunterPosition => PlayerPosition;
+
+        /// <summary>The attack shown before this hunt's briefing the first time it is played (hunts 3 to 5).</summary>
+        public OpeningKind Opening => setup ? setup.opening : OpeningKind.None;
+
+        // ---------- after the kill: save the animal it took (the tutorial's goat; hunts 2 to 5, owner 2026-12-11) ----------
 
         void UpdateRescue()
         {
@@ -225,23 +233,39 @@ namespace Game.Hunt
             Vector3 d = task.position - PlayerPosition;
             if (new Vector2(d.x, d.z).magnitude > hunt.reachDistance) return;
             var story = FindFirstObjectByType<IntroCutscene>();
+            var kind = setup.rescueKind;
             switch (Stage)
             {
                 case HuntStage.Rescue:
-                    // the farmer lifts it and carries it home: the goat to the shelter, the lamb to its mother
-                    storyPlaying = true;
                     AnalyticsEvents.Log("goat_rescued", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
-                    if (story) story.PlayRescue(() => AfterRescue(true)); else AfterRescue(false);
+                    // the lamb is too weak to move: the farmer says it needs water, and the pond is marked
+                    if (kind == RescueKind.Water) { Enter(HuntStage.Medicine); break; }
+                    storyPlaying = true;
+                    // the calf is led home on its rope and collapses on the way; the others are carried home
+                    if (!story) AfterRescue(false);
+                    else if (kind == RescueKind.Lead) story.PlayLead(() => AfterRescue(true));
+                    else story.PlayRescue(() => AfterRescue(true));
                     break;
                 case HuntStage.Medicine:
+                    if (kind == RescueKind.Water)
+                    {
+                        // the farmer fills the bucket at the pond
+                        storyPlaying = true;
+                        AnalyticsEvents.Log("water_fetched", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
+                        if (story) story.PlayFetchWater(AfterWater); else AfterWater();
+                        break;
+                    }
                     task.gameObject.SetActive(false);   // picked up
                     AnalyticsEvents.Log("medicine_taken", ("hunt", hunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
                     Enter(HuntStage.Treat);
                     break;
                 case HuntStage.Treat:
-                    // the farmer gives the injection and the goat gets up
+                    // the goat's injection on the table, the lamb's water, the calf's vaccine
                     storyPlaying = true;
-                    if (story) story.PlayTreat(AfterTreat); else AfterTreat();
+                    if (!story) AfterTreat();
+                    else if (kind == RescueKind.Water) story.PlayGiveWater(AfterTreat);
+                    else if (kind == RescueKind.Lead) story.PlayVaccinate(AfterTreat);
+                    else story.PlayTreat(AfterTreat);
                     break;
             }
         }
@@ -249,14 +273,23 @@ namespace Game.Hunt
         void AfterRescue(bool played)
         {
             storyPlaying = false;
-            // without a cutscene, the animal and the hunter are simply at home (the lamb's cutscene leaves it by its
-            // mother, where it ran)
-            if (setup.homeSpot && (setup.medicine || !played))
+            // without a cutscene, the animal and the hunter are simply where it ends (the lamb's and the hen's cutscenes
+            // leave them by their own kind, the calf's where it fell)
+            bool place = !played || (setup.medicine && setup.rescueKind == RescueKind.Carry);
+            if (setup.homeSpot && place)
                 setup.rescueAnimal.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
             MoveHunter(setup.returnSpot);
-            // the goat is treated next; the lamb is home, and that ends the hunt
+            // the goat and the calf are treated next; the lamb and the hen are home, and that ends the hunt
             if (setup.medicine) Enter(HuntStage.Medicine);
             else Finish();
+        }
+
+        void AfterWater()
+        {
+            storyPlaying = false;
+            if (setup.medicine) setup.medicine.gameObject.SetActive(false);   // the bucket goes with him
+            MoveHunter(setup.returnSpot);   // at the pond, turned back toward the lamb
+            Enter(HuntStage.Treat);
         }
 
         void AfterTreat()

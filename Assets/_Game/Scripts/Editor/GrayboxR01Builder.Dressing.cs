@@ -99,7 +99,7 @@ namespace Game.Editor
                 {
                     var p = c.positionScale[i];
                     Vector3 l = Quaternion.Inverse(rot) * (new Vector3(p.x, p.y, p.z) - spawn);
-                    return !InFarm(new Vector2(l.x, l.z), margin * p.w, k.detail);
+                    return !InFarm(new Vector2(l.x, l.z), margin * p.w, k.detail) && !NearLaterKill(new Vector2(l.x, l.z), margin * p.w);
                 }).ToArray();
                 if (keep.Length == c.positionScale.Length) continue;
                 cells[ci] = new FarmScatterData.Cell { kind = c.kind, bounds = c.bounds, positionScale = keep.Select(i => c.positionScale[i]).ToArray(), rotation = keep.Select(i => c.rotation[i]).ToArray() };
@@ -141,6 +141,7 @@ namespace Game.Editor
                 if ((r - PenCentre).magnitude < PenHalf + 3f + clearance) return false;                // the goat pen
                 if (r.magnitude < 6f) return false;                                                    // the spawn
                 if ((r - WolfPath[WolfPath.Length - 1]).magnitude < 9f + clearance) return false;      // the kill site
+                if (NearLaterKill(r, clearance)) return false;                                         // hunts 3 to 5's
                 foreach (var p in Patches) if (Mathf.Abs(r.x - p.offset.x) < p.size.x * 0.5f + 1.5f + clearance && Mathf.Abs(r.y - p.offset.y) < p.size.y * 0.5f + 1.5f + clearance) return false;
                 if (DistanceToPolyline(r, WolfPath) < (forTree ? 5f : 1.2f) + clearance) return false;   // never on the wolf's trail
                 if (InFarm(r, clearance + (forTree ? 3f : 0.5f), false)) return false;                // the farm

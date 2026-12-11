@@ -1,0 +1,9 @@
+{
+ "text": "[softly] Come on, boy. Up you get. Let's get you home.",
+ "voice": "Bill - Wise, Mature, Balanced",
+ "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "model": "eleven_v3",
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-11",
+ "bytes": 59811
+}

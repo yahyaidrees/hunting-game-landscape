@@ -17,7 +17,7 @@ namespace Game.Hunt
     /// Shots and actors are driven from code, in spawn-relative metres (x right, z forward), like the farm the R01
     /// builder lays out: pen centre (7, 6), camp fire (0.5, 7.1), the wolf trail from (2, 4) to the south-west.
     /// </summary>
-    public sealed class IntroCutscene : MonoBehaviour
+    public sealed partial class IntroCutscene : MonoBehaviour
     {
         [Tooltip("The hunter's spawn point and facing: every position below is relative to it.")]
         [SerializeField] Vector3 origin;
@@ -102,7 +102,14 @@ namespace Game.Hunt
                     bool tutorial = !session || !session.Hunt || session.Hunt.guided;
                     bool sheepThief = session && session.Hunt && session.Hunt.huntId == raidHuntId && raidSheep;
                     raidMode = !tutorial && sheepThief;
-                    if (raidMode) pending = !raidPlayedThisRun && (!story.raidSeen || (Application.isEditor && alwaysInEditor));
+                    // hunts 3 to 5 open on their own attack, once (owner, 2026-12-11)
+                    opening = !tutorial && session && session.Hunt ? session.Opening : OpeningKind.None;
+                    if (opening != OpeningKind.None)
+                    {
+                        string id = session.Hunt.huntId;
+                        pending = !openingsPlayedThisRun.Contains(id) && (!story.OpeningSeen(id) || (Application.isEditor && alwaysInEditor));
+                    }
+                    else if (raidMode) pending = !raidPlayedThisRun && (!story.raidSeen || (Application.isEditor && alwaysInEditor));
                     else pending = tutorial && !introPlayedThisRun && (!seen || (Application.isEditor && alwaysInEditor));
                 }
                 return pending.Value;
@@ -142,7 +149,7 @@ namespace Game.Hunt
         readonly RaycastHit[] hits = new RaycastHit[8];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => introPlayedThisRun = raidPlayedThisRun = false;
+        static void ResetStatics() { introPlayedThisRun = raidPlayedThisRun = false; openingsPlayedThisRun.Clear(); }
 
         Quaternion Frame => Quaternion.Euler(0f, yaw, 0f);
         float Elapsed => Time.time - startTime;
@@ -170,7 +177,7 @@ namespace Game.Hunt
 
         void Start()
         {
-            if (Pending) StartCoroutine(raidMode ? PlayRaid() : Play());
+            if (Pending) StartCoroutine(opening != OpeningKind.None ? PlayOpening() : raidMode ? PlayRaid() : Play());
             else if (NightHunt) SetUpNightHunt();
         }
 
@@ -180,7 +187,7 @@ namespace Game.Hunt
             if (!playing || !wolf || !wolf.isActiveAndEnabled) return;
             wolfSpeed = Mathf.MoveTowards(wolfSpeed, wolfSpeedTarget, 9f * Time.deltaTime);
             wolf.SetFloat(SpeedId, wolfSpeed);
-            wolf.SetFloat(MoveScaleId, Mathf.Max(1f, wolfSpeed / WolfRunClipSpeed));
+            wolf.SetFloat(MoveScaleId, Mathf.Max(1f, wolfSpeed / predatorRunClip));
         }
 
         void LateUpdate()
@@ -194,6 +201,7 @@ namespace Game.Hunt
                 syringe.SetPositionAndRotation(farmerHand.position + aim * 0.05f, Quaternion.LookRotation(aim));
             }
             if (carrying) UpdateCarry();
+            if (bucketHold != BucketHold.None) UpdateBucket();
             // no glowing signs in the story: the tracking system lights them by distance every frame
             if (playing && clues != null) foreach (var c in clues) if (c) c.SetGlow(0f);
             // the rifle follows the hands' pose (after the animation)
@@ -210,8 +218,11 @@ namespace Game.Hunt
         void ShowActors(bool on)
         {
             if (raidSheep) raidSheep.gameObject.SetActive(false);
-            foreach (var a in new Component[] { farmer, wolf, goat, rifle }) if (a) a.gameObject.SetActive(on);
-            foreach (var g in nightOnly) if (g) g.SetActive(on || NightHunt);
+            HideCasts();
+            bool intro = opening == OpeningKind.None;
+            foreach (var a in new Component[] { farmer, wolf, goat, rifle }) if (a) a.gameObject.SetActive(on && intro);
+            // the camp fire burns in the night intro and the jackal's night
+            foreach (var g in nightOnly) if (g) g.SetActive((on && (intro || opening == OpeningKind.Jackal)) || NightHunt);
         }
 
         /// <summary>The skip button.</summary>
@@ -226,7 +237,8 @@ namespace Game.Hunt
                 StartCoroutine(StoryEnd(skipped: true));
                 return;
             }
-            AnalyticsEvents.Log(raidMode ? "raid_skip" : "intro_skip", ("seconds", Mathf.RoundToInt(Elapsed)));
+            AnalyticsEvents.Log(opening != OpeningKind.None ? "opening_skip" : raidMode ? "raid_skip" : "intro_skip",
+                                ("seconds", Mathf.RoundToInt(Elapsed)), ("hunt", HuntId));
             StopAllCoroutines();
             shot = null;
             StartCoroutine(End(skipped: true));
@@ -367,9 +379,9 @@ namespace Game.Hunt
         IEnumerator Bolt(params Vector3[] path)
         {
             yield return Wait(0.15f);
-            goat.CrossFadeInFixedTime("Run", 0.15f);
-            yield return Move(goat.transform, 2.4f, path, onSpeed: v => goat.speed = Mathf.Clamp(v / 2.4f, 0.6f, 1.2f));
-            goat.CrossFadeInFixedTime("IdleLookAround", 0.2f);
+            Anim(goat, 0.15f, "Run");
+            yield return Move(goat.transform, boltSpeed, path, onSpeed: v => goat.speed = Mathf.Clamp(v / boltSpeed, 0.6f, 1.2f));
+            Anim(goat, 0.2f, "IdleLookAround", "Idle2");
             goat.speed = 1f;
         }
 
@@ -394,6 +406,9 @@ namespace Game.Hunt
             public AudioClip quiet, shout, taken, vow;          // the night intro
             public AudioClip raidShout, raidVow;                // the day raid
             public AudioClip lift, home, inject, recovered, lambHome;   // the rescues and the treatment
+            public AudioClip foxShout, foxVow, jackalShout, jackalVow, wolfShout, wolfVow;   // the openings of hunts 3 to 5
+            public AudioClip henLift, henHome, bucketFill, lambDrink;                       // the hen and the lamb's water
+            public AudioClip calfRope, calfDown, calfInject, calfHome;                       // the calf
         }
 
         /// <summary>The day raid's and the lamb's sounds (ElevenLabs sound effects). Any left empty falls back to the goat bleat or silence.</summary>
@@ -597,7 +612,23 @@ namespace Game.Hunt
             storyKid = setup ? setup.rescueAnimal : null;
             storyKidAnim = storyKid ? storyKid.GetComponentInChildren<Animator>() : null;
             if (!storyKid) { done?.Invoke(); return; }
+            ClearCarcass(storyKid.position);
             StartCoroutine(StoryRoutine(body));
+        }
+
+        // a predator shot on its kill lies over the prey: slide the body clear so the rescue can be seen
+        // (the cut into the cutscene hides the move)
+        void ClearCarcass(Vector3 prey)
+        {
+            var hs = HuntSession.Active;
+            Component body = hs ? hs.Target : null;
+            if (!body) return;
+            Transform t = body.transform;
+            Vector3 away = t.position - prey; away.y = 0f;
+            if (away.magnitude >= 2.3f) return;
+            if (away.sqrMagnitude < 0.01f) away = -t.forward;
+            float lift = t.position.y - Ground(t.position).y;
+            t.position = Ground(prey + away.normalized * 2.5f) + Vector3.up * lift;
         }
 
         IEnumerator StoryRoutine(IEnumerator body)
@@ -633,6 +664,9 @@ namespace Game.Hunt
             yield return new WaitForSecondsRealtime(skipped ? 0.35f : 0.55f);
             if (skipped) storySkipped?.Invoke();
             armsKid = false; treating = false; hold = KidHold.None; handsWeight = 0f; farmer.speed = 1f; if (handsIK) handsIK.Clear();
+            // a bucket still in his hands goes with him (one set down by the lamb stays)
+            if (bucketHold != BucketHold.None && storyBucket) storyBucket.gameObject.SetActive(false);
+            bucketHold = BucketHold.None; bucketBlend = 0f; following = false;
             holding = false;
             farmer.CrossFadeInFixedTime("Idle", 0f);
             if (syringe) syringe.gameObject.SetActive(false);
@@ -671,7 +705,8 @@ namespace Game.Hunt
             yield return FarmerTo(1.1f, "Walk", Ground(kid - to * 0.36f));   // close: squatting, his hands are 0.3 m ahead
             yield return Turn(farmer.transform, kid, 0.25f);
             yield return PickUpKid();
-            Say(lineLift, 2.6f, farmerVoice.lift);
+            var (liftLine, liftVoice) = LiftLine();
+            Say(liftLine, 2.6f, liftVoice);
             yield return Wait(1.6f);
             // the sheep thief's lamb is not treated: it goes back to its mother in the paddock
             if (setup.mother) { yield return LambHome(setup); yield break; }
@@ -711,8 +746,11 @@ namespace Game.Hunt
             home = Ground(setup.homeSpot.position);
             start = setup.returnSpot ? Ground(setup.returnSpot.position) : home - Flat(setup.homeSpot.forward) * 6f;
             inDir = Flat(home - start).normalized;
-            eweAt = Ground(home + Flat(setup.homeSpot.forward).normalized * LambToEwe);
+            eweAt = Ground(home + Flat(setup.homeSpot.forward).normalized * LambToEwe * HomeScale(setup));
         }
+
+        // The hen's run is a quarter of the paddock's size: her story's distances and cameras are drawn in to fit it.
+        static float HomeScale(HuntSetup setup) => setup && setup.mother && setup.mother.name.StartsWith("Chicken") ? 0.62f : 1f;
 
         const float LambToEwe = 2.4f;        // from where it is set down to its mother
         const float LambAtEwe = 0.75f;       // where it stops, short of her
@@ -724,7 +762,7 @@ namespace Game.Hunt
             if (herd) herd.enabled = false;   // she stays with it
             setup.mother.SetPositionAndRotation(eweAt, Quaternion.LookRotation(Flat(lambAt - eweAt)));
             storyKid.SetPositionAndRotation(lambAt, Quaternion.LookRotation(Flat(eweAt - lambAt)));
-            if (storyKidAnim) { storyKidAnim.speed = 1f; storyKidAnim.CrossFadeInFixedTime("IdleGraze", 0.3f); }
+            if (storyKidAnim) { storyKidAnim.speed = 1f; Anim(storyKidAnim, 0.3f, "IdleGraze", "Idle1"); }
         }
 
         void LambSkipped()
@@ -732,7 +770,7 @@ namespace Game.Hunt
             var setup = HuntSession.Active ? HuntSession.Active.Setup : null;
             if (!setup || !setup.mother || !setup.homeSpot || !storyKid) return;
             LambSpots(setup, out var home, out _, out _, out var eweAt);
-            LambWithEwe(setup, eweAt, Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe));
+            LambWithEwe(setup, eweAt, Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe * HomeScale(setup)));
             ReleaseHerd();
         }
 
@@ -746,10 +784,14 @@ namespace Game.Hunt
             int i = 0;
             foreach (var l in FindObjectsByType<Livestock>(FindObjectsSortMode.None))
             {
-                if (!l || l.transform == keep || !(l.name.StartsWith("Sheep") || l.name.StartsWith("Cow"))) continue;   // the paddock's
+                bool hens = keep && keep.name.StartsWith("Chicken");   // the hen house's run is small
+                if (!l || l.transform == keep) continue;
+                if (hens ? !l.name.StartsWith("Chicken") : !(l.name.StartsWith("Sheep") || l.name.StartsWith("Cow"))) continue;   // the pen's own
                 l.enabled = false;
                 heldStill.Add(l);
-                Vector3 at = Ground(home + inDir * (7.5f + (i / 2) * 1.8f) + side * ((i % 2) * 3f - 1.5f));
+                // the hens wait on the far side of the mother hen, to his left, out of the cameras (which are to his right)
+                Vector3 at = hens ? Ground(home + inDir * (1.9f + (i / 2) * 0.3f) - side * (0.3f + (i % 2) * 0.45f))
+                                  : Ground(home + inDir * (7.5f + (i / 2) * 1.8f) + side * ((i % 2) * 3f - 1.5f));
                 l.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(side * ((i % 2) * 2f - 1f) + inDir * 0.3f)));
                 i++;
             }
@@ -769,6 +811,7 @@ namespace Game.Hunt
             yield return Wait(0.4f);
             LambSpots(setup, out var home, out var start, out var inDir, out var eweAt);
             Vector3 inSide = Vector3.Cross(Vector3.up, inDir);   // his right as he walks in
+            float k = HomeScale(setup);
             Vector3 stand = Ground(home - inDir * SetDownReach);   // his hands are this far ahead of him, crouched
             Place(farmer.transform, start, home);
             farmer.CrossFadeInFixedTime("CarryIdle", 0f);
@@ -779,41 +822,59 @@ namespace Game.Hunt
             if (herd) herd.enabled = false;
             var eweAnim = ewe.GetComponentInChildren<Animator>();
             Place(ewe, eweAt, eweAt - inSide);
-            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleGraze", 0f);
+            if (eweAnim) Anim(eweAnim, 0f, "IdleGraze", "Idle1");
             HoldHerdAway(home, inDir, ewe);
 
             // from inside the paddock, ahead of him and to his right: he comes in through the gate with it
-            Vector3 cam = home + inDir * 2.8f + inSide * 2.0f + Vector3.up * 1.4f;
+            Vector3 cam = home + (inDir * 2.8f + inSide * 2.0f) * k + Vector3.up * 1.4f;
             Shot(cam, cam - inSide * 0.35f, 5.5f, start + Vector3.up * 1.1f, stand + Vector3.up * 0.9f, fov: 44f);
             Fade?.Invoke(0f, 0.4f);
             yield return FarmerTo(0.95f, "CarryWalk", stand);
             yield return Turn(farmer.transform, home, 0.25f);
             // she looks up and calls to it
-            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleBaaa", 0.3f);
-            if (raidSounds.eweBleat) PlayAt(raidSounds.eweBleat, eweAt, 0.9f);
+            if (eweAnim) Anim(eweAnim, 0.3f, "IdleBaaa", "Idle2");
+            if (MotherCall) PlayAt(MotherCall, eweAt, 0.9f);
             else PlayAt(goatBleat, eweAt, 0.9f, 0.8f);
 
             // low, in front of him and a little to his right: he crouches and sets it down, side-on to us, its
             // mother beyond it
-            Vector3 cam2 = home + inDir * 2.3f + inSide * 0.8f + Vector3.up * 0.85f;
-            Shot(cam2, cam2 + inSide * 0.4f + Vector3.up * 0.15f, 7.5f, home + Vector3.up * 0.45f,
-                 Vector3.Lerp(home, eweAt, 0.6f) + Vector3.up * 0.4f, fov: 42f);
+            bool hens = k < 1f;
+            if (!hens)
+            {
+                Vector3 cam2 = home + (inDir * 2.3f + inSide * 0.8f) + Vector3.up * 0.85f;
+                Shot(cam2, cam2 + inSide * 0.4f + Vector3.up * 0.15f, 7.5f, home + Vector3.up * 0.45f,
+                     Vector3.Lerp(home, eweAt, 0.6f) + Vector3.up * 0.4f, fov: 42f);
+            }
+            else
+            {
+                // the hen run is small and its hens wait to his left: from his right, low, the hen and his hands
+                Vector3 cam2 = home + inDir * 1.1f + inSide * 1.7f + Vector3.up * 0.75f;
+                Shot(cam2, cam2 - inDir * 0.2f, 6f, home + Vector3.up * 0.5f, Vector3.Lerp(home, eweAt, 0.4f) + Vector3.up * 0.4f, fov: 44f);
+            }
             // on its feet facing the way its head lay in his arms (to his left): no turn in his hands
             yield return SetDownKid(home, Quaternion.LookRotation(-Flat(farmer.transform.right)));
-            Say(lineLambHome, 2.6f, farmerVoice.lambHome);
-            if (raidSounds.lambCall) StartCoroutine(After(farmerVoice.lambHome ? 1.5f : 0f, () => PlayAt(raidSounds.lambCall, home, 0.8f)));   // after his words
+            if (hens)
+            {
+                // standing again, his words: wider, all of him, the hen and the others beyond
+                Vector3 cam3 = home + inSide * 1.8f - inDir * 0.2f + Vector3.up * 1.3f;
+                Vector3 look3 = Vector3.Lerp(home, eweAt, 0.5f) + Vector3.up * 0.65f;
+                Shot(cam3, cam3 + inDir * 0.2f, 5f, look3, look3, fov: 50f);
+            }
+            var (homeLine, homeVoice) = HomeLine();
+            Say(homeLine, 2.6f, homeVoice);
+            if (YoungCall) StartCoroutine(After(homeVoice ? 1.5f : 0f, () => PlayAt(YoungCall, home, 0.8f)));   // after his words
             else PlayAt(goatBleat, home, 0.8f, 1.35f);
 
             // it runs to her; she turns to it
-            Vector3 lambAt = Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe);
+            Vector3 lambAt = Ground(eweAt + Flat(home - eweAt).normalized * LambAtEwe * HomeScale(setup));
             if (storyKidAnim) { storyKidAnim.speed = 0.85f; storyKidAnim.CrossFadeInFixedTime("Run", 0.15f); }
             StartCoroutine(Turn(ewe, lambAt, 0.9f));
-            if (eweAnim) eweAnim.CrossFadeInFixedTime("IdleLookAround", 0.4f);
+            if (eweAnim) Anim(eweAnim, 0.4f, "IdleLookAround", "Idle2");
             yield return Move(storyKid, 1.2f, Ground(Vector3.Lerp(home, lambAt, 0.5f) + inDir * 0.15f), lambAt);
             LambWithEwe(setup, eweAt, storyKid.position);
-            if (raidSounds.lambCall) PlayAt(raidSounds.lambCall, lambAt, 0.7f, 1.08f);
+            if (YoungCall) PlayAt(YoungCall, lambAt, 0.7f, 1.08f);
             else PlayAt(goatBleat, lambAt, 0.7f, 1.4f);
-            if (raidSounds.eweBleat) StartCoroutine(After(0.9f, () => PlayAt(raidSounds.eweBleat, eweAt, 0.7f, 1.04f)));   // she answers
+            if (MotherCall) StartCoroutine(After(0.9f, () => PlayAt(MotherCall, eweAt, 0.7f, 1.04f)));   // she answers
             yield return Wait(2.4f);
             ReleaseHerd();   // (behind the black: the hunt's result follows)
         }
@@ -1168,7 +1229,7 @@ namespace Game.Hunt
             armsKid = false;
             if (handsIK) handsIK.Clear();
             storyKid.SetPositionAndRotation(feet, facing);
-            if (storyKidAnim) { storyKidAnim.speed = 1f; storyKidAnim.CrossFadeInFixedTime("IdleLookAround", 0.3f); }
+            if (storyKidAnim) { storyKidAnim.speed = 1f; Anim(storyKidAnim, 0.3f, "IdleLookAround", "Idle2"); }
             // he straightens up and watches it go
             yield return WaitStateTime("PickUp", SetStood);
             farmer.speed = 1f;
@@ -1426,9 +1487,11 @@ namespace Game.Hunt
             // the hunt goes on in the intro's own time (owner, 2026-12-04): at night the fire and the crickets carry on
             bool night = NightHunt;
             if (!night && nightAmbience) nightAmbience.Stop();
-            if (!night && !raidMode) Caption?.Invoke(dawn, skipped ? 0.9f : 1.6f);   // a later time of day is named
+            string after = opening != OpeningKind.None ? openingAfter : raidMode ? null : dawn;
+            if (!night && !string.IsNullOrEmpty(after)) Caption?.Invoke(after, skipped ? 0.9f : 1.6f);   // a later time of day is named
             carrying = false;
             ShowActors(false);
+            ReleaseHerd();   // an opening's held animals (skipped or not)
             if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Day);
             shotCamera.gameObject.SetActive(false);
             if (playerCamera) playerCamera.enabled = true;
@@ -1437,9 +1500,11 @@ namespace Game.Hunt
             yield return new WaitForSecondsRealtime(skipped ? 1.4f : 2.4f);
 
             foreach (var c in hiddenCanvases) if (c) c.enabled = true;
-            if (raidMode) SaveGame.Data.story.raidSeen = true; else SaveGame.Data.story.introSeen = true;
+            if (opening != OpeningKind.None) SaveGame.Data.story.MarkOpeningSeen(HuntId);
+            else if (raidMode) SaveGame.Data.story.raidSeen = true; else SaveGame.Data.story.introSeen = true;
             SaveGame.Save();
-            if (!skipped) AnalyticsEvents.Log(raidMode ? "raid_complete" : "intro_complete", ("seconds", Mathf.RoundToInt(Elapsed)));
+            if (!skipped) AnalyticsEvents.Log(opening != OpeningKind.None ? "opening_complete" : raidMode ? "raid_complete" : "intro_complete",
+                                              ("seconds", Mathf.RoundToInt(Elapsed)), ("hunt", HuntId));
             playing = false;
             Pending = false;
             Fade?.Invoke(0f, 1.0f);
@@ -1452,6 +1517,7 @@ namespace Game.Hunt
         void WolfGait(string state, float speed, float blend = 0.2f)
         {
             wolfSpeedTarget = speed;
+            if (!wolf.HasState(0, Animator.StringToHash(state))) state = "Locomotion";   // the fox and jackal have no sneak (nor a howl): their walk, slow
             if (state == wolfState) return;
             wolfState = state;
             wolf.CrossFadeInFixedTime(state, blend);
@@ -1487,7 +1553,7 @@ namespace Game.Hunt
             lastBiteVel = Vector3.zero;
             hang = (Vector3.down + wolf.transform.right * 0.45f).normalized;
             hangVel = Vector3.zero;
-            goat.CrossFadeInFixedTime("IdleBaaa", 0.25f);   // the head and mouth move: it bleats
+            Anim(goat, 0.25f, "IdleBaaa", "IdleLookAround", "Idle2");   // the head and mouth move: it bleats (the hen: flaps)
             goat.speed = 1f;
             carryReach = MeasureReach();
         }

@@ -245,8 +245,8 @@ namespace Game.Editor
             Put("Cow", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 1);
             Put("Cow_B", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 1);
             Put("Sheep", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 3);
-            Put("Chicken", new Vector2(18.5f, 14f), new Vector2(1.8f, 1.6f), 2);
-            Put("Chicken_B", new Vector2(18.5f, 14f), new Vector2(1.8f, 1.6f), 2);
+            Put("Chicken", HenArea, HenAreaHalf, 2);     // in the hen run (2026-12-11)
+            Put("Chicken_B", HenArea, HenAreaHalf, 2);
             log.AppendLine($"livestock: {count} animals placed (goats in the pen, cows and sheep in the paddock, chickens in the yard)");
         }
     }

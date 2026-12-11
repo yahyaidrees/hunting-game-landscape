@@ -74,6 +74,9 @@ namespace Game.Hunt
         public string treatDetail = "Take the medicine to the shelter.";
         [Tooltip("How close the hunter must come to the goat or the medicine (metres).")]
         public float reachDistance = 2.3f;
+        [Tooltip("What the HUD marker names in the Rescue and Treat steps (the animal) and in the Medicine step.")]
+        public string rescueLabel = "Goat";
+        public string medicineLabel = "Medicine";
         [Header("Result")]
         public string cleanKillTitle = "Clean kill";
         [TextArea(2, 4)] public string cleanKillText = "One shot to the heart and lungs. The goats are safe, and the farm will hear about this.";

@@ -9,6 +9,23 @@ namespace Game.Hunt
     /// hunt being played (its trail and its animal). A region holds several hunts in the same place; the
     /// HuntSession switches the chosen one on and the others off before anything starts.
     /// </summary>
+    /// <summary>What saving the animal takes, after the kill (owner, 2026-12-11).</summary>
+    public enum RescueKind
+    {
+        /// <summary>The farmer carries it home: to the treatment table (then medicine and treatment, the tutorial's goat),
+        /// or set down by its own kind (the lamb to its mother, the hen to the flock).</summary>
+        Carry,
+        /// <summary>It needs water: fetch the bucket from the pond (a cutscene fills it), bring it back (a cutscene: it
+        /// stands and drinks). The jackal's lamb.</summary>
+        Water,
+        /// <summary>The farmer leads it home on its rope; it collapses on the way. Fetch the vaccine, give it (a
+        /// cutscene), and it walks to its mother. The grey wolf's calf.</summary>
+        Lead,
+    }
+
+    /// <summary>The attack shown before a hunt's briefing, the first time it is played (owner, 2026-12-11).</summary>
+    public enum OpeningKind { None, Fox, Jackal, Wolf }
+
     public sealed class HuntSetup : MonoBehaviour
     {
         public HuntDefinition hunt;
@@ -32,7 +49,14 @@ namespace Game.Hunt
         public Transform medicine;
         [Tooltip("The animal it runs to once it is set down (the lamb's mother, a ewe in the paddock). None: it is laid on the table.")]
         public Transform mother;
+        [Tooltip("What saving it takes. Water: the medicine field is the bucket at the pond. Lead: the home spot is where " +
+                 "it collapses on the way home, the medicine is the vaccine, the mother waits in the paddock.")]
+        public RescueKind rescueKind = RescueKind.Carry;
+        [Tooltip("Water: where the bucket is filled (at the water's edge). Lead: the spot inside the paddock it walks to.")]
+        public Transform storySpot;
         [Tooltip("The light it is played in (the tutorial: dawn, after the night intro's \"First light\").")]
         public EnvTimeOfDay.Mode timeOfDay = EnvTimeOfDay.Mode.Day;
+        [Tooltip("The attack shown before the briefing the first time this hunt is played (hunts 3 to 5).")]
+        public OpeningKind opening = OpeningKind.None;
     }
 }

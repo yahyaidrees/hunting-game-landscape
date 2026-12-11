@@ -1,0 +1,9 @@
+{
+ "text": "She's alive, but she's weak... She needs water. There's the pond, down by the paddock.",
+ "voice": "Bill - Wise, Mature, Balanced",
+ "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "model": "eleven_v3",
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-11",
+ "bytes": 104950
+}

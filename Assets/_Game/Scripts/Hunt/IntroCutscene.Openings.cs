@@ -1,0 +1,464 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Game.Animals;
+using Game.Core.Analytics;
+using Game.Tracking;
+using UnityEngine;
+
+namespace Game.Hunt
+{
+    /// <summary>
+    /// The openings of hunts 3 to 5 (owner, 2026-12-11: "all three levels should have their opening cutscenes, when
+    /// animals attack prey"): the fox in the hen run at first light, the jackal digging under the paddock fence at night,
+    /// the big grey wolf taking a calf through the paddock gate by day. Each is shown the first time its hunt is played,
+    /// skippable, before the briefing; the predator leaves along the trail the hunt follows. Same spawn-relative layout
+    /// as the farm builder: hen house (15.9, 14.6) with its wire run x 15 to 19.8, z 12 to 16.4 (gate on the south side);
+    /// the paddock's south fence near (21, -14.1); its open west gate at (13.5, -7.3).
+    /// </summary>
+    public sealed partial class IntroCutscene
+    {
+        /// <summary>One opening's actors: the predator and its prey, as puppets.</summary>
+        [Serializable]
+        public class OpeningCast
+        {
+            public Animator predator;
+            [Tooltip("Where the teeth close: a point on the head, at the front of the mouth.")]
+            public Transform bite;
+            [Tooltip("The run clip's ground speed (m/s): the legs keep pace above it.")]
+            public float runClipSpeed = 5.625f;
+            public Animator prey;
+            public Transform preyNeck;
+            [Tooltip("The prey's leg roots (they hang loose while it is carried).")]
+            public Transform[] preyLegs;
+        }
+
+        [Serializable]
+        public class OpeningSounds
+        {
+            public AudioClip henPanic, henSquawk, henCluck, doorBang;
+            public AudioClip jackalCall, dig;
+            public AudioClip calfBawl, herdPanic, cowMoo;
+        }
+
+        [Header("Openings (hunts 3 to 5)")]
+        [SerializeField] OpeningCast foxCast = new OpeningCast();
+        [SerializeField] OpeningCast jackalCast = new OpeningCast();
+        [SerializeField] OpeningCast wolfCast = new OpeningCast();
+        [SerializeField] OpeningSounds openingSounds = new OpeningSounds();
+        [Tooltip("Earth thrown up where the jackal digs (a particle system, off until then).")]
+        [SerializeField] ParticleSystem digDirt;
+        [Tooltip("The farmhouse door's threshold, facing out.")]
+        [SerializeField] Transform houseDoor;
+        [SerializeField] string placeFox = "Early morning, by the hen house";
+        [SerializeField] string placeJackal = "Night, at the sheep paddock";
+        [SerializeField] string placeWolf = "Midday, at the paddock";
+        [SerializeField] string lineFoxShout = "Hey! Drop that hen!";
+        [SerializeField] string lineFoxVow = "Every morning, that same fox. Not anymore.";
+        [SerializeField] string lineJackalShout = "Jackals! Get away from my sheep!";
+        [SerializeField] string lineJackalVow = "It dug right under the fence... At first light, I'll follow it.";
+        [SerializeField] string lineWolfShout = "No! Not the calf! Let him go!";
+        [SerializeField] string lineWolfVow = "That's the big grey one. This time, I'm going after him.";
+
+        /// <summary>The opening being played (None: the night intro or the raid).</summary>
+        OpeningKind opening;
+        string openingAfter;                       // the caption as the hunt begins (the jackal's: "First light")
+        static readonly HashSet<string> openingsPlayedThisRun = new HashSet<string>();
+        float predatorRunClip = WolfRunClipSpeed;
+        float boltSpeed = 2.4f;                    // how fast the prey runs from it
+
+        string HuntId => HuntSession.Active && HuntSession.Active.Hunt ? HuntSession.Active.Hunt.huntId : "";
+
+        /// <summary>Plays the first of the states the animator has (the species name their clips differently).</summary>
+        static void Anim(Animator a, float fade, params string[] states)
+        {
+            if (!a) return;
+            foreach (var s in states)
+                if (a.HasState(0, Animator.StringToHash(s))) { a.CrossFadeInFixedTime(s, fade); return; }
+        }
+
+        void HideCasts()
+        {
+            foreach (var c in new[] { foxCast, jackalCast, wolfCast })
+            {
+                if (c == null) continue;
+                if (c.predator) c.predator.gameObject.SetActive(false);
+                if (c.prey) c.prey.gameObject.SetActive(false);
+            }
+            if (digDirt) digDirt.gameObject.SetActive(false);
+        }
+
+        IEnumerator PlayOpening()
+        {
+            var kind = opening;
+            var cast = kind == OpeningKind.Fox ? foxCast : kind == OpeningKind.Jackal ? jackalCast : wolfCast;
+            playing = true;
+            openingsPlayedThisRun.Add(HuntId);
+            startTime = Time.time;
+            // the intro's own cast stays away; this opening's predator and prey take their parts
+            foreach (var a in new Component[] { wolf, goat, rifle }) if (a) a.gameObject.SetActive(false);
+            wolf = cast.predator; wolfJaw = cast.bite; biteOffset = Vector3.zero;
+            predatorRunClip = Mathf.Max(0.5f, cast.runClipSpeed);
+            wolfState = null; wolfSpeed = wolfSpeedTarget = 0f;
+            goat = cast.prey; goatNeck = cast.preyNeck; goatLegs = cast.preyLegs ?? new Transform[0];
+            legTips = new Transform[goatLegs.Length];
+            for (int i = 0; i < legTips.Length; i++)
+            {
+                var t = goatLegs[i];
+                for (int d = 0; d < 3 && t && t.childCount > 0; d++) t = t.GetChild(0);
+                legTips[i] = t;
+            }
+            farmer.gameObject.SetActive(true);
+            wolf.gameObject.SetActive(true);
+            goat.gameObject.SetActive(true);
+
+            var mode = kind == OpeningKind.Jackal ? EnvTimeOfDay.Mode.Night : kind == OpeningKind.Fox ? EnvTimeOfDay.Mode.Dawn : EnvTimeOfDay.Mode.Day;
+            BeginOpening(mode);
+            AnalyticsEvents.Log("opening_start", ("hunt", HuntId));
+            Started?.Invoke();
+            Fade?.Invoke(1f, 0f);
+            Fade?.Invoke(0f, 1.4f);
+            openingAfter = kind == OpeningKind.Jackal ? dawn : null;
+            yield return kind == OpeningKind.Fox ? FoxOpening() : kind == OpeningKind.Jackal ? JackalOpening() : WolfOpening();
+            yield return End(skipped: false);
+        }
+
+        // the hunt's screen away, the shot camera on, the opening's light; by day the day's sounds go on
+        void BeginOpening(EnvTimeOfDay.Mode mode)
+        {
+            clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
+            foreach (var c in hiddenCanvases) if (c) c.enabled = false;
+            bool night = mode == EnvTimeOfDay.Mode.Night;
+            foreach (var b in pausedBehaviours) if (b && !(b is Game.Core.Audio.AmbienceLoop && !night)) b.enabled = false;
+            if (playerCamera)
+            {
+                playerCamera.enabled = false;
+                playerListener = playerCamera.GetComponent<AudioListener>();
+                if (playerListener) playerListener.enabled = false;
+            }
+            shotCamera.gameObject.SetActive(true);
+            if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(mode);
+            if (night && nightAmbience) nightAmbience.Play();
+        }
+
+        static Livestock[] Herd(string prefix) =>
+            Array.FindAll(FindObjectsByType<Livestock>(FindObjectsSortMode.None), l => l.name.StartsWith(prefix));
+
+        // the predator's current walk: one at a time (two at once fought over its position)
+        Coroutine predatorMove;
+        void StopPredator() { if (predatorMove != null) StopCoroutine(predatorMove); predatorMove = null; }
+        void PredatorTo(float speed, params Vector3[] path)
+        {
+            StopPredator();
+            predatorMove = StartCoroutine(Move(wolf.transform, speed, path, onSpeed: v => wolfSpeedTarget = v));
+        }
+
+        // the farmer's own line and his voice
+        void Shout(string line, AudioClip voice, float seconds = 2.2f)
+        {
+            Say(line, seconds, voice);
+            farmer.CrossFadeInFixedTime("Yell", 0.2f);
+        }
+
+        // ---------- the fox and the hen (hunt 3) ----------
+
+        IEnumerator FoxOpening()
+        {
+            boltSpeed = 2.2f;
+            Caption?.Invoke(placeFox, 3.4f);
+            var hens = Herd("Chicken");
+            // the hen pecks near the run's north-east corner; the fox comes along the field wall from the east
+            Place(goat.transform, W(18.7f, 15.0f), W(17.5f, 15.6f));
+            Anim(goat, 0f, "Idle1");
+            Place(wolf.transform, W(30.5f, 20.4f), W(25f, 20.4f));
+            Vector3 door = houseDoor ? houseDoor.position : W(21.8f, 13.6f);
+            Vector3 doorOut = houseDoor ? houseDoor.forward : (W(18f, 14f) - door).normalized;
+            farmer.gameObject.SetActive(false);   // in the house
+
+            // A: the yard at first light: the hen house and its run, the hens pecking
+            Shot(G(18.4f, 2.9f, 8.0f), G(18.0f, 2.5f, 9.0f), 4f, W(17.5f, 14.4f) + Vector3.up * 0.5f, W(18f, 14.8f) + Vector3.up * 0.4f, fov: 44f);
+            PlayAt(openingSounds.henCluck, W(17.5f, 14.5f), 0.8f);
+            yield return At(3.4f);
+
+            // B: something red comes along the foot of the field wall
+            WolfGait("Locomotion", 0f);
+            Vector3 wallCam = G(23.2f, 0.45f, 17.4f);
+            Shot(wallCam, wallCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.25f, 42f);
+            yield return Move(wolf.transform, 1.9f, new[] { W(26.5f, 20.5f), W(22.2f, 19.1f), W(20.6f, 16.9f) }, onSpeed: v => wolfSpeedTarget = v);
+
+            // C: at the wire, it noses the gap and squeezes under, low, into the run
+            Vector3 runCam = G(17.0f, 0.55f, 15.95f);
+            Shot(runCam, runCam + new Vector3(0.2f, 0f, 0.3f), 3f, W(19.9f, 16.2f) + Vector3.up * 0.25f, W(19.2f, 15.6f) + Vector3.up * 0.25f, fov: 40f);
+            WolfGait("Sniff", 0f);
+            yield return Wait(0.9f);
+            WolfGait("Locomotion", 0f);
+            yield return Move(wolf.transform, 0.7f, new[] { W(19.9f, 16.1f), W(19.4f, 15.7f) }, onSpeed: v => wolfSpeedTarget = v);
+
+            // D: the hens scatter, the hen bolts for the coop, the fox runs it down and takes it
+            foreach (var h in hens) if (h) h.Startle(wolf.transform.position);
+            PlayAt(openingSounds.henPanic, W(18f, 14.6f), 1f);
+            kidRun = StartCoroutine(Bolt(W(17.9f, 14.6f), W(17.1f, 14.4f)));
+            Vector3 chaseCam = G(16.3f, 0.7f, 12.7f);
+            Shot(chaseCam, chaseCam, 0f, Vector3.zero, Vector3.zero, goat.transform, 0.2f, 42f);
+            yield return Wait(0.2f);
+            WolfGait("Locomotion", 0f);
+            yield return Chase(wolf.transform, goat.transform, 3.4f, 0.6f, 1.6f);
+            Vector3 toHen = Flat(goat.transform.position - wolf.transform.position).normalized;
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, Ground(goat.transform.position - toHen * 0.3f), 0.35f, 0.15f));
+            yield return Wait(0.22f);
+            StartGrab();
+            PlayOn(openingSounds.henSquawk, goat.transform, 1f);
+            yield return Wait(0.6f);
+
+            // E: the farmer bursts out of the house and shouts
+            farmer.gameObject.SetActive(true);
+            Place(farmer.transform, door, door + doorOut);
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            PlayAt(openingSounds.doorBang, door + Vector3.up * 1.2f, 0.9f);
+            Vector3 side = Vector3.Cross(Vector3.up, doorOut);
+            Vector3 yard = door + doorOut * 3.2f + side * 1.6f + Vector3.up * 1.45f;
+            Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
+            yield return Turn(farmer.transform, W(19.5f, 15.6f), 0.35f);
+            Shout(lineFoxShout, farmerVoice.foxShout);
+            StartCoroutine(YellThenRun(0.8f, W(21.0f, 18.3f), W(20.6f, 15.0f)));
+            StartCoroutine(After(0.8f, () => PlayOn(raidSounds.farmerRun, farmer.transform, 0.7f)));
+            // the fox heads back to the gap with the hen
+            WolfGait("Locomotion", 0f);
+            PredatorTo(2.2f, W(19.5f, 15.9f), W(19.9f, 16.3f));   // back to its gap
+            yield return Wait(1.9f);
+
+            // F: out under the wire and away east along the field, toward the rocks
+            Vector3 eastCam = G(18.6f, 0.7f, 19.6f);
+            Shot(eastCam, eastCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.25f, 46f);
+            StopPredator();
+            Place(wolf.transform, W(20.1f, 16.5f), W(20.9f, 18.3f));
+            WolfGait("Locomotion", predatorRunClip);
+            predatorMove = StartCoroutine(FoxAway());
+            yield return Wait(2.9f);
+
+            // G: the farmer at the corner of the run, looking after it
+            Place(farmer.transform, W(20.6f, 17.7f), W(30f, 20.7f));
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            yield return LookingAfter(farmer, lineFoxVow, farmerVoice.foxVow);
+        }
+
+        IEnumerator FoxAway()
+        {
+            yield return Move(wolf.transform, predatorRunClip, new[] { W(20.9f, 18.3f), W(26.5f, 20.4f), W(33.2f, 21.2f), W(36f, 30f), W(37f, 39f) },
+                              stop: false, onSpeed: v => wolfSpeedTarget = v);
+            wolf.gameObject.SetActive(false);
+        }
+
+        // the last shot of an opening: from his side, his face turned to where it went, a slow move in (the raid's)
+        IEnumerator LookingAfter(Animator who, string line, AudioClip voice)
+        {
+            Vector3 dir = who.transform.forward, side = Vector3.Cross(Vector3.up, dir);
+            Vector3 head = who.transform.position + Vector3.up * 1.5f;
+            Vector3 camAt = who.transform.position + side * 2.3f + dir * 0.35f + Vector3.up * 1.55f;
+            Vector3 lookAt = head + dir * 0.5f;
+            Shot(camAt, camAt - side * 0.45f, 4f, lookAt, lookAt, fov: 40f);
+            yield return Wait(0.5f);
+            Say(line, 2.8f, voice);
+            yield return Wait(voice ? voice.length + 0.4f : 3f);
+        }
+
+        // ---------- the jackal and the lamb (hunt 4) ----------
+
+        IEnumerator JackalOpening()
+        {
+            boltSpeed = 2.6f;
+            Caption?.Invoke(placeJackal, 3.4f);
+            var flock = Herd("Sheep");
+            Place(goat.transform, W(21.7f, -12.2f), W(23.5f, -12.8f));
+            Anim(goat, 0f, "IdleGraze");
+            Place(wolf.transform, W(9f, -25.5f), W(17f, -19.5f));
+            farmer.gameObject.SetActive(false);
+            if (digDirt) { digDirt.transform.position = W(21f, -14.6f); digDirt.gameObject.SetActive(false); }
+            // the cows sleep in the paddock's north-east corner, out of the chase (one walked into the lens)
+            int c = 0;
+            foreach (var cow in Herd("Cow"))
+            {
+                if (!cow) continue;
+                cow.enabled = false;
+                heldStill.Add(cow);
+                Place(cow.transform, W(28.5f - c * 1.8f, -3.5f - (c % 2) * 1.2f), W(28.5f - c * 1.8f + 1f, -2.5f));
+                Anim(cow.GetComponentInChildren<Animator>(), 0f, "IdleBreathe", "Idle1", "Idle");
+                c++;
+            }
+
+            // A: the paddock at night, the flock asleep on its feet; far off, jackals call
+            Shot(G(26f, 3.2f, -22f), G(25.2f, 2.9f, -20.8f), 4f, W(21.5f, -12.5f) + Vector3.up * 0.4f, W(21.2f, -13.2f) + Vector3.up * 0.4f, fov: 44f);
+            PlayAt(openingSounds.jackalCall, W(-6f, -40f) + Vector3.up * 3f, 0.9f);
+            yield return At(3.3f);
+
+            // B: one trots up out of the dark to the south fence
+            WolfGait("Locomotion", 0f);
+            Vector3 low = G(15.2f, 0.5f, -17.5f);
+            Shot(low, low, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.3f, 44f);
+            yield return Move(wolf.transform, 2.4f, new[] { W(17f, -19.5f), W(20.6f, -15.8f), W(21f, -15.0f) }, onSpeed: v => wolfSpeedTarget = v);
+
+            // C: it digs under the bottom rail, earth flying
+            Vector3 digCam = G(23.0f, 0.55f, -16.6f);
+            Shot(digCam, digCam + new Vector3(-0.3f, 0f, 0.4f), 4f, W(21f, -14.6f) + Vector3.up * 0.25f, W(21f, -14.4f) + Vector3.up * 0.25f, fov: 40f);
+            yield return Turn(wolf.transform, W(21f, -13f), 0.3f);
+            WolfGait("Sniff", 0f);
+            yield return Wait(0.8f);
+            if (digDirt) { digDirt.gameObject.SetActive(true); digDirt.Play(); }
+            PlayAt(openingSounds.dig, W(21f, -14.6f), 1f);
+            wolf.speed = 1.6f;   // fast paws
+            yield return Wait(2.6f);
+            wolf.speed = 1f;
+            if (digDirt) digDirt.Stop();
+
+            // D: under the fence and in; the lamb bolts, the flock panics; the jackal runs it down and grabs it
+            WolfGait("Locomotion", 0f);
+            yield return Move(wolf.transform, 0.8f, new[] { W(21.05f, -13.4f) }, onSpeed: v => wolfSpeedTarget = v);
+            foreach (var s in flock) if (s) s.Startle(wolf.transform.position);
+            PlayAt(raidSounds.flockPanic, W(22f, -10f), 0.9f);
+            kidRun = StartCoroutine(Bolt(W(23.4f, -11.2f), W(25.2f, -10.6f)));
+            Vector3 inCam = G(26.8f, 1.0f, -13.4f);
+            Shot(inCam, inCam, 0f, Vector3.zero, Vector3.zero, goat.transform, 0.3f, 44f);
+            yield return Wait(0.15f);
+            yield return Chase(wolf.transform, goat.transform, 4.8f, 0.9f, 1.8f);
+            Vector3 toLamb = Flat(goat.transform.position - wolf.transform.position).normalized;
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, Ground(goat.transform.position - toLamb * 0.45f), 0.4f, 0.18f));
+            yield return Wait(0.26f);
+            StartGrab();
+            PlayOn(raidSounds.lambCry, goat.transform, 1f);
+            yield return Wait(0.8f);
+
+            // E: the farmer runs up to the north fence with a shout, too far away
+            farmer.gameObject.SetActive(true);
+            Place(farmer.transform, W(21.5f, 4f), W(21.5f, -2f));
+            Vector3 f0 = farmer.transform.position;
+            Vector3 farm = f0 + new Vector3(2.6f, 1.5f, -4.2f);
+            Shot(farm, farm, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
+            farmer.CrossFadeInFixedTime("Run", 0f);
+            StartCoroutine(FarmerTo(FarmerRunClipSpeed, "Run", W(21.6f, -0.6f)));
+            PlayOn(raidSounds.farmerRun, farmer.transform, 0.7f);
+            // the jackal drags the lamb back through its hole meanwhile
+            WolfGait("Locomotion", 0f);
+            PredatorTo(2.4f, W(21.2f, -13.0f), W(21f, -14.1f), W(20.6f, -15.8f));
+            yield return Wait(1.1f);
+            Shout(lineJackalShout, farmerVoice.jackalShout);
+            yield return Wait(1.6f);
+
+            // F: out under the fence and away south-west with it, into the dark
+            Vector3 outCam = G(12.5f, 0.8f, -19.0f);   // off its line (at -21.5 it brushed the lens)
+            Shot(outCam, outCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.3f, 46f);
+            StopPredator();
+            predatorMove = StartCoroutine(JackalAway());
+            yield return Wait(2.8f);
+
+            // G: the farmer kneels at the hole under the fence
+            Place(farmer.transform, W(21.3f, -15.4f), W(20.9f, -14.4f));
+            farmer.CrossFadeInFixedTime("KneelDown", 0f);
+            StartCoroutine(After(1.4f, () => farmer.CrossFadeInFixedTime("KneelWork", 0.5f)));
+            Vector3 kd = farmer.transform.forward, ks = Vector3.Cross(Vector3.up, kd);
+            // from outside the fence, beside him (further in, it looked at him through the rails)
+            Vector3 kc = farmer.transform.position + ks * 2.2f + kd * 0.15f + Vector3.up * 0.85f;   // level with him: his profile
+            Vector3 kl = farmer.transform.position + kd * 0.6f + Vector3.up * 0.4f;
+            Shot(kc, kc - ks * 0.35f, 5f, kl, kl, fov: 42f);
+            yield return Wait(1.2f);
+            Say(lineJackalVow, 3.2f, farmerVoice.jackalVow);
+            yield return Wait(farmerVoice.jackalVow ? farmerVoice.jackalVow.length + 0.3f : 3.4f);
+        }
+
+        IEnumerator JackalAway()
+        {
+            WolfGait("Locomotion", 0f);
+            yield return Move(wolf.transform, 3.6f, new[] { W(17f, -19.5f), W(11f, -24f), W(5.5f, -26.5f), W(-3f, -28.5f) },
+                              stop: false, onSpeed: v => wolfSpeedTarget = v);
+            wolf.gameObject.SetActive(false);
+        }
+
+        // ---------- the grey wolf and the calf (hunt 5) ----------
+
+        IEnumerator WolfOpening()
+        {
+            boltSpeed = 2.8f;
+            Caption?.Invoke(placeWolf, 3.4f);
+            var herd = Herd("Cow");
+            Place(goat.transform, W(16.4f, -8.2f), W(18f, -7.4f));
+            Anim(goat, 0f, "IdleGraze");
+            Place(wolf.transform, W(-7f, -16f), W(3f, -12f));
+            Place(farmer.transform, W(3.5f, 3.2f), W(6f, -1f));
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+
+            // A: the paddock by day; the calf grazes inside the open gate, its mother close by
+            Shot(G(8.5f, 2.6f, -1.8f), G(9.2f, 2.4f, -2.6f), 4f, W(15.8f, -7.6f) + Vector3.up * 0.5f, W(16.2f, -8f) + Vector3.up * 0.45f, fov: 42f);
+            PlayAt(openingSounds.cowMoo, W(20f, -6f), 0.6f);
+            yield return At(3.3f);
+
+            // B: a big grey wolf creeps up from the west, low
+            WolfGait("Sneak", 0f, 0.3f);
+            Vector3 low = G(4.5f, 0.6f, -13.2f);
+            Shot(low, low, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.4f, 42f);
+            yield return Move(wolf.transform, 1.1f, new[] { W(-1f, -13.2f), W(5f, -11f), W(9.8f, -8.8f) },
+                              onSpeed: v => wolf.speed = Mathf.Clamp(v / 0.47f, 1f, 2.4f));
+            wolf.speed = 1f;
+            WolfGait("Alert", 0f, 0.3f);
+            yield return Turn(wolf.transform, goat.transform.position, 0.4f);
+            yield return Wait(0.5f);
+
+            // C: the charge through the open gate; the calf bolts, the cows scatter; the wolf seizes it by the neck
+            Vector3 gateCam = G(18.6f, 1.2f, -11.6f);
+            Shot(gateCam, gateCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 46f);
+            WolfGait("Locomotion", 0f);
+            PlayOn(raidSounds.wolfRun, wolf.transform, 0.8f);
+            StartCoroutine(After(0.35f, () =>
+            {
+                foreach (var c in herd) if (c) c.Startle(W(13.5f, -7.3f));
+                PlayAt(openingSounds.herdPanic, W(20f, -7f), 0.9f);
+                kidRun = StartCoroutine(Bolt(W(19.5f, -7.0f), W(22.5f, -5.8f)));
+            }));
+            yield return Move(wolf.transform, 6f, new[] { W(13.5f, -7.4f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
+            yield return Chase(wolf.transform, goat.transform, 6.4f, 1.3f, 2.4f);
+            Vector3 toCalf = Flat(goat.transform.position - wolf.transform.position).normalized;
+            Vector3 lunge = goat.transform.position + Vector3.Cross(Vector3.up, toCalf) * 3.4f - toCalf * 0.8f;
+            lunge = Ground(lunge) + Vector3.up * 0.9f;
+            Shot(lunge, lunge + toCalf * 0.4f, 1.6f, Vector3.zero, Vector3.zero, wolf.transform, 0.45f, 42f);
+            WolfGait("Attack", 0f);
+            StartCoroutine(Leap(wolf.transform, Ground(goat.transform.position - toCalf * 0.6f), 0.45f, 0.2f));
+            yield return Wait(0.28f);
+            StartGrab();
+            PlayOn(raidSounds.wolfSnarl, wolf.transform, 1f);
+            PlayOn(openingSounds.calfBawl, goat.transform, 1f);
+            yield return Wait(0.9f);
+
+            // D: the farmer runs down from the camp, shouting
+            Vector3 f0 = farmer.transform.position, runDir = Flat(W(8.5f, -3.2f) - f0).normalized;
+            Vector3 camp = f0 + runDir * 3.4f + Vector3.Cross(Vector3.up, runDir) * 2.6f + Vector3.up * 1.5f;
+            Shot(camp, camp, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
+            Shout(lineWolfShout, farmerVoice.wolfShout);
+            StartCoroutine(YellThenRun(0.9f, W(8.5f, -3.2f)));
+            StartCoroutine(After(0.9f, () => PlayOn(raidSounds.farmerRun, farmer.transform, 0.8f)));
+            // it drags the calf back out of the gate
+            WolfGait("Locomotion", 0f);
+            PredatorTo(RaidDragSpeed * 0.75f, W(15f, -7.6f), W(13.5f, -7.4f));
+            yield return Wait(2.6f);
+
+            // E: away west with it, dragging it through the grass
+            Vector3 westCam = G(4.5f, 1.0f, -6.5f);
+            Shot(westCam, westCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 46f);
+            PlayOn(raidSounds.wolfPant, wolf.transform, 0.8f);
+            StopPredator();
+            predatorMove = StartCoroutine(WolfDragAway());
+            yield return Wait(3f);
+
+            // F: the farmer by the gate, looking west after it
+            Place(farmer.transform, W(10.2f, -5.6f), W(-6f, -13f));
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            yield return LookingAfter(farmer, lineWolfVow, farmerVoice.wolfVow);
+        }
+
+        IEnumerator WolfDragAway()
+        {
+            yield return Move(wolf.transform, RaidDragSpeed * 0.8f, new[] { W(10f, -8.6f), W(6f, -11f), W(-2f, -12.5f), W(-12f, -14f), W(-22f, -12.5f) },
+                              stop: false, onSpeed: v => wolfSpeedTarget = v);
+            wolf.gameObject.SetActive(false);
+        }
+    }
+}

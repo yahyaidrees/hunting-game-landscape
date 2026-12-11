@@ -155,6 +155,15 @@ namespace Game.Save
         public bool introSeen;
         /// <summary>The day raid before hunt 2 (the lamb) was watched or skipped.</summary>
         public bool raidSeen;
+        /// <summary>Hunts whose opening (the attack, owner 2026-12-11: hunts 3 to 5) was watched or skipped, by hunt id.</summary>
+        public System.Collections.Generic.List<string> openingsSeen = new System.Collections.Generic.List<string>();
+
+        public bool OpeningSeen(string huntId) => openingsSeen != null && openingsSeen.Contains(huntId);
+        public void MarkOpeningSeen(string huntId)
+        {
+            openingsSeen ??= new System.Collections.Generic.List<string>();
+            if (!openingsSeen.Contains(huntId)) openingsSeen.Add(huntId);
+        }
     }
 
     /// <summary>What the player paid for. Purchases restore these; the old game's flags seed them once.</summary>

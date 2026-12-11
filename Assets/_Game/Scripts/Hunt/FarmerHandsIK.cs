@@ -17,6 +17,8 @@ namespace Game.Hunt
         [Range(0f, 1f)] public float rotationWeight;
         public Vector3 leftPosition, rightPosition;
         public Quaternion leftRotation = Quaternion.identity, rightRotation = Quaternion.identity;
+        [Tooltip("Each hand's share of the weight (a bucket or a rope in one hand, the other hand left to the animation).")]
+        [Range(0f, 1f)] public float leftScale = 1f, rightScale = 1f;
 
         [Tooltip("How much the elbows bend toward the hint points (scaled by weight).")]
         [Range(0f, 1f)] public float hintWeight;
@@ -124,19 +126,19 @@ namespace Game.Hunt
             // from where he stood when they were set to where he stands now
             Quaternion turn = anchored ? transform.rotation * Quaternion.Inverse(anchorRot) : Quaternion.identity;
             Vector3 Moved(Vector3 p) => anchored ? transform.position + turn * (p - anchorPos) : p;
-            Set(AvatarIKGoal.LeftHand, Moved(leftPosition), turn * leftRotation);
-            Set(AvatarIKGoal.RightHand, Moved(rightPosition), turn * rightRotation);
+            Set(AvatarIKGoal.LeftHand, Moved(leftPosition), turn * leftRotation, weight * leftScale);
+            Set(AvatarIKGoal.RightHand, Moved(rightPosition), turn * rightRotation, weight * rightScale);
             Hint(AvatarIKHint.LeftElbow, Moved(leftElbowHint));
             Hint(AvatarIKHint.RightElbow, Moved(rightElbowHint));
             animator.SetLookAtWeight(lookWeight, lookBody, lookHead, 1f, 0.6f);
             if (lookWeight > 0f) animator.SetLookAtPosition(Moved(lookPosition));
         }
 
-        void Set(AvatarIKGoal goal, Vector3 position, Quaternion rotation)
+        void Set(AvatarIKGoal goal, Vector3 position, Quaternion rotation, float w)
         {
-            animator.SetIKPositionWeight(goal, weight);
-            animator.SetIKRotationWeight(goal, weight * rotationWeight);
-            if (weight <= 0f) return;
+            animator.SetIKPositionWeight(goal, w);
+            animator.SetIKRotationWeight(goal, w * rotationWeight);
+            if (w <= 0f) return;
             animator.SetIKPosition(goal, position);
             animator.SetIKRotation(goal, rotation);
         }
@@ -149,6 +151,6 @@ namespace Game.Hunt
         }
 
         /// <summary>Everything off: the animation plays as it is.</summary>
-        public void Clear() { weight = 0f; hintWeight = 0f; lookWeight = 0f; }
+        public void Clear() { weight = 0f; hintWeight = 0f; lookWeight = 0f; leftScale = 1f; rightScale = 1f; }
     }
 }

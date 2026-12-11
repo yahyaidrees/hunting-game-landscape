@@ -1,0 +1,9 @@
+{
+ "text": "Leave the calf. The wolf is still out there, and he'll be back. Deal with him first.",
+ "voice": "Bill - Wise, Mature, Balanced",
+ "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "model": "eleven_v3",
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-11",
+ "bytes": 108712
+}

@@ -42,6 +42,20 @@ namespace Game.Hunt
             HasTarget = false;
             if (!session || !session.Hunt) return;
             if (!tracking) tracking = TrackingSystem.Active ? TrackingSystem.Active : FindFirstObjectByType<TrackingSystem>();
+            // after the kill every hunt points the way: to the animal, the water or the medicine, and back (owner,
+            // 2026-12-11: "a pointer shows where is water")
+            if (session.Stage == HuntStage.Rescue || session.Stage == HuntStage.Medicine || session.Stage == HuntStage.Treat)
+            {
+                var task = session.TaskTarget;
+                if (task && task.gameObject.activeInHierarchy)
+                {
+                    HasTarget = true;
+                    TargetIsAnimal = false;
+                    TargetLabel = session.Stage == HuntStage.Medicine ? session.Hunt.medicineLabel : session.Hunt.rescueLabel;
+                    TargetPosition = task.position + Vector3.up * 0.4f;
+                }
+                return;
+            }
             if (!session.Hunt.guided)
             {
                 // an unguided hunt may point at its first sign, until any sign is read; then the player is on their own
@@ -67,19 +81,6 @@ namespace Game.Hunt
                         TargetIsAnimal = true;
                         TargetLabel = "Wolf";
                         TargetPosition = animal.transform.position + Vector3.up * animalMarkerHeight;
-                    }
-                    break;
-                case HuntStage.Rescue:
-                case HuntStage.Medicine:
-                case HuntStage.Treat:
-                    // after the kill: the wounded goat, then the medicine box, then the goat in its shelter
-                    var task = session.TaskTarget;
-                    if (task && task.gameObject.activeInHierarchy)
-                    {
-                        HasTarget = true;
-                        TargetIsAnimal = false;
-                        TargetLabel = session.Stage == HuntStage.Medicine ? "Medicine" : "Goat";
-                        TargetPosition = task.position + Vector3.up * 0.4f;
                     }
                     break;
             }

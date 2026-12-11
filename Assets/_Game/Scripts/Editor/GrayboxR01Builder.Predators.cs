@@ -556,10 +556,14 @@ namespace Game.Editor
             s.dress = (model, log) =>
             {
                 string dst = PredatorArt(s) + "/Textures/";
+                // The coat (owner, 2026-12-11: "make its texture more prominent"): Meshy's colour map run through
+                // Tools/Textures/coat_contrast.py (detail 1.0, darks 1.6, saturation 1.2) into
+                // SourceAssets/Generated/Images/Animals/Jackal_v3_base_color_coat.png, which is what the project's copy holds
                 var albedo = PredatorTexture(JackalSrc + "/Jackal_v3_base_color.png", dst + "T_Jackal_BaseColor.png", false, 1024, log);
                 var normal = PredatorTexture(JackalSrc + "/Jackal_v3_normal.png", dst + "T_Jackal_Normal.png", true, 1024, log);
                 var body = PredatorLit(s, "M_Jackal", albedo, normal, null, 0f, log);
-                body.SetColor("_BaseColor", new Color(0.9f, 0.86f, 0.82f));   // Meshy's coat is a touch too orange beside the Meadow's grass
+                body.SetColor("_BaseColor", new Color(0.97f, 0.93f, 0.88f));   // a little less orange than Meshy's, without greying the coat
+                body.SetFloat("_BumpScale", 1.5f);                              // the fur strands in relief
                 EditorUtility.SetDirty(body);
                 foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {

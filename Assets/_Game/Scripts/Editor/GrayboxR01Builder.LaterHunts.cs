@@ -26,7 +26,8 @@ namespace Game.Editor
         // field's east side to its den under the rocks north-east of the farm (rock pile at 26, 62).
         static readonly Vector2[] FoxPath =
         {
-            new Vector2(21f, 17.5f), new Vector2(27f, 19.5f), new Vector2(33f, 22.5f), new Vector2(36f, 30f),
+            // (between the house's north side and the field wall, round the wall's east end: 27, 19.5 was in the house)
+            new Vector2(21f, 17.9f), new Vector2(26.5f, 20.4f), new Vector2(33.2f, 21.2f), new Vector2(36f, 30f),
             new Vector2(37f, 39f), new Vector2(34.5f, 48f), new Vector2(31f, 55f), new Vector2(29f, 58.5f),
         };
 
@@ -46,6 +47,14 @@ namespace Game.Editor
             new Vector2(-22f, -12.5f), new Vector2(-34f, -10f), new Vector2(-45f, -9f), new Vector2(-56f, -2.5f),
             new Vector2(-66f, 5f), new Vector2(-76f, 12f), new Vector2(-84f, 19.5f),
         };
+
+        // where hunts 3 to 5's prey lies (each trail's end): no grass or bushes over it, or the rescue can't be seen
+        static bool NearLaterKill(Vector2 rel, float clearance)
+        {
+            foreach (var p in new[] { FoxPath, JackalPath, GreyWolfPath })
+                if ((rel - p[p.Length - 1]).magnitude < 2.6f + clearance) return true;
+            return false;
+        }
 
         static Vector2 MidOf(Vector2[] path)
         {
@@ -100,7 +109,7 @@ namespace Game.Editor
                 "More feathers, dropped where it put the hen down to get a better grip. Still heading for the rocks.", a, 1.4f);
             FurAndTwig(ff.transform, feathers, a.twig);
             var fk = AddClue(fox, "H3_Clue_4_KillSite", ClueKind.KillSite, W(FoxPath[FoxPath.Length - 1]), 0f,
-                "Feathers all over the flattened grass by the rocks: its den is close. The fox is right here with the hen. Get low.", a, 2.2f);
+                "Feathers all over the flattened grass by the rocks: its den is close. The fox is right here, and the hen is still alive. Get low.", a, 2.2f);
             GroundDecal(fk.transform, "Patch", a.killSite, new Vector2(1.6f, 1.2f));
             Carcass(root, "Hen_H03", "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f, W(FoxPath[FoxPath.Length - 1]), KillYaw(W, FoxPath) + 70f, fox.transform, log);
 
@@ -125,7 +134,7 @@ namespace Game.Editor
                 "Coarse golden hair with black tips on a thorn, at knee height. It is heading for the big oak.", a, 1.4f);
             FurAndTwig(jf.transform, tanHair, a.twig);
             var jkill = AddClue(jk, "H4_Clue_4_KillSite", ClueKind.KillSite, W(JackalPath[JackalPath.Length - 1]), 0f,
-                "Wool and flattened grass under the oak. The lamb is dead, and the jackal has come back to it. Get low and check the wind.", a, 2.4f);
+                "Wool and flattened grass under the oak. The lamb is down but still breathing, and the jackal has come back to it. Get low and check the wind.", a, 2.4f);
             GroundDecal(jkill.transform, "Patch", a.killSite, new Vector2(1.9f, 1.4f));
             Carcass(root, "Lamb_H04", "Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab", LambScale, W(JackalPath[JackalPath.Length - 1]), KillYaw(W, JackalPath) + 75f, jk.transform, log);
 
@@ -150,7 +159,7 @@ namespace Game.Editor
             AddClue(gw, "H5_Clue_4_Print", ClueKind.Footprint, W(GreyWolfPath[8]), 0f,
                 "The prints are closer together and pressed in deeper at the front: it slowed down here, near the end of its trail.", a, 1.4f);
             var gk = AddClue(gw, "H5_Clue_5_KillSite", ClueKind.KillSite, W(GreyWolfPath[GreyWolfPath.Length - 1]), 0f,
-                "The calf is here under the fir, and the wolf is close. This one is wary and strong: take your time, and only a clean shot.", a, 2.6f);
+                "The calf is here under the fir, still alive, and the wolf is close. This one is wary and strong: take your time, and only a clean shot.", a, 2.6f);
             GroundDecal(gk.transform, "Patch", a.killSite, new Vector2(2.4f, 1.8f));
             Carcass(root, "Calf_H05", "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f, W(GreyWolfPath[GreyWolfPath.Length - 1]), KillYaw(W, GreyWolfPath) + 80f, gw.transform, log);
 
@@ -192,7 +201,8 @@ namespace Game.Editor
             return best;
         }
 
-        // A dead farm animal lying on its side at a kill site, still (part of its hunt's trail, so only there in that hunt).
+        // The taken farm animal lying on its side at a kill site, hurt but alive: slow, shallow breathing (owner,
+        // 2026-12-11: each is saved after the kill). Part of its hunt's trail, so only there in that hunt.
         static void Carcass(Transform root, string name, string prefabPath, float scale, Vector3 at, float yaw, Transform parent, StringBuilder log)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -217,7 +227,7 @@ namespace Game.Editor
                 go.transform.localRotation = Quaternion.identity;
             }
             RestOnGround(holder, at.y);
-            foreach (var anim in go.GetComponentsInChildren<Animator>(true)) anim.speed = 0f;   // still
+            foreach (var anim in go.GetComponentsInChildren<Animator>(true)) anim.speed = 0.35f;   // breathing
         }
 
         // ---------- animals (called after the navigation mesh is baked) ----------
@@ -289,7 +299,7 @@ namespace Game.Editor
                 m.speakerName = "Ranger"; m.farmerName = "Farmer";
                 m.mentorPortrait = tutorial.mentorPortrait; m.farmerPortrait = tutorial.farmerPortrait;
                 configure(h, m);
-                h.guided = false; h.readSignsOnStep = true; h.rescueAfterKill = false;
+                h.guided = false; h.readSignsOnStep = true; h.rescueAfterKill = true;   // owner 2026-12-11: save the animal after the kill
                 EditorUtility.SetDirty(h); EditorUtility.SetDirty(m);
 
                 var s = new GameObject(name).AddComponent<HuntSetup>();
@@ -320,6 +330,9 @@ namespace Game.Editor
         }
 
         static MentorLine Say(string text, MentorSpeaker who = MentorSpeaker.Mentor) => new MentorLine(text, who);
+        // the farmer's own line, in his voice (ElevenLabs "Bill", 2026-12-11)
+        static MentorLine Farmer(string text, string clip) =>
+            new MentorLine(text, MentorSpeaker.Farmer) { voice = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioDir}/Voice/Farmer/VO_Farmer_{clip}.mp3") };
         static MentorScript.SignLine Sign(ClueKind kind, string text) => new MentorScript.SignLine { kind = kind, line = Say(text) };
 
         static void ConfigureFoxHunt(HuntDefinition h, MentorScript m)
@@ -345,9 +358,12 @@ namespace Game.Editor
             h.followBloodTitle = "Follow the blood";
             h.followBloodDetail = "Find it before it goes to ground.";
             h.cleanKillTitle = "Clean kill";
-            h.cleanKillText = "One clean shot. The hens are safe, and that fox won't be back.";
+            h.cleanKillText = "One clean shot. The hen is back in the run, and that fox won't be back.";
             h.killTitle = "The fox is down";
-            h.killText = "The fox is down and the hens are safe. A shot just behind the shoulder would have been quicker.";
+            h.killText = "The fox is down and the hen is home. A shot just behind the shoulder would have been quicker.";
+            h.rescueTitle = "Save the hen";
+            h.rescueDetail = "Walk to her to carry her home.";
+            h.rescueLabel = "Hen";
             h.escapedTitle = "It got away";
             h.escapedText = "The fox slipped away. It knows the way to the hen house now. Come in slower, from downwind.";
             h.stalkDistance = 22f;
@@ -378,7 +394,9 @@ namespace Game.Editor
             m.miss = Say("Missed. It'll bolt. Breathe, and wait for it to stop.");
             m.wounded = Say("");
             m.fled = Say("It ran. Give it a minute, then follow the fresh prints. Slower this time.");
-            m.rescue = Say("");
+            m.rescue = Farmer("The hen's still alive! Get to her, quick.", "HenAlive");
+            m.medicine = Say(""); m.treat = Say("");
+            m.predatorFirst = Farmer("Leave the hen for now. That fox will be back for her. Deal with the fox first.", "FirstFox");
             m.minGapSeconds = 2f;
         }
 
@@ -405,9 +423,17 @@ namespace Game.Editor
             h.followBloodTitle = "Follow the blood";
             h.followBloodDetail = "Find it before it recovers.";
             h.cleanKillTitle = "Clean kill";
-            h.cleanKillText = "One clean shot. The lambs are safe, and the jackals will keep away from this farm.";
+            h.cleanKillText = "One clean shot, and the lamb is on her feet again. The jackals will keep away from this farm.";
             h.killTitle = "The jackal is down";
-            h.killText = "The jackal is down and the flock is safe. A shot just behind the shoulder would have been quicker.";
+            h.killText = "The jackal is down and the lamb is drinking again. A shot just behind the shoulder would have been quicker.";
+            h.rescueTitle = "Save the lamb";
+            h.rescueDetail = "Walk to her.";
+            h.medicineTitle = "Fetch water";
+            h.medicineDetail = "Fill the bucket at the pond by the paddock.";
+            h.treatTitle = "Water the lamb";
+            h.treatDetail = "Take the bucket back to her.";
+            h.rescueLabel = "Lamb";
+            h.medicineLabel = "Pond";
             h.escapedTitle = "It got away";
             h.escapedText = "The jackal got away. It knows where the lambs are now. Come in slower, and from downwind.";
             h.stalkDistance = 25f;
@@ -439,7 +465,10 @@ namespace Game.Editor
             m.miss = Say("Missed. Stay still. It may stop to look back.");
             m.wounded = Say("");
             m.fled = Say("It ran. Its fresh prints will lead you to it. Go slower.");
-            m.rescue = Say("");
+            m.rescue = Farmer("The lamb... she's still breathing. Go to her.", "LambAlive");
+            m.medicine = Farmer("She's alive, but she's weak... She needs water. There's the pond, down by the paddock.", "LambWater");
+            m.treat = Farmer("Now take the water back to the lamb.", "WaterBack");
+            m.predatorFirst = Farmer("Not yet. The jackal will come back for the lamb. Deal with it first.", "FirstJackal");
             m.minGapSeconds = 2f;
         }
 
@@ -467,9 +496,17 @@ namespace Game.Editor
             h.followBloodTitle = "Follow the blood";
             h.followBloodDetail = "Careful: a hurt wolf this size will charge.";
             h.cleanKillTitle = "Clean kill";
-            h.cleanKillText = "One clean shot on the wariest wolf of them all. The Meadow is quiet again.";
+            h.cleanKillText = "One clean shot on the wariest wolf of them all, and the calf is back with its mother. The Meadow is quiet again.";
             h.killTitle = "The grey wolf is down";
-            h.killText = "The grey wolf is down. It took more than one shot: wait for it to stand side-on, then aim behind the shoulder.";
+            h.killText = "The grey wolf is down and the calf is safe. It took more than one shot: wait for it to stand side-on, then aim behind the shoulder.";
+            h.rescueTitle = "Save the calf";
+            h.rescueDetail = "Walk to him to lead him home.";
+            h.medicineTitle = "Fetch the vaccine";
+            h.medicineDetail = "The medicine box by the farmhouse.";
+            h.treatTitle = "Vaccinate the calf";
+            h.treatDetail = "Take the vaccine back to him.";
+            h.rescueLabel = "Calf";
+            h.medicineLabel = "Vaccine";
             h.escapedTitle = "It got away";
             h.escapedText = "The grey wolf got away. It saw you long before you saw it. Come in slower, use the bushes, keep the wind in your face.";
             h.stalkDistance = 32f;
@@ -502,7 +539,10 @@ namespace Game.Editor
             m.miss = Say("Missed. Don't rush the next one.");
             m.wounded = Say("Hit, not clean. Ready yourself, he may come at you.");
             m.fled = Say("He ran. He'll stop when he thinks he's safe. Follow, slowly.");
-            m.rescue = Say("");
+            m.rescue = Farmer("The calf's alive! Go to him.", "CalfAlive");
+            m.medicine = Farmer("That wolf bit him. He needs the rabies vaccine. It's in the medicine chest on the porch.", "VaccineNeeded");
+            m.treat = Farmer("Got it. Now, back to the calf.", "VaccineBack");
+            m.predatorFirst = Farmer("Leave the calf. The wolf is still out there, and he'll be back. Deal with him first.", "FirstWolf");
             m.minGapSeconds = 2f;
         }
     }

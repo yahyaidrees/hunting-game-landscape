@@ -88,6 +88,7 @@ namespace Game.Hunt
                 nextSenseHintAt = Time.time + script.senseHintAfterSeconds * 2f;
             }
             if (stage == HuntStage.Stalk && weapon && weapon.IsScoped) Say(script.firstScope);
+            PredatorFirst(stage);
 
             float now = Time.unscaledTime;
             queue.RemoveAll(p => !p.keep && now - p.since > StaleAfterSeconds);
@@ -100,6 +101,31 @@ namespace Game.Hunt
                 queue.RemoveAt(0);
                 Speak(next.line);
             }
+        }
+
+        // The hunter walks up to the living animal at the kill while the predator is still about (it ran when they came
+        // close): leave it, the predator will be back for it (owner, 2026-12-11). Again after a pause, once they are away.
+        float nextPredatorFirstAt;
+        bool atAnimal;
+        const float PredatorFirstReach = 3.2f, PredatorFirstGap = 20f;
+
+        void PredatorFirst(HuntStage stage)
+        {
+            if (script.predatorFirst == null || script.predatorFirst.IsEmpty) return;
+            if (stage != HuntStage.Investigate && stage != HuntStage.Track && stage != HuntStage.Stalk && stage != HuntStage.FollowBlood) return;
+            var setup = session.Setup;
+            var animal = setup ? setup.rescueAnimal : null;
+            if (!animal || !animal.gameObject.activeInHierarchy) return;
+            var predator = session.Target;
+            if (!predator || (predator.Health && predator.Health.IsDead)) return;
+            Vector3 d = animal.position - session.HunterPosition;
+            bool near = new Vector2(d.x, d.z).magnitude < PredatorFirstReach;
+            if (near && !atAnimal && Time.time >= nextPredatorFirstAt)
+            {
+                Say(script.predatorFirst, allowRepeat: true, urgent: true);
+                nextPredatorFirstAt = Time.time + PredatorFirstGap;
+            }
+            atAnimal = near;
         }
 
         void OnStage(HuntStage stage)
