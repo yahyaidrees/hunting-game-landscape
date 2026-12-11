@@ -87,6 +87,55 @@ namespace Game.UI
         public static readonly Str FarmGoHunting = new Str("farm.go_hunting", "Go hunting");
         public static readonly Str FarmAllDone = new Str("farm.all_done", "You have finished every hunt in the Meadow. New hunts are coming.");
 
+        public static readonly Str FarmName = new Str("farm.name", "Hill Farm");
+        public static readonly Str FarmHunt = new Str("farm.hunt", "Hunt");
+        public static readonly Str FarmCollect = new Str("farm.collect", "Collect");
+        public static readonly Str FarmPerHour = new Str("farm.per_hour", "{0}/h");
+        public static readonly Str FarmStorageFull = new Str("farm.storage_full", "Storage full");
+        public static readonly Str FarmIncomeTitle = new Str("farm.income_title", "Livestock income");
+        public static readonly Str FarmRaidAlert = new Str("farm.raid_alert", "Wolves near the paddock!");
+        public static readonly Str FarmRaidLoss = new Str("farm.raid_loss", "Income -{0}% until you hunt");
+        public static readonly Str FarmStoreSoon = new Str("farm.store_soon", "The store opens in a coming update.");
+        public static readonly Str FarmSettingsSoon = new Str("farm.settings_soon", "Settings for the farm come in a coming update.");
+        public static readonly Str FarmCollected = new Str("farm.collected", "+{0} coins collected");
+        public static readonly Str FarmUpgradeDone = new Str("farm.upgrade_done", "{0} reached level {1}!");
+        public static readonly Str FarmUpgradeStarted = new Str("farm.upgrade_started", "Upgrade started: ready in {0}");
+        public static readonly Str FarmNotEnough = new Str("farm.not_enough", "Not enough {0}. Hunt to earn more.");
+        public static readonly Str FarmBuilderBusy = new Str("farm.builder_busy", "Your builder is busy. One upgrade at a time.");
+        public static readonly Str FarmNotEnoughGems = new Str("farm.not_enough_gems", "Not enough gems.");
+
+        public static readonly Str BuildingLevel = new Str("building.level", "Level {0}");
+        public static readonly Str BuildingLevelNext = new Str("building.level_next", "Level {0}  ›  {1}");
+        public static readonly Str BuildingIncome = new Str("building.income", "Income");
+        public static readonly Str BuildingRaidLoss = new Str("building.raid_loss", "Raid loss");
+        public static readonly Str BuildingBuildTime = new Str("building.build_time", "Build time");
+        public static readonly Str BuildingCost = new Str("building.cost", "Cost");
+        public static readonly Str BuildingUpgrade = new Str("building.upgrade", "Upgrade");
+        public static readonly Str BuildingUpgradeFree = new Str("building.upgrade_free", "Upgrade free");
+        public static readonly Str BuildingFreeNote = new Str("building.free_note", "Your first upgrade is on the house.");
+        public static readonly Str BuildingUpgrading = new Str("building.upgrading", "Upgrading to level {0}");
+        public static readonly Str BuildingTimeLeft = new Str("building.time_left", "{0} left");
+        public static readonly Str BuildingFinishNow = new Str("building.finish_now", "Finish");
+        public static readonly Str BuildingMaxLevel = new Str("building.max_level", "Highest level reached");
+        public static readonly Str BuildingBusy = new Str("building.busy", "Wait for the other upgrade to finish.");
+        public static readonly Str BuildingDone = new Str("building.done", "Done!");
+
+        public static readonly Str TimeSeconds = new Str("time.seconds", "{0} s");
+        public static readonly Str TimeMinutes = new Str("time.minutes", "{0} min");
+        public static readonly Str TimeMinutesSeconds = new Str("time.minutes_seconds", "{0} min {1} s");
+        public static readonly Str TimeHours = new Str("time.hours", "{0} h");
+        public static readonly Str TimeHoursMinutes = new Str("time.hours_minutes", "{0} h {1} min");
+
+        /// <summary>A duration the short way: 45 s, 4 min 30 s, 5 min, 2 h, 7 h 59 min.</summary>
+        public static string Duration(long seconds)
+        {
+            seconds = Math.Max(0, seconds);
+            if (seconds < 60) return TimeSeconds.Format(seconds);
+            long h = seconds / 3600, m = seconds % 3600 / 60, s = seconds % 60;
+            if (h == 0) return s == 0 || m >= 10 ? TimeMinutes.Format(m + (m >= 10 && s >= 30 ? 1 : 0)) : TimeMinutesSeconds.Format(m, s);
+            return m == 0 ? TimeHours.Format(h) : TimeHoursMinutes.Format(h, m);
+        }
+
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +

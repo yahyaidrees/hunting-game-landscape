@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe32eefac483e00488bab8d65895a402, type: 3}
+  m_Name: Building_GoatPen
+  m_EditorClassIdentifier: Game.Farm::Game.Farm.BuildingDefinition
+  id: goat_pen
+  title: Goat Pen
+  description: Healthy goats earn coins while you are away.
+  kind: 0
+  icon: {fileID: 21300000, guid: 6ae5c4197231a4f44a021620eac7a56e, type: 3}
+  animalsLabel: Goats
+  animalsIcon: {fileID: 21300000, guid: 6ae5c4197231a4f44a021620eac7a56e, type: 3}
+  levels:
+  - incomePerHour: 10
+    animals: 3
+    raidLossPercent: 0
+    coins: 0
+    leather: 0
+    wood: 0
+    iron: 0
+  - incomePerHour: 14
+    animals: 4
+    raidLossPercent: 0
+    coins: 60
+    leather: 0
+    wood: 0
+    iron: 0
+  - incomePerHour: 19
+    animals: 4
+    raidLossPercent: 0
+    coins: 120
+    leather: 0
+    wood: 0
+    iron: 0
+  - incomePerHour: 25
+    animals: 5
+    raidLossPercent: 0
+    coins: 250
+    leather: 2
+    wood: 0
+    iron: 0
+  - incomePerHour: 32
+    animals: 6
+    raidLossPercent: 0
+    coins: 500
+    leather: 4
+    wood: 0
+    iron: 0
+  - incomePerHour: 40
+    animals: 6
+    raidLossPercent: 0
+    coins: 900
+    leather: 6
+    wood: 0
+    iron: 0

@@ -8,12 +8,14 @@
         "Game.Animals",
         "Game.Weapons",
         "Game.Hunt",
+        "Game.Farm",
         "UnityEngine.UI",
         "Unity.InputSystem",
         "Game.Save",
         "Game.Economy",
         "Unity.Localization",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

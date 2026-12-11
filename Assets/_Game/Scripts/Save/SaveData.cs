@@ -32,6 +32,7 @@ namespace Game.Save
         public List<string> owned = new List<string>();
         public EntitlementData entitlements = new EntitlementData();
         public VeteranData veteran = new VeteranData();
+        public FarmData farm = new FarmData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -62,6 +63,8 @@ namespace Game.Save
             owned ??= new List<string>();
             entitlements ??= new EntitlementData();
             veteran ??= new VeteranData();
+            farm ??= new FarmData();
+            farm.buildings ??= new List<BuildingData>();
             appVersion ??= "";
         }
     }
@@ -114,6 +117,50 @@ namespace Game.Save
         public bool noAds;
         /// <summary>The old "unlockall" purchase.</summary>
         public bool unlockAll;
+    }
+
+    /// <summary>
+    /// The farm (Phase 2 plan, M2): building levels and running upgrades, the livestock income waiting to be
+    /// collected, and the last won hunt (a day without one brings a raid). Times are Unix seconds (UTC).
+    /// </summary>
+    [Serializable]
+    public sealed class FarmData
+    {
+        /// <summary>The farm was set up (on the first farm visit).</summary>
+        public bool started;
+        public long startedUtc;
+        public List<BuildingData> buildings = new List<BuildingData>();
+        /// <summary>Coins earned by the livestock and not yet collected (fractions kept between visits).</summary>
+        public double stored;
+        /// <summary>Income has been counted up to this moment.</summary>
+        public long countedToUtc;
+        /// <summary>The last hunt that ended with the predator killed (0: none yet; the farm's start counts).</summary>
+        public long lastHuntWonUtc;
+        /// <summary>Upgrades started so far (the first ones are free, plan section 9).</summary>
+        public int upgradesStarted;
+        /// <summary>Upgrades finished so far.</summary>
+        public int upgradesDone;
+        /// <summary>The raid that started at this moment was already announced (analytics once per raid).</summary>
+        public long raidLoggedUtc;
+
+        public BuildingData Find(string id)
+        {
+            foreach (var b in buildings) if (b.id == id) return b;
+            return null;
+        }
+    }
+
+    [Serializable]
+    public sealed class BuildingData
+    {
+        public string id = "";
+        public int level = 1;
+        /// <summary>When the running upgrade finishes (0: no upgrade running).</summary>
+        public long upgradeEndsUtc;
+        /// <summary>When the running upgrade started (for its progress bar).</summary>
+        public long upgradeStartedUtc;
+
+        public bool Upgrading => upgradeEndsUtc > 0;
     }
 
     /// <summary>A player of the old game (same app id, its PlayerPrefs survive the update).</summary>

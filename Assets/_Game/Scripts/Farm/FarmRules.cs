@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using Game.Save;
+
+namespace Game.Farm
+{
+    /// <summary>The economy values the farm rules use (from <see cref="Game.Economy.EconomyValues"/> in the game, fixed in tests).</summary>
+    public struct FarmTuning
+    {
+        public double storageHours;
+        public double raidAfterHours;
+        public double finishMinutesPerGem;
+        public int freeUpgrades;
+        public int builders;
+        /// <summary>Seconds to build from a level (0-based: 0 is the upgrade from level 1 to 2).</summary>
+        public Func<int, int> upgradeSeconds;
+    }
+
+    /// <summary>Why an upgrade cannot start.</summary>
+    public enum UpgradeBlock { None, MaxLevel, Upgrading, BuildersBusy, NotEnough, Unknown }
+
+    /// <summary>
+    /// The farm's rules (plan sections 8 and 9), on the saved <see cref="FarmData"/> and the clock alone, so they
+    /// run the same in the game, in tests and for any time away:
+    /// - healthy livestock earn coins every hour into a storage that fills in about 8 hours;
+    /// - a day after the last won hunt a raid starts, and takes a share of the income until the next win
+    ///   (fences lower that share); animals are never lost;
+    /// - upgrades run on timers, finish while the game is closed, and the first ones are free.
+    /// </summary>
+    public static class FarmRules
+    {
+        /// <summary>Sets the farm up on its first visit and adds any building it does not have yet, at level 1.</summary>
+        public static void Setup(FarmData f, FarmCatalog catalog, long now)
+        {
+            if (!f.started)
+            {
+                f.started = true;
+                f.startedUtc = now;
+                f.countedToUtc = now;
+            }
+            foreach (var def in catalog.buildings)
+                if (def && f.Find(def.id) == null) f.buildings.Add(new BuildingData { id = def.id, level = 1 });
+        }
+
+        // ---------- raids ----------
+
+        /// <summary>When the current raid starts (or started): a set time after the last won hunt, or after the farm's start.</summary>
+        public static long RaidStartUtc(FarmData f, FarmTuning t)
+        {
+            long from = Math.Max(f.lastHuntWonUtc, f.startedUtc);
+            return from + (long)Math.Round(t.raidAfterHours * 3600.0);
+        }
+
+        public static bool RaidActive(FarmData f, FarmTuning t, long now) => f.started && now >= RaidStartUtc(f, t);
+
+        /// <summary>The raid's share of the income (0 to 1): the best defence building's, or the catalog's default.</summary>
+        public static double RaidLoss(FarmData f, FarmCatalog c)
+        {
+            int best = -1;
+            foreach (var def in c.buildings)
+            {
+                if (!def || def.kind != BuildingKind.Defence) continue;
+                var b = f.Find(def.id);
+                if (b == null) continue;
+                int loss = def.Level(b.level).raidLossPercent;
+                best = best < 0 ? loss : Math.Min(best, loss);
+            }
+            return Math.Clamp(best < 0 ? c.raidLossWithoutDefence : best, 0, 100) / 100.0;
+        }
+
+        // ---------- income ----------
+
+        /// <summary>Coins an hour from all livestock, with the raid's loss taken off when <paramref name="raid"/>.</summary>
+        public static double IncomePerHour(FarmData f, FarmCatalog c, bool raid)
+        {
+            double sum = 0;
+            foreach (var def in c.buildings)
+            {
+                if (!def || def.kind != BuildingKind.Livestock) continue;
+                var b = f.Find(def.id);
+                if (b != null) sum += def.Level(b.level).incomePerHour;
+            }
+            return raid ? sum * (1.0 - RaidLoss(f, c)) : sum;
+        }
+
+        /// <summary>The storage: what the healthy farm earns in the storage time.</summary>
+        public static double Capacity(FarmData f, FarmCatalog c, FarmTuning t) => IncomePerHour(f, c, false) * t.storageHours;
+
+        public static int Waiting(FarmData f) => (int)Math.Floor(f.stored + 1e-6);
+
+        /// <summary>
+        /// Counts the income up to <paramref name="now"/> and finishes the upgrades whose time has come, in the order
+        /// things happened: income before an upgrade finishes is paid at the old rate, a raid lowers the income from
+        /// the moment it starts. A clock set back changes nothing (and gives nothing twice when set forward again).
+        /// Returns the buildings whose upgrade finished.
+        /// </summary>
+        public static List<BuildingData> Advance(FarmData f, FarmCatalog c, FarmTuning t, long now)
+        {
+            var finished = new List<BuildingData>();
+            if (!f.started) return finished;
+            long from = f.countedToUtc;
+            FinishDue(f, c, from, finished);
+            while (from < now)
+            {
+                long next = now;
+                foreach (var b in f.buildings)
+                    if (b.Upgrading && b.upgradeEndsUtc > from && b.upgradeEndsUtc < next) next = b.upgradeEndsUtc;
+                long raidAt = RaidStartUtc(f, t);
+                if (raidAt > from && raidAt < next) next = raidAt;
+
+                double rate = IncomePerHour(f, c, from >= raidAt);
+                double cap = Capacity(f, c, t);
+                double add = rate * (next - from) / 3600.0;
+                if (f.stored < cap) f.stored = Math.Min(cap, f.stored + add);
+
+                from = next;
+                FinishDue(f, c, from, finished);
+            }
+            if (now > f.countedToUtc) f.countedToUtc = now;
+            return finished;
+        }
+
+        static void FinishDue(FarmData f, FarmCatalog c, long at, List<BuildingData> finished)
+        {
+            foreach (var b in f.buildings)
+            {
+                if (!b.Upgrading || b.upgradeEndsUtc > at) continue;
+                var def = c.Find(b.id);
+                b.level = def ? Math.Min(def.MaxLevel, b.level + 1) : b.level + 1;
+                b.upgradeEndsUtc = 0;
+                b.upgradeStartedUtc = 0;
+                f.upgradesDone++;
+                finished.Add(b);
+            }
+        }
+
+        /// <summary>Takes the whole coins out of the storage (fractions stay) and returns them.</summary>
+        public static int TakeStored(FarmData f)
+        {
+            int n = Waiting(f);
+            if (n > 0) f.stored = Math.Max(0, f.stored - n);
+            return n;
+        }
+
+        // ---------- upgrades ----------
+
+        public static bool NextIsFree(FarmData f, FarmTuning t) => f.upgradesStarted < t.freeUpgrades;
+
+        /// <summary>The price of the next level (all zero when the next upgrade is free, or at the top level).</summary>
+        public static BuildingLevel UpgradeCost(FarmData f, BuildingDefinition def, BuildingData b, FarmTuning t)
+        {
+            if (b.level >= def.MaxLevel || NextIsFree(f, t)) return default;
+            return def.Level(b.level + 1);
+        }
+
+        public static int UpgradeSeconds(BuildingData b, FarmTuning t) => Math.Max(0, t.upgradeSeconds?.Invoke(b.level - 1) ?? 0);
+
+        public static int BusyBuilders(FarmData f)
+        {
+            int n = 0;
+            foreach (var b in f.buildings) if (b.Upgrading) n++;
+            return n;
+        }
+
+        /// <summary>Whether an upgrade could start, money aside (the wallet is checked by the caller).</summary>
+        public static UpgradeBlock CanStart(FarmData f, BuildingDefinition def, BuildingData b, FarmTuning t)
+        {
+            if (!def || b == null) return UpgradeBlock.Unknown;
+            if (b.Upgrading) return UpgradeBlock.Upgrading;
+            if (b.level >= def.MaxLevel) return UpgradeBlock.MaxLevel;
+            if (BusyBuilders(f) >= Math.Max(1, t.builders)) return UpgradeBlock.BuildersBusy;
+            return UpgradeBlock.None;
+        }
+
+        public static void StartUpgrade(FarmData f, BuildingData b, FarmTuning t, long now)
+        {
+            b.upgradeStartedUtc = now;
+            b.upgradeEndsUtc = now + Math.Max(1, UpgradeSeconds(b, t));
+            f.upgradesStarted++;
+        }
+
+        public static long SecondsLeft(BuildingData b, long now) => b.Upgrading ? Math.Max(0, b.upgradeEndsUtc - now) : 0;
+
+        /// <summary>0 to 1 through the running upgrade.</summary>
+        public static float Progress(BuildingData b, long now)
+        {
+            if (!b.Upgrading) return 0f;
+            double total = Math.Max(1, b.upgradeEndsUtc - b.upgradeStartedUtc);
+            return (float)Math.Clamp((now - b.upgradeStartedUtc) / total, 0, 1);
+        }
+
+        /// <summary>Gems to finish now: one per started block of minutes left, at least one while time is left.</summary>
+        public static int FinishNowGems(long secondsLeft, FarmTuning t)
+        {
+            if (secondsLeft <= 0) return 0;
+            double per = Math.Max(0.1, t.finishMinutesPerGem) * 60.0;
+            return Math.Max(1, (int)Math.Ceiling(secondsLeft / per));
+        }
+
+        // ---------- the farm level (until M3 brings the real levels) ----------
+
+        /// <summary>A stand-in for the farm level until M3: one level for every two finished upgrades.</summary>
+        public static int FarmLevel(FarmData f) => 1 + f.upgradesDone / 2;
+
+        /// <summary>0 to 1 toward the next stand-in level.</summary>
+        public static float FarmLevelProgress(FarmData f) => (f.upgradesDone % 2) / 2f;
+    }
+}

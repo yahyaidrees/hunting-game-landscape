@@ -38,6 +38,12 @@ namespace Game.Economy
         public float storageHours = 8f;
         [Tooltip("eco_free_upgrades: the first farm upgrades are free")]
         public int freeUpgrades = 1;
+        [Tooltip("eco_raid_after_hours: a raid appears this many hours after the last won hunt")]
+        public float raidAfterHours = 24f;
+        [Tooltip("eco_finish_minutes_per_gem: finishing an upgrade now costs one gem per this many minutes left (at least one)")]
+        public float finishMinutesPerGem = 10f;
+        [Tooltip("eco_builders: upgrades that can run at the same time")]
+        public int builders = 1;
     }
 
     /// <summary>The economy values in use: Remote Config if it has the key, else the <see cref="EconomyConfig"/> asset.</summary>
@@ -73,6 +79,9 @@ namespace Game.Economy
         public static string VeteranSkin => Config.veteranSkin;
         public static float StorageHours => RemoteTuning.GetFloat("eco_storage_hours", Config.storageHours);
         public static int FreeUpgrades => RemoteTuning.GetInt("eco_free_upgrades", Config.freeUpgrades);
+        public static float RaidAfterHours => RemoteTuning.GetFloat("eco_raid_after_hours", Config.raidAfterHours);
+        public static float FinishMinutesPerGem => RemoteTuning.GetFloat("eco_finish_minutes_per_gem", Config.finishMinutesPerGem);
+        public static int Builders => Mathf.Max(1, RemoteTuning.GetInt("eco_builders", Config.builders));
 
         /// <summary>Seconds to build a level (0-based), from Remote Config "eco_upgrade_timers" or the asset.</summary>
         public static int UpgradeSeconds(int level)

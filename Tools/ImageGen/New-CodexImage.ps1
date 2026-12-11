@@ -53,8 +53,21 @@ if ($last -match 'IMAGE_TOOL_UNAVAILABLE' -or $log -match 'Not logged in') {
     if ($log -match 'Not logged in') { exit 4 } else { exit 2 }
 }
 
-$img = Get-ChildItem -Recurse -File $genRoot -Include *.png, *.jpg, *.jpeg, *.webp -ErrorAction SilentlyContinue |
-       Where-Object { $_.LastWriteTime -ge $started } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+# Codex keeps each session's images in a folder named after the session id, which it prints ("session id: ...").
+# Take the image from this call's own folder, so calls running in parallel never pick up each other's images.
+$img = $null
+if ($log -match 'session id:\s*([0-9a-fA-F-]{36})') {
+    $own = Join-Path $genRoot $Matches[1]
+    if (Test-Path $own) {
+        $img = Get-ChildItem -File $own -Include *.png, *.jpg, *.jpeg, *.webp -Recurse -ErrorAction SilentlyContinue |
+               Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    }
+}
+if (-not $img) {
+    # no session id in the log: the newest image since the call started (safe only when calls run one at a time)
+    $img = Get-ChildItem -Recurse -File $genRoot -Include *.png, *.jpg, *.jpeg, *.webp -ErrorAction SilentlyContinue |
+           Where-Object { $_.LastWriteTime -ge $started } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
 if (-not $img) { Write-Output ("FAIL no image produced. Codex said: " + ($last.Trim() -replace '\s+', ' ')); exit 3 }
 
 $outFull = [IO.Path]::GetFullPath($Out)

@@ -335,7 +335,11 @@ namespace Game.Hunt
                                 ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars));
             // paid and saved before the card shows: closing the app on the result card keeps it all
             string source = "hunt_" + hunt.huntId;
-            if (killed) SaveGame.Data.MarkHuntDone(hunt.huntId);   // the game opens on the next hunt from now on
+            if (killed)
+            {
+                SaveGame.Data.MarkHuntDone(hunt.huntId);           // the game opens on the next hunt from now on
+                SaveGame.Data.farm.lastHuntWonUtc = SaveGame.Now;  // ends a raid on the farm; the next one comes a day later
+            }
             Wallet.Add(Currency.Coins, r.coins, source, false);
             Wallet.Add(r.material, r.materials, source, false);
             SaveGame.Save();

@@ -63,6 +63,8 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* the farm runs at 30 fps on the A30s; collecting income, starting an upgrade and seeing it finish after closing the app all work.
 
+**Status (2026-12-10): built and checked in the editor, waiting for a phone build.** The owner approved the UI style. Farm scene (`Game/Farm/Build Farm Scene`: the Meadow's farm without the hunt), the farm rules and their tests (`Scripts/Farm`, 12 edit-mode tests), buildings in `Data/Farm` (goat pen, paddock, fences), the farm screen (`Scripts/UI/FarmHomeView`, `Scripts/UI/Farm`), the UI kit (`Game/UI/Build UI Kit`). Checked in the editor: Boot to the farm, a free first upgrade finishing, income and a raid over three hours away, collecting, the Hunt button to the Meadow and a won hunt back to the farm. Still open in M2: the 30 fps check on the A30s (needs a phone build); sounds for collecting, building and raids (ElevenLabs); the buildings' three upgrade looks (Meshy). The left-side missions and events come with M4, the store behind the plus buttons with M5, the farm's settings screen later; the farm level is a stand-in until M3.
+
 ### M3. Hunts, stars and progression
 
 - **Hunt board:** the Meadow map with pins (story hunts, later the daily hunt), each showing the predator, the reward and the stars earned.

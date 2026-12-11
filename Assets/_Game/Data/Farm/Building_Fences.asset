@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe32eefac483e00488bab8d65895a402, type: 3}
+  m_Name: Building_Fences
+  m_EditorClassIdentifier: Game.Farm::Game.Farm.BuildingDefinition
+  id: fences
+  title: Fences
+  description: 'Stronger fences and walls keep raiders off the animals: a raid takes
+    less of the income.'
+  kind: 1
+  icon: {fileID: 21300000, guid: 511c8ed2b3dec7d4083ffa5fed4b2929, type: 3}
+  animalsLabel: 
+  animalsIcon: {fileID: 0}
+  levels:
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 50
+    coins: 0
+    leather: 0
+    wood: 0
+    iron: 0
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 44
+    coins: 50
+    leather: 1
+    wood: 0
+    iron: 0
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 38
+    coins: 110
+    leather: 1
+    wood: 0
+    iron: 0
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 32
+    coins: 220
+    leather: 3
+    wood: 0
+    iron: 0
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 26
+    coins: 450
+    leather: 5
+    wood: 0
+    iron: 0
+  - incomePerHour: 0
+    animals: 0
+    raidLossPercent: 20
+    coins: 800
+    leather: 8
+    wood: 0
+    iron: 0

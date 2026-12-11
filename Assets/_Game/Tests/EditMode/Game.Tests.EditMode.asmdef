@@ -5,6 +5,7 @@
         "Game.Core",
         "Game.Save",
         "Game.Economy",
+        "Game.Farm",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

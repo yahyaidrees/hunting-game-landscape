@@ -2,7 +2,11 @@
     "name": "Game.Farm",
     "rootNamespace": "Game.Farm",
     "references": [
-        "Game.Core"
+        "Game.Core",
+        "Game.Save",
+        "Game.Economy",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

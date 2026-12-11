@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb6c49308579c9a44ad56a039bfc4f5e, type: 3}
+  m_Name: FarmCatalog
+  m_EditorClassIdentifier: Game.Farm::Game.Farm.FarmCatalog
+  buildings:
+  - {fileID: 11400000, guid: dc708d8b8dd3c3146835012008fc5387, type: 2}
+  - {fileID: 11400000, guid: 05dcb8f363dc73a42ad70046e6fb7ff8, type: 2}
+  - {fileID: 11400000, guid: 83b1695af9d7cb648b9d112d8ec05167, type: 2}
+  raidLossWithoutDefence: 60

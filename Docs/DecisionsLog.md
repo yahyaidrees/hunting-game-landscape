@@ -44,6 +44,12 @@ Every owner decision from section 21 of the game plan, with the date it was made
 | 2026-12-10 | — | M1 hunt rewards | Plan section 9 values from now on: 100 coins + 50 per star, and 1 to 3 of the hunt's material (leather for predators). Until M3's optional goals, a clean kill is 3 stars and any other kill 2, so hunt 1 pays 250 coins + 3 leather (it paid 400 + clues before) |
 | 2026-12-10 | — | M1 result card | "Next hunt" is replaced by "Back to the farm"; "Hunt again" stays. The next story hunt is started from the farm |
 | 2026-12-10 | — | M1 farm screen | A plain placeholder home screen (wallet, next hunt, Go hunting, the veteran welcome) until M2 builds the 3D farm and the field-journal UI kit |
+| 2026-12-10 | — | UI style check (M2) | Owner approved the field-journal look (farm top bar and goat pen panel). Polish after the check: numbers use Lato Bold (Zilla Slab's old-style numerals dip below the line), progress bars get a parchment rim |
+| 2026-12-10 | — | M2 farm scene | Copied from the Meadow scene file and stripped of the hunt (Game/Farm/Build Farm Scene), so the farm looks exactly like the hunt's farm; camera from the south-west, drag, pinch and tap |
+| 2026-12-10 | — | M2 buildings | Goat pen, paddock and fences, six levels each (1 min, 5 min, 30 min, 2 h, 8 h timers). Income 22 coins an hour at the start (a full 8-hour storage is about one story hunt). First upgrade free; the next two cost under one hunt. One upgrade at a time (one builder). Finish now: 1 gem per 10 minutes left. All in data or Remote Config |
+| 2026-12-10 | — | M2 upgrade costs | Coins plus leather (the only material hunts pay today). Wood and iron costs wait until M3 gives them a source |
+| 2026-12-10 | — | M2 raids | A raid starts 24 hours after the last won hunt and takes 50% of the income (fences lower it to 20% at the top level; 60% with no fences); a won hunt ends it; animals are never lost |
+| 2026-12-10 | — | M2 farm level | A stand-in until M3: one farm level per two finished upgrades |
 
 ## Open (defaults in use)
 

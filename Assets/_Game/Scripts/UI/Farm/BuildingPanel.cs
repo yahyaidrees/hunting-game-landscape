@@ -1,0 +1,203 @@
+using System.Globalization;
+using Game.Economy;
+using Game.Farm;
+using Game.Save;
+using Game.UI.Kit;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.UI.Farm
+{
+    /// <summary>
+    /// A building's panel (the approved field-journal design): its picture and level, what the next level
+    /// changes, and either the price with the Upgrade button, or the running upgrade with its time left and a
+    /// gem button to finish it now, or the top level.
+    /// </summary>
+    public sealed class BuildingPanel : MonoBehaviour
+    {
+        [SerializeField] KitPanel panel;
+        [SerializeField] TMP_Text title;
+        [SerializeField] Image picture;
+        [SerializeField] TMP_Text level;
+        [SerializeField] KitStatRow[] stats = new KitStatRow[3];
+        [SerializeField] TMP_Text note;
+        [SerializeField] Sprite incomeIcon, shieldIcon, timerIcon;
+
+        [Header("Price and Upgrade")]
+        [SerializeField] GameObject costGroup;
+        [SerializeField] TMP_Text costLabel;
+        [SerializeField] GameObject coinCost, leatherCost, woodCost, ironCost;
+        [SerializeField] TMP_Text coinAmount, leatherAmount, woodAmount, ironAmount;
+        [SerializeField] Button upgradeButton;
+        [SerializeField] TMP_Text upgradeLabel;
+
+        [Header("Running upgrade")]
+        [SerializeField] GameObject progressGroup;
+        [SerializeField] TMP_Text progressTitle;
+        [SerializeField] RectTransform progressFill;
+        [SerializeField] TMP_Text timeLeft;
+        [SerializeField] Button finishButton;
+        [SerializeField] TMP_Text finishAmount;
+
+        [Header("Top level")]
+        [SerializeField] TMP_Text maxNote;
+
+        static readonly Color Short = new Color32(0xC8, 0x45, 0x2F, 0xFF);
+
+        BuildingDefinition def;
+        float nextRefresh;
+
+        /// <summary>Raised with a message for the toast (not enough coins, builder busy, upgrade started).</summary>
+        public event System.Action<string> Message;
+        /// <summary>Raised when an upgrade starts or finishes from the panel.</summary>
+        public event System.Action<BuildingDefinition> Upgraded;
+
+        public bool IsOpen => panel && panel.IsOpen;
+        public BuildingDefinition Showing => IsOpen ? def : null;
+
+        void Awake()
+        {
+            upgradeButton.onClick.AddListener(Upgrade);
+            finishButton.onClick.AddListener(FinishNow);
+        }
+
+        void OnEnable()
+        {
+            Game.Farm.Farm.Changed += Refresh;
+            Wallet.Changed += OnWallet;
+        }
+
+        void OnDisable()
+        {
+            Game.Farm.Farm.Changed -= Refresh;
+            Wallet.Changed -= OnWallet;
+        }
+
+        void OnWallet(Currency c, int balance) => Refresh();
+
+        public void Show(BuildingDefinition building)
+        {
+            def = building;
+            panel.Open();
+            Refresh();
+        }
+
+        public void Close() => panel.Close();
+
+        void Update()
+        {
+            if (!def || Time.unscaledTime < nextRefresh) return;
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (!def) return;
+            nextRefresh = Time.unscaledTime + 0.5f;
+            var state = Game.Farm.Farm.State(def);
+            if (state == null) return;
+            int lv = state.level;
+            bool top = lv >= def.MaxLevel;
+            var now = def.Level(lv);
+            var nx = def.Level(lv + 1);
+
+            title.text = def.title;
+            if (def.icon) picture.sprite = def.icon;
+            level.text = top || state.Upgrading ? UiStrings.BuildingLevel.Format(lv) : UiStrings.BuildingLevelNext.Format(lv, lv + 1);
+
+            // what the next level changes
+            int row = 0;
+            string N(int v) => v.ToString("N0", CultureInfo.CurrentCulture);
+            string PerHour(int v) => UiStrings.FarmPerHour.Format(N(v));
+            string Next(string s) => top ? "" : s;
+            if (def.kind == BuildingKind.Livestock)
+            {
+                SetRow(row++, incomeIcon, UiStrings.BuildingIncome.Text, PerHour(now.incomePerHour), Next(PerHour(nx.incomePerHour)));
+                SetRow(row++, def.animalsIcon ? def.animalsIcon : def.icon, def.animalsLabel, N(now.animals), Next(N(nx.animals)));
+            }
+            else
+            {
+                SetRow(row++, shieldIcon, UiStrings.BuildingRaidLoss.Text, now.raidLossPercent + "%", Next(nx.raidLossPercent + "%"));
+            }
+            if (!top && !state.Upgrading)
+                SetRow(row++, timerIcon, UiStrings.BuildingBuildTime.Text, UiStrings.Duration(Game.Farm.Farm.UpgradeSeconds(def)), null);
+            for (int i = row; i < stats.Length; i++) if (stats[i]) stats[i].gameObject.SetActive(false);
+
+            bool free = Game.Farm.Farm.NextIsFree && !top && !state.Upgrading;
+            note.text = free ? UiStrings.BuildingFreeNote.Text : def.description;
+
+            costGroup.SetActive(!top && !state.Upgrading);
+            progressGroup.SetActive(state.Upgrading);
+            maxNote.gameObject.SetActive(top && !state.Upgrading);
+            maxNote.text = UiStrings.BuildingMaxLevel.Text;
+
+            if (!top && !state.Upgrading)
+            {
+                var cost = Game.Farm.Farm.Cost(def);
+                costLabel.text = UiStrings.BuildingCost.Text;
+                Price(coinCost, coinAmount, cost.coins, Currency.Coins, free);
+                Price(leatherCost, leatherAmount, cost.leather, Currency.Leather, false);
+                Price(woodCost, woodAmount, cost.wood, Currency.Wood, false);
+                Price(ironCost, ironAmount, cost.iron, Currency.Iron, false);
+                upgradeLabel.text = (free ? UiStrings.BuildingUpgradeFree : UiStrings.BuildingUpgrade).Text;
+                var block = Game.Farm.Farm.Block(def);
+                upgradeButton.interactable = block == UpgradeBlock.None;
+                if (block == UpgradeBlock.BuildersBusy) note.text = UiStrings.BuildingBusy.Text;
+            }
+            if (state.Upgrading)
+            {
+                progressTitle.text = UiStrings.BuildingUpgrading.Format(lv + 1);
+                progressFill.anchorMax = new Vector2(Mathf.Max(0.04f, Game.Farm.Farm.Progress(def)), 1f);
+                timeLeft.text = UiStrings.BuildingTimeLeft.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def)));
+                int gems = Game.Farm.Farm.FinishNowGems(def);
+                finishAmount.text = $"{UiStrings.BuildingFinishNow.Text}  {N(gems)}";
+                            }
+        }
+
+        void SetRow(int i, Sprite icon, string label, string value, string next)
+        {
+            if (i >= stats.Length || !stats[i]) return;
+            stats[i].gameObject.SetActive(true);
+            stats[i].Set(icon, label, value, next);
+        }
+
+        void Price(GameObject group, TMP_Text text, int amount, Currency c, bool free)
+        {
+            bool show = amount > 0 || (free && c == Currency.Coins);
+            group.SetActive(show);
+            if (!show) return;
+            text.text = free ? "0" : amount.ToString("N0", CultureInfo.CurrentCulture);
+            text.color = Wallet.CanAfford(c, amount) ? UiPalette.Ink : Short;
+        }
+
+        void Upgrade()
+        {
+            if (!def) return;
+            switch (Game.Farm.Farm.TryUpgrade(def))
+            {
+                case UpgradeResult.Started:
+                case UpgradeResult.Free:
+                    Message?.Invoke(UiStrings.FarmUpgradeStarted.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def))));
+                    Upgraded?.Invoke(def);
+                    break;
+                case UpgradeResult.NotEnough:
+                    var c = Game.Farm.Farm.ShortOf(Game.Farm.Farm.Cost(def));
+                    Message?.Invoke(UiStrings.FarmNotEnough.Format(UiStrings.Currency(c).Text));
+                    break;
+                default:
+                    if (Game.Farm.Farm.Block(def) == UpgradeBlock.BuildersBusy) Message?.Invoke(UiStrings.FarmBuilderBusy.Text);
+                    break;
+            }
+            Refresh();
+        }
+
+        void FinishNow()
+        {
+            if (!def) return;
+            if (Game.Farm.Farm.TryFinishNow(def)) Upgraded?.Invoke(def);
+            else Message?.Invoke(UiStrings.FarmNotEnoughGems.Text);
+            Refresh();
+        }
+    }
+}

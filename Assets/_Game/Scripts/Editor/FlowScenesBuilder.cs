@@ -48,7 +48,7 @@ namespace Game.Editor
             AssetDatabase.SaveAssets();
 
             BuildScene(GameScenes.Boot, BuildBoot);
-            BuildScene(GameScenes.Farm, BuildFarm);
+            log.AppendLine().Append(FarmSceneBuilder.Build()).AppendLine();
             GameScenes.ApplyToBuildSettings();
             log.Append("scenes in the build: ").Append(string.Join(", ", GameScenes.Paths));
             return log.ToString();
@@ -151,64 +151,6 @@ namespace Game.Editor
             SetRefs(view, ("catalog", AssetDatabase.LoadAssetAtPath<HuntCatalog>(CatalogPath)), ("status", status));
         }
 
-        static void BuildFarm()
-        {
-            AddCamera();
-            var safe = AddCanvas("FarmCanvas", true);
-
-            // top bar: the wallet
-            var bar = Rect("TopBar", safe);
-            bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = Vector2.one; bar.pivot = new Vector2(0.5f, 1f);
-            bar.anchoredPosition = Vector2.zero; bar.sizeDelta = new Vector2(0f, 110f);
-            bar.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.35f);
-            var coins = Label("Coins", bar, "0 coins", 44, Amber, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Place(coins.rectTransform, new Vector2(0f, 0.5f), new Vector2(60f, 0f), new Vector2(420f, 90f), new Vector2(0f, 0.5f));
-            var gems = Label("Gems", bar, "0 gems", 44, new Color32(0x8F, 0xD3, 0xC9, 0xFF), TextAnchor.MiddleLeft, FontStyle.Bold);
-            Place(gems.rectTransform, new Vector2(0f, 0.5f), new Vector2(500f, 0f), new Vector2(380f, 90f), new Vector2(0f, 0.5f));
-            var mats = Label("Materials", bar, "", 34, Parchment, TextAnchor.MiddleRight);
-            Place(mats.rectTransform, new Vector2(1f, 0.5f), new Vector2(-60f, 0f), new Vector2(820f, 90f), new Vector2(1f, 0.5f));
-
-            // left: the farm (the 3D farm arrives in M2)
-            var title = Label("Title", safe, UiStrings.FarmTitle.english, 76, Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -180f), new Vector2(760f, 110f), new Vector2(0f, 1f));
-            var soon = Label("ComingSoon", safe, UiStrings.FarmComingSoon.english, 34, new Color(Parchment.r, Parchment.g, Parchment.b, 0.7f), TextAnchor.UpperLeft);
-            Place(soon.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -300f), new Vector2(700f, 200f), new Vector2(0f, 1f));
-
-            // right: the next hunt
-            var card = Card("HuntCard", safe, new Vector2(860f, 640f));
-            Place(card, new Vector2(1f, 0.5f), new Vector2(-90f, -50f), new Vector2(860f, 640f), new Vector2(1f, 0.5f));
-            var huntLabel = Line("Label", card, 32, Forest, 44f, 44f, FontStyle.Bold);
-            var huntTitle = Line("Title", card, 60, Ink, 92f, 80f, FontStyle.Bold);
-            var huntBody = Line("Body", card, 32, Ink, 190f, 250f);
-            var huntButton = ButtonOn("HuntButton", card, UiStrings.FarmGoHunting.english, Amber, new Vector2(460f, 116f), 46);
-
-            // the veteran welcome (decision 7), over everything
-            var welcome = Rect("Welcome", safe.parent);
-            Stretch(welcome);
-            welcome.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.78f);
-            var wCard = Card("Card", welcome, new Vector2(1240f, 760f));
-            Place(wCard, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 760f));
-            var wTitle = Line("Title", wCard, 64, Ink, 56f, 86f, FontStyle.Bold, TextAnchor.UpperCenter);
-            var wBody = Line("Body", wCard, 34, Ink, 170f, 380f, FontStyle.Normal, TextAnchor.UpperCenter);
-            var wOk = ButtonOn("OkButton", wCard, UiStrings.WelcomeOk.english, Amber, new Vector2(380f, 104f), 42);
-            welcome.gameObject.SetActive(false);
-
-            // the loading cover while the hunt scene loads
-            var cover = Rect("Loading", safe.parent);
-            Stretch(cover);
-            cover.gameObject.AddComponent<Image>().color = new Color(Night.r, Night.g, Night.b, 0.92f);
-            var loading = Label("Text", cover, UiStrings.Loading.english, 40, Parchment, TextAnchor.MiddleCenter);
-            Stretch(loading.rectTransform);
-            cover.gameObject.SetActive(false);
-
-            var view = safe.gameObject.AddComponent<FarmHomeView>();
-            SetRefs(view, ("catalog", AssetDatabase.LoadAssetAtPath<HuntCatalog>(CatalogPath)),
-                ("coins", coins), ("gems", gems), ("materials", mats),
-                ("title", title), ("comingSoon", soon), ("huntLabel", huntLabel), ("huntTitle", huntTitle), ("huntBody", huntBody), ("huntButton", huntButton),
-                ("welcome", welcome.gameObject), ("welcomeTitle", wTitle), ("welcomeBody", wBody), ("welcomeOk", wOk),
-                ("loadingCover", cover.gameObject), ("loadingText", loading));
-        }
-
         // ---------- small UI helpers ----------
 
         static Font font;
@@ -242,43 +184,6 @@ namespace Game.Editor
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
             return t;
-        }
-
-        /// <summary>A parchment card with the forest band along its top.</summary>
-        static RectTransform Card(string name, Transform parent, Vector2 size)
-        {
-            var card = Rect(name, parent);
-            card.sizeDelta = size;
-            card.gameObject.AddComponent<Image>().color = new Color(Parchment.r, Parchment.g, Parchment.b, 0.97f);
-            var band = Rect("Band", card);
-            band.anchorMin = new Vector2(0f, 1f); band.anchorMax = Vector2.one; band.pivot = new Vector2(0.5f, 1f);
-            band.anchoredPosition = Vector2.zero; band.sizeDelta = new Vector2(0f, 14f);
-            band.gameObject.AddComponent<Image>().color = Forest;
-            return card;
-        }
-
-        /// <summary>A text line across a card, <paramref name="top"/> pixels from its top.</summary>
-        static Text Line(string name, RectTransform card, int size, Color color, float top, float height,
-                         FontStyle style = FontStyle.Normal, TextAnchor align = TextAnchor.UpperLeft)
-        {
-            var t = Label(name, card, "", size, color, align, style);
-            var r = t.rectTransform;
-            r.anchorMin = new Vector2(0f, 1f); r.anchorMax = Vector2.one; r.pivot = new Vector2(0.5f, 1f);
-            r.anchoredPosition = new Vector2(0f, -top); r.sizeDelta = new Vector2(-100f, height);
-            return t;
-        }
-
-        static Button ButtonOn(string name, RectTransform card, string label, Color color, Vector2 size, int fontSize)
-        {
-            var r = Rect(name, card);
-            Place(r, new Vector2(0.5f, 0f), new Vector2(0f, 60f + size.y * 0.5f), size);
-            var img = r.gameObject.AddComponent<Image>();
-            img.color = color;
-            var b = r.gameObject.AddComponent<Button>();
-            b.targetGraphic = img;
-            var t = Label("Label", r, label, fontSize, Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Stretch(t.rectTransform);
-            return b;
         }
 
         static void SetRefs(Object target, params (string field, Object value)[] refs)
