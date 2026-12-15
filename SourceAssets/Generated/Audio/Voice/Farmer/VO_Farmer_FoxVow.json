@@ -1,9 +1,10 @@
 {
- "text": "Every morning, that same fox. [determined] Not anymore.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[bitter] Every morning, that same fox. [determined] Not anymore.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 80291
+ "date": "2026-12-14",
+ "bytes": 74021
 }

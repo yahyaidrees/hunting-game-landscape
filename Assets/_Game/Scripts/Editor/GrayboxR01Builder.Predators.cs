@@ -234,6 +234,7 @@ namespace Game.Editor
                 SetRefs(anim, ("animator", animator), ("brain", brain));
                 var aso = new SerializedObject(anim);
                 aso.FindProperty("runClipSpeed").floatValue = s.runSpeed * s.scale;
+                aso.FindProperty("walkClipSpeed").floatValue = s.walkSpeed * s.scale;   // a walk and a run, no trot: one or the other
                 aso.FindProperty("maxPlaybackScale").floatValue = s.maxPlaybackScale;
                 aso.FindProperty("turnStepSpeed").floatValue = s.walkSpeed * s.scale;
                 aso.ApplyModifiedPropertiesWithoutUndo();

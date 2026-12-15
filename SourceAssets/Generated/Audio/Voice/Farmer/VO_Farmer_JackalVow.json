@@ -1,9 +1,10 @@
 {
- "text": "It dug right under the fence... [quietly] At first light, I'll follow it.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[grimly] It dug right under the fence... [quietly, determined] It can't have gone far. I'll follow it.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 97009
+ "date": "2026-12-15",
+ "bytes": 93247
 }

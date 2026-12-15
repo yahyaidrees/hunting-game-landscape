@@ -20,6 +20,9 @@ namespace Game.Animals
         [SerializeField] AnimalBrain brain;
         [Tooltip("Ground speed (m/s) of the fastest locomotion clip. Faster than this, the legs cycle faster instead of sliding.")]
         [SerializeField] float runClipSpeed = 5.6f;
+        [Tooltip("Ground speed (m/s) of the walk clip, for an animal with only a walk and a run: a speed between them plays " +
+                 "one of the two whole (PureGait), not a mix. 0: the blend tree's own mix (an animal with a trot).")]
+        [SerializeField] float walkClipSpeed;
         [Tooltip("Upper limit of that speed-up; past it the feet slide a little rather than look frantic.")]
         [SerializeField] float maxPlaybackScale = 1.7f;
         [Tooltip("Turning on the spot plays a slow walk (this speed, m/s) so the legs step instead of the body spinning.")]
@@ -33,7 +36,7 @@ namespace Game.Animals
         NavMeshAgent agent;
         AnimalHealth health;
         AnimalGrounding grounding;
-        float speed;
+        float speed, blendValue, playbackValue = 1f;
         string pending;
         float pendingAt;
 
@@ -61,8 +64,12 @@ namespace Game.Animals
             if (grounding && !(health && health.IsDead))
                 target = Mathf.Max(target, Mathf.Min(1f, Mathf.Abs(grounding.TurnRate) / turnStepRate) * turnStepSpeed);
             speed = Mathf.Lerp(speed, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
-            animator.SetFloat(SpeedId, speed);
-            animator.SetFloat(MoveScaleId, Mathf.Clamp(speed / Mathf.Max(0.1f, runClipSpeed), 1f, maxPlaybackScale));
+            PureGait.For(speed, walkClipSpeed, runClipSpeed, maxPlaybackScale, out float blend, out float playback);
+            float k = 1f - Mathf.Exp(-10f * Time.deltaTime);   // a change of gait: a short cross-fade
+            blendValue = Mathf.Lerp(blendValue, blend, k);
+            playbackValue = Mathf.Lerp(playbackValue, playback, k);
+            animator.SetFloat(SpeedId, blendValue);
+            animator.SetFloat(MoveScaleId, playbackValue);
             if (pending != null && Time.time >= pendingAt)
             {
                 animator.CrossFadeInFixedTime(pending, crossFadeSeconds);

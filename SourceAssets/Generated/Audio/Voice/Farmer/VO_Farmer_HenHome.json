@@ -1,9 +1,10 @@
 {
- "text": "Back you go. Stay with the others now.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[warmly] Back you go. Stay with the others now.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 41838
+ "date": "2026-12-14",
+ "bytes": 46018
 }

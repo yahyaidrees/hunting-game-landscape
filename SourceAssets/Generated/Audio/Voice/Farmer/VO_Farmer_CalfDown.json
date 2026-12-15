@@ -1,9 +1,10 @@
 {
- "text": "[worried] Whoa, whoa... He's down. He's shaking all over.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[worried] Whoa, whoa... He's down. [anxious] He's shaking all over.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 61065
+ "date": "2026-12-14",
+ "bytes": 63990
 }

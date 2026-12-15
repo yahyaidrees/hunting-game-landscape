@@ -1,9 +1,10 @@
 {
- "text": "Now take the water back to the lamb.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[urgent] Now take the water back to the lamb.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 36823
+ "date": "2026-12-14",
+ "bytes": 34315
 }

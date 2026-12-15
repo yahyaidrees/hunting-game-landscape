@@ -18,7 +18,7 @@ MonoBehaviour:
   mentor: {fileID: 11400000, guid: 57e84ee45a1456c4ca7b2f42363c91d4, type: 2}
   predator: Jackal
   predatorIcon: {fileID: 21300000, guid: c6bc8d0314e16ce49894dffe162435b5, type: 3}
-  summary: In the night, a jackal dug under the paddock fence and took a lamb.
+  summary: At first light, a jackal dug under the paddock fence and took a lamb.
   goals:
   - kind: 0
     value: 0
@@ -26,12 +26,12 @@ MonoBehaviour:
     value: 0
   - kind: 1
     value: 0
-  boardPin: {x: 0.49261332, y: 0.35313448}
+  boardPin: {x: 0.4945807, y: 0.35313448}
   guided: 0
   pointFirstSign: 0
   readSignsOnStep: 1
-  briefing: 'In the night something dug under the paddock''s south fence and took
-    a lamb. The ranger heard jackals calling before dawn.
+  briefing: 'At first light something dug under the paddock''s south fence and took
+    a lamb. The ranger heard jackals calling in the night.
 
 
     A jackal is bolder

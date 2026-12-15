@@ -27,21 +27,30 @@ namespace Game.Editor
             public string walk = "Walk", run = "Run";
             public float walkSpeed, runSpeed;
             public float[] lods;   // screen heights where each level ends
+            public string death;   // the pack's death clip in staging: lying down and getting up (null: none)
         }
+
+        const string LivestockStaging = "Assets/_Incoming/OldGame/Animals/_Livestock/";
+        /// <summary>The state that lays an animal down on its side (the pack's death clip played forward; LyingAnimal
+        /// steps it backward to get it up).</summary>
+        public const string DownState = LyingAnimal.DownState;
 
         static readonly Species[] FarmSpecies =
         {
             new Species { name = "Goat", model = "Goat",
                 variants = new[] { ("T_Goat_BaseColor", "") },
                 idles = new[] { "IdleLookAround", "IdleBreathe", "IdleBaaa", "IdleLookAround" }, walk = "walk", walkSpeed = 0.55f, runSpeed = 3.2f,
+                death = LivestockStaging + "GOAT 2/FBX Files/Goat@Death.FBX",
                 lods = new[] { 0.28f, 0.14f, 0.06f, 0.012f } },
             new Species { name = "Cow", model = "Cow",
                 variants = new[] { ("T_Cow1_BaseColor", ""), ("T_Cow2_BaseColor", "_B") },
                 idles = new[] { "IdleGraze", "IdleGraze", "IdleChew", "IdleBreathe", "IdleLookAround" }, walkSpeed = 0.7f, runSpeed = 3f,
+                death = LivestockStaging + "COW/FBX FILES/Cow@Death.FBX",
                 lods = new[] { 0.3f, 0.15f, 0.07f, 0.015f } },
             new Species { name = "Sheep", model = "Sheep",
                 variants = new[] { ("T_Sheep_BaseColor", "") },
                 idles = new[] { "IdleGraze", "IdleGraze", "IdleChew", "IdleBaaa", "IdleLookAround" }, walkSpeed = 0.6f, runSpeed = 3.2f,
+                death = LivestockStaging + "SHEEP/FBX FILES/Sheep@Death.FBX",
                 lods = new[] { 0.25f, 0.12f, 0.05f, 0.01f } },
             new Species { name = "Chicken", model = "Chicken",
                 variants = new[] { ("T_ChickenA_BaseColor", ""), ("T_ChickenB_BaseColor", "_B") },
@@ -141,12 +150,32 @@ namespace Game.Editor
                     if (clip) clipFor[state] = clip;
                 }
 
+                // lying down and getting up (owner, 2026-12-14: the hurt animals rolled over like statues): the pack's
+                // death clip, its legs folding as it drops onto its side, and the same clip backward to get up
+                AnimationClip down = null;
+                if (sp.death != null)
+                {
+                    string path = $"{dir}/{sp.model}@Death.FBX";
+                    if (AssetImporter.GetAtPath(path) == null && System.IO.File.Exists(sp.death)) AssetDatabase.CopyAsset(sp.death, path);
+                    if (AssetImporter.GetAtPath(path) is ModelImporter imp)
+                    {
+                        NoImportedMaterials(path);
+                        var clips = imp.clipAnimations.Length > 0 ? imp.clipAnimations : imp.defaultClipAnimations;
+                        bool changed = imp.clipAnimations.Length == 0;
+                        foreach (var c in clips) if (c.loopTime) { c.loopTime = false; changed = true; }
+                        if (changed) { imp.clipAnimations = clips; imp.SaveAndReimport(); }
+                        down = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+                    }
+                    if (!down) log.AppendLine($"WARNING: {sp.name}: no death clip for lying down ({sp.death})");
+                }
+
                 // animator: one state per clip, the first idle by default
                 string ctrlPath = $"Assets/_Game/Animation/Controllers/Livestock_{sp.name}.controller";
                 var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrlPath) ?? AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
                 var sm = ctrl.layers[0].stateMachine;
                 foreach (var s in sm.states.ToArray()) sm.RemoveState(s.state);
                 foreach (var kv in clipFor) sm.AddState(kv.Key).motion = kv.Value;
+                if (down) sm.AddState(DownState).motion = down;
                 var first = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == sp.idles[0]);
                 if (first != null) sm.defaultState = first;
                 EditorUtility.SetDirty(ctrl);

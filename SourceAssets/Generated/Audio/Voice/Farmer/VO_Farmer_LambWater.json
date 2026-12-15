@@ -1,9 +1,10 @@
 {
- "text": "She's alive, but she's weak... She needs water. There's the pond, down by the paddock.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[worried] She's alive, but she's weak... She needs water. [urgent] There's the pond, down by the paddock.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 104950
+ "date": "2026-12-14",
+ "bytes": 107458
 }

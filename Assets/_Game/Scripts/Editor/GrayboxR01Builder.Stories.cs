@@ -25,6 +25,10 @@ namespace Game.Editor
         static readonly Vector2 RunMin = new Vector2(15f, 12f), RunMax = new Vector2(19.8f, 16.4f);
         const float RunGateWest = 17.3f, RunGateEast = 18.3f;            // the gate in the south side
         const float RunHeight = 1.15f;
+        // the hole the fox tore low in the run's east side (hunt 3's opening goes through it): its middle, half its
+        // width and its height (a fox is 0.38 m at the shoulder; it goes through with its head low)
+        static readonly Vector2 FoxHole = new Vector2(19.8f, 15.9f);
+        const float FoxHoleHalfWidth = 0.27f, FoxHoleHeight = 0.44f;
         static readonly Vector2 HenArea = new Vector2(18.0f, 13.9f), HenAreaHalf = new Vector2(1.4f, 1.5f);
         static readonly Vector2 HenGateOutside = new Vector2(17.8f, 10.6f);   // where he walks in from with the hen
         static readonly Vector2 HenSetDown = new Vector2(17.8f, 12.9f);       // inside the gate; the other hens beyond it
@@ -69,12 +73,9 @@ namespace Game.Editor
                 for (int k = 0; k < n; k++) posts.Add(Vector2.Lerp(corners[i], corners[i + 1], k / (float)n));
             }
             posts.Add(corners[corners.Length - 1]);
-            // the fox's way in: the wire pushed up at the north-east corner (the openings send it under there)
-            float Lift(Vector2 p)
-            {
-                float east = Mathf.InverseLerp(RunMax.x - 1.5f, RunMax.x, p.x), north = Mathf.InverseLerp(RunMax.y - 1.5f, RunMax.y, p.y);
-                return Mathf.Lerp(0.02f, 0.21f, Mathf.Min(east, north));
-            }
+            // the fox's way in (owner, 2026-12-14: it walked through the wire): a hole torn low in the east side near
+            // the north-east corner, the torn piece bent out (the openings send it through there, FoxHole)
+            float Lift(Vector2 p) => 0.02f;
             Vector3 L(Vector2 p) => farm.InverseTransformPoint(W(p));
 
             var m = new FarmMesh();
@@ -88,7 +89,21 @@ namespace Game.Editor
                 Vector3 q = L(posts[i + 1]);
                 Vector3 dir = (q - p).normalized;
                 m.Rail(p + Vector3.up * RunHeight - dir * 0.03f, q + Vector3.up * RunHeight + dir * 0.03f, 0.06f, rng);
-                wire.Panel(p, q, Lift(posts[i]), Lift(posts[i + 1]), RunHeight - 0.03f);
+                Vector2 pa = posts[i], pb = posts[i + 1];
+                float h0 = -1f, h1 = -1f;
+                if (Mathf.Abs(pa.x - RunMax.x) < 0.01f && Mathf.Abs(pb.x - RunMax.x) < 0.01f)   // the east side
+                {
+                    h0 = Mathf.InverseLerp(pa.y, pb.y, FoxHole.y - FoxHoleHalfWidth);
+                    h1 = Mathf.InverseLerp(pa.y, pb.y, FoxHole.y + FoxHoleHalfWidth);
+                    if (h1 < h0) { float t = h0; h0 = h1; h1 = t; }
+                }
+                if (h0 > 0f && h1 < 1f && h1 > h0)
+                {
+                    Vector3 outward = farm.InverseTransformDirection(W(new Vector2(RunMax.x + 1f, FoxHole.y)) - W(new Vector2(RunMax.x, FoxHole.y)));
+                    outward.y = 0f;
+                    wire.PanelWithHole(p, q, Lift(pa), RunHeight - 0.03f, h0, h1, FoxHoleHeight, outward.normalized);
+                }
+                else wire.Panel(p, q, Lift(pa), Lift(pb), RunHeight - 0.03f);
             }
             // the gate, swung out, south
             {
@@ -103,6 +118,20 @@ namespace Game.Editor
             }
             m.Build("Farm_HenRun", run, mats);
             wire.Build("Farm_HenRunWire", run, EnsureWireMaterial(log));
+            // the hole reads from the cutscene's distance (fine wire fades out there): bare scraped earth under it, across
+            // the wire line, a little of it thrown out
+            {
+                Vector3 hole = W(FoxHole), outDir = W(new Vector2(RunMax.x + 1f, FoxHole.y)) - hole;
+                outDir.y = 0f; outDir.Normalize();
+                float yaw = Quaternion.LookRotation(outDir).eulerAngles.y;
+                var scrape = new GameObject("FoxScrape").transform;
+                scrape.SetParent(run, false);
+                Vector3 at = GroundPoint(hole + outDir * 0.05f);
+                scrape.SetPositionAndRotation(at, SlopeRotation(at, yaw, 0.4f));
+                DugEarth(scrape, new Vector3(0f, 0.006f, 0f), new Vector2(0.8f, 1.2f), log);
+                Vector3 heap = hole + outDir * 0.6f + Vector3.Cross(Vector3.up, outDir) * 0.12f;
+                SoilHeap(run, GroundPoint(heap), yaw + 20f, new Vector3(0.34f, 0.13f, 0.24f), log);
+            }
 
             // colliders: the four sides, the gate open
             void Side(Vector2 a, Vector2 b)
@@ -115,7 +144,7 @@ namespace Game.Editor
             Side(RunMax, new Vector2(RunMin.x, RunMax.y));
             Side(new Vector2(RunMin.x, RunMax.y), RunMin);
             Side(RunMin, new Vector2(RunGateWest, RunMin.y));
-            log.AppendLine($"farm: hen house and wire run ({posts.Count} posts, gate open to the south, the wire pushed up at the north-east corner)");
+            log.AppendLine($"farm: hen house and wire run ({posts.Count} posts, gate open to the south, a fox hole torn in the east side)");
         }
 
         /// <summary>Chicken wire: upright panels between posts, double-sided, alpha-tested.</summary>
@@ -142,6 +171,41 @@ namespace Game.Editor
                 uv.Add(new Vector2((along + len) / TileW, top / TileH)); uv.Add(new Vector2(along / TileW, top / TileH));
                 t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
                 along += len;
+            }
+
+            // a panel with a hole torn out of its bottom between h0 and h1 (fractions along it), this high, and the torn
+            // piece left hanging from the hole's top edge, bent out (toward `outward`)
+            public void PanelWithHole(Vector3 a, Vector3 b, float bottom, float top, float h0, float h1, float holeTop, Vector3 outward)
+            {
+                Vector3 d = b - a; d.y = 0f;
+                float len = d.magnitude, start = along;
+                Vector3 A = Vector3.Lerp(a, b, h0), B = Vector3.Lerp(a, b, h1);
+                Quad(a, A, bottom, top, start, start + len * h0);
+                Quad(A, B, holeTop, top, start + len * h0, start + len * h1);
+                Quad(B, b, bottom, top, start + len * h1, start + len);
+                // the flap: from the hole's top edge, out and down at about 50 degrees, a little ragged (shorter at one side)
+                float flap = holeTop - bottom - 0.06f;
+                Vector3 hingeA = A + Vector3.up * holeTop, hingeB = B + Vector3.up * holeTop;
+                Vector3 hang = (outward * 0.78f - Vector3.up * 0.63f).normalized;
+                Vector3 tipA = hingeA + hang * flap, tipB = hingeB + hang * (flap * 0.8f);
+                int i = v.Count;
+                v.Add(tipA); v.Add(tipB); v.Add(hingeB); v.Add(hingeA);
+                for (int k = 0; k < 4; k++) n.Add(Vector3.up);
+                float u0 = (start + len * h0) / TileW, u1 = (start + len * h1) / TileW;
+                uv.Add(new Vector2(u0, (holeTop - flap) / TileH)); uv.Add(new Vector2(u1, (holeTop - flap * 0.8f) / TileH));
+                uv.Add(new Vector2(u1, holeTop / TileH)); uv.Add(new Vector2(u0, holeTop / TileH));
+                t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                along = start + len;
+            }
+
+            void Quad(Vector3 a, Vector3 b, float bottom, float top, float alongA, float alongB)
+            {
+                int i = v.Count;
+                v.Add(a + Vector3.up * bottom); v.Add(b + Vector3.up * bottom); v.Add(b + Vector3.up * top); v.Add(a + Vector3.up * top);
+                for (int k = 0; k < 4; k++) n.Add(Vector3.up);
+                uv.Add(new Vector2(alongA / TileW, bottom / TileH)); uv.Add(new Vector2(alongB / TileW, bottom / TileH));
+                uv.Add(new Vector2(alongB / TileW, top / TileH)); uv.Add(new Vector2(alongA / TileW, top / TileH));
+                t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
             }
 
             public void Build(string assetName, Transform parent, Material mat)
@@ -233,17 +297,27 @@ namespace Game.Editor
             float Shore(float a) => 1f + 0.06f * Mathf.Sin(3f * a + 1f) + 0.04f * Mathf.Sin(5f * a + 2f);
             Vector3 Rim(float a, float k) => new Vector3(centre.x, surface, centre.z) + rot * new Vector3(Mathf.Cos(a) * PondRadii.x, 0f, Mathf.Sin(a) * PondRadii.y) * (Shore(a) * k);
 
-            // the water: a fan over the hollow, dark in the middle, shallow and muddy at the edge
-            const int Seg = 48;
+            // the water: a fan over the hollow, dark in the middle, shallow and muddy at the edge. Its last band slopes
+            // down into the ground (owner, 2026-12-14: its edge was a hard rim on the grass, like a plate), under the
+            // wet bank around it
+            const int Seg = 72;
             var v = new List<Vector3> { pond.InverseTransformPoint(new Vector3(centre.x, surface, centre.z)) };
             var uv = new List<Vector2> { new Vector2(0.5f, 0.5f) };
             var tris = new List<int>();
             for (int s = 0; s <= Seg; s++)
             {
                 float a = s / (float)Seg * Mathf.PI * 2f;
-                v.Add(pond.InverseTransformPoint(Rim(a, 1f)));
-                uv.Add(new Vector2(0.5f + 0.5f * Mathf.Cos(a), 0.5f + 0.5f * Mathf.Sin(a)));
-                if (s > 0) tris.AddRange(new[] { 0, s + 1, s });
+                v.Add(pond.InverseTransformPoint(Rim(a, 0.9f)));
+                uv.Add(new Vector2(0.5f + 0.45f * Mathf.Cos(a), 0.5f + 0.45f * Mathf.Sin(a)));
+                Vector3 rimLow = Rim(a, 1.03f); rimLow.y = centre.y - 0.012f;
+                v.Add(pond.InverseTransformPoint(rimLow));
+                uv.Add(new Vector2(0.5f + 0.515f * Mathf.Cos(a), 0.5f + 0.515f * Mathf.Sin(a)));
+                if (s > 0)
+                {
+                    int i = 1 + s * 2, j = i - 2;   // this angle's inner and outer, the last angle's
+                    tris.AddRange(new[] { 0, i, j });
+                    tris.AddRange(new[] { j, i, i + 1, j, i + 1, j + 1 });
+                }
             }
             var mesh = new Mesh { name = "Farm_Pond" };
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tris, 0);
@@ -259,6 +333,8 @@ namespace Game.Editor
             var wr = water.AddComponent<MeshRenderer>();
             wr.sharedMaterial = EnsurePondMaterial();
             wr.shadowCastingMode = ShadowCastingMode.Off;
+
+            BuildPondBank(pond, centre, surface, Rim, log);
 
             // stones along the bank, sunk into the mud, and reeds on the north side; the bucket's side kept clear
             Vector3 toBucket = W(PondBucketAt) - centre; toBucket.y = 0f;
@@ -308,6 +384,243 @@ namespace Game.Editor
             Vector3 toLamb = W(JackalPath[JackalPath.Length - 1]) - W(PondReturnAt); toLamb.y = 0f;
             ret.SetPositionAndRotation(W(PondReturnAt), Quaternion.LookRotation(toLamb));
             log.AppendLine($"farm: pond {PondRadii.x * 2f:0.0} x {PondRadii.y * 2f:0.0} m by the paddock, {stones} stones, reeds, the bucket on its bank");
+        }
+
+        // The wet bank: dark mud at the water's edge, drying and thinning out into the grass over most of a metre, its
+        // outer edge broken up (a transparent ring over the ground, its inside over the water's sloping edge).
+        static void BuildPondBank(Transform pond, Vector3 centre, float surface, System.Func<float, float, Vector3> rim, StringBuilder log)
+        {
+            const int Seg = 72;
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int s = 0; s <= Seg; s++)
+            {
+                float a = s / (float)Seg * Mathf.PI * 2f;
+                float reach = 1.2f + 0.07f * Mathf.Sin(4f * a + 0.7f) + 0.05f * Mathf.Sin(7f * a + 2.1f);   // wider here and there
+                Vector3 inner = rim(a, 0.95f), outer = rim(a, reach);
+                inner.y = centre.y + 0.006f; outer.y = centre.y + 0.006f;
+                v.Add(pond.InverseTransformPoint(inner)); v.Add(pond.InverseTransformPoint(outer));
+                float u = s / (float)Seg * 6f;   // the texture's breakup repeats six times round
+                uv.Add(new Vector2(u, 0f)); uv.Add(new Vector2(u, 1f));
+                if (s > 0)
+                {
+                    int i = s * 2, j = i - 2;
+                    t.AddRange(new[] { j, i, i + 1, j, i + 1, j + 1 });
+                }
+            }
+            var mesh = new Mesh { name = "Farm_PondBank" };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList());
+            mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            string path = $"{FarmMeshDir}/Farm_PondBank.asset";
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = mesh.name; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
+            else AssetDatabase.CreateAsset(mesh, path);
+            var bank = new GameObject("Bank");
+            bank.transform.SetParent(pond, false);
+            bank.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = bank.AddComponent<MeshRenderer>();
+            r.sharedMaterial = EnsurePondBankMaterial();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            log.AppendLine("farm: pond bank (wet mud fading into the grass)");
+        }
+
+        // a flat, soft-edged patch of freshly dug earth lying on the ground (a quad facing up, this wide and long)
+        static Transform DugEarth(Transform parent, Vector3 localPos, Vector2 size, StringBuilder log)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = "DugEarth";
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = EnsureDugEarthMaterial(log);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return go.transform;
+        }
+
+        // a low heap of loose soil on the ground: a cluster of clods, the biggest in the middle, all sunk well into the
+        // ground so the heap rises out of it (one smooth sphere read as a pebble)
+        static Transform SoilHeap(Transform parent, Vector3 groundAt, float yaw, Vector3 size, StringBuilder log)
+        {
+            var heap = new GameObject("SoilHeap").transform;
+            heap.SetParent(parent, true);
+            heap.SetPositionAndRotation(groundAt, Quaternion.Euler(0f, yaw, 0f));
+            Vector3 ps = parent.lossyScale;
+            heap.localScale = new Vector3(1f / ps.x, 1f / ps.y, 1f / ps.z);
+            var mat = EnsureSoilMaterial(log);
+            var rng = new System.Random(Mathf.RoundToInt(groundAt.x * 97f + groundAt.z * 31f));
+            float R() => (float)rng.NextDouble();
+            for (int i = 0; i < 7; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                go.name = "Clod";
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(heap, false);
+                float k = i == 0 ? 1f : 0.35f + 0.3f * R();                    // the heap, then clods around it
+                float a = R() * Mathf.PI * 2f, r = i == 0 ? 0f : 0.3f + 0.25f * R();
+                Vector3 off = new Vector3(Mathf.Cos(a) * size.x * r, 0f, Mathf.Sin(a) * size.z * r);
+                Vector3 sc = new Vector3(size.x * k * (0.8f + 0.3f * R()), size.y * k * 2f * (0.8f + 0.3f * R()), size.z * k * (0.8f + 0.3f * R()));
+                go.transform.localPosition = off - Vector3.up * sc.y * 0.2f;   // its lower part in the ground
+                go.transform.localRotation = Quaternion.Euler(R() * 14f - 7f, R() * 360f, R() * 14f - 7f);
+                go.transform.localScale = sc;
+                go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            }
+            return heap;
+        }
+
+        static Material EnsureDugEarthMaterial(StringBuilder log)
+        {
+            string texPath = $"{FarmTexDir}/T_Farm_DugEarth.png";
+            string matPath = $"{FarmMatDir}/M_Farm_DugEarth.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (existing && File.Exists(texPath)) return existing;
+            const int N = 128;
+            var px = new Color[N * N];
+            var rng = new System.Random(913);
+            var rim = new float[64];
+            for (int i = 0; i < rim.Length; i++) rim[i] = (float)rng.NextDouble();
+            float Rim(float a)
+            {
+                float f = (a / (Mathf.PI * 2f) + 1f) % 1f * rim.Length;
+                int i0 = (int)f; float t = f - i0;
+                float a0 = rim[i0 % rim.Length], a1 = rim[(i0 + 1) % rim.Length];
+                return Mathf.Lerp(a0, a1, t * t * (3f - 2f * t));
+            }
+            var inner = new Color(0.085f, 0.06f, 0.038f);
+            var outer = new Color(0.23f, 0.17f, 0.105f);
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N * 2f - 1f;
+                float d = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u);
+                float edge = 0.72f + 0.22f * Rim(a);                              // a ragged outline
+                float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.6f, edge, d));
+                float grain = (float)rng.NextDouble();
+                if (d > edge * 0.55f && grain > 0.82f) alpha *= 0.4f;             // crumbs breaking up the edge
+                var c = Color.Lerp(inner, outer, Mathf.SmoothStep(0f, 1f, d / edge));
+                float shade = 0.85f + 0.3f * grain;
+                c = new Color(c.r * shade, c.g * shade, c.b * shade, Mathf.Clamp01(alpha) * 0.97f);
+                px[y * N + x] = c;
+            }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            tex.SetPixels(px); tex.Apply();
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
+            ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = 128; ti.alphaIsTransparency = true;
+            ti.SaveAndReimport();
+            var mat = existing;
+            if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Farm_DugEarth" }; AssetDatabase.CreateAsset(mat, matPath); log.AppendLine("created " + matPath); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            mat.SetFloat("_Smoothness", 0.08f); mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material EnsureSoilMaterial(StringBuilder log)
+        {
+            string texPath = $"{FarmTexDir}/T_Farm_LooseSoil2.png";
+            string matPath = $"{FarmMatDir}/M_Farm_LooseSoil.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (existing && File.Exists(texPath)) return existing;
+            const int N = 64, G = 12;
+            var rng = new System.Random(317);
+            var grid = new float[G * G];
+            for (int i = 0; i < grid.Length; i++) grid[i] = (float)rng.NextDouble();
+            var px = new Color[N * N];
+            var soil = new Color(0.25f, 0.185f, 0.12f);
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float gx = x / (float)N * G, gy = y / (float)N * G;
+                int x0 = (int)gx, y0 = (int)gy; float tx = gx - x0, ty = gy - y0;
+                float n00 = grid[(y0 % G) * G + x0 % G], n10 = grid[(y0 % G) * G + (x0 + 1) % G];
+                float n01 = grid[((y0 + 1) % G) * G + x0 % G], n11 = grid[((y0 + 1) % G) * G + (x0 + 1) % G];
+                float clumps = Mathf.Lerp(Mathf.Lerp(n00, n10, tx), Mathf.Lerp(n01, n11, tx), ty);
+                float k = 0.45f + 0.75f * clumps + 0.35f * ((float)rng.NextDouble() - 0.5f);   // clods, crumbs, dark gaps
+                px[y * N + x] = new Color(soil.r * k, soil.g * k, soil.b * k, 1f);
+            }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            tex.SetPixels(px); tex.Apply();
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
+            ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 64;
+            ti.SaveAndReimport();
+            var mat = existing;
+            if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Farm_LooseSoil" }; AssetDatabase.CreateAsset(mat, matPath); log.AppendLine("created " + matPath); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            mat.SetTextureScale("_BaseMap", new Vector2(2f, 1.5f));
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.05f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static Material EnsurePondBankMaterial()
+        {
+            string texPath = $"{FarmTexDir}/T_Farm_PondBank.png";
+            const int W = 128, H = 64;
+            var px = new Color[W * H];
+            var rng = new System.Random(77);
+            var noise = new float[W];
+            for (int x = 0; x < W; x++) noise[x] = (float)rng.NextDouble();
+            float Smooth(int x) { float sum = 0f; for (int k = -3; k <= 3; k++) sum += noise[(x + k + W) % W]; return sum / 7f; }
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float vv = (y + 0.5f) / H;                                   // 0 at the water, 1 out in the grass
+                float edge = 0.4f + 0.6f * Smooth(x);                        // where it thins out, broken up
+                float a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge * 0.15f, edge, vv));
+                a *= 0.85f + 0.15f * (float)rng.NextDouble();                 // speckled
+                // owner, 2026-12-14: the first bank read as a grey concrete ring. Dark peaty mud at the water, olive (trodden
+                // grass and earth) further out, so it melts into the grass instead of framing the pond
+                var wet = new Color(0.085f, 0.07f, 0.045f);
+                var dry = new Color(0.2f, 0.2f, 0.09f);
+                var c = Color.Lerp(wet, dry, Mathf.SmoothStep(0f, 1f, vv * 1.8f));
+                c.a = Mathf.Clamp01(a) * Mathf.Lerp(0.88f, 0.6f, vv);
+                px[y * W + x] = c;
+            }
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            tex.SetPixels(px); tex.Apply();
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
+            ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp; ti.maxTextureSize = 128;
+            ti.alphaIsTransparency = true;
+            ti.SaveAndReimport();
+
+            string matPath = $"{FarmMatDir}/M_Farm_PondBank.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Farm_PondBank" }; AssetDatabase.CreateAsset(mat, matPath); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            mat.SetColor("_BaseColor", Color.white);
+            // transparent, blended over the ground; wet: a soft sheen
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            mat.SetFloat("_Smoothness", 0.2f); mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static Material EnsurePondMaterial()
@@ -394,7 +707,7 @@ namespace Game.Editor
             Transform Bone(GameObject g, string n) => g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n);
             var so = new SerializedObject(cutscene);
 
-            void Cast(string field, string predatorPath, string headBone, float runClip, string preyPath, float preyScale, string neck, string[] legs, string name)
+            void Cast(string field, string predatorPath, string headBone, float runClip, float walkClip, string preyPath, float preyScale, string neck, string[] legs, string name)
             {
                 var pred = Puppet(P(predatorPath), name + "_Predator", intro);
                 var prey = Puppet(P(preyPath), name + "_Prey", intro);
@@ -403,6 +716,7 @@ namespace Game.Editor
                 so.FindProperty(field + ".predator").objectReferenceValue = pred.GetComponentInChildren<Animator>();
                 so.FindProperty(field + ".bite").objectReferenceValue = bite;
                 so.FindProperty(field + ".runClipSpeed").floatValue = runClip;
+                so.FindProperty(field + ".walkClipSpeed").floatValue = walkClip;
                 so.FindProperty(field + ".prey").objectReferenceValue = prey.GetComponentInChildren<Animator>();
                 so.FindProperty(field + ".preyNeck").objectReferenceValue = Bone(prey, neck);
                 SetArray(so.FindProperty(field + ".preyLegs"), legs.Select(l => (Object)Bone(prey, l)).Where(l => l).ToArray());
@@ -410,11 +724,11 @@ namespace Game.Editor
                 pred.GetComponentInChildren<Animator>().gameObject.SetActive(false);
                 prey.GetComponentInChildren<Animator>().gameObject.SetActive(false);
             }
-            Cast("foxCast", "Assets/_Game/Prefabs/Animals/Fox.prefab", "Fox_ Head", 2.615f * 1.05f, "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f,
+            Cast("foxCast", "Assets/_Game/Prefabs/Animals/Fox.prefab", "Fox_ Head", 2.615f * 1.05f, 0.536f * 1.05f, "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f,
                  "CHICKEN_ Neck", new[] { "CHICKEN_ L Thigh", "CHICKEN_ R Thigh" }, "FoxOpening");
-            Cast("jackalCast", "Assets/_Game/Prefabs/Animals/Jackal.prefab", "head", 5f * 1.1f, "Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab", LambScale,
+            Cast("jackalCast", "Assets/_Game/Prefabs/Animals/Jackal.prefab", "head", 5f * 1.1f, 0.68f * 1.1f, "Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab", LambScale,
                  "SHEEP_ Neck1", new[] { "SHEEP_ L Thigh", "SHEEP_ R Thigh", "SHEEP_ L UpperArm", "SHEEP_ R UpperArm" }, "JackalOpening");
-            Cast("wolfCast", "Assets/_Game/Prefabs/Animals/Wolf.prefab", "Jaw", 5.625f, "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f,
+            Cast("wolfCast", "Assets/_Game/Prefabs/Animals/Wolf.prefab", "Jaw", 5.625f, 0f, "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f,
                  "COW_ Neck1", new[] { "COW_ L Thigh", "COW_ R Thigh", "COW_ L UpperArm", "COW_ R UpperArm" }, "WolfOpening");
 
             // the jackal's digging: earth thrown up behind its paws
@@ -438,6 +752,24 @@ namespace Game.Editor
             pr.shadowCastingMode = ShadowCastingMode.Off;
             dirt.SetActive(false);
 
+            // the hollow it digs under the paddock's bottom rail (owner, 2026-12-14: it walked through the rail; it goes
+            // under now, low, its body down in this): dark dug earth, the spoil thrown up outside
+            var holeOld = intro.Find("DigHole");
+            if (holeOld) Object.DestroyImmediate(holeOld.gameObject);
+            var hole = new GameObject("DigHole").transform;
+            hole.SetParent(intro, false);
+            Vector3 holeAt = W(new Vector2(22f, -14.45f)), holeIn = W(new Vector2(22f, -13f)) - holeAt;   // across the rail, mid-span
+            holeIn.y = 0f;
+            // laid on the slope (the paddock's ground rises here: flat, the spoil sank into it)
+            hole.SetPositionAndRotation(holeAt, SlopeRotation(holeAt, Quaternion.LookRotation(holeIn.normalized).eulerAngles.y, 0.6f));
+            // owner's review, 2026-12-14: hard-edged dark discs. Now a soft-edged patch of dug earth (darkest in the
+            // middle, crumbling out into the grass) and heaps of crumbly soil thrown out behind
+            DugEarth(hole, new Vector3(0f, 0.006f, 0f), new Vector2(1.05f, 1.5f), log).name = "Hollow";
+            float holeYaw = hole.eulerAngles.y;
+            SoilHeap(hole, GroundPoint(hole.TransformPoint(new Vector3(0.08f, 0f, -0.68f))), holeYaw + 12f, new Vector3(0.5f, 0.17f, 0.34f), log).name = "Spoil";
+            SoilHeap(hole, GroundPoint(hole.TransformPoint(new Vector3(-0.34f, 0f, -0.5f))), holeYaw - 25f, new Vector3(0.28f, 0.12f, 0.22f), log).name = "SpoilSide";
+            hole.gameObject.SetActive(false);
+
             // the farmhouse door, its threshold, facing out
             var door = new GameObject("HouseDoor").transform;
             door.SetParent(intro, false);
@@ -452,8 +784,10 @@ namespace Game.Editor
                 var b = (GameObject)PrefabUtility.InstantiatePrefab(bucketPrefab, intro.gameObject.scene);
                 b.name = "StoryBucket";
                 b.transform.SetParent(intro, false);
-                Primitive(PrimitiveType.Cylinder, b.transform, "Water", new Vector3(0f, MeshyPropBuilder.BucketHeight * 0.74f, 0f), Quaternion.identity,
-                          new Vector3(0.33f, 0.004f, 0.33f), EnsurePondMaterial());
+                // inside it, below the rim, out to its staves (owner, 2026-12-14: the water was a disc on top of it, the
+                // bucket's height being the handle's: its staves end at 0.28 m, 0.193 m in from the middle at 0.21 m)
+                Primitive(PrimitiveType.Cylinder, b.transform, "Water", new Vector3(0f, 0.21f, 0f), Quaternion.identity,
+                          new Vector3(0.372f, 0.004f, 0.372f), EnsurePondMaterial());
                 bucketWater = b.transform.Find("Water").gameObject;
                 bucketWater.SetActive(false);
                 storyBucket = b.transform;
@@ -476,13 +810,15 @@ namespace Game.Editor
             foreach (var (field, p) in new[] {
                 ("henPanic", "Livestock/HEN_Panic_01.mp3"), ("henSquawk", "Livestock/HEN_Squawk_01.mp3"), ("henCluck", "Livestock/HEN_Cluck_01.mp3"),
                 ("doorBang", "Farm/SFX_DoorBang_01.mp3"), ("jackalCall", "Animals/Jackal/JACKAL_Yips_01.mp3"), ("dig", "Animals/Jackal/JACKAL_Dig_01.mp3"),
-                ("calfBawl", "Livestock/CALF_Bawl_01.mp3"), ("herdPanic", "Livestock/HERD_Panic_01.mp3"), ("cowMoo", "Livestock/COW_Moo_01.mp3") })
+                ("calfBawl", "Livestock/CALF_Bawl_01.mp3"), ("herdPanic", "Livestock/HERD_Panic_01.mp3"), ("cowMoo", "Livestock/COW_Moo_01.mp3"),
+                ("wolfGrowl", "Animals/Wolf/WOLF_GrowlLow_01.mp3") })
                 so.FindProperty("openingSounds." + field).objectReferenceValue = Clip(p);
             foreach (var (field, p) in new[] {
                 ("bucketDip", "Farm/SFX_BucketDip_01.mp3"), ("bucketDown", "Farm/SFX_BucketDown_01.mp3"),
                 ("lambDrink", "Livestock/SHEEP_Drink_01.mp3"), ("calfMoo", "Livestock/CALF_Moo_01.mp3") })
                 so.FindProperty("rescueSounds." + field).objectReferenceValue = Clip(p);
             so.FindProperty("digDirt").objectReferenceValue = ps;
+            so.FindProperty("digHole").objectReferenceValue = hole;
             so.FindProperty("houseDoor").objectReferenceValue = door;
             so.FindProperty("storyBucket").objectReferenceValue = storyBucket;
             so.FindProperty("bucketWater").objectReferenceValue = bucketWater;
@@ -638,11 +974,17 @@ namespace Game.Editor
                     rope = new GameObject("CalfRope");
                     rope.transform.SetParent(root, false);
                     var line = rope.AddComponent<LineRenderer>();
-                    line.widthMultiplier = 0.022f;
+                    line.widthMultiplier = 0.026f;
                     line.numCapVertices = 2;
                     line.shadowCastingMode = ShadowCastingMode.Off;
                     line.textureMode = LineTextureMode.Tile;
-                    line.sharedMaterial = LitMaterial("GB_Rope", new Color(0.55f, 0.42f, 0.26f), log);
+                    // owner's review, 2026-12-15: a hemp-brown rope was lost against the grass and earth; bright orange
+                    // farm twine stands out from both, and from the brown and white calf
+                    var ropeMat = LitMaterial("GB_Rope", new Color(0.93f, 0.4f, 0.08f), log);
+                    ropeMat.SetColor("_BaseColor", new Color(0.93f, 0.4f, 0.08f));
+                    ropeMat.SetFloat("_Smoothness", 0.25f);
+                    EditorUtility.SetDirty(ropeMat);
+                    line.sharedMaterial = ropeMat;
                     var lr = rope.AddComponent<LeadRope>();
                     lr.neck = calf.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "COW_ Neck1");
                     Vector3 head = calf.rotation * Vector3.forward; head.y = 0f;

@@ -1,9 +1,10 @@
 {
- "text": "[shouting] No! Not the calf! Let him go!",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[shouting] [desperate] No! Not the calf! Let him go!",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
+ "date": "2026-12-14",
  "bytes": 52287
 }

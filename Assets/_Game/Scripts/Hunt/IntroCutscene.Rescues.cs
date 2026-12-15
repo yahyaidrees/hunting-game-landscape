@@ -214,11 +214,39 @@ namespace Game.Hunt
         static Quaternion LyingRotation(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 82f);
         float storyLift;   // how far the lying animal's pivot is above the ground (its feet stick out sideways)
 
-        // from lying where it is to standing on the same spot, its head the way it lay
+        // its body on the slope where it lies: tilted with the ground under it, turned to `yaw`
+        Quaternion OnGround(Vector3 at, float yaw)
+        {
+            const float r = 0.35f;
+            Vector3 a = Ground(at + Vector3.forward * r), b = Ground(at - Vector3.forward * r);
+            Vector3 c = Ground(at + Vector3.right * r), d = Ground(at - Vector3.right * r);
+            Vector3 n = Vector3.Cross(a - b, c - d).normalized;
+            if (n.y < 0f) n = -n;
+            if (n.y < 0.5f) n = Vector3.up;
+            return Quaternion.FromToRotation(Vector3.up, n) * Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        // from lying where it is to standing on the same spot, its head the way it lay: up from its side onto its
+        // feet, the pack's lying clip backward (the hen, without one: rolled upright)
         IEnumerator GetUp(Transform a, Animator anim, float seconds)
         {
             Vector3 p0 = a.position; Quaternion r0 = a.rotation;
             Vector3 p1 = Ground(p0); Quaternion r1 = Quaternion.Euler(0f, r0.eulerAngles.y, 0f);
+            if (a == storyKid && CanLie)
+            {
+                var up = StartCoroutine(storyLying.StandUp(seconds, KidIdles));
+                for (float t = 0f; t < seconds; t += Time.deltaTime)
+                {
+                    float u = Mathf.SmoothStep(0f, 1f, t / seconds);
+                    kidLie = 1f - u;
+                    a.SetPositionAndRotation(Vector3.Lerp(p0, p1, u), Quaternion.Slerp(r0, r1, u));
+                    yield return null;
+                }
+                kidLie = 0f;
+                a.SetPositionAndRotation(p1, r1);
+                yield return up;
+                yield break;
+            }
             if (anim) { anim.speed = 1f; Anim(anim, 0.2f, "IdleBreathe", "IdleLookAround", "Idle1"); }
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
@@ -231,10 +259,27 @@ namespace Game.Hunt
             a.SetPositionAndRotation(p1, r1);
         }
 
-        // folds down onto its side where it stands
+        // its legs give way where it stands and it goes down onto its side (the pack's lying clip)
         IEnumerator Collapse(Transform a, Animator anim, float seconds)
         {
             Vector3 p0 = a.position; Quaternion r0 = a.rotation;
+            if (a == storyKid && CanLie)
+            {
+                Quaternion r1d = OnGround(p0, r0.eulerAngles.y);
+                Vector3 p1d = Ground(p0);
+                var down = StartCoroutine(storyLying.GoDown(seconds));
+                for (float t = 0f; t < seconds; t += Time.deltaTime)
+                {
+                    float u = Mathf.SmoothStep(0f, 1f, t / seconds);
+                    kidLie = u;
+                    a.SetPositionAndRotation(Vector3.Lerp(p0, p1d, u), Quaternion.Slerp(r0, r1d, u));
+                    yield return null;
+                }
+                kidLie = 1f;
+                a.SetPositionAndRotation(p1d, r1d);
+                yield return down;
+                yield break;
+            }
             Quaternion r1 = LyingRotation(r0.eulerAngles.y);
             Vector3 p1 = Ground(p0) + Vector3.up * storyLift;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
@@ -336,8 +381,7 @@ namespace Game.Hunt
 
         void DrinkSpots(out Vector3 feet, out Quaternion facing, out Vector3 bucketAt)
         {
-            Quaternion lying = storyKid.rotation;
-            facing = Quaternion.Euler(0f, lying.eulerAngles.y, 0f);
+            facing = Quaternion.Euler(0f, storyKid.rotation.eulerAngles.y, 0f);
             feet = Ground(storyKid.position);
             bucketAt = Ground(feet + facing * Vector3.forward * lambDrinkReach * storyKid.lossyScale.z / 0.55f);
         }
@@ -375,7 +419,7 @@ namespace Game.Hunt
             Vector3 cam2 = bucketAt + side * 1.5f + ahead * 0.5f + Vector3.up * 0.6f;
             Shot(cam2, cam2 - side * 0.2f, 5f, Vector3.Lerp(feet, bucketAt, 0.4f) + Vector3.up * 0.35f, Vector3.Lerp(feet, bucketAt, 0.7f) + Vector3.up * 0.25f, fov: 42f);
             if (raidSounds.lambCall) PlayAt(raidSounds.lambCall, feet, 0.7f);
-            yield return GetUp(storyKid, storyKidAnim, 1.5f);
+            yield return GetUp(storyKid, storyKidAnim, 2.2f);
             LambAtWater(feet, facing, bucketAt);
             PlayAt(rescueSounds.lambDrink, bucketAt, 1f);
             yield return Wait(1.4f);
@@ -403,8 +447,17 @@ namespace Game.Hunt
             if (!storyKid || !setup || !setup.homeSpot) return;
             following = false;
             Vector3 spot = Ground(setup.homeSpot.position);
-            storyKid.SetPositionAndRotation(spot + Vector3.up * storyLift, LyingRotation(setup.homeSpot.eulerAngles.y));
-            if (storyKidAnim) { Anim(storyKidAnim, 0f, "IdleBreathe"); storyKidAnim.speed = 0.35f; }
+            if (CanLie)
+            {
+                storyKid.SetPositionAndRotation(spot, OnGround(spot, setup.homeSpot.eulerAngles.y));
+                storyLying.LieNow();
+                kidLie = 1f;
+            }
+            else
+            {
+                storyKid.SetPositionAndRotation(spot + Vector3.up * storyLift, LyingRotation(setup.homeSpot.eulerAngles.y));
+                if (storyKidAnim) { Anim(storyKidAnim, 0f, "IdleBreathe"); storyKidAnim.speed = 0.35f; }
+            }
             var rope = Rope;
             if (rope) { rope.hand = null; rope.looseEnd = Ground(spot + setup.homeSpot.forward * 1.4f); }
         }
@@ -454,7 +507,7 @@ namespace Game.Hunt
             Vector3 cam2 = feet + side * 2.4f + toEnd * 0.4f + Vector3.up * 0.8f;
             Shot(cam2, cam2 + toEnd * 0.3f, 3f, feet + Vector3.up * 0.4f, feet + Vector3.up * 0.55f, fov: 42f);
             PlayAt(rescueSounds.calfMoo, feet, 0.8f);
-            yield return GetUp(storyKid, storyKidAnim, 1.7f);
+            yield return GetUp(storyKid, storyKidAnim, 2.4f);
             yield return Wait(0.5f);
 
             // they set off for home, the calf on the rope behind him
@@ -490,23 +543,163 @@ namespace Game.Hunt
             if (follow != null) StopCoroutine(follow);
             // it goes down
             PlayAt(openingSounds.calfBawl, storyKid.position, 0.9f, 1.1f);
-            yield return Collapse(storyKid, storyKidAnim, 0.75f);
+            yield return Collapse(storyKid, storyKidAnim, 1.7f);
             if (rope) { rope.hand = null; rope.looseEnd = Ground(RightPalm()); }
             yield return Turn(farmer.transform, storyKid.position, 0.45f);
             Say(lineCalfDown, 3f, farmerVoice.calfDown);
-            // he hurries back to it and kneels at its side: seen across the calf, his face to us
-            Vector3 calfAt = Ground(storyKid.position);
-            Vector3 toHim = Flat(farmer.transform.position - calfAt).normalized;
+            // he hurries back to it and kneels at its back, close, his hands on it (owner, 2026-12-14: he knelt
+            // short of it, his hands working at the air): seen across the calf, his face to us
+            Vector3 calfAt = Ground(KidCentre());
+            Vector3 toHim = CanLie ? KidBack() : Flat(farmer.transform.position - calfAt).normalized;
             if (toHim.sqrMagnitude < 0.5f) toHim = way;
-            Vector3 kneelAt = Ground(calfAt + toHim * 0.8f);
-            Vector3 kc = calfAt - toHim * 1.9f + ws * 1.1f + Vector3.up * 0.95f;
+            Vector3 kneelAt = KneelAtBack(toHim, 0.5f);
+            // (along its length, not sideways: it lies across the way they walked, so sideways was toward him and
+            // the camera ended up a metre from his face)
+            Vector3 calfHead = Flat(storyKid.forward).normalized;
+            Vector3 kc = calfAt - toHim * 1.9f + calfHead * 1.0f + Vector3.up * 0.95f;
             Vector3 kl = Vector3.Lerp(calfAt, kneelAt, 0.6f) + Vector3.up * 0.55f;
-            Shot(kc, kc + ws * 0.25f, 5f, kl, kl, fov: 44f);
+            Shot(kc, kc - calfHead * 0.25f, 5f, kl, kl, fov: 44f);
             yield return FarmerTo(1.0f, "Walk", kneelAt);
-            yield return Turn(farmer.transform, calfAt, 0.3f);
+            yield return Turn(farmer.transform, kneelAt - toHim, 0.3f);   // square to its back
             farmer.CrossFadeInFixedTime("KneelDown", 0.3f);
             StartCoroutine(After(1.3f, () => farmer.CrossFadeInFixedTime("KneelWork", 0.5f)));
-            yield return Wait(farmerVoice.calfDown ? farmerVoice.calfDown.length + 0.8f : 3.2f);
+            float stay = farmerVoice.calfDown ? farmerVoice.calfDown.length + 0.8f : 3.2f;
+            StartCoroutine(HandsOnKid(0.9f, stay + 0.5f));
+            yield return Wait(stay);
+        }
+
+        // Kneeling, from the ridge of its back to where he kneels (his feet; his knees are ahead of them): close enough
+        // for his hands on its flank, his knees not in it (owner, 2026-12-14: his knees were in the calf).
+        // the first camera place with nothing between it and what it looks at (beyond the actors close to it), and
+        // nothing around the lens; none clear: the first, moved in front of what is in the way
+        Vector3 ClearShot(Vector3 look, params Vector3[] places)
+        {
+            // back faces count too (from inside the camp's tent its canvas faced away from the ray, which went through)
+            bool backfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
+            try
+            {
+                Vector3 best = places[0];
+                float bestRoom = -1f;
+                foreach (var place in places)
+                {
+                    Vector3 to = place - look;
+                    float nearest = to.magnitude + 0.3f;
+                    foreach (var h in Physics.RaycastAll(look, to.normalized, to.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                        if (h.distance >= 0.9f && !IsActorOrGround(h.collider)) nearest = Mathf.Min(nearest, h.distance);   // close: the actors
+                    bool lensClear = true;
+                    foreach (var c in Physics.OverlapSphere(place, 0.45f, ~0, QueryTriggerInteraction.Ignore))
+                        if (!IsActorOrGround(c)) { lensClear = false; break; }
+                    if (nearest > to.magnitude && lensClear) return place;
+                    // none clear: the one with the most room, moved in front of what is in the way
+                    float room = lensClear ? nearest : nearest * 0.5f;
+                    if (room > bestRoom) { bestRoom = room; best = look + to.normalized * Mathf.Max(1.2f, Mathf.Min(to.magnitude, nearest - 0.4f)); }
+                }
+                return best;
+            }
+            finally { Physics.queriesHitBackfaces = backfaces; }
+        }
+
+        bool IsActorOrGround(Collider c)
+        {
+            if (c is TerrainCollider || c.name == "Ground") return true;
+            if (c is CharacterController) return true;   // the hunter, standing by
+            Transform t = c.transform;
+            return (farmer && t.IsChildOf(farmer.transform)) || (storyKid && t.IsChildOf(storyKid));
+        }
+
+        const float KneelGap = 0.55f;   // his front knee is 0.39 m ahead of his feet, kneeling
+
+        // where he kneels at its back, `along` its length (0 its rump, 1 its chest): beyond the ridge of its back
+        Vector3 KneelAtBack(Vector3 back, float along)
+        {
+            Vector3 c = KidCentre();
+            Vector3 r = Flat(KidBodyPoint(along, 0f, back) - c);
+            if (r.sqrMagnitude < 1e-4f) return Ground(c + back * (KneelGap + 0.2f));
+            // that far along it (owner's review, 2026-12-15: only the depth was used, so he always knelt at its middle
+            // and his hand could not reach its neck), out across its back from the ridge
+            float depth = Vector3.Dot(r, back);
+            return Ground(c + (r - back * depth) + back * (depth + KneelGap));
+        }
+
+        // where the needle goes: the side of its neck in front of the shoulder (where cattle are vaccinated), the point
+        // of it his right hand reaches most easily (the hand is held back from it by the syringe's length)
+        Vector3 NeckSite(Vector3 back, Vector3 fingers)
+        {
+            var sh = farmer.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            Vector3 best = KidBodyPoint(0.88f, 1f, back * 0.4f);
+            if (!sh) return best;
+            float bestD = float.MaxValue;
+            for (float a = 0.8f; a <= 0.96f; a += 0.02f)
+            {
+                Vector3 p = KidBodyPoint(a, 1f, back * 0.4f);
+                float d = Vector3.Distance(sh.position, p - fingers * SyringeTip);
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            return best;
+        }
+
+        // the nearest point of the animal's skin as it lies now (its measured shape is only near the skin)
+        Vector3 SnapToSkin(Vector3 p)
+        {
+            if (!storyKid) return p;
+            var baked = new Mesh();
+            Vector3 best = p; float bestD = float.MaxValue;
+            foreach (var smr in storyKid.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                smr.BakeMesh(baked, true);
+                var m = smr.transform.localToWorldMatrix;
+                foreach (var v in baked.vertices)
+                {
+                    Vector3 w = m.MultiplyPoint3x4(v);
+                    float d = (w - p).sqrMagnitude;
+                    if (d < bestD) { bestD = d; best = w; }
+                }
+            }
+            Destroy(baked);
+            return best;
+        }
+
+        // how much further his right hand must reach to hold the syringe's tip on this site (0: it reaches)
+        float ReachShort(Vector3 site, Vector3 fingers)
+        {
+            var sh = farmer.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var el = farmer.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var hd = farmer.GetBoneTransform(HumanBodyBones.RightHand);
+            if (!sh || !el || !hd) return 0f;
+            float arm = (Vector3.Distance(sh.position, el.position) + Vector3.Distance(el.position, hd.position)) * 0.92f;
+            return Mathf.Max(0f, Vector3.Distance(sh.position, site - fingers * SyringeTip) - arm);
+        }
+
+        // kneeling at its back: a hand on its shoulder and one on its ribs, palms on its upper flank, stroking slowly
+        IEnumerator HandsOnKid(float after, float seconds)
+        {
+            yield return Wait(after);
+            if (!handsIK) handsIK = farmer.GetComponent<FarmerHandsIK>();
+            if (!handsIK || !storyKid) yield break;
+            float reach = PalmReach();
+            for (float t = 0f; t < seconds && storyKid; t += Time.deltaTime)
+            {
+                float w = Mathf.SmoothStep(0f, 1f, t / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(seconds - 0.6f, seconds, t)));
+                Vector3 centre = KidCentre();
+                Vector3 toward = Flat(farmer.transform.position - centre).normalized;
+                Vector3 fingers = (-toward * 0.6f - Vector3.up * 0.8f).normalized;
+                float stroke = 0.1f * Mathf.Sin(t * 1.4f);
+                Vector3 shoulder = KidBodyPoint(0.74f + stroke, 1f, toward * 0.8f);
+                Vector3 ribs = KidBodyPoint(0.4f, 1f, toward * 0.8f);
+                bool headLeft = Vector3.Dot(Flat(storyKid.forward), -farmer.transform.right) >= 0f;
+                Vector3 l = headLeft ? shoulder : ribs, r = headLeft ? ribs : shoulder;
+                handsIK.weight = w; handsIK.leftScale = 1f; handsIK.rightScale = 1f;
+                handsIK.rotationWeight = handsIK.CanAim ? 0.8f : 0f;
+                handsIK.leftPosition = l - fingers * reach + Vector3.up * PalmThick;
+                handsIK.rightPosition = r - fingers * reach + Vector3.up * PalmThick;
+                handsIK.leftRotation = handsIK.HandAim(true, fingers, Vector3.down);
+                handsIK.rightRotation = handsIK.HandAim(false, fingers, Vector3.down);
+                handsIK.lookWeight = w; handsIK.lookBody = 0.3f; handsIK.lookHead = 0.9f;
+                handsIK.lookPosition = KidBodyPoint(0.95f, 1f, Vector3.zero);
+                yield return null;
+            }
+            if (handsIK) handsIK.Clear();
         }
 
         // ---------- the calf's vaccine (hunt 5) ----------
@@ -554,10 +747,10 @@ namespace Game.Hunt
             if (storyLift <= 0f) storyLift = lyingAt.y - Ground(lyingAt).y;
             Vector3 centre = KidCentre();
             // its back (the side the spine faces, lying on its side): he kneels there, facing it, at its shoulder
-            Vector3 back = Flat(storyKid.rotation * Vector3.up).normalized;
+            Vector3 back = CanLie ? KidBack() : Flat(storyKid.rotation * Vector3.up).normalized;
             Vector3 headDir = Flat(storyKid.forward).normalized;
-            Vector3 kneel = Ground(centre + back * 0.62f + headDir * 0.18f);
-            Place(farmer.transform, kneel, centre + headDir * 0.18f);
+            Vector3 kneel = KneelAtBack(back, 0.86f);   // at its neck, where the needle goes
+            Place(farmer.transform, kneel, kneel - back);   // square to its back
             farmer.CrossFadeInFixedTime("KneelDown", 0f, 0, 0.6f * ClipLength("KneelDown"));
             StartCoroutine(After(0.5f, () => farmer.CrossFadeInFixedTime("KneelWork", 0.6f)));
             if (!handsIK) handsIK = farmer.GetComponent<FarmerHandsIK>();
@@ -569,20 +762,40 @@ namespace Game.Hunt
             // the needle into the muscle of its neck, his other hand steadying its shoulder
             if (syringe) syringe.gameObject.SetActive(true);
             Say(lineCalfInject, 2.6f, farmerVoice.calfInject);
-            Vector3 neckSite = KidBodyPoint(0.97f, 1f, back * 0.4f);
-            Vector3 shoulder = KidBodyPoint(0.72f, 1f, back * 0.6f);
+            Vector3 fingers = (-back * 0.5f - Vector3.up * 0.85f).normalized;
+            Vector3 neckSite = SnapToSkin(NeckSite(back, fingers));
+            Vector3 shoulder = KidBodyPoint(0.68f, 1f, back * 0.6f);
             float reach = PalmReach();
+            // owner's review, 2026-12-15: his hand stopped 15 to 24 cm short and the needle hung in the air. Still out
+            // of reach from where he knelt: he shuffles in on his knees as he reaches (never closer than its back)
+            float shuffle = Mathf.Min(ReachShort(neckSite, fingers), 0.25f);
+            Vector3 shuffleDir = Flat(neckSite - farmer.transform.position).normalized;
+            Vector3 kneelFrom = farmer.transform.position;
+            syringeSite = neckSite;
             for (float t = 0f; t < 2.6f; t += Time.deltaTime)
             {
                 float w = Mathf.SmoothStep(0f, 1f, t / 0.7f);
                 float push = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.0f, 1.3f, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.0f, 2.3f, t)));
-                Vector3 fingers = (-back * 0.5f - Vector3.up * 0.85f).normalized;
+                if (shuffle > 0f) farmer.transform.position = Ground(kneelFrom + shuffleDir * shuffle * w);
+                // as the needle goes in, closer, from its head end and low: the needle at its neck is in view (from
+                // across the calf, his head and hands hid it)
+                if (t < 0.8f && t + Time.deltaTime >= 0.8f)
+                {
+                    // from its belly side, a step off and low, under his head (closer in, over its head, the lens sat
+                    // in his hat and his arm)
+                    Vector3 close = neckSite + headDir * 0.7f - back * 1.5f + Vector3.up * 0.45f;
+                    Vector3 at = neckSite + back * 0.1f + Vector3.up * 0.12f;
+                    Vector3 c = ClearShot(at, close, neckSite + headDir * 1.1f - back * 1.3f + Vector3.up * 0.5f,
+                                          neckSite - headDir * 0.3f - back * 1.6f + Vector3.up * 0.55f);
+                    Shot(c, c + (at - c) * 0.1f, 1.8f, at, at, fov: 34f);   // a slow push in
+                }
                 syringeAim = fingers;
+                syringePush = push;
                 if (handsIK)
                 {
                     handsIK.weight = w; handsIK.leftScale = 1f; handsIK.rightScale = 1f;
                     handsIK.rotationWeight = handsIK.CanAim ? 0.8f : 0f;
-                    handsIK.rightPosition = neckSite - fingers * Mathf.Lerp(0.2f, 0.13f, push);
+                    handsIK.rightPosition = neckSite - fingers * SyringeHold(push);
                     handsIK.rightRotation = handsIK.HandAim(false, fingers, -farmer.transform.right);
                     handsIK.leftPosition = shoulder - (-back * 0.6f - Vector3.up * 0.7f).normalized * reach + Vector3.up * PalmThick;
                     handsIK.leftRotation = handsIK.HandAim(true, (-back * 0.6f - Vector3.up * 0.7f).normalized, Vector3.down);
@@ -592,6 +805,7 @@ namespace Game.Hunt
                 yield return null;
             }
             if (syringe) syringe.gameObject.SetActive(false);
+            syringeSite = Vector3.zero;
             for (float t = 0f; t < 0.5f; t += Time.deltaTime) { if (handsIK) handsIK.weight = 1f - t / 0.5f; yield return null; }
             if (handsIK) handsIK.Clear();
             // he gets up, takes the rope; the calf gets to its feet
@@ -599,11 +813,21 @@ namespace Game.Hunt
             yield return Wait(0.9f);
             if (rope) rope.hand = farmerGrip;
             Vector3 feet = Ground(lyingAt);
-            Vector3 side = Vector3.Cross(Vector3.up, headDir);
-            Vector3 cam2 = feet + side * 2.6f + headDir * 1.2f + Vector3.up * 0.9f;
-            Shot(cam2, cam2 + headDir * 0.3f, 4f, feet + Vector3.up * 0.45f, feet + Vector3.up * 0.6f, fov: 42f);
+            // from its belly side, away from him (from his side his back filled the frame), him beyond it; off its head
+            // or its tail instead if something stands there (the camp's tent filled the frame)
+            Vector3 look2 = feet + Vector3.up * 0.5f;
+            Vector3 cam2 = ClearShot(look2,
+                feet - back * 2.6f + headDir * 1.2f + Vector3.up * 0.9f,
+                feet - back * 1.6f + headDir * 2.3f + Vector3.up * 0.9f,
+                feet - back * 1.6f - headDir * 2.3f + Vector3.up * 0.9f,
+                feet + headDir * 2.8f + Vector3.up * 1.0f,
+                feet - headDir * 2.8f + Vector3.up * 1.0f,
+                feet + back * 1.4f + headDir * 2.4f + Vector3.up * 1.1f,
+                feet + back * 1.4f - headDir * 2.4f + Vector3.up * 1.1f);
+            Vector3 side = Flat(cam2 - feet).normalized;
+            Shot(cam2, cam2 + Vector3.Cross(Vector3.up, side) * 0.3f, 4f, feet + Vector3.up * 0.45f, feet + Vector3.up * 0.6f, fov: 42f);
             PlayAt(rescueSounds.calfMoo, feet, 0.8f);
-            yield return GetUp(storyKid, storyKidAnim, 1.6f);
+            yield return GetUp(storyKid, storyKidAnim, 2.4f);
             Say(lineRecovered, 2.4f, farmerVoice.recovered);
             yield return Wait(1.8f);
 

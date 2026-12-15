@@ -1,0 +1,10 @@
+{
+ "text": "[shocked, quietly] It took one of the young goats...",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-14",
+ "bytes": 35569
+}

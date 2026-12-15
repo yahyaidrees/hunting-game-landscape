@@ -31,7 +31,7 @@ namespace Game.Editor
             new Vector2(37f, 39f), new Vector2(34.5f, 48f), new Vector2(31f, 55f), new Vector2(29f, 58.5f),
         };
 
-        // Hunt 4: the jackal dug under the paddock's south fence in the night, took a lamb, and went south-west past
+        // Hunt 4: the jackal dug under the paddock's south fence at first light (owner, 2026-12-15: the opening and the hunt in the same light), took a lamb, and went south-west past
         // the lone fir (2, -31) to the big oak (-32, -36).
         static readonly Vector2[] JackalPath =
         {
@@ -93,8 +93,8 @@ namespace Game.Editor
             // ----- hunt 3: the fox and the hen -----
             var fox = NewTrail("Trail_Fox", a.fox, FoxPath, 2f, "MapCentre_H03");
             var f0 = AddClue(fox, "H3_Clue_0a_Feathers", ClueKind.FurOrTwig, W(new Vector2(19.6f, 15.8f)), 0f,
-                "A burst of hen feathers by the hen house, and a narrow scrape under the wire, no wider than your hand. " +
-                "Something small and quick got in here.", a, 1.4f);
+                "A burst of hen feathers by the hen house, and a hole torn low in the wire, the loose piece bent outward. " +
+                "Something small and quick got in here, and went out the same way.", a, 1.4f);
             FurAndTwig(f0.transform, feathers, feathers);
             var f1 = AddClue(fox, "H3_Clue_0b_Hair", ClueKind.FurOrTwig, W(new Vector2(20.6f, 17f)), 0f,
                 "Russet hairs with white tips caught on the wire where it pushed back out. Red and fine: a fox, carrying the hen east.", a, 1.4f);
@@ -115,8 +115,8 @@ namespace Game.Editor
 
             // ----- hunt 4: the jackal and the lamb -----
             var jk = NewTrail("Trail_Jackal", a.jackal, JackalPath, 6f, "MapCentre_H04");
-            var j0 = AddClue(jk, "H4_Clue_0a_Digging", ClueKind.ClawMarks, W(new Vector2(21f, -14.9f)), 0f,
-                "Fresh earth thrown out under the bottom rail: something dug its way in during the night. The claw marks are " +
+            var j0 = AddClue(jk, "H4_Clue_0a_Digging", ClueKind.ClawMarks, W(new Vector2(22f, -14.9f)), 0f,
+                "Fresh earth thrown out under the bottom rail: something dug its way in this morning. The claw marks are " +
                 "narrow, smaller than a wolf's.", a, 1.5f);
             var j1 = AddClue(jk, "H4_Clue_0b_Drag", ClueKind.DragMarks, W(new Vector2(19.5f, -17.2f)), 0f,
                 "A thin drag line through the wet grass with wool in it. It pulled the lamb out through the hole and went south-west.", a, 1.4f);
@@ -128,7 +128,7 @@ namespace Game.Editor
                 "A dog-family print, bigger than a fox's, much smaller than a wolf's: about 7 cm. The two middle toes reach " +
                 "well ahead. A jackal.", a, 1.4f);
             var js = AddClue(jk, "H4_Clue_2_Scat", ClueKind.Scat, W(JackalPath[4]), 0f,
-                "Jackal droppings with seeds and hair in them. They eat anything. A few hours old: it came this way in the night.", a, 1.4f);
+                "Jackal droppings with seeds and hair in them. They eat anything. Fresh, this morning's: it came this way with the lamb.", a, 1.4f);
             Scatter(js.transform, a.scat);
             var jf = AddClue(jk, "H4_Clue_3_Hair", ClueKind.FurOrTwig, W(JackalPath[6]), 0f,
                 "Coarse golden hair with black tips on a thorn, at knee height. It is heading for the big oak.", a, 1.4f);
@@ -215,6 +215,7 @@ namespace Game.Editor
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
             holder.localScale = Vector3.one * scale;
+            if (LieOnGround(holder, at, yaw)) return;   // the goat, sheep and cow lie in the pack's pose
             holder.SetPositionAndRotation(at, Lying(yaw));
             // ground it in the pose it shows in play (its first idle frame), not the bind pose (wings spread: it floated)
             var animator = go.GetComponentInChildren<Animator>();
@@ -407,11 +408,11 @@ namespace Game.Editor
             h.targetName = "the jackal";
             h.predator = "Jackal";
             h.predatorIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_Jackal.png");
-            h.summary = "In the night, a jackal dug under the paddock fence and took a lamb.";
+            h.summary = "At first light, a jackal dug under the paddock fence and took a lamb.";
             h.goals = new[] { new HuntGoal(GoalKind.CleanKill), new HuntGoal(GoalKind.AllSigns), new HuntGoal(GoalKind.OneShot) };
             h.pointFirstSign = false;
             h.briefing =
-                "In the night something dug under the paddock's south fence and took a lamb. The ranger heard jackals calling before dawn.\n\n" +
+                "At first light something dug under the paddock's south fence and took a lamb. The ranger heard jackals calling in the night.\n\n" +
                 "A jackal is bolder than a fox and comes back to its kill. Its prints are bigger than a fox's and smaller than a " +
                 "wolf's. Find where it got in, and follow it in the half light.";
             h.investigateTitle = "Check the paddock fence";

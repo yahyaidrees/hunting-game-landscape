@@ -489,6 +489,7 @@ MonoBehaviour:
   animator: {fileID: 8578812884367637699}
   brain: {fileID: 5100511464347318687}
   runClipSpeed: 5.6249995
+  walkClipSpeed: 0
   maxPlaybackScale: 1.7
   turnStepSpeed: 0.9
   turnStepRate: 150

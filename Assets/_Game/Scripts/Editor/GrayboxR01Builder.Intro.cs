@@ -401,9 +401,12 @@ namespace Game.Editor
             // the young goat the wolf carried off: alive, hurt, lying where the wolf meant to eat it
             var kid = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Goat.prefab"), "WoundedKid", root);
             kid.transform.localScale = Vector3.one * 0.48f;
-            kid.transform.SetPositionAndRotation(killSite + Vector3.up * LyingLift, Lying(rot.eulerAngles.y + 30f));
-            var anim = kid.GetComponentInChildren<Animator>();
-            if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            if (!LieOnGround(kid.transform, killSite, rot.eulerAngles.y + 30f))
+            {
+                kid.transform.SetPositionAndRotation(killSite + Vector3.up * LyingLift, Lying(rot.eulerAngles.y + 30f));
+                var anim = kid.GetComponentInChildren<Animator>();
+                if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            }
             props.kid = kid.transform;
 
             // its treatment table in the goat shelter, the open side facing the pen; the hunter outside, looking in
@@ -475,10 +478,13 @@ namespace Game.Editor
             var lamb = Puppet(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab"), "WoundedLamb", root);
             lamb.transform.localScale = Vector3.one * LambScale;
             Vector3 at = GroundPoint(killSite + rot * new Vector3(0.3f, 0f, -0.3f));
-            lamb.transform.SetPositionAndRotation(at, Lying(rot.eulerAngles.y + 120f));
-            RestOnGround(lamb.transform, at.y);
-            var anim = lamb.GetComponentInChildren<Animator>();
-            if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            if (!LieOnGround(lamb.transform, at, rot.eulerAngles.y + 120f))
+            {
+                lamb.transform.SetPositionAndRotation(at, Lying(rot.eulerAngles.y + 120f));
+                RestOnGround(lamb.transform, at.y);
+                var anim = lamb.GetComponentInChildren<Animator>();
+                if (anim) anim.speed = 0.35f;   // slow, shallow breathing
+            }
             props.lamb = lamb.transform;
 
             // home: the farmer walks in through the paddock's gate and sets it down by its mother, who grazes ahead and
@@ -497,6 +503,34 @@ namespace Game.Editor
             props.mother = root.GetComponentsInChildren<Livestock>(true).FirstOrDefault(l => l.name.StartsWith("Sheep"))?.transform;
             log.AppendLine($"lamb: wounded at the kill site, set down in the paddock by {(props.mother ? props.mother.name : "NO EWE")}");
             return props;
+        }
+
+        // A hurt goat, sheep or cow lying on its side (owner, 2026-12-14: they rolled over and back like statues): its
+        // body stands on its feet on the ground, tilted to the slope (the calf sank into the hillside), and its
+        // LyingAnimal plays the pack's fall to its end in play, so the pose lies it down and the same clip gets it up.
+        // False for an animal without that clip (the hen): the caller rolls it the old way.
+        static bool LieOnGround(Transform t, Vector3 at, float yaw)
+        {
+            var animator = t.GetComponentInChildren<Animator>(true);
+            var controller = animator ? animator.runtimeAnimatorController as AnimatorController : null;
+            if (!controller || !controller.layers[0].stateMachine.states.Any(s => s.state.name == LyingAnimal.DownState)) return false;
+            Vector3 feet = GroundPoint(at);
+            t.SetPositionAndRotation(feet, SlopeRotation(feet, yaw));
+            if (!t.GetComponent<LyingAnimal>()) t.gameObject.AddComponent<LyingAnimal>();
+            animator.speed = 1f;
+            return true;
+        }
+
+        // upright on the slope under it: yaw about the ground's normal (four samples around it)
+        static Quaternion SlopeRotation(Vector3 at, float yaw, float r = 0.35f)
+        {
+            Vector3 n = Vector3.Cross(GroundPoint(at + Vector3.forward * r) - GroundPoint(at - Vector3.forward * r),
+                                      GroundPoint(at + Vector3.right * r) - GroundPoint(at - Vector3.right * r));
+            if (n.y < 0f) n = -n;
+            if (n.sqrMagnitude < 1e-6f || n.normalized.y < 0.6f) n = Vector3.up;
+            n.Normalize();
+            Vector3 fwd = Vector3.ProjectOnPlane(Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, n).normalized;
+            return Quaternion.LookRotation(fwd, n);
         }
 
         // lowers or raises a model so the lowest point of its skin is on the ground (its pivot is at its feet: lying on

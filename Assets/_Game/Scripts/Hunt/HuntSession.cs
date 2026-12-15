@@ -273,9 +273,10 @@ namespace Game.Hunt
         void AfterRescue(bool played)
         {
             storyPlaying = false;
-            // without a cutscene, the animal and the hunter are simply where it ends (the lamb's and the hen's cutscenes
-            // leave them by their own kind, the calf's where it fell)
-            bool place = !played || (setup.medicine && setup.rescueKind == RescueKind.Carry);
+            // without a cutscene, the animal and the hunter are simply where it ends; a cutscene leaves it where it
+            // belongs (the goat on its side on the table, the lamb and the hen by their own kind, the calf where it
+            // fell). Owner, 2026-12-14: put back on the table's spot here, the goat stood up in the air over it.
+            bool place = !played;
             if (setup.homeSpot && place)
                 setup.rescueAnimal.SetPositionAndRotation(setup.homeSpot.position, setup.homeSpot.rotation);
             MoveHunter(setup.returnSpot);

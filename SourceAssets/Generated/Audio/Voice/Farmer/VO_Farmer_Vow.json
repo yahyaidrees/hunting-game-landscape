@@ -1,0 +1,10 @@
+{
+ "text": "[angry, determined] It can't have gone far. I'm going after it.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-14",
+ "bytes": 47272
+}

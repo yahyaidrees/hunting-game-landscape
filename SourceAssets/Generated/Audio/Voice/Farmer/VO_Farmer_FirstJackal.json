@@ -1,9 +1,10 @@
 {
- "text": "Not yet. The jackal will come back for the lamb. Deal with it first.",
- "voice": "Bill - Wise, Mature, Balanced",
- "voice_id": "pqHfZKP75CvOlQylNhV4",
+ "text": "[firm] Not yet. The jackal will come back for the lamb. Deal with it first.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
  "model": "eleven_v3",
+ "stability": 0.0,
  "tool": "ElevenLabs Text to Speech API",
- "date": "2026-12-11",
- "bytes": 91994
+ "date": "2026-12-14",
+ "bytes": 82798
 }
