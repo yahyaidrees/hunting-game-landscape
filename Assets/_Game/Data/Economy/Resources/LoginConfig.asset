@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb90d4e464d750e48be6f383ce0adfc4, type: 3}
+  m_Name: LoginConfig
+  m_EditorClassIdentifier: Game.Economy::Game.Economy.LoginConfig
+  firstWeek:
+  - coins: 100
+    gems: 0
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 0
+    material: 2
+    materials: 3
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 5
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 150
+    gems: 0
+    material: 3
+    materials: 2
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 0
+    material: 4
+    materials: 3
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 10
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 0
+    material: 0
+    materials: 0
+    itemId: weapon_bolt_rifle
+    itemTitle: Bolt-action rifle
+  repeatWeek:
+  - coins: 100
+    gems: 0
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 0
+    material: 2
+    materials: 2
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 3
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 150
+    gems: 0
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 0
+    material: 3
+    materials: 2
+    itemId: 
+    itemTitle: 
+  - coins: 0
+    gems: 5
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  - coins: 300
+    gems: 15
+    material: 2
+    materials: 0
+    itemId: 
+    itemTitle: 
+  ownedItemGems: 25

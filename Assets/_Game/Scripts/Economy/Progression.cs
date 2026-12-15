@@ -21,7 +21,7 @@ namespace Game.Economy
     {
         public UnlockTrack track;
         [Min(2)] public int level;
-        [Tooltip("Checked by the system that owns it (region_r02, weapon_bolt_rifle...). Never change it once shipped.")]
+        [Tooltip("Checked by the system that owns it (region_r02, gear_binoculars...). Never change it once shipped.")]
         public string id;
         [Tooltip("Shown on the level-up line (English; moves to the string table with the other content text).")]
         public string title;
@@ -56,7 +56,7 @@ namespace Game.Economy
             new LevelUnlock { track = UnlockTrack.Hunter, level = 2, id = "gear_binoculars", title = "Binoculars" },
             new LevelUnlock { track = UnlockTrack.Hunter, level = 3, id = "scope_2x", title = "2x scope (workshop)" },
             new LevelUnlock { track = UnlockTrack.Hunter, level = 4, id = "gear_scent_jacket", title = "Scent-cover jacket" },
-            new LevelUnlock { track = UnlockTrack.Hunter, level = 5, id = "weapon_bolt_rifle", title = "Bolt-action rifle" },
+            new LevelUnlock { track = UnlockTrack.Hunter, level = 5, id = "gear_quiet_boots", title = "Quiet boots" },
             new LevelUnlock { track = UnlockTrack.Farm, level = 3, id = "region_r02", title = "Pine forest" },
             new LevelUnlock { track = UnlockTrack.Farm, level = 6, id = "region_r03", title = "Dense jungle" },
             new LevelUnlock { track = UnlockTrack.Farm, level = 9, id = "region_r04", title = "Rocky highlands" },

@@ -66,6 +66,7 @@ namespace Game.Editor
             audioAssets = EnsureAudioAssets(surfaces, log);
             alarmAssets = EnsureAlarmAssets(log);
             rifleKit = EnsureRifleKit(weapons.rifle, log);
+            boltRifleKit = EnsureBoltRifleKit(log);   // M4: day 7 of the login ladder
             var animals = EnsureAnimalAssets(weapons.blood, log);
             AssetDatabase.SaveAssets();
 

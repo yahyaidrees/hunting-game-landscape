@@ -94,7 +94,7 @@ namespace Game.Weapons
         void OnFired(ShotResult r)
         {
             Transform eye = viewCamera.transform;
-            AudioService.Play(shot, eye.position);
+            AudioService.Play(weapon.Weapon.shotSound ? weapon.Weapon.shotSound : shot, eye.position);
             bool cinematic = killCamera && killCamera.IsPlaying;
             if (!cinematic) AudioService.Play(bolt, eye.position, weapon.Weapon.cycleSeconds * 0.45f);
 

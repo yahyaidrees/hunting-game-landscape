@@ -527,6 +527,38 @@ MonoBehaviour:
     m_Localized: '{0} daily missions done. Claim them on the farm.'
     m_Metadata:
       m_Items: []
+  - m_Id: 1812968164298752
+    m_Localized: 'Gun: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824704
+    m_Localized: Rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824705
+    m_Localized: Daily reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824706
+    m_Localized: A gift for every day you visit. Miss a day, and it waits for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824707
+    m_Localized: Day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824708
+    m_Localized: Big reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824709
+    m_Localized: Take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824710
+    m_Localized: Next reward in {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

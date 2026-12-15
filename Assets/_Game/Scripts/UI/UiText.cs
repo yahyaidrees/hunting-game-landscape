@@ -185,6 +185,7 @@ namespace Game.UI
         public static readonly Str BriefSuspect = new Str("brief.suspect", "Suspected: {0}");
         public static readonly Str BriefWind = new Str("brief.wind", "Wind: {0}, {1}");
         public static readonly Str BriefGoals = new Str("brief.goals", "Optional goals, a star each:");
+        public static readonly Str BriefGun = new Str("brief.gun", "Gun: {0}");
         public static readonly Str WindCalm = new Str("wind.calm", "calm");
         public static readonly Str WindLight = new Str("wind.light", "light");
         public static readonly Str WindSteady = new Str("wind.steady", "steady");
@@ -224,6 +225,15 @@ namespace Game.UI
         public static readonly Str DailyGot = new Str("daily.got", "You got {0}");
         public static readonly Str DailyMissionDone = new Str("daily.mission_done", "Daily mission done: {0}");
         public static readonly Str DailyMissionsDone = new Str("daily.missions_done", "{0} daily missions done. Claim them on the farm.");
+
+        // ---- the login ladder (M4) ----
+        public static readonly Str LoginButton = new Str("login.button", "Rewards");
+        public static readonly Str LoginTitle = new Str("login.title", "Daily reward");
+        public static readonly Str LoginIntro = new Str("login.intro", "A gift for every day you visit. Miss a day, and it waits for you.");
+        public static readonly Str LoginDay = new Str("login.day", "Day {0}");
+        public static readonly Str LoginBigReward = new Str("login.big", "Big reward");
+        public static readonly Str LoginTake = new Str("login.take", "Take");
+        public static readonly Str LoginNext = new Str("login.next", "Next reward in {0}");
         public static readonly Str DailyAmountCoins = new Str("daily.amount_coins", "{0} coins");
         public static readonly Str DailyAmountGems = new Str("daily.amount_gems", "{0} gems");
         public static readonly Str DailyAmountMaterial = new Str("daily.amount_material", "{0} {1}");

@@ -33,6 +33,8 @@ namespace Game.Editor
         public sealed class AudioAssets
         {
             public AudioMixer mixer;
+            /// <summary>M4: the bolt-action rifle's own heavier shot (WPN-07).</summary>
+            public SoundCue boltShot;
             public SoundCue shot, bolt, dryFire, reload, scope, hitAnimal, killCameraWhoosh, defaultImpact;
             public SoundCue knockedDown, defaultSteps, wolfHowl, wolfAlarm, wolfCharge, wolfHurt, ambience;
             public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt;
@@ -99,6 +101,10 @@ namespace Game.Editor
             // ---- cues ----
             var a = new AudioAssets { mixer = mixer };
             a.shot = Cue("Cue_RifleShot", c => { c.clips = PHClips("RifleShot", 3); c.output = G("Weapons"); c.spatialBlend = 0f; c.priority = 0; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.placeholderFor = "WPN-01 hunting rifle shot + WPN-02 echo, open land"; }, log);
+            // M4: the bolt-action rifle's shot (WPN-07, ElevenLabs; two takes trimmed and levelled), imported like the others
+            var boltShots = new[] { "SFX_BoltRifleShot_01.wav", "SFX_BoltRifleShot_02.wav" }
+                .Select(n => File.Exists($"{AudioDir}/Weapons/{n}") ? CopyOldClip(null, $"{AudioDir}/Weapons/{n}", true, log) : null).Where(c => c).ToArray();
+            a.boltShot = Cue("Cue_BoltRifleShot", c => { c.clips = boltShots; c.output = G("Weapons"); c.spatialBlend = 0f; c.priority = 0; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.02f); c.placeholderFor = ""; }, log);
             a.bolt = Cue("Cue_Bolt", c => { c.clips = PHClips("Bolt", 2); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.7f; c.placeholderFor = "WPN-04 bolt action"; }, log);
             a.dryFire = Cue("Cue_DryFire", c => { c.clips = PHClips("DryFire", 2); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.8f; c.placeholderFor = "WPN-06 empty weapon"; }, log);
             a.reload = Cue("Cue_Reload", c => { c.clips = PHClips("Reload", 1); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.7f; c.placeholderFor = "WPN-05 rifle reload"; }, log);

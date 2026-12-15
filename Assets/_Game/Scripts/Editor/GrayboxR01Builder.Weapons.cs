@@ -220,8 +220,15 @@ namespace Game.Editor
                 motion.Settings = rifleKit.motion;
                 EditorUtility.SetDirty(motion);
                 var flash = AddWeaponFeedback(root, holder, cam, realWeapon, w, rifleKit.muzzle);
-                SetRefs(root.AddComponent<WeaponViewModel>(), ("weapon", realWeapon), ("kit", rifleKit), ("mount", mount),
+                var viewModel = root.AddComponent<WeaponViewModel>();
+                SetRefs(viewModel, ("weapon", realWeapon), ("kit", rifleKit), ("mount", mount),
                     ("motion", motion), ("muzzleFlash", flash), ("animator", animator));
+                // M4: the guns the hunter can take (the saved choice is equipped when the hunt starts)
+                var loadout = root.AddComponent<Game.Hunt.WeaponLoadout>();
+                SetRefs(loadout, ("viewModel", viewModel));
+                var lso = new SerializedObject(loadout);
+                SetArray(lso.FindProperty("kits"), new Object[] { rifleKit, boltRifleKit }.Where(k => k).ToArray());
+                lso.ApplyModifiedPropertiesWithoutUndo();
                 return;
             }
 

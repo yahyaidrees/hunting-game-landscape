@@ -25,7 +25,7 @@ The old hunting game is rebuilt as a new project on the same Play Store listing.
 - **Phase 2 M2:** farm home screen, income, upgrades, field-journal UI kit.
 - **Phase 2 M3:** hunt board, briefing, stars, hunter and farm level, hunts 3 to 5 (fox, jackal, grey wolf) with their openings and live-prey rescues.
 
-- **Phase 2 M4 (started 2026-12-15, not committed yet):** daily missions and the daily chest. See Phase2-Plan, M4 status.
+- **Phase 2 M4 (started 2026-12-15):** daily missions and the daily chest (committed 6664d53); the login ladder with its day-7 bolt-action rifle, the gun choice on the briefing and its own shot sound (not committed yet). See Phase2-Plan, M4 status.
 
 M1 to M3 are checked **in the editor only**. None of it has run on a phone. The last test run (2026-12-14) had 36 of 36 edit-mode tests passing.
 
@@ -61,7 +61,7 @@ Not yet done or not recorded:
 
 1. Build 107 with the owner's reviews (on the owner's go-ahead) and check it on the A30s.
 2. Check M1 to M3 with build 106 on the A30s (the weakest phone), including frame rate with the new cutscenes and farm.
-3. Go on with **M4, the daily loop**. Daily missions and the chest are done. Still to do: the login ladder, daily hunt, trail camera, the dog, workshop (first scope, cage trap, predator call, wind checker), hunt 6 "The vixen", notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
+3. Go on with **M4, the daily loop**. Daily missions, the chest and the login ladder are done. Still to do: the daily hunt, trail camera, the dog, workshop (first scope, cage trap, predator call, wind checker), hunt 6 "The vixen", notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
 
 ## Working notes
 
@@ -70,4 +70,6 @@ Not yet done or not recorded:
 - **Secrets** (signing keystore, `google-services.json`, API keys) stay out of the repo. Keys are Windows user environment variables.
 - **Play mode that does not move:** if `Time.frameCount` stays put, check `EditorApplication.isPaused`. The console's Error Pause stops play on any logged error, including a failed MCP snippet. Set `Application.runInBackground = true` so play keeps running while Unity is not in focus. `EditorApplication.Step()` moves play by one frame.
 - **Testing the daily loop:** `Daily.ClockOverride = () => DateTime.Now.AddDays(1); Daily.Refresh();` moves to the next day. `Daily.Count(MissionKind.X, n)` adds progress.
+- **Testing the login ladder:** the same clock override; the ladder starts on the first farm visit, so day 1 is ready at `AddDays(1)`. The panel's Take button is `LoginPanel.takeButton`. The farm panels fade in on real time: unpause play (`EditorApplication.Step()` leaves it paused) before capturing.
+- **The bolt-action rifle's model** comes from `Tools/Blender/build_bolt_rifle.py` (Blender 4.5, `-b --factory-startup --python`), which needs the Sketchfab download in `SourceAssets/Downloads/Sketchfab/BoltRifle/` (not in git, 324 MB; uid 09c6c23bde8547b1880d76d6b95cd481). It writes the skeleton and meshes only, never clips: Blender's FBX round trip spoils the rifle's clips. `GrayboxR01Builder.BoltRifle` puts the meshes on the hunting rifle's own rig, working each bone's bind pose out again from the old gun's.
 - **Android builds** go through the `Game/Build` menu only, so the Unity MCP plugin is left out.

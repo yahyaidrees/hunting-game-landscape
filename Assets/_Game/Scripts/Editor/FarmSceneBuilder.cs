@@ -51,6 +51,7 @@ namespace Game.Editor
             var log = new StringBuilder("[farm] ");
             var catalog = EnsureData(log);
             EnsureDailyConfig(log);
+            EnsureLoginConfig(log);
             CopyMeadow();
 
             var previous = SceneManager.GetActiveScene();
@@ -404,11 +405,13 @@ namespace Game.Editor
             var income = IncomeCard(safe, out var incomeRefs);
             var right = RightSide(safe, out var rightRefs);
             DailyButton(safe, out var dailyRefs);
+            LoginButton(safe, out var loginRefs);
             var toast = Toast(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
             var board = BoardUi(root);
             var daily = DailyPanelUi(root);
+            var login = LoginPanelUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var loading = Loading(root, out var loadingText);
 
@@ -426,8 +429,9 @@ namespace Game.Editor
                 ("welcomeOk", welcomeRefs.ok), ("welcomeOkLabel", welcomeRefs.okLabel),
                 ("loadingCover", loading), ("loadingText", loadingText),
                 ("daily", daily), ("dailyButton", dailyRefs.button), ("dailyLabel", dailyRefs.label),
-                ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count));
-            log.Append("screen: top bar, income card, daily button, raid alert and Hunt button, building markers and panel, hunt board, daily panel, toast, veteran welcome; ");
+                ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
+                ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge));
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, toast, veteran welcome; ");
         }
 
         // the tag over a building

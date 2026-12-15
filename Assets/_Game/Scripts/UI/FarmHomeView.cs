@@ -63,6 +63,13 @@ namespace Game.UI
         [SerializeField] GameObject dailyBadge;
         [SerializeField] TMP_Text dailyBadgeCount;
 
+        [Header("Login ladder (M4)")]
+        [SerializeField] LoginPanel login;
+        [SerializeField] Button loginButton;
+        [SerializeField] TMP_Text loginLabel;
+        [Tooltip("Shown while today's reward is waiting.")]
+        [SerializeField] GameObject loginBadge;
+
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
@@ -95,6 +102,7 @@ namespace Game.UI
             if (gemsPlus) gemsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
             if (dailyButton) dailyButton.onClick.AddListener(OpenDaily);
+            if (loginButton) loginButton.onClick.AddListener(() => OpenLogin(false));
             if (loadingCover) loadingCover.SetActive(false);
             buildingPanel.Message += toast.Show;
         }
@@ -107,6 +115,7 @@ namespace Game.UI
             Game.Farm.Farm.FarmLevelUp += OnFarmLevelUp;
             Daily.Changed += ShowDaily;
             Daily.MissionDone += OnMissionDone;
+            Login.Changed += ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
         }
 
@@ -118,6 +127,7 @@ namespace Game.UI
             Game.Farm.Farm.FarmLevelUp -= OnFarmLevelUp;
             Daily.Changed -= ShowDaily;
             Daily.MissionDone -= OnMissionDone;
+            Login.Changed -= ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
         }
 
@@ -146,6 +156,8 @@ namespace Game.UI
             huntNext.text = next.hunt ? next.hunt.title : "";
             huntButton.interactable = next.hunt;
             if (dailyLabel) dailyLabel.text = UiStrings.DailyButton.Text;
+            if (loginLabel) loginLabel.text = UiStrings.LoginButton.Text;
+            Login.Begin();   // the ladder's first reward comes the day after the first farm visit
             ShowFarm();
             ShowDaily();
 
@@ -162,10 +174,25 @@ namespace Game.UI
             }
             else if (welcome) welcome.gameObject.SetActive(false);
 
+            // today's login reward, once a run per day (the veteran welcome goes first; the reward waits for the next visit)
+            bool loginShown = false;
+            if (!showWelcome && login && Login.Ready && autoLoginDay != Daily.Today)
+            {
+                autoLoginDay = Daily.Today;
+                login.Open(true);
+                loginShown = true;
+            }
+
             AnalyticsEvents.Log("farm_open", ("next", next.hunt ? next.hunt.huntId : ""), ("coins", Wallet.Get(Currency.Coins)),
                                 ("gems", Wallet.Get(Currency.Gems)), ("waiting", Game.Farm.Farm.Waiting), ("raid", Game.Farm.Farm.RaidActive),
-                                ("farm_level", Game.Farm.Farm.FarmLevel), ("welcome", showWelcome));
+                                ("farm_level", Game.Farm.Farm.FarmLevel), ("welcome", showWelcome), ("login", loginShown));
         }
+
+        /// <summary>The day the login panel last opened by itself (per run: a farm visit after a hunt does not reopen it).</summary>
+        static int autoLoginDay;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => autoLoginDay = 0;
 
         void Update()
         {
@@ -177,10 +204,12 @@ namespace Game.UI
             ShowDaily();   // a new day at midnight
         }
 
-        bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen);
+        bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
+                             || (login && login.IsOpen);
 
         void ShowDaily()
         {
+            if (loginBadge) loginBadge.SetActive(Login.Ready);
             if (!dailyBadge) return;
             int waiting = Daily.Waiting;
             dailyBadge.SetActive(waiting > 0);
@@ -191,6 +220,12 @@ namespace Game.UI
         {
             if (!daily || SceneFlow.Loading || AnyPanelOpen) return;
             daily.Open();
+        }
+
+        void OpenLogin(bool automatic)
+        {
+            if (!login || SceneFlow.Loading || AnyPanelOpen) return;
+            login.Open(automatic);
         }
 
         // collecting income can finish a mission while the player is on the farm

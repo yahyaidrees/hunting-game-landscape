@@ -766,6 +766,7 @@ GameObject:
   - component: {fileID: 5467894804783104500}
   - component: {fileID: 7861620686383026915}
   - component: {fileID: 1593565103237279884}
+  - component: {fileID: 8214272708654621006}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -959,6 +960,22 @@ MonoBehaviour:
   animator: {fileID: 7741448724218306165}
   fireFade: 0.03
   reloadFade: 0.12
+--- !u!114 &8214272708654621006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7115372657890288103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45cd42cfeca05464591dad9650aea6b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.WeaponLoadout
+  viewModel: {fileID: 1593565103237279884}
+  kits:
+  - {fileID: 11400000, guid: 5b9d2922dfe10c44792fe259b65b2d0d, type: 2}
+  - {fileID: 11400000, guid: fd123496e548bad4583c58ad071148ea, type: 2}
 --- !u!1 &7132637159347849779
 GameObject:
   m_ObjectHideFlags: 0

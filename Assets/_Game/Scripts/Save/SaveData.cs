@@ -39,6 +39,10 @@ namespace Game.Save
         public int hunterXp;
         /// <summary>Today's three missions and the free daily chest (M4).</summary>
         public DailyData daily = new DailyData();
+        /// <summary>The 7-day login ladder (M4).</summary>
+        public LoginData login = new LoginData();
+        /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
+        public string huntWeapon = "";
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -110,6 +114,8 @@ namespace Game.Save
             daily ??= new DailyData();
             daily.missions ??= new List<MissionData>();
             daily.missions.RemoveAll(m => m == null);
+            login ??= new LoginData();
+            huntWeapon ??= "";
             appVersion ??= "";
         }
     }
@@ -250,6 +256,21 @@ namespace Game.Save
         public string id = "";
         public int progress;
         public bool claimed;
+    }
+
+    /// <summary>
+    /// The login ladder (M4): one reward per local calendar day, taken by tap, starting the day after the first
+    /// farm visit. A missed day pauses the ladder; it never goes back. Days are yyyymmdd, as in <see cref="DailyData"/>.
+    /// </summary>
+    [Serializable]
+    public sealed class LoginData
+    {
+        /// <summary>The first day the ladder was seen (0: not yet); its first reward comes the day after.</summary>
+        public int startDay;
+        /// <summary>Rewards taken so far, over all weeks (the next one is step claimed % 7 of week claimed / 7).</summary>
+        public int claimed;
+        /// <summary>The day the last reward was taken (0: never).</summary>
+        public int lastDay;
     }
 
     /// <summary>A player of the old game (same app id, its PlayerPrefs survive the update).</summary>

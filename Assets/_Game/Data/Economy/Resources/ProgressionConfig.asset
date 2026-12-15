@@ -36,8 +36,8 @@ MonoBehaviour:
     title: Scent-cover jacket
   - track: 0
     level: 5
-    id: weapon_bolt_rifle
-    title: Bolt-action rifle
+    id: gear_quiet_boots
+    title: Quiet boots
   - track: 1
     level: 3
     id: region_r02

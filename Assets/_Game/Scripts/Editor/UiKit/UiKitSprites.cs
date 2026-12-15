@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Game.UI.Kit;
 using UnityEditor;
@@ -21,7 +22,10 @@ namespace Game.Editor.UiKit
 
         public static readonly string[] Icons = { "Coin", "Gem", "Badge", "Wood", "Iron", "Leather", "Settings", "Timer", "GoatPen", "Income",
                                                      "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal",
-                                                     "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer" };
+                                                     "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer", "Calendar" };
+
+        /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
+        public static readonly string[] RenderedIcons = { "Rifle" };
 
         static readonly Color Ink = UiPalette.Ink;
 
@@ -56,7 +60,7 @@ namespace Game.Editor.UiKit
 
             AssetDatabase.Refresh();
             foreach (var kv in borders) Import(kv.Key, kv.Value);
-            foreach (var name in Icons)
+            foreach (var name in Icons.Concat(RenderedIcons))
             {
                 var p = $"{IconDir}/I_{name}.png";
                 if (File.Exists(p)) Import(p, Vector4.zero);
@@ -310,7 +314,7 @@ namespace Game.Editor.UiKit
         static int IconsCutOut(StringBuilder log)
         {
             int n = 0;
-            foreach (var name in Icons)
+            foreach (var name in Icons)   // rendered icons are finished pictures already
             {
                 var raw = $"{RawDir}/Icons/I_{name}_raw.png";
                 if (!File.Exists(raw)) { log.AppendLine($"icon {name}: not generated yet"); continue; }

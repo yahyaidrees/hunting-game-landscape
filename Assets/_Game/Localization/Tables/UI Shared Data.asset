@@ -519,6 +519,38 @@ MonoBehaviour:
     m_Key: daily.missions_done
     m_Metadata:
       m_Items: []
+  - m_Id: 1812968164298752
+    m_Key: brief.gun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824704
+    m_Key: login.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824705
+    m_Key: login.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824706
+    m_Key: login.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824707
+    m_Key: login.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824708
+    m_Key: login.big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824709
+    m_Key: login.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1812968218824710
+    m_Key: login.next
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

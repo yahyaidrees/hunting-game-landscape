@@ -99,7 +99,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
-**Status (2026-12-15): daily missions and the daily chest are built and checked in the editor.**
+**Status (2026-12-15): daily missions, the daily chest and the login ladder with its bolt-action rifle are built and checked in the editor.**
 - **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
 - **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
 - **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
@@ -107,7 +107,15 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 - **Hunt result card:** names the daily mission the hunt finished. If the hunt finished more than one, it gives the number instead, on one line.
 - **Six new icons:** chest, open chest, notebook, track, scope and hammer.
 - **Checks:** 13 new edit-mode tests (50 in all, all passing). In play mode the chest, all three claims, the bonus and the next day were checked.
-- **Still to come in M4:** the login ladder, the daily hunt, the trail camera, the dog, the workshop with its tools, hunt 6 and notifications.
+- **Login ladder:** rules in `Scripts/Economy/LoginConfig` (`LoginRules`), the runtime in `Login`, values in `Data/Economy/Resources/LoginConfig`, saved in `SaveData.login`.
+  - It starts on the first farm visit and gives its first reward the next day. One reward a day; a missed day pauses it and never resets it; moving the clock back gives nothing.
+  - First week: 100 coins; 3 wood; 5 gems; 150 coins and 2 iron; 3 leather; 10 gems; **the bolt-action rifle**. Later weeks repeat a smaller week ending in 300 coins and 15 gems. A rifle already owned turns into 25 gems.
+  - Farm screen: a Rewards button with a badge above the Daily button. The panel (`UI/Farm/LoginPanel`, `LoginDayCard`, built by `FarmSceneBuilder.Login`) shows the seven days, ticks the taken ones, rings today's, and has a Take button or the time to the next reward. It opens by itself once a day when a reward is ready.
+- **Bolt-action rifle** (day 7): its own model (Sketchfab, CC BY, maker marks painted out) on the hunting rifle's rig and clips (`GrayboxR01Builder.BoltRifle`, `Tools/Blender/build_bolt_rifle.py`), `Weapon_BoltRifle` (steadier, a 6.7x scope, a quicker bolt, further and harder, a slower reload) and its own heavier shot (WPN-07, ElevenLabs).
+  - The gun is chosen on the hunt briefing (a Gun button beside Start, shown only when the hunter owns two guns); the choice is saved (`SaveData.huntWeapon`) and equipped when a hunt starts (`Hunt/WeaponLoadout`).
+  - Hunter level 5 now opens **quiet boots** instead of the rifle.
+- **Checks:** 8 login tests and 5 gun-choice tests (63 edit-mode tests, all passing). In play mode: the panel on day 0, days 1 to 7 each paid once, the rifle granted, the gun switched on the briefing, its bolt cycle, reload and empty reload in first person.
+- **Still to come in M4:** the daily hunt, the trail camera, the dog, the workshop with its tools, hunt 6 and notifications.
 
 ### M5. Store, purchases and ads
 

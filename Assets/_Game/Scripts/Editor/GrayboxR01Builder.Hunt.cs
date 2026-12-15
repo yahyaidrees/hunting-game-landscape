@@ -546,6 +546,16 @@ namespace Game.Editor
             bGoals.lineSpacing = 1.15f;
             var start = ButtonAt("StartButton", brief, "Start hunt", amber);
             ((RectTransform)start.transform).anchoredPosition = new Vector2(0f, 70f);
+            // M4: the gun taken on the hunt, left of Start (the view shows it only when the hunter owns two guns)
+            var gun = ButtonAt("GunButton", brief, "Gun: Hunting rifle", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
+            var gunRect = (RectTransform)gun.transform;
+            gunRect.anchoredPosition = new Vector2(-230f, 70f);
+            gunRect.sizeDelta = new Vector2(420f, 96f);
+            var gunText = gun.GetComponentInChildren<Text>();
+            gunText.fontSize = 32;
+            gunText.resizeTextForBestFit = true; gunText.resizeTextMinSize = 22; gunText.resizeTextMaxSize = 32;
+            ((RectTransform)gunText.transform).sizeDelta = new Vector2(-24f, 0f);
+            gun.gameObject.SetActive(false);
 
             var res = Card("Result", new Vector2(1180f, 960f));
             var rTitle = Line("Title", res, 62, ink, TextAnchor.UpperCenter, 46f, 80f, FontStyle.Bold);
@@ -563,7 +573,7 @@ namespace Game.Editor
 
             var view = flow.gameObject.AddComponent<HuntFlowView>();
             SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody),
-                ("briefingFacts", bFacts), ("briefingGoals", bGoals), ("startButton", start),
+                ("briefingFacts", bFacts), ("briefingGoals", bGoals), ("startButton", start), ("gunButton", gun), ("gunLabel", gunText),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
                 ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm));
             var so = new SerializedObject(view);

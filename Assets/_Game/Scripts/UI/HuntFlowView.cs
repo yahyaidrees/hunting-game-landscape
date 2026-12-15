@@ -21,6 +21,9 @@ namespace Game.UI
         [Tooltip("The three optional goals, a star each, earned ones filled (M3).")]
         [SerializeField] Text briefingGoals;
         [SerializeField] Button startButton;
+        [Tooltip("M4: the gun taken on the hunt; shown when the hunter owns more than one. Tapping takes the next.")]
+        [SerializeField] Button gunButton;
+        [SerializeField] Text gunLabel;
 
         [Header("Result")]
         [SerializeField] GameObject result;
@@ -48,6 +51,7 @@ namespace Game.UI
             startButton.onClick.AddListener(() => { if (session) session.BeginHunt(); });
             againButton.onClick.AddListener(() => { if (session) session.Restart(); });
             if (farmButton) farmButton.onClick.AddListener(() => { if (session) session.ToFarm(); });
+            if (gunButton) gunButton.onClick.AddListener(() => { if (WeaponLoadout.Active) WeaponLoadout.Active.Next(); ShowGun(); });
             SetLabel(againButton, UiStrings.ResultHuntAgain);
             SetLabel(farmButton, UiStrings.ResultToFarm);
             briefing.SetActive(false);
@@ -102,6 +106,22 @@ namespace Game.UI
             return line;
         }
 
+        /// <summary>The gun button beside Start, only when there is a choice (Start moves over to make room).</summary>
+        void ShowGun()
+        {
+            if (!gunButton) return;
+            var loadout = WeaponLoadout.Active;
+            bool choice = loadout && loadout.Owned().Count > 1;
+            gunButton.gameObject.SetActive(choice);
+            var start = (RectTransform)startButton.transform;
+            start.anchoredPosition = new Vector2(choice ? StartShift : 0f, start.anchoredPosition.y);
+            if (choice && gunLabel && loadout.Current && loadout.Current.definition)
+                gunLabel.text = UiStrings.BriefGun.Format(loadout.Current.definition.displayName);
+        }
+
+        /// <summary>Where Start sits when the gun button is beside it.</summary>
+        const float StartShift = 230f;
+
         void Show(HuntStage stage)
         {
             bool brief = stage == HuntStage.Briefing, done = stage == HuntStage.Result;
@@ -121,6 +141,7 @@ namespace Game.UI
                     briefingFacts.text = facts;
                 }
                 if (briefingGoals) briefingGoals.text = GoalLines(hunt, Game.Save.SaveGame.Data.StarsMask(hunt.huntId), 0, false);
+                ShowGun();
             }
             if (done)
             {

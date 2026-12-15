@@ -7,6 +7,10 @@ namespace Game.Weapons
     public sealed class WeaponDefinition : ScriptableObject
     {
         public string displayName = "Hunting rifle";
+        [Tooltip("The item that unlocks this gun (SaveData.owned); empty for the starting rifle. Never change it once shipped.")]
+        public string itemId = "";
+        [Tooltip("This gun's own shot; empty uses the hunt's standard shot.")]
+        public Game.Core.Audio.SoundCue shotSound;
 
         [Header("Ammunition")]
         public int magazineSize = 5;
