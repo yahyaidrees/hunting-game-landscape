@@ -34,6 +34,8 @@ namespace Game.Hunt
         public float shotDistance;
         /// <summary>Hunter XP paid, and the hunter level before and after it (M3).</summary>
         public int xp, levelBefore, levelAfter;
+        /// <summary>Daily missions this hunt finished (M4), for the result card.</summary>
+        public System.Collections.Generic.List<MissionDef> dailyDone = new System.Collections.Generic.List<MissionDef>();
     }
 
     /// <summary>
@@ -396,6 +398,16 @@ namespace Game.Hunt
             Wallet.Add(r.material, r.materials, source, false);
             r.xp = Progression.HuntXp(killed, r.stars);
             (r.levelBefore, r.levelAfter) = Progression.AddHunterXp(r.xp, source);
+            // the daily missions (M4): a hunt that reaches its end with the predator down and a rescue in it has
+            // saved its animal (the rescue steps come before Finish)
+            r.dailyDone.AddRange(Daily.Count(MissionKind.ReadSigns, r.cluesFound));
+            if (killed)
+            {
+                r.dailyDone.AddRange(Daily.Count(MissionKind.WinHunts, 1));
+                r.dailyDone.AddRange(Daily.Count(MissionKind.EarnStars, r.stars));
+                if (r.outcome == HuntOutcome.CleanKill) r.dailyDone.AddRange(Daily.Count(MissionKind.CleanKills, 1));
+                if (hunt.rescueAfterKill && setup && setup.rescueAnimal) r.dailyDone.AddRange(Daily.Count(MissionKind.RescueAnimals, 1));
+            }
             SaveGame.Save();
             Enter(HuntStage.Result);
         }

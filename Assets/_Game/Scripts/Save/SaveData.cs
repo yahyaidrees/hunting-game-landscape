@@ -37,6 +37,8 @@ namespace Game.Save
         public List<HuntStarsData> huntStars = new List<HuntStarsData>();
         /// <summary>Hunter XP from hunts (M3); the hunter level is worked out from it (Game.Economy.Progression).</summary>
         public int hunterXp;
+        /// <summary>Today's three missions and the free daily chest (M4).</summary>
+        public DailyData daily = new DailyData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -105,6 +107,9 @@ namespace Game.Save
             farm.buildings ??= new List<BuildingData>();
             huntStars ??= new List<HuntStarsData>();
             huntStars.RemoveAll(s => s == null);
+            daily ??= new DailyData();
+            daily.missions ??= new List<MissionData>();
+            daily.missions.RemoveAll(m => m == null);
             appVersion ??= "";
         }
     }
@@ -218,6 +223,33 @@ namespace Game.Save
         public long upgradeStartedUtc;
 
         public bool Upgrading => upgradeEndsUtc > 0;
+    }
+
+    /// <summary>
+    /// The daily loop (Phase 2 plan, M4): three missions a day and a free chest. Days are the phone's local
+    /// calendar days, written as yyyymmdd (20261215). A clock moved back never gives a new set or a second chest.
+    /// </summary>
+    [Serializable]
+    public sealed class DailyData
+    {
+        /// <summary>The day the missions below belong to (0: none yet).</summary>
+        public int day;
+        public List<MissionData> missions = new List<MissionData>();
+        /// <summary>The all-three-done bonus of <see cref="day"/> was taken.</summary>
+        public bool bonusClaimed;
+        /// <summary>The day the free chest was last opened (0: never).</summary>
+        public int chestDay;
+        /// <summary>Totals, for analytics and later achievements.</summary>
+        public int daysWithMissions, missionsClaimed, chestsOpened;
+    }
+
+    /// <summary>One of the day's missions: its id in the mission list, how far along it is, and whether it was paid.</summary>
+    [Serializable]
+    public sealed class MissionData
+    {
+        public string id = "";
+        public int progress;
+        public bool claimed;
     }
 
     /// <summary>A player of the old game (same app id, its PlayerPrefs survive the update).</summary>

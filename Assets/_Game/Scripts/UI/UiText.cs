@@ -208,6 +208,58 @@ namespace Game.UI
             return BriefWind.Format(power.Text, dir.Text);
         }
 
+        // ---------- daily missions and chest (M4) ----------
+        public static readonly Str DailyButton = new Str("daily.button", "Daily");
+        public static readonly Str DailyTitle = new Str("daily.title", "Daily missions");
+        public static readonly Str DailyChestTitle = new Str("daily.chest_title", "Daily chest");
+        public static readonly Str DailyChestReady = new Str("daily.chest_ready", "A free chest, every day.");
+        public static readonly Str DailyChestOpen = new Str("daily.chest_open", "Open");
+        public static readonly Str DailyChestNext = new Str("daily.chest_next", "Next chest in {0}");
+        public static readonly Str DailyClaim = new Str("daily.claim", "Claim");
+        public static readonly Str DailyClaimed = new Str("daily.claimed", "Done");
+        public static readonly Str DailyNewIn = new Str("daily.new_in", "New missions in {0}");
+        public static readonly Str DailyBonus = new Str("daily.bonus", "Finish all three: +{0} gems");
+        public static readonly Str DailyBonusTake = new Str("daily.bonus_take", "Take");
+        public static readonly Str DailyBonusTaken = new Str("daily.bonus_taken", "All three done today. Well hunted!");
+        public static readonly Str DailyGot = new Str("daily.got", "You got {0}");
+        public static readonly Str DailyMissionDone = new Str("daily.mission_done", "Daily mission done: {0}");
+        public static readonly Str DailyMissionsDone = new Str("daily.missions_done", "{0} daily missions done. Claim them on the farm.");
+        public static readonly Str DailyAmountCoins = new Str("daily.amount_coins", "{0} coins");
+        public static readonly Str DailyAmountGems = new Str("daily.amount_gems", "{0} gems");
+        public static readonly Str DailyAmountMaterial = new Str("daily.amount_material", "{0} {1}");
+
+        public static readonly Str MissionWinOne = new Str("mission.win_one", "Win a hunt");
+        public static readonly Str MissionWin = new Str("mission.win", "Win {0} hunts");
+        public static readonly Str MissionStars = new Str("mission.stars", "Earn {0} stars in hunts");
+        public static readonly Str MissionSigns = new Str("mission.signs", "Read {0} signs");
+        public static readonly Str MissionCleanOne = new Str("mission.clean_one", "Make a clean kill");
+        public static readonly Str MissionClean = new Str("mission.clean", "Make {0} clean kills");
+        public static readonly Str MissionRescueOne = new Str("mission.rescue_one", "Save an animal after a hunt");
+        public static readonly Str MissionRescue = new Str("mission.rescue", "Save {0} animals after hunts");
+        public static readonly Str MissionCollect = new Str("mission.collect", "Collect {0} coins of livestock income");
+
+        /// <summary>A mission in words: "Win 3 hunts", "Make a clean kill".</summary>
+        public static string Mission(Game.Economy.MissionDef m) => m.kind switch
+        {
+            Game.Economy.MissionKind.WinHunts => m.target == 1 ? MissionWinOne.Text : MissionWin.Format(m.target),
+            Game.Economy.MissionKind.EarnStars => MissionStars.Format(m.target),
+            Game.Economy.MissionKind.ReadSigns => MissionSigns.Format(m.target),
+            Game.Economy.MissionKind.CleanKills => m.target == 1 ? MissionCleanOne.Text : MissionClean.Format(m.target),
+            Game.Economy.MissionKind.RescueAnimals => m.target == 1 ? MissionRescueOne.Text : MissionRescue.Format(m.target),
+            Game.Economy.MissionKind.CollectIncome => MissionCollect.Format(m.target),
+            _ => m.id,
+        };
+
+        /// <summary>What a chest or bonus paid, in words: "75 coins, 2 wood, 2 gems".</summary>
+        public static string Reward(Game.Economy.DailyReward r)
+        {
+            var parts = new List<string>();
+            if (r.coins > 0) parts.Add(DailyAmountCoins.Format(r.coins));
+            if (r.materials > 0) parts.Add(DailyAmountMaterial.Format(r.materials, Currency(r.material).Text));
+            if (r.gems > 0) parts.Add(DailyAmountGems.Format(r.gems));
+            return string.Join(", ", parts);
+        }
+
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +

@@ -99,6 +99,16 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
+**Status (2026-12-15): daily missions and the daily chest are built and checked in the editor.**
+- **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
+- **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
+- **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
+- **Farm screen:** a Daily button with a badge sits above the income card. The panel (`UI/Farm/DailyPanel`, `MissionRow`, built by `FarmSceneBuilder.Daily`) holds the chest, the three missions with their rewards and a Claim button each, the "finish all three" bonus, and the time until new missions.
+- **Hunt result card:** names the daily mission the hunt finished. If the hunt finished more than one, it gives the number instead, on one line.
+- **Six new icons:** chest, open chest, notebook, track, scope and hammer.
+- **Checks:** 13 new edit-mode tests (50 in all, all passing). In play mode the chest, all three claims, the bonus and the next day were checked.
+- **Still to come in M4:** the login ladder, the daily hunt, the trail camera, the dog, the workshop with its tools, hunt 6 and notifications.
+
 ### M5. Store, purchases and ads
 
 - **Store screen** with tabs (Offers, Gems, Coins, Gear, Farm, Pass, Style), opening on Offers; the plus buttons on the coin and gem counters open it.

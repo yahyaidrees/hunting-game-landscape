@@ -411,6 +411,114 @@ MonoBehaviour:
     m_Key: level.region_soon
     m_Metadata:
       m_Items: []
+  - m_Id: 1796226447634432
+    m_Key: daily.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714816
+    m_Key: daily.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714817
+    m_Key: daily.chest_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714818
+    m_Key: daily.chest_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714819
+    m_Key: daily.chest_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714820
+    m_Key: daily.chest_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714821
+    m_Key: daily.claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714822
+    m_Key: daily.claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714823
+    m_Key: daily.new_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909120
+    m_Key: daily.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909121
+    m_Key: daily.bonus_take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909122
+    m_Key: daily.bonus_taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909123
+    m_Key: daily.got
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909124
+    m_Key: daily.mission_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909125
+    m_Key: daily.amount_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909126
+    m_Key: daily.amount_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909127
+    m_Key: daily.amount_material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909128
+    m_Key: mission.win_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909129
+    m_Key: mission.win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909130
+    m_Key: mission.stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909131
+    m_Key: mission.signs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909132
+    m_Key: mission.clean_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909133
+    m_Key: mission.clean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909134
+    m_Key: mission.rescue_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909135
+    m_Key: mission.rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909136
+    m_Key: mission.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798729666981888
+    m_Key: daily.missions_done
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -175,6 +175,7 @@ namespace Game.Farm
             if (n <= 0) return 0;
             Wallet.Add(Currency.Coins, n, "farm_income", false);
             AnalyticsEvents.Log("farm_collect", ("coins", n), ("raid", RaidActive));
+            Daily.Count(MissionKind.CollectIncome, n);
             SaveGame.Save();
             Changed?.Invoke();
             return n;

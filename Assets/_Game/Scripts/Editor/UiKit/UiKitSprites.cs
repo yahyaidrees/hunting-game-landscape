@@ -20,7 +20,8 @@ namespace Game.Editor.UiKit
         public const string IconDir = "Assets/_Game/Art/UI/Icons";
 
         public static readonly string[] Icons = { "Coin", "Gem", "Badge", "Wood", "Iron", "Leather", "Settings", "Timer", "GoatPen", "Income",
-                                                     "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal" };
+                                                     "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal",
+                                                     "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer" };
 
         static readonly Color Ink = UiPalette.Ink;
 

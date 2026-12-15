@@ -55,6 +55,14 @@ namespace Game.UI
         [Tooltip("The hunt board (M3): the Hunt button and the raid alert open it.")]
         [SerializeField] HuntBoardPanel board;
 
+        [Header("Daily missions and chest (M4)")]
+        [SerializeField] DailyPanel daily;
+        [SerializeField] Button dailyButton;
+        [SerializeField] TMP_Text dailyLabel;
+        [Tooltip("A badge with the number of things waiting: missions to claim, the chest, the bonus.")]
+        [SerializeField] GameObject dailyBadge;
+        [SerializeField] TMP_Text dailyBadgeCount;
+
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
@@ -86,6 +94,7 @@ namespace Game.UI
             if (coinsPlus) coinsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
             if (gemsPlus) gemsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
+            if (dailyButton) dailyButton.onClick.AddListener(OpenDaily);
             if (loadingCover) loadingCover.SetActive(false);
             buildingPanel.Message += toast.Show;
         }
@@ -96,6 +105,8 @@ namespace Game.UI
             Game.Farm.Farm.Changed += ShowFarm;
             Game.Farm.Farm.UpgradeFinished += OnUpgradeFinished;
             Game.Farm.Farm.FarmLevelUp += OnFarmLevelUp;
+            Daily.Changed += ShowDaily;
+            Daily.MissionDone += OnMissionDone;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
         }
 
@@ -105,6 +116,8 @@ namespace Game.UI
             Game.Farm.Farm.Changed -= ShowFarm;
             Game.Farm.Farm.UpgradeFinished -= OnUpgradeFinished;
             Game.Farm.Farm.FarmLevelUp -= OnFarmLevelUp;
+            Daily.Changed -= ShowDaily;
+            Daily.MissionDone -= OnMissionDone;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
         }
 
@@ -132,7 +145,9 @@ namespace Game.UI
             next = catalog ? catalog.Next(save) : default;
             huntNext.text = next.hunt ? next.hunt.title : "";
             huntButton.interactable = next.hunt;
+            if (dailyLabel) dailyLabel.text = UiStrings.DailyButton.Text;
             ShowFarm();
+            ShowDaily();
 
             var v = save.veteran;
             bool showWelcome = welcome && v.isVeteran && !v.welcomeSeen;
@@ -154,12 +169,32 @@ namespace Game.UI
 
         void Update()
         {
-            if (farmCamera) farmCamera.InputEnabled = !buildingPanel.IsOpen && !(welcome && welcome.IsOpen) && !(board && board.IsOpen) && !SceneFlow.Loading;
+            if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading;
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
             Game.Farm.Farm.Tick();
             ShowIncome();
+            ShowDaily();   // a new day at midnight
         }
+
+        bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen);
+
+        void ShowDaily()
+        {
+            if (!dailyBadge) return;
+            int waiting = Daily.Waiting;
+            dailyBadge.SetActive(waiting > 0);
+            if (dailyBadgeCount) dailyBadgeCount.text = waiting.ToString(CultureInfo.CurrentCulture);
+        }
+
+        void OpenDaily()
+        {
+            if (!daily || SceneFlow.Loading || AnyPanelOpen) return;
+            daily.Open();
+        }
+
+        // collecting income can finish a mission while the player is on the farm
+        void OnMissionDone(MissionDef def) => toast.Show(UiStrings.DailyMissionDone.Format(UiStrings.Mission(def)));
 
         void ShowFarm()
         {
@@ -194,7 +229,7 @@ namespace Game.UI
 
         void OpenBuilding(FarmBuilding b)
         {
-            if (!b || !b.Definition || buildingPanel.IsOpen || SceneFlow.Loading) return;
+            if (!b || !b.Definition || AnyPanelOpen || SceneFlow.Loading) return;
             if (farmCamera) farmCamera.FocusOn(b.FocusPoint);
             buildingPanel.Show(b.Definition);
             AnalyticsEvents.Log("farm_building_open", ("building", b.Definition.id), ("level", Game.Farm.Farm.State(b.Definition)?.level ?? 0));
@@ -222,7 +257,7 @@ namespace Game.UI
 
         void OpenBoard()
         {
-            if (SceneFlow.Loading || buildingPanel.IsOpen) return;
+            if (SceneFlow.Loading || AnyPanelOpen) return;
             // a farm built before the board: straight to the next hunt, as in M2
             if (!board) { GoHunting(next); return; }
             board.Open(catalog);

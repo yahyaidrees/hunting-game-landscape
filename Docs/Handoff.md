@@ -25,6 +25,8 @@ The old hunting game is rebuilt as a new project on the same Play Store listing.
 - **Phase 2 M2:** farm home screen, income, upgrades, field-journal UI kit.
 - **Phase 2 M3:** hunt board, briefing, stars, hunter and farm level, hunts 3 to 5 (fox, jackal, grey wolf) with their openings and live-prey rescues.
 
+- **Phase 2 M4 (started 2026-12-15, not committed yet):** daily missions and the daily chest. See Phase2-Plan, M4 status.
+
 M1 to M3 are checked **in the editor only**. None of it has run on a phone. The last test run (2026-12-14) had 36 of 36 edit-mode tests passing.
 
 ## Open bugs and loose ends
@@ -59,11 +61,13 @@ Not yet done or not recorded:
 
 1. Build 107 with the owner's reviews (on the owner's go-ahead) and check it on the A30s.
 2. Check M1 to M3 with build 106 on the A30s (the weakest phone), including frame rate with the new cutscenes and farm.
-3. Start **M4, the daily loop**: daily missions and chest, login ladder, daily hunt, trail camera, the dog, workshop (first scope, cage trap, predator call, wind checker), hunt 6 "The vixen", notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
+3. Go on with **M4, the daily loop**. Daily missions and the chest are done. Still to do: the login ladder, daily hunt, trail camera, the dog, workshop (first scope, cage trap, predator call, wind checker), hunt 6 "The vixen", notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
 
 ## Working notes
 
 - **Scenes are generated.** Change the builder code, not the scene: `Game > Graybox > Build R01 Meadow Graybox`, then `Game > Farm > Build Farm Scene` (UI kit first, if it changed). After editing a builder, wait for Unity to recompile before running it.
 - **Testing a later hunt's cutscenes:** clear `SaveGame.Data.story.openingsSeen` and the static `IntroCutscene.openingsPlayedThisRun`, then `SceneFlow.ToHunt("R01_Meadow_Graybox", "R01_H0x")`. Back up `save.json` before play tests.
 - **Secrets** (signing keystore, `google-services.json`, API keys) stay out of the repo. Keys are Windows user environment variables.
+- **Play mode that does not move:** if `Time.frameCount` stays put, check `EditorApplication.isPaused`. The console's Error Pause stops play on any logged error, including a failed MCP snippet. Set `Application.runInBackground = true` so play keeps running while Unity is not in focus. `EditorApplication.Step()` moves play by one frame.
+- **Testing the daily loop:** `Daily.ClockOverride = () => DateTime.Now.AddDays(1); Daily.Refresh();` moves to the next day. `Daily.Count(MissionKind.X, n)` adds progress.
 - **Android builds** go through the `Game/Build` menu only, so the Unity MCP plugin is left out.

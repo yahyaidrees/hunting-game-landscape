@@ -135,7 +135,16 @@ namespace Game.UI
                 resultCoins.text = r.coins <= 0 ? UiStrings.ResultNoReward.Text
                                  : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins, r.materials, UiStrings.Currency(r.material).Text)
                                  : UiStrings.ResultCoins.Format(r.coins);
-                if (resultLevel) resultLevel.text = LevelLine(r);
+                if (resultLevel)
+                {
+                    // M4: daily missions finished in this hunt, always on one line so the card keeps its room
+                    // ("Daily mission done: Win a hunt", or "2 daily missions done. Claim them on the farm.")
+                    string line = LevelLine(r);
+                    string daily = r.dailyDone.Count == 1 ? UiStrings.DailyMissionDone.Format(UiStrings.Mission(r.dailyDone[0]))
+                        : r.dailyDone.Count > 1 ? UiStrings.DailyMissionsDone.Format(r.dailyDone.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)) : "";
+                    if (daily.Length > 0) line += (line.Length > 0 ? "\n" : "") + daily;
+                    resultLevel.text = line;
+                }
                 // side by side when both show, "Hunt again" centred alone (a test scene without the farm)
                 bool farm = farmButton;
                 if (farmButton) farmButton.gameObject.SetActive(true);

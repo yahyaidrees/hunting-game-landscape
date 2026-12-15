@@ -419,6 +419,114 @@ MonoBehaviour:
     m_Localized: '{0}: coming soon'
     m_Metadata:
       m_Items: []
+  - m_Id: 1796226447634432
+    m_Localized: Daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714816
+    m_Localized: Daily missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714817
+    m_Localized: Daily chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714818
+    m_Localized: A free chest, every day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714819
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714820
+    m_Localized: Next chest in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714821
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714822
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226535714823
+    m_Localized: New missions in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909120
+    m_Localized: 'Finish all three: +{0} gems'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909121
+    m_Localized: Take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909122
+    m_Localized: All three done today. Well hunted!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909123
+    m_Localized: You got {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909124
+    m_Localized: 'Daily mission done: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909125
+    m_Localized: '{0} coins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909126
+    m_Localized: '{0} gems'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909127
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909128
+    m_Localized: Win a hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909129
+    m_Localized: Win {0} hunts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909130
+    m_Localized: Earn {0} stars in hunts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909131
+    m_Localized: Read {0} signs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909132
+    m_Localized: Make a clean kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909133
+    m_Localized: Make {0} clean kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909134
+    m_Localized: Save an animal after a hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909135
+    m_Localized: Save {0} animals after hunts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1796226539909136
+    m_Localized: Collect {0} coins of livestock income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798729666981888
+    m_Localized: '{0} daily missions done. Claim them on the farm.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
