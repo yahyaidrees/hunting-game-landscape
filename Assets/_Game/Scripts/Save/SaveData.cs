@@ -41,6 +41,8 @@ namespace Game.Save
         public DailyData daily = new DailyData();
         /// <summary>The 7-day login ladder (M4).</summary>
         public LoginData login = new LoginData();
+        /// <summary>The daily hunt's wins and its weekly streak (M4).</summary>
+        public DailyHuntData dailyHunt = new DailyHuntData();
         /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
         public string huntWeapon = "";
 
@@ -116,6 +118,7 @@ namespace Game.Save
             daily.missions.RemoveAll(m => m == null);
             login ??= new LoginData();
             huntWeapon ??= "";
+            dailyHunt ??= new DailyHuntData();
             appVersion ??= "";
         }
     }
@@ -256,6 +259,16 @@ namespace Game.Save
         public string id = "";
         public int progress;
         public bool claimed;
+    }
+
+    /// <summary>The daily hunt (M4): one generated hunt a day, paid once, with a weekly streak.</summary>
+    [Serializable]
+    public sealed class DailyHuntData
+    {
+        /// <summary>Daily hunts won, over all days (the streak's day is wins % 7 + 1: a missed day pauses it).</summary>
+        public int wins;
+        /// <summary>The day (yyyymmdd) of the last win: one paid win a day.</summary>
+        public int lastWonDay;
     }
 
     /// <summary>

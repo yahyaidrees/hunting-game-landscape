@@ -39,3 +39,7 @@ MonoBehaviour:
   - kind: 6
     displayName: Blood trail
     description: A wounded animal's path. Follow it before the animal recovers.
+  - kind: 7
+    displayName: Resting place
+    description: 'A hollow in the grass where an animal lay up. Still warm and fresh:
+      it is resting close by.'

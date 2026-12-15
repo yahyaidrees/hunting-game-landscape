@@ -18,8 +18,11 @@ namespace Game.Core.Wind
         /// <summary>Unit vector the wind blows toward (horizontal).</summary>
         public Vector3 Direction => Quaternion.Euler(0f, DirectionDegrees, 0f) * Vector3.forward;
 
+        /// <summary>A hunt's own base direction (degrees, the daily hunt's): NaN uses the settings'.</summary>
+        public static float BaseDirectionOverride = float.NaN;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Active = null;
+        static void ResetStatics() { Active = null; BaseDirectionOverride = float.NaN; }
 
         void OnEnable()
         {
@@ -38,7 +41,7 @@ namespace Game.Core.Wind
         {
             if (!settings) return;
             float p = settings.wanderPeriodSeconds > 0f ? t / settings.wanderPeriodSeconds : 0f;
-            DirectionDegrees = settings.baseDirection + (Mathf.PerlinNoise(p, 0.37f) * 2f - 1f) * settings.directionWander;
+            DirectionDegrees = (float.IsNaN(BaseDirectionOverride) ? settings.baseDirection : BaseDirectionOverride) + (Mathf.PerlinNoise(p, 0.37f) * 2f - 1f) * settings.directionWander;
             Strength = Mathf.Clamp01(settings.baseStrength + (Mathf.PerlinNoise(0.71f, p) * 2f - 1f) * settings.strengthWander);
         }
     }

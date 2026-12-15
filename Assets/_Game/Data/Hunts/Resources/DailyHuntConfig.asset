@@ -1,0 +1,648 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58705bf221222d44f9b58279eb4d4581, type: 3}
+  m_Name: DailyHuntConfig
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.DailyHuntConfig
+  hunt: {fileID: 11400000, guid: a82a5a4b8dca6ba41b1eea776997d432, type: 2}
+  scene: R01_Meadow_Graybox
+  opensAfterHunt: R01_H02
+  species:
+  - name: Wolf
+    icon: {fileID: 21300000, guid: a7212cd67c26a304c8f1148e310afdbb, type: 3}
+    metAfterHunt: 
+    fenceKind: 3
+    fenceSigns:
+    - Fresh scrapes low on the boards and grey hair caught in a splinter. Something
+      big tried to get in here in the night, and gave up.
+    - The ground is scuffed all along the fence and the wood is scored by heavy claws.
+      A wolf walked round and round, looking for a way in.
+    leavingPrints:
+    - Big dog-family prints, over 10 cm, going away from the farm at a steady walk.
+      A wolf, and it was in no hurry.
+    - Wolf prints leaving the fence in a straight line. It gave up here and went
+      off to rest.
+    trailPrints:
+    - A wolf print, four toes and claw tips, its edges softened by the night's damp.
+      Hours old.
+    - The prints keep a steady line, one foot in front of the other. The wolf was
+      walking, not running.
+    scats:
+    - Wolf droppings on the path, full of hair. It marks the way it uses.
+    - Old wolf scat, grey and full of bone. It comes this way often.
+    furs:
+    - Long grey guard hairs on a twig at knee height. The wolf pushed through here.
+    - Grey hair caught low on a branch. The same wolf, still going the same way.
+    beds:
+    - 'A round hollow pressed into the grass, still warm, with grey hairs in it.
+      It lay here a while. It is very close now: get low.'
+    - 'The grass is flattened in a circle where it lay up. Fresh: the wolf is resting
+      just ahead. Check the wind.'
+  - name: Fox
+    icon: {fileID: 21300000, guid: 10001c6785dc9824889415ba04ec1e55, type: 3}
+    metAfterHunt: R01_H03
+    fenceKind: 2
+    fenceSigns:
+    - Russet hairs on the wire where something small pushed at it. The wire held.
+      A fox, sniffing round {place}.
+    - A small hole scraped under the wire, not quite deep enough, and red hairs on
+      the bottom strand. A fox tried to get in.
+    leavingPrints:
+    - 'Small, neat prints in a straight line, the toes tight together: a fox, trotting
+      away.'
+    - Fox prints going away from the fence, each foot set in front of the last.
+    trailPrints:
+    - A small oval print, about 6 cm, the toes close together. The fox went this
+      way.
+    - Fox prints, light and neat. It was trotting, not hurrying.
+    scats:
+    - Fox droppings left on a tuft, twisted, with a sharp smell. It marks its way.
+    - A fox's scat with seeds and beetle wings in it, left right on the path.
+    furs:
+    - Red hairs with white tips caught on a thorn. Still the fox.
+    - A wisp of russet fur on a twig, low down. The fox squeezed through here.
+    beds:
+    - 'A small flattened circle in the grass with red hairs in it. The fox curled
+      up here. It is resting just ahead: get low.'
+    - A neat hollow in the grass, still warm. The fox is lying up very close.
+  - name: Jackal
+    icon: {fileID: 21300000, guid: c6bc8d0314e16ce49894dffe162435b5, type: 3}
+    metAfterHunt: R01_H04
+    fenceKind: 3
+    fenceSigns:
+    - 'Fresh earth thrown out under the bottom rail: something started digging in
+      the night and gave up. The claw marks are narrow, smaller than a wolf''s.'
+    - Scratches at the foot of the post and a shallow hole beside it. A jackal tried
+      to dig its way in.
+    leavingPrints:
+    - Dog-family prints about 7 cm long, the two middle toes well ahead. A jackal,
+      going away.
+    - 'Jackal prints going off at a trot: bigger than a fox''s, much smaller than
+      a wolf''s.'
+    trailPrints:
+    - A jackal print, about 7 cm, the middle toes reaching ahead. Still on its line.
+    - The jackal's prints, hours old, still easy to read in the damp ground.
+    scats:
+    - Jackal droppings with seeds and hair in them. They eat anything.
+    - Old jackal scat on a stone, right where it would be seen. It marks this way.
+    furs:
+    - Coarse golden hair with black tips on a thorn at knee height.
+    - Golden hairs on a twig. The jackal brushed past here.
+    beds:
+    - 'A flattened patch of grass with golden hairs in it: the jackal lay up here.
+      It is close now: get low and check the wind.'
+    - Where it rested the grass is still pressed flat. The jackal can't be far.
+  pens:
+  - place: the goat pen
+    animals: goats
+    fence: {x: 4.4, y: 0.6201998, z: 5}
+    start: {x: 2, y: 0.6201998, z: 4}
+    routes:
+    - spot: 0
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 4.333334, y: 0.6302656, z: 8.333332}
+      - {x: 14.833334, y: 0.29693234, z: 22}
+      - {x: 15.166668, y: 0.29693234, z: 22.333334}
+      - {x: 29.666668, y: 0.29693234, z: 30.333334}
+      - {x: 63, y: 1.4852664, z: 43}
+      length: 74.87024
+      boardPin: {x: 0.6913699, y: 0.6278968}
+    - spot: 1
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 4.666668, y: 0.6302656, z: 3.333332}
+      - {x: 11.5, y: 0.6302656, z: 3.333332}
+      - {x: 17.333334, y: 0.6302656, z: 6.666668}
+      - {x: 30.666672, y: 0.61359894, z: 11.833334}
+      - {x: 77, y: 2.8852506, z: 20}
+      length: 77.70299
+      boardPin: {x: 0.73057914, y: 0.5634816}
+    - spot: 2
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 4.666668, y: 0.6302656, z: 3.333332}
+      - {x: 37.666668, y: 1.4635988, z: 2.833332}
+      - {x: 80, y: 2.0864239, z: -7}
+      length: 79.22851
+      boardPin: {x: 0.7389811, y: 0.4878638}
+    - spot: 3
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 4.666668, y: 0.6302656, z: 3.333332}
+      - {x: 30.666668, y: 1.3802656, z: -1.5}
+      - {x: 31.166668, y: 1.3802656, z: -1.833334}
+      - {x: 71, y: 1.8028673, z: -32}
+      length: 79.775345
+      boardPin: {x: 0.71377516, y: 0.4178473}
+    - spot: 4
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 30.666668, y: 2.7135987, z: -28.666668}
+      - {x: 53, y: 5.463857, z: -53}
+      length: 77.121124
+      boardPin: {x: 0.6633633, y: 0.35903347}
+    - spot: 5
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: 28, y: 6.570362, z: -64}
+      length: 73.03834
+      boardPin: {x: 0.5933468, y: 0.32822618}
+    - spot: 6
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -2, y: 1.2135988, z: -6.166668}
+      - {x: -2.333333, y: 0.6302656, z: -7.166668}
+      - {x: -2.5, y: 0.6302656, z: -7.833334}
+      - {x: 1, y: 7.269879, z: -64}
+      length: 69.495735
+      boardPin: {x: 0.517729, y: 0.32822618}
+    - spot: 7
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -12, y: 0.79693234, z: -28.666668}
+      - {x: -23, y: 4.7150283, z: -53}
+      length: 62.530487
+      boardPin: {x: 0.45051312, y: 0.35903347}
+    - spot: 8
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -52, y: 0.13857007, z: -22}
+      length: 59.935818
+      boardPin: {x: 0.369294, y: 0.44585392}
+    - spot: 9
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -47, y: 0.15541476, z: 20}
+      length: 51.54885
+      boardPin: {x: 0.3832973, y: 0.5634816}
+    - spot: 10
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -13.833332, y: 0.1302656, z: 24}
+      - {x: -20.833332, y: -0.28640115, z: 36.666668}
+      - {x: -21.5, y: -0.28640115, z: 37.333336}
+      - {x: -33, y: 1.4884686, z: 44}
+      length: 54.34643
+      boardPin: {x: 0.42250654, y: 0.6306974}
+    - spot: 11
+      points:
+      - {x: 2, y: 0.68826187, z: 4}
+      - {x: -7, y: -0.20306778, z: 53.666668}
+      - {x: -11, y: 2.033647, z: 60}
+      length: 58.30093
+      boardPin: {x: 0.48412105, y: 0.675508}
+  - place: the paddock's east fence
+    animals: sheep
+    fence: {x: 32.1, y: 1.7060578, z: -10.2}
+    start: {x: 34.5, y: 1.8184419, z: -12.5}
+    routes:
+    - spot: 0
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 36.833336, y: 2.0469322, z: 2}
+      - {x: 37.166668, y: 1.4635988, z: 2.833332}
+      - {x: 63, y: 1.4852664, z: 43}
+      length: 63.514442
+      boardPin: {x: 0.7520509, y: 0.5970895}
+    - spot: 1
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 47.5, y: 1.8802656, z: -10.166668}
+      - {x: 71, y: 2.2135987, z: 12.833332}
+      - {x: 71.5, y: 2.2135987, z: 13.333332}
+      - {x: 77, y: 2.8852506, z: 20}
+      length: 55.467617
+      boardPin: {x: 0.79126006, y: 0.5326744}
+    - spot: 5
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 28, y: 6.570362, z: -64}
+      length: 52.11653
+      boardPin: {x: 0.65402776, y: 0.29741892}
+    - spot: 6
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 1, y: 7.269879, z: -64}
+      length: 61.669514
+      boardPin: {x: 0.5784099, y: 0.29741892}
+    - spot: 7
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 31.5, y: 1.8802656, z: -14.666668}
+      - {x: 1.166667, y: 1.8802656, z: -30.166668}
+      - {x: -23, y: 4.7150283, z: -53}
+      length: 71.1329
+      boardPin: {x: 0.5111941, y: 0.3282262}
+    - spot: 8
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 31.5, y: 1.8802656, z: -14.666668}
+      - {x: 30.666668, y: 1.8220956, z: -15.0509815}
+      - {x: -12, y: 0.79693234, z: -28.666668}
+      - {x: -52, y: 0.13857007, z: -22}
+      length: 89.97566
+      boardPin: {x: 0.42997494, y: 0.41504666}
+    - spot: 9
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 31.5, y: 1.8802656, z: -14.666668}
+      - {x: 30.666668, y: 1.8220956, z: -15.0509815}
+      - {x: 22.666668, y: 1.4635988, z: -15}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: -2.166666, y: 1.2135988, z: -8.666668}
+      - {x: -47, y: 0.15541476, z: 20}
+      length: 91.63869
+      boardPin: {x: 0.44397825, y: 0.5326744}
+    - spot: 10
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 31.166668, y: 1.3802656, z: -1.833334}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 20.5, y: 0.29693234, z: 16.666666}
+      - {x: 20.166668, y: 0.29693234, z: 17}
+      - {x: -14.5, y: -0.45306778, z: 35.666668}
+      - {x: -33, y: 1.4884686, z: 44}
+      length: 92.829315
+      boardPin: {x: 0.4831875, y: 0.59989023}
+    - spot: 11
+      points:
+      - {x: 34.5, y: 1.9192629, z: -12.5}
+      - {x: 31.166668, y: 1.3802656, z: -1.833334}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 20.5, y: 0.29693234, z: 16.666666}
+      - {x: 20.166668, y: 0.29693234, z: 17}
+      - {x: 15.166668, y: 0.29693234, z: 20.333334}
+      - {x: 14.833334, y: 0.29693234, z: 20.666668}
+      - {x: -11, y: 2.033647, z: 60}
+      length: 86.63724
+      boardPin: {x: 0.544802, y: 0.64470077}
+  - place: the hen run
+    animals: hens
+    fence: {x: 19.6, y: 0.26988196, z: 15.799999}
+    start: {x: 20.999998, y: 0.21733394, z: 17.9}
+    routes:
+    - spot: 0
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.333336, y: 0.29693234, z: 13.5}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 24.166668, y: 0.46359885, z: 10.666668}
+      - {x: 30.666668, y: 0.54693234, z: 13.166668}
+      - {x: 63, y: 1.4852664, z: 43}
+      length: 59.35118
+      boardPin: {x: 0.7268449, y: 0.6538496}
+    - spot: 1
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.333336, y: 0.29693234, z: 13.5}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 24.166668, y: 0.46359885, z: 10.666668}
+      - {x: 30.666672, y: 0.61359894, z: 11.833334}
+      - {x: 77, y: 2.8852506, z: 20}
+      length: 62.090424
+      boardPin: {x: 0.76605415, y: 0.5894344}
+    - spot: 2
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.333336, y: 0.29693234, z: 13.5}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 24.166668, y: 0.46359885, z: 10.666668}
+      - {x: 30.666672, y: 0.61359894, z: 11.833334}
+      - {x: 32.666668, y: 0.71359885, z: 11.833332}
+      - {x: 43.5, y: 1.2969323, z: 9.333332}
+      - {x: 80, y: 2.0864239, z: -7}
+      length: 68.11954
+      boardPin: {x: 0.77445614, y: 0.5138166}
+    - spot: 3
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.333336, y: 0.29693234, z: 13.5}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 44, y: 2.0469322, z: -9.333334}
+      - {x: 71, y: 1.8028673, z: -32}
+      length: 71.652985
+      boardPin: {x: 0.7492502, y: 0.4438001}
+    - spot: 4
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.333336, y: 0.29693234, z: 13.5}
+      - {x: 23.5, y: 0.3802656, z: 10.666668}
+      - {x: 31.166668, y: 1.3802656, z: -1.833334}
+      - {x: 53, y: 5.463857, z: -53}
+      length: 78.188416
+      boardPin: {x: 0.6988383, y: 0.38498622}
+    - spot: 5
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.666668, y: 0.3802656, z: 10.666668}
+      - {x: 22.333336, y: 0.46359885, z: 9.833332}
+      - {x: 19.333334, y: 0.6302656, z: 4.833332}
+      - {x: 19, y: 0.6302656, z: 4.5}
+      - {x: 13.166668, y: 0.6302656, z: -0.83333397}
+      - {x: 12.833334, y: 0.6302656, z: -1.1666679}
+      - {x: 12.666668, y: 0.6302656, z: -5.666668}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 28, y: 6.570362, z: -64}
+      length: 88.298355
+      boardPin: {x: 0.6288218, y: 0.35417897}
+    - spot: 6
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.666668, y: 0.3802656, z: 10.666668}
+      - {x: 22.333336, y: 0.46359885, z: 9.833332}
+      - {x: 19.333334, y: 0.6302656, z: 4.833332}
+      - {x: 19, y: 0.6302656, z: 4.5}
+      - {x: 13.166668, y: 0.6302656, z: -0.83333397}
+      - {x: 12.833334, y: 0.6302656, z: -1.1666679}
+      - {x: 1, y: 7.269879, z: -64}
+      length: 87.31268
+      boardPin: {x: 0.553204, y: 0.35417897}
+    - spot: 7
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 21, y: 0.29693234, z: 17}
+      - {x: 22.666668, y: 0.3802656, z: 10.666668}
+      - {x: 22.333336, y: 0.46359885, z: 9.833332}
+      - {x: 19.333334, y: 0.6302656, z: 4.833332}
+      - {x: 19, y: 0.6302656, z: 4.5}
+      - {x: 13.166668, y: 0.6302656, z: -0.83333397}
+      - {x: 12.833334, y: 0.6302656, z: -1.1666679}
+      - {x: -23, y: 4.7150283, z: -53}
+      length: 86.17688
+      boardPin: {x: 0.48598817, y: 0.38498622}
+    - spot: 8
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 14.666668, y: 0.3802656, z: 17}
+      - {x: 1.5, y: 0.6302656, z: 10}
+      - {x: -52, y: 0.13857007, z: -22}
+      length: 83.65311
+      boardPin: {x: 0.40476903, y: 0.47180668}
+    - spot: 9
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: -47, y: 0.15541476, z: 20}
+      length: 68.03256
+      boardPin: {x: 0.4187723, y: 0.5894344}
+    - spot: 10
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 15.166668, y: 0.29693234, z: 20.333334}
+      - {x: -14.5, y: -0.45306778, z: 35.666668}
+      - {x: -33, y: 1.4884686, z: 44}
+      length: 60.10681
+      boardPin: {x: 0.45798156, y: 0.65665025}
+    - spot: 11
+      points:
+      - {x: 21, y: 0.29693234, z: 17.9}
+      - {x: 15.166668, y: 0.29693234, z: 20.333334}
+      - {x: 2.166667, y: -0.11973441, z: 31.833334}
+      - {x: 1.666667, y: -0.20306778, z: 32.333336}
+      - {x: -8.833333, y: -0.036401153, z: 52.833336}
+      - {x: -11, y: 2.033647, z: 60}
+      length: 55.195183
+      boardPin: {x: 0.5195961, y: 0.7014608}
+  - place: the paddock's south fence
+    animals: sheep
+    fence: {x: 22, y: 1.3304288, z: -14.9}
+    start: {x: 21, y: 1.3355051, z: -15.800001}
+    routes:
+    - spot: 0
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 30.666668, y: 1.8802656, z: -15}
+      - {x: 31.5, y: 1.8802656, z: -14.666668}
+      - {x: 32, y: 1.8802656, z: -14.166668}
+      - {x: 36.833336, y: 2.0469322, z: 2}
+      - {x: 37.166668, y: 1.4635988, z: 2.833332}
+      - {x: 63, y: 1.4852664, z: 43}
+      length: 77.01694
+      boardPin: {x: 0.7268449, y: 0.5909281}
+    - spot: 1
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 30.666668, y: 1.8802656, z: -15}
+      - {x: 47.5, y: 1.8802656, z: -10.166668}
+      - {x: 71, y: 2.2135987, z: 12.833332}
+      - {x: 71.5, y: 2.2135987, z: 13.333332}
+      - {x: 77, y: 2.8852506, z: 20}
+      length: 69.48372
+      boardPin: {x: 0.76605415, y: 0.5265129}
+    - spot: 2
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 30.666668, y: 1.8802656, z: -15}
+      - {x: 80, y: 2.0864239, z: -7}
+      length: 59.688614
+      boardPin: {x: 0.77445614, y: 0.4508951}
+    - spot: 3
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 71, y: 1.8028673, z: -32}
+      length: 52.56028
+      boardPin: {x: 0.7492502, y: 0.3808786}
+    - spot: 6
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 1, y: 7.269879, z: -64}
+      length: 52.511036
+      boardPin: {x: 0.553204, y: 0.29125747}
+    - spot: 7
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 1.166667, y: 1.8802656, z: -30.166668}
+      - {x: -23, y: 4.7150283, z: -53}
+      length: 57.862305
+      boardPin: {x: 0.48598817, y: 0.32206473}
+    - spot: 8
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: -12, y: 0.79693234, z: -28.666668}
+      - {x: -52, y: 0.13857007, z: -22}
+      length: 75.9823
+      boardPin: {x: 0.40476903, y: 0.4088852}
+    - spot: 9
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: -2.166666, y: 1.2135988, z: -8.666668}
+      - {x: -47, y: 0.15541476, z: 20}
+      length: 77.50661
+      boardPin: {x: 0.4187723, y: 0.5265129}
+    - spot: 10
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: -13.833332, y: 0.1302656, z: 24}
+      - {x: -20.833332, y: -0.28640115, z: 36.666668}
+      - {x: -21.5, y: -0.28640115, z: 37.333336}
+      - {x: -33, y: 1.4884686, z: 44}
+      length: 83.31503
+      boardPin: {x: 0.45798156, y: 0.5937288}
+    - spot: 11
+      points:
+      - {x: 21, y: 1.4244518, z: -15.800001}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 1.166667, y: 0.96359885, z: 9.166668}
+      - {x: -7, y: -0.20306778, z: 53.666668}
+      - {x: -11, y: 2.033647, z: 60}
+      length: 86.970314
+      boardPin: {x: 0.5195961, y: 0.6385393}
+  - place: the paddock's west gate
+    animals: calves
+    fence: {x: 13.1, y: 0.6452657, z: -8.2}
+    start: {x: 12, y: 0.634853, z: -8.5}
+    routes:
+    - spot: 0
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 12.833334, y: 0.6302656, z: -1.1666679}
+      - {x: 17.166668, y: 0.6302656, z: 6.5}
+      - {x: 17.333334, y: 0.6302656, z: 6.666668}
+      - {x: 30.666668, y: 0.54693234, z: 13.166668}
+      - {x: 63, y: 1.4852664, z: 43}
+      length: 75.26074
+      boardPin: {x: 0.710041, y: 0.604558}
+    - spot: 1
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 22.666668, y: 1.4635988, z: -15}
+      - {x: 30.666668, y: 1.8802656, z: -15}
+      - {x: 47.5, y: 1.8802656, z: -10.166668}
+      - {x: 73.333336, y: 2.2969322, z: 14}
+      - {x: 77, y: 2.8852506, z: 20}
+      length: 82.7865
+      boardPin: {x: 0.7492502, y: 0.5401428}
+    - spot: 2
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 22.666668, y: 1.4635988, z: -15}
+      - {x: 30.666668, y: 1.8802656, z: -15}
+      - {x: 80, y: 2.0864239, z: -7}
+      length: 72.81753
+      boardPin: {x: 0.75765216, y: 0.46452498}
+    - spot: 3
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 71, y: 1.8028673, z: -32}
+      length: 65.853935
+      boardPin: {x: 0.73244625, y: 0.39450848}
+    - spot: 4
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 13.666668, y: 0.8802656, z: -14}
+      - {x: 30.666668, y: 2.7135987, z: -28.666668}
+      - {x: 53, y: 5.463857, z: -53}
+      length: 61.424393
+      boardPin: {x: 0.6820344, y: 0.3356946}
+    - spot: 5
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 13.166668, y: 0.79693234, z: -12.666668}
+      - {x: 28, y: 6.570362, z: -64}
+      length: 58.072395
+      boardPin: {x: 0.61201787, y: 0.30488735}
+    - spot: 6
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 1, y: 7.269879, z: -64}
+      length: 56.959187
+      boardPin: {x: 0.5364, y: 0.30488735}
+    - spot: 7
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: -23, y: 4.7150283, z: -53}
+      length: 56.75677
+      boardPin: {x: 0.4691842, y: 0.3356946}
+    - spot: 8
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: -30.166668, y: 0.3802656, z: -23}
+      - {x: -31, y: 0.46359885, z: -23}
+      - {x: -52, y: 0.13857007, z: -22}
+      length: 66.45509
+      boardPin: {x: 0.38796505, y: 0.42251506}
+    - spot: 9
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: -47, y: 0.15541476, z: 20}
+      length: 65.5252
+      boardPin: {x: 0.40196836, y: 0.5401428}
+    - spot: 10
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: -13.833332, y: 0.1302656, z: 24}
+      - {x: -20.833332, y: -0.28640115, z: 36.666668}
+      - {x: -21.5, y: -0.28640115, z: 37.333336}
+      - {x: -33, y: 1.4884686, z: 44}
+      length: 70.35199
+      boardPin: {x: 0.4411776, y: 0.60735863}
+    - spot: 11
+      points:
+      - {x: 12, y: 0.70491636, z: -8.5}
+      - {x: 4.666668, y: 0.6302656, z: 3.333332}
+      - {x: 1.166667, y: 0.96359885, z: 9.166668}
+      - {x: -7, y: -0.20306778, z: 53.666668}
+      - {x: -11, y: 2.033647, z: 60}
+      length: 73.8083
+      boardPin: {x: 0.5027921, y: 0.65216917}
+  restSpots:
+  - {x: 63, y: 1.4852664, z: 43}
+  - {x: 77, y: 2.8852506, z: 20}
+  - {x: 80, y: 2.0864239, z: -7}
+  - {x: 71, y: 1.8028673, z: -32}
+  - {x: 53, y: 5.463857, z: -53}
+  - {x: 28, y: 6.570362, z: -64}
+  - {x: 1, y: 7.269879, z: -64}
+  - {x: -23, y: 4.7150283, z: -53}
+  - {x: -52, y: 0.13857007, z: -22}
+  - {x: -47, y: 0.15541476, z: 20}
+  - {x: -33, y: 1.4884686, z: 44}
+  - {x: -11, y: 2.033647, z: 60}
+  firstGoal:
+    kind: 0
+    value: 0
+  goalPool:
+  - kind: 1
+    value: 0
+  - kind: 3
+    value: 0
+  - kind: 6
+    value: 0
+  - kind: 7
+    value: 0
+  - kind: 4
+    value: 0
+  - kind: 2
+    value: 300
+  dawnChance: 0.35
+  trailSignsMin: 3
+  trailSignsMax: 4
+  trailAgeHours: {x: 3, y: 8}
+  gems: 3
+  streakPercentPerDay: 10
+  weekGems: 12

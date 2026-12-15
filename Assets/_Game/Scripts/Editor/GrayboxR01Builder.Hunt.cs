@@ -150,7 +150,8 @@ namespace Game.Editor
             // their rescues (owner, 2026-12-11): the hen home to the run, water for the lamb, the calf led home and vaccinated
             ConfigureLaterRescues(root, player0.position - Vector3.up * 0.05f, Quaternion.Euler(0f, player0.eulerAngles.y, 0f),
                                   later.ElementAtOrDefault(0), later.ElementAtOrDefault(1), later.ElementAtOrDefault(2), rescue.medicine, log);
-            SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 }.Concat(later).ToArray());
+            var daily = BuildDailyHuntSetup(root, go.transform, mentor, log);   // the daily hunt (M4), played only when asked for
+            SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 }.Concat(later).Concat(new Object[] { daily }).ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // "Hunt again" reloads the scene, which needs it in the build list

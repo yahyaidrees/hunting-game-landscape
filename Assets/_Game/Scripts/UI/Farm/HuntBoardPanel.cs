@@ -16,7 +16,7 @@ namespace Game.UI.Farm
     /// The hunt board (Phase 2 plan, M3; plan section 12): the region's map with a pin for each story hunt, and a
     /// card for the chosen one: the suspect, what happened, the reward, its three optional goals with the stars
     /// already earned, and Hunt. Story hunts open one after the other; a won hunt can be played again for the
-    /// stars still missing. Daily hunts and the other pin types join the same map later (M4).
+    /// stars still missing. The daily hunt (M4) has its own leather pin, out toward where today's prowler lies.
     /// </summary>
     public sealed class HuntBoardPanel : MonoBehaviour
     {
@@ -48,11 +48,19 @@ namespace Game.UI.Farm
         HuntCatalog catalog;
         readonly List<HuntPin> pins = new List<HuntPin>();
         int selected = -1;
+        HuntPin dailyPin;
+        HuntDefinition dailyHunt;   // today's, its words filled in (a copy, destroyed with the next)
+
+        /// <summary>The daily hunt's pin's index (the story's are 0..n-1).</summary>
+        const int DailyIndex = 1000;
 
         public bool IsOpen => panel && panel.IsOpen;
 
+        Vector2 notePosition;
+
         void Awake()
         {
+            notePosition = lockedNote.rectTransform.anchoredPosition;
             huntButton.onClick.AddListener(Go);
             pinTemplate.gameObject.SetActive(false);
         }
@@ -94,14 +102,17 @@ namespace Game.UI.Farm
                 r.anchoredPosition = Vector2.zero;
                 if (first < 0 && state == HuntPin.State.Open) first = i;
             }
+            bool dailyWaiting = BindDaily();
             region.text = UiStrings.BoardRegionMeadow.Text + "   ·   " +
                           UiStrings.BoardStars.Format(starsEarned, entries.Length * HuntGoals.Max) + NextRegionNote();
-            Select(first >= 0 ? first : Mathf.Max(0, entries.Length - 1), false);
+            Select(first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
             panel.Open();
             AnalyticsEvents.Log("board_open", ("stars", starsEarned), ("next", first >= 0 ? entries[first].hunt.huntId : ""));
         }
 
         public void Close() => panel.Close();
+
+        void OnDestroy() { if (dailyHunt) Destroy(dailyHunt); }
 
         /// <summary>The next region and the farm level that opens it (M3: Region 2 is shown as coming next, decision 2).</summary>
         static string NextRegionNote()
@@ -119,8 +130,96 @@ namespace Game.UI.Farm
             return previousWon ? HuntPin.State.Open : HuntPin.State.Locked;
         }
 
+        // ---------- the daily hunt (M4) ----------
+
+        /// <summary>Shows the daily pin; true when today's hunt is open and not won yet.</summary>
+        bool BindDaily()
+        {
+            var c = DailyHunt.Config;
+            if (!c || !c.hunt || c.pens.Length == 0)
+            {
+                if (dailyPin) dailyPin.gameObject.SetActive(false);
+                return false;
+            }
+            if (!dailyPin)
+            {
+                dailyPin = Instantiate(pinTemplate, map);
+                dailyPin.name = "DailyPin";
+                dailyPin.Tapped += _ => Select(DailyIndex, true);
+            }
+            dailyPin.gameObject.SetActive(true);
+            DailyHuntPlan plan = default;
+            bool open = DailyHunt.Opens && DailyHunt.Today(out plan);
+            var state = !open ? HuntPin.State.Locked : DailyHunt.WonToday ? HuntPin.State.Done : HuntPin.State.Open;
+            Sprite icon = open ? DailyHunt.SpeciesOf(plan).icon : c.species.Length > 0 ? c.species[0].icon : null;
+            dailyPin.Bind(DailyIndex, icon, state, 0, UiStrings.DailyPin.Text);
+            // today's route's pin; locked, the first pen's first route
+            Vector2 at = new Vector2(0.5f, 0.5f);
+            if (open) at = DailyHunt.PenOf(plan).routes[plan.route].boardPin;
+            else if (c.pens[0].routes.Count > 0) at = c.pens[0].routes[0].boardPin;
+            var r = (RectTransform)dailyPin.transform;
+            r.anchorMin = r.anchorMax = at;
+            r.anchoredPosition = Vector2.zero;
+            return state == HuntPin.State.Open;
+        }
+
+        void SelectDaily(bool tapped)
+        {
+            var c = DailyHunt.Config;
+            selected = DailyIndex;
+            for (int i = 0; i < pins.Count; i++) pins[i].Select(false);
+            dailyPin.Select(true);
+            DailyHuntPlan plan = default;
+            bool open = DailyHunt.Opens && DailyHunt.Today(out plan);
+            if (dailyHunt) Destroy(dailyHunt);
+            dailyHunt = open ? DailyHunt.MakeHunt(plan) : null;
+            var h = dailyHunt ? dailyHunt : c.hunt;
+            bool won = open && DailyHunt.WonToday;
+            // the next win's streak day; once today's is won, the day it paid
+            int day = won ? (DailyHunt.StreakDay + DailyHuntRules.StreakDays - 2) % DailyHuntRules.StreakDays + 1 : DailyHunt.StreakDay;
+
+            huntTitle.text = open ? h.title : UiStrings.DailyPin.Text;
+            var icon = open ? DailyHunt.SpeciesOf(plan).icon : null;
+            if (icon) suspectIcon.sprite = icon;
+            suspect.text = UiStrings.BoardSuspect.Format(open ? h.predator : "?");
+            summary.text = open ? h.summary : "";
+            int best = DailyHuntRules.WithStreak(EconomyValues.HuntReward(true, HuntGoals.Max).coins, DailyHuntRules.StreakPercent(c, day));
+            reward.text = UiStrings.DailyReward.Format(best.ToString("N0", CultureInfo.CurrentCulture), DailyHuntRules.Gems(c, day));
+            for (int i = 0; i < goalTexts.Length; i++)
+            {
+                bool has = open && h.goals != null && i < h.goals.Length;
+                goalTexts[i].gameObject.SetActive(has);
+                goalStars[i].gameObject.SetActive(has);
+                if (!has) continue;
+                goalTexts[i].text = UiStrings.Goal(h.goals[i]);
+                goalStars[i].color = new Color(UiPalette.Ink.r, UiPalette.Ink.g, UiPalette.Ink.b, 0.3f);
+            }
+            huntButton.gameObject.SetActive(open && !won);
+            huntLabel.text = UiStrings.BoardHunt.Text;
+            lockedNote.gameObject.SetActive(true);
+            // over the Hunt button when it shows (the streak), in its place when it does not
+            float buttonHeight = ((RectTransform)huntButton.transform).sizeDelta.y;
+            lockedNote.rectTransform.anchoredPosition = open && !won ? new Vector2(notePosition.x, buttonHeight + 8f) : notePosition;
+            if (!open)
+            {
+                string after = c.opensAfterHunt;
+                foreach (var e in catalog ? catalog.story : Array.Empty<HuntCatalog.Entry>())
+                    if (e.hunt && e.hunt.huntId == c.opensAfterHunt) after = e.hunt.title;
+                lockedNote.text = UiStrings.DailyLocked.Format(after);
+            }
+            else if (won) lockedNote.text = UiStrings.DailyDone.Format(UiStrings.Duration(Daily.SecondsToNewDay));
+            else lockedNote.text = day >= DailyHuntRules.StreakDays
+                ? UiStrings.DailyStreakWeek.Format(DailyHuntRules.StreakPercent(c, day), Mathf.Max(0, c.weekGems))
+                : DailyHuntRules.StreakPercent(c, day) <= 0 ? UiStrings.DailyStreakStart.Text
+                : UiStrings.DailyStreak.Format(day, DailyHuntRules.StreakPercent(c, day));
+            if (tapped) AnalyticsEvents.Log("board_pin", ("hunt", c.hunt.huntId), ("state", !open ? "Locked" : won ? "Done" : "Open"), ("streak_day", day));
+        }
+
         void Select(int index, bool tapped)
         {
+            if (index == DailyIndex) { if (dailyPin) SelectDaily(tapped); return; }
+            if (dailyPin) dailyPin.Select(false);
+            lockedNote.rectTransform.anchoredPosition = notePosition;
             if (!catalog || index < 0 || index >= catalog.story.Length || !catalog.story[index].hunt) return;
             selected = index;
             for (int i = 0; i < pins.Count; i++) pins[i].Select(i == index);
@@ -154,6 +253,13 @@ namespace Game.UI.Farm
 
         void Go()
         {
+            if (selected == DailyIndex)
+            {
+                var c = DailyHunt.Config;
+                if (!DailyHunt.Opens || DailyHunt.WonToday || !DailyHunt.Today(out _)) return;
+                Hunt?.Invoke(new HuntCatalog.Entry { hunt = c.hunt, scene = c.scene });
+                return;
+            }
             if (!catalog || selected < 0) return;
             var e = catalog.story[selected];
             if (!e.hunt || StateOf(catalog.story, selected, SaveGame.Data) == HuntPin.State.Locked) return;

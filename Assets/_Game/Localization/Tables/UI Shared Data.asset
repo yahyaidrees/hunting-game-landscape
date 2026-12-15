@@ -551,6 +551,38 @@ MonoBehaviour:
     m_Key: login.next
     m_Metadata:
       m_Items: []
+  - m_Id: 1822807166816256
+    m_Key: daily_hunt.pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308672
+    m_Key: daily_hunt.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308673
+    m_Key: daily_hunt.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308674
+    m_Key: daily_hunt.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308675
+    m_Key: daily_hunt.streak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308676
+    m_Key: daily_hunt.streak_week
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308677
+    m_Key: daily_hunt.result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308678
+    m_Key: daily_hunt.result_paid
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -36,6 +36,9 @@ namespace Game.Hunt
         public int xp, levelBefore, levelAfter;
         /// <summary>Daily missions this hunt finished (M4), for the result card.</summary>
         public System.Collections.Generic.List<MissionDef> dailyDone = new System.Collections.Generic.List<MissionDef>();
+        /// <summary>The daily hunt (M4): whether this was it, whether this win was the day's paid one, and its streak.</summary>
+        public bool daily, dailyPaid;
+        public int dailyGems, streakDay, streakPercent;
     }
 
     /// <summary>
@@ -65,6 +68,11 @@ namespace Game.Hunt
         float startTime, endAt = -1f;
         bool finished, storyPlaying;
         HuntSetup setup;
+        DailyHuntLayout daily;
+
+        /// <summary>Today's daily hunt is being played (its layout laid out).</summary>
+        public bool IsDaily => daily && daily.Laid;
+        public DailyHuntPlan DailyPlan => daily ? daily.Plan : default;
 
         /// <summary>What the hunter is asked to reach in the steps after the kill (the goat, the medicine), or null.</summary>
         public Transform TaskTarget => Stage switch
@@ -97,6 +105,7 @@ namespace Game.Hunt
         void Awake()
         {
             Active = this;
+            Game.Core.Wind.WindSystem.BaseDirectionOverride = float.NaN;   // a daily hunt sets its own
             if (hunts == null || hunts.Length == 0) return;
             int chosen = Choose();
             // the others' parts off, then this hunt's on (a part two hunts share, like the medicine box, stays on)
@@ -108,7 +117,10 @@ namespace Game.Hunt
             target = setup.target;
             attackScene = setup.attackScene;
             killSite = setup.killSite;
-            NextHunt = chosen + 1 < hunts.Length ? hunts[chosen + 1].hunt : null;
+            NextHunt = null;
+            if (!IsDaily)
+                for (int i = chosen + 1; i < hunts.Length && !NextHunt; i++)
+                    if (!IsDailySetup(hunts[i])) NextHunt = hunts[i].hunt;
             // the hunt's light, from the first frame (the environment reads NextMode when it wakes)
             TimeOfDay = setup.timeOfDay;
             EnvTimeOfDay.NextMode = TimeOfDay;
@@ -124,13 +136,24 @@ namespace Game.Hunt
             {
                 int asked = System.Array.FindIndex(hunts, h => h.hunt && h.hunt.huntId == requested);
                 SceneFlow.RequestedHunt = null;
-                if (asked >= 0) return asked;
+                // the daily hunt is laid out for today first; without a plan the story goes on
+                if (asked >= 0 && !IsDailySetup(hunts[asked])) return asked;
+                if (asked >= 0)
+                {
+                    var layout = hunts[asked].GetComponent<DailyHuntLayout>();
+                    if (layout.Apply(hunts[asked])) { daily = layout; return asked; }
+                }
             }
+            // the daily hunt is played only when asked for
             var save = SaveGame.Data;
             for (int i = 0; i < hunts.Length; i++)
-                if (hunts[i].hunt && !save.IsHuntDone(hunts[i].hunt.huntId)) return i;
-            return hunts.Length - 1;   // all done: the latest hunt again
+                if (hunts[i].hunt && !IsDailySetup(hunts[i]) && !save.IsHuntDone(hunts[i].hunt.huntId)) return i;
+            for (int i = hunts.Length - 1; i >= 0; i--)
+                if (!IsDailySetup(hunts[i])) return i;   // all done: the latest hunt again
+            return hunts.Length - 1;
         }
+
+        static bool IsDailySetup(HuntSetup s) => s && s.GetComponent<DailyHuntLayout>();
 
         void Start()
         {
@@ -382,21 +405,39 @@ namespace Game.Hunt
             r.stars = HuntGoals.Count(r.goalsMet);
             (r.coins, r.materials) = EconomyValues.HuntReward(killed, r.stars);
             r.material = hunt.rewardMaterial;
+            r.xp = Progression.HuntXp(killed, r.stars);
+            // the daily hunt (M4): its stars are not the story's, and only the day's first win is paid, with the
+            // streak's coins and gems on top; once won, playing it again that day pays nothing
+            r.daily = IsDaily;
+            if (r.daily)
+            {
+                if (killed)
+                {
+                    var bonus = DailyHunt.Win(daily.Plan);
+                    r.dailyPaid = bonus.paid;
+                    r.streakDay = bonus.streakDay;
+                    r.streakPercent = bonus.percent;
+                    r.dailyGems = bonus.gems;
+                    if (bonus.paid) r.coins = DailyHuntRules.WithStreak(r.coins, bonus.percent);
+                }
+                if (!r.dailyPaid && DailyHuntRules.WonOn(SaveGame.Data.dailyHunt, daily.Plan.day)) { r.coins = 0; r.materials = 0; r.xp = 0; r.dailyGems = 0; }
+            }
             // paid and saved before the card shows: closing the app on the result card keeps it all
-            r.goalsNew = SaveGame.Data.AddStars(hunt.huntId, r.goalsMet);
+            r.goalsNew = r.daily ? 0 : SaveGame.Data.AddStars(hunt.huntId, r.goalsMet);
             AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
                                 ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("shots", r.shots), ("hits", r.hits),
                                 ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars),
                                 ("goals", r.goalsMet), ("new_stars", HuntGoals.Count(r.goalsNew)), ("total_stars", SaveGame.Data.TotalStars));
             string source = "hunt_" + hunt.huntId;
-            if (killed)
+            if (killed && !r.daily)
             {
                 SaveGame.Data.MarkHuntDone(hunt.huntId);           // the game opens on the next hunt from now on
                 SaveGame.Data.farm.lastHuntWonUtc = SaveGame.Now;  // ends a raid on the farm; the next one comes a day later
             }
+            if (r.daily) source = "daily_hunt";
             Wallet.Add(Currency.Coins, r.coins, source, false);
             Wallet.Add(r.material, r.materials, source, false);
-            r.xp = Progression.HuntXp(killed, r.stars);
+            if (r.dailyGems > 0) Wallet.Add(Currency.Gems, r.dailyGems, source, false);
             (r.levelBefore, r.levelAfter) = Progression.AddHunterXp(r.xp, source);
             // the daily missions (M4): a hunt that reaches its end with the predator down and a rescue in it has
             // saved its animal (the rescue steps come before Finish)

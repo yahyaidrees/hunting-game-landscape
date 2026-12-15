@@ -310,7 +310,7 @@ namespace Game.Tracking
         /// </summary>
         public string Reading(Clue clue)
         {
-            if (!clue.Trail || clue.kind == ClueKind.KillSite || clue.kind == ClueKind.ClawMarks) return "";
+            if (!clue.Trail || clue.kind == ClueKind.KillSite || clue.kind == ClueKind.ClawMarks || clue.kind == ClueKind.Bed) return "";
             clue.Trail.Sample(clue.PathDistance, out _, out Vector3 dir);
             string heading = $"Heading {Compass(dir)}";
             if (clue.kind != ClueKind.Footprint || !clue.Trail.species) return heading + ".";

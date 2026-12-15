@@ -89,6 +89,14 @@ namespace Game.Animals
 
         void Start() => Enter(startState);
 
+        /// <summary>Starts lying up where it stands, and lies down again after an alarm (the daily hunt's resting
+        /// prowler). Call before it wakes.</summary>
+        public void StartBedded()
+        {
+            startState = AnimalState.LieUp;
+            bedded = true;
+        }
+
         void Update()
         {
             float s = senses.Suspicion;

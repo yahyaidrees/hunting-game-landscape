@@ -48,9 +48,11 @@ namespace Game.Editor
             new Vector2(-66f, 5f), new Vector2(-76f, 12f), new Vector2(-84f, 19.5f),
         };
 
-        // where hunts 3 to 5's prey lies (each trail's end): no grass or bushes over it, or the rescue can't be seen
+        // where hunts 3 to 5's prey lies (each trail's end) and where the daily hunt's prowler may lie up: no grass or
+        // bushes over it, or the rescue (the resting animal) can't be seen
         static bool NearLaterKill(Vector2 rel, float clearance)
         {
+            if (NearDailyRest(rel, clearance)) return true;
             foreach (var p in new[] { FoxPath, JackalPath, GreyWolfPath })
                 if ((rel - p[p.Length - 1]).magnitude < 2.6f + clearance) return true;
             return false;

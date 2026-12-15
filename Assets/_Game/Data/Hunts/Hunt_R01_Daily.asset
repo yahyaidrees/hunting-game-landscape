@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_Daily
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_DAILY
+  title: Prowler at {place}
+  targetName: '{the}'
+  mentor: {fileID: 11400000, guid: f08e726926cc4f14b9f0552917200bc6, type: 2}
+  predator: '{Predator}'
+  predatorIcon: {fileID: 21300000, guid: a7212cd67c26a304c8f1148e310afdbb, type: 3}
+  summary: '{The} came sniffing round {place} in the night. Nothing was taken, but
+    it will be back.'
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 1
+    value: 0
+  - kind: 3
+    value: 0
+  boardPin: {x: 0.5, y: 0.5}
+  guided: 0
+  pointFirstSign: 1
+  readSignsOnStep: 1
+  briefing: 'Something came round {place} in the night. Nothing was taken this time,
+    but {the} will be back for the {animals}.
+
+
+    Read the signs at the fence and
+    follow its trail to where it lies up. Stay low, move slowly and keep the wind
+    in your face.'
+  investigateTitle: Check {place}
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track {the}
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: '{The} is lying up close'
+  stalkDetail: Stay low. Wind in your face.
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find it before it recovers.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: Clean kill
+  cleanKillText: One clean shot. {The} won't trouble the {animals} again.
+  killTitle: '{The} is down'
+  killText: '{The} is down and the {animals} are safe. A shot just behind the shoulder
+    would have been quicker.'
+  escapedTitle: It got away
+  escapedText: '{The} got away, and it will be back for the {animals}. Come in slower
+    and from downwind.'
+  rewardMaterial: 4
+  stalkDistance: 25
+  resultDelay: 2.5

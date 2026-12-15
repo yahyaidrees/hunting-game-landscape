@@ -216,6 +216,7 @@ namespace Game.Editor
                     if (c) SetRefs(c, ("settings", a.wolfHunt2));
             log.AppendLine($"second hunt's wolf placed at {pos2}");
             PlaceLaterPredators(root, spawn, rot, a, log);   // hunts 3 to 5: the fox, the jackal, the grey wolf
+            PlaceDailyPredators(root, spawn, rot, a, log);   // the daily hunt (M4): its routes and resting predators
         }
     }
 }

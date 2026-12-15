@@ -181,6 +181,17 @@ namespace Game.UI
         public static readonly Str BoardNew = new Str("board.new", "New");
         public static readonly Str BoardFarm = new Str("board.farm", "Your farm");
 
+        // ---------- daily hunt (M4) ----------
+        public static readonly Str DailyPin = new Str("daily_hunt.pin", "Daily");
+        public static readonly Str DailyReward = new Str("daily_hunt.reward", "Up to {0} coins + {1} gems");
+        public static readonly Str DailyLocked = new Str("daily_hunt.locked", "A new prowler every day, once you finish \"{0}\"");
+        public static readonly Str DailyDone = new Str("daily_hunt.done", "Done for today. A new prowler in {0}");
+        public static readonly Str DailyStreakStart = new Str("daily_hunt.streak_start", "Daily streak: day 1 of 7. Each win adds coins");
+        public static readonly Str DailyStreak = new Str("daily_hunt.streak", "Daily streak: day {0} of 7, +{1}% coins");
+        public static readonly Str DailyStreakWeek = new Str("daily_hunt.streak_week", "Daily streak: day 7 of 7, +{0}% coins and {1} extra gems");
+        public static readonly Str DailyResult = new Str("daily_hunt.result", "Daily hunt won: +{0} gems, streak day {1} of 7");
+        public static readonly Str DailyResultPaid = new Str("daily_hunt.result_paid", "Today's daily hunt is already won: come back tomorrow for a new one.");
+
         // ---------- briefing (M3) ----------
         public static readonly Str BriefSuspect = new Str("brief.suspect", "Suspected: {0}");
         public static readonly Str BriefWind = new Str("brief.wind", "Wind: {0}, {1}");

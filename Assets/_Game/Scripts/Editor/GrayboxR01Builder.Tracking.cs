@@ -103,6 +103,7 @@ namespace Game.Editor
                 AssetDatabase.CreateAsset(a.catalog, catPath);
                 log.AppendLine("created " + catPath);
             }
+            EnsureBedInCatalog(a.catalog, log);   // M4: the daily hunt's resting place
             return a;
         }
 
@@ -453,6 +454,7 @@ namespace Game.Editor
             log.AppendLine($"wolf trail: {trail.points.Count} points, {trail.GetComponentsInChildren<Clue>(true).Length} clues");
             BuildSecondTrail(root, spawn, rot, a, log);
             BuildLaterTrails(root, spawn, rot, a, log);   // hunts 3 to 5 (M3)
+            BuildDailyTrail(root, a, log);                // the daily hunt (M4)
         }
 
         // ---------- the second hunt (R01_H02, "The sheep thief") ----------

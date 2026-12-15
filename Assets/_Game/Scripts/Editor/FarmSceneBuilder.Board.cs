@@ -42,7 +42,7 @@ namespace Game.Editor
             var pins = new List<(HuntDefinition hunt, Vector3 at)>();
             foreach (var s in setups)
             {
-                if (!s.hunt) continue;
+                if (!s.hunt || s.GetComponent<DailyHuntLayout>()) continue;   // the daily hunt's pins are its routes', below
                 // the Meadow's hunts all start at the farm (the pen, the paddock): the pin goes out along the trail,
                 // toward where the predator went, so pins and the farm do not pile up
                 var sign = s.attackScene?.FirstOrDefault(c => c);
@@ -57,6 +57,10 @@ namespace Game.Editor
                     foreach (var c in part.GetComponentsInChildren<Clue>(true)) area.Encapsulate(c.transform.position);
                 if (s.target) area.Encapsulate(s.target.transform.position);
             }
+            // the daily hunt (M4): a pin for each route, out toward where the prowler lies (the board shows today's)
+            var daily = AssetDatabase.LoadAssetAtPath<DailyHuntConfig>("Assets/_Game/Data/Hunts/Resources/" + DailyHuntConfig.ResourceName + ".asset");
+            var routes = daily ? daily.pens.SelectMany(p => p.routes).Where(r => r.points.Length >= 2).ToList() : new List<DailyHuntConfig.Route>();
+            foreach (var r in routes) area.Encapsulate(r.points[r.points.Length - 1]);
             float size = Mathf.Max(area.size.x, area.size.z) * 1.3f;
             var min = new Vector3(area.center.x - size * 0.5f, 0f, area.center.z - size * 0.5f);
             Vector2 ToMap(Vector3 p) => new Vector2((p.x - min.x) / size, (p.z - min.z) / size);
@@ -87,9 +91,15 @@ namespace Game.Editor
                 hunt.boardPin = new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
                 EditorUtility.SetDirty(hunt);
             }
+            foreach (var r in routes)
+            {
+                var uv = ToMap(Vector3.Lerp(r.points[0], r.points[r.points.Length - 1], 0.6f));
+                r.boardPin = new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
+            }
+            if (daily) EditorUtility.SetDirty(daily);
             farmOnMap = ToMap(farmCentre);
             AssetDatabase.SaveAssets();
-            log.Append($"hunt board map {size:0} m wide, {pins.Count} pins; ");
+            log.Append($"hunt board map {size:0} m wide, {pins.Count} pins, {routes.Count} daily routes; ");
         }
 
         /// <summary>An orthographic shot straight down, north up, in the day light, the copied scene only.</summary>
@@ -375,9 +385,15 @@ namespace Game.Editor
                 var s = Kit.Place(Kit.Rect("Star" + i, starRow), new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 38f, 0f), new Vector2(36f, 36f), new Vector2(0.5f, 0.5f));
                 stars[i] = Kit.Image(s, Kit.Sprite("S_Star"), UiPalette.Amber);
             }
+            // the daily hunt's pin (M4): a label under it in place of the stars
+            var pill = Kit.Place(Kit.Rect("Label", r), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(132f, 46f), new Vector2(0.5f, 0f));
+            Kit.Image(pill, Kit.Sprite("S_Pill"), UiPalette.Ink, Image.Type.Sliced);
+            var labelText = Kit.TextChild(pill, "Text", "Daily", Kit.Font.BodyBold, 26f, UiPalette.Parchment, TextAlignmentOptions.Center);
+            Kit.Stretch(labelText.rectTransform);
+            pill.gameObject.SetActive(false);
             var pin = r.gameObject.AddComponent<HuntPin>();
             Kit.SetRefs(pin, ("button", button), ("disc", discImage), ("icon", iconImage), ("selectedRing", ring.gameObject),
-                        ("number", number), ("body", bodyR));
+                        ("number", number), ("body", bodyR), ("labelPill", pill.gameObject), ("labelText", labelText));
             var so = new SerializedObject(pin);
             var sp = so.FindProperty("stars"); sp.arraySize = 3;
             for (int i = 0; i < 3; i++) sp.GetArrayElementAtIndex(i).objectReferenceValue = stars[i];

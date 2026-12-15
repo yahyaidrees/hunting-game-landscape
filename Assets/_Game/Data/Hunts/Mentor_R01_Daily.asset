@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_Daily
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: Something was round the pens last night. Let's find it before it comes
+      back.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: Start at the fence. See what it left.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Now its trail. It went off to rest somewhere.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: It's lying up close. Low and slow, wind in your face.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: It's hit. Follow the blood, and stay ready.
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 7
+    line:
+      text: 'Its bed, still warm. It''s lying up just ahead: get low.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Watch the cover.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: See how far apart these are? It was running here.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: These are fresh. Slow down, and check the wind.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost the trail? Hunter Sense shows the next sign.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 45
+  firstScope:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up over there. Something's moving.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. Every animal near here heard it.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: That bird is scolding something on the ground.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. Stay calm. Wait for a clear shot.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: 'It ran. It won''t go far: follow its fresh prints, slower this time.'
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

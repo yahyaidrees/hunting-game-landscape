@@ -13,7 +13,9 @@ namespace Game.Tracking
         ClawMarks,
         DragMarks,
         KillSite,
-        BloodTrail
+        BloodTrail,
+        /// <summary>Where it lay up to rest (the daily hunt's prowler): it is close.</summary>
+        Bed
     }
 
     /// <summary>

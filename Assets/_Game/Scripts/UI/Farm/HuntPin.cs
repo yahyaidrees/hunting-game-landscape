@@ -22,6 +22,9 @@ namespace Game.UI.Farm
         [SerializeField] GameObject selectedRing;
         [SerializeField] TMP_Text number;
         [SerializeField] RectTransform body;
+        [Tooltip("In place of the stars, for a pin that is not a story hunt (the daily hunt).")]
+        [SerializeField] GameObject labelPill;
+        [SerializeField] TMP_Text labelText;
 
         public event Action<HuntPin> Tapped;
         public int Index { get; private set; }
@@ -29,20 +32,26 @@ namespace Game.UI.Farm
 
         void Awake() => button.onClick.AddListener(() => Tapped?.Invoke(this));
 
-        public void Bind(int index, Sprite predator, State state, int starsMask)
+        /// <summary>Shows a hunt; a label in place of the number marks a pin that is not a story hunt (the daily hunt, leather).</summary>
+        public void Bind(int index, Sprite predator, State state, int starsMask, string label = null)
         {
             Index = index;
             Current = state;
             if (predator) icon.sprite = predator;
             number.text = (index + 1).ToString();
+            number.transform.parent.gameObject.SetActive(label == null);
+            if (labelPill) labelPill.SetActive(label != null);
+            if (labelText) labelText.text = label ?? "";
+            if (stars.Length > 0 && stars[0]) stars[0].transform.parent.gameObject.SetActive(label == null);
             bool locked = state == State.Locked;
-            disc.color = locked ? UiPalette.Slate : state == State.Done ? UiPalette.Forest : UiPalette.Amber;
+            var open = label != null ? UiPalette.Leather : UiPalette.Amber;
+            disc.color = locked ? UiPalette.Slate : state == State.Done ? UiPalette.Forest : open;
             icon.color = locked ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
             for (int i = 0; i < stars.Length; i++)
             {
                 bool on = (starsMask & (1 << i)) != 0;
                 stars[i].color = on ? UiPalette.Amber : new Color(UiPalette.Parchment.r, UiPalette.Parchment.g, UiPalette.Parchment.b, 0.3f);
-                stars[i].gameObject.SetActive(!locked);
+                stars[i].gameObject.SetActive(!locked && label == null);
             }
         }
 

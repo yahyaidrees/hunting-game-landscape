@@ -45,6 +45,7 @@ namespace Game.UI
         [SerializeField] GameObject[] hideWithCards;
 
         HuntSession session;
+        float? farmX;
 
         void Awake()
         {
@@ -164,11 +165,24 @@ namespace Game.UI
                     string daily = r.dailyDone.Count == 1 ? UiStrings.DailyMissionDone.Format(UiStrings.Mission(r.dailyDone[0]))
                         : r.dailyDone.Count > 1 ? UiStrings.DailyMissionsDone.Format(r.dailyDone.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)) : "";
                     if (daily.Length > 0) line += (line.Length > 0 ? "\n" : "") + daily;
+                    // the daily hunt (M4): its gems and the streak, or that today's was already won
+                    string dailyHunt = !r.daily ? "" : r.dailyPaid ? UiStrings.DailyResult.Format(r.dailyGems, r.streakDay)
+                                     : DailyHunt.WonToday ? UiStrings.DailyResultPaid.Text : "";
+                    if (dailyHunt.Length > 0) line = dailyHunt + (line.Length > 0 ? "\n" : "") + line;
                     resultLevel.text = line;
                 }
                 // side by side when both show, "Hunt again" centred alone (a test scene without the farm)
+                // a won daily hunt is not played again that day: only Back to the farm, centred
                 bool farm = farmButton;
-                if (farmButton) farmButton.gameObject.SetActive(true);
+                bool againShown = !(farm && r.daily && DailyHunt.WonToday);
+                againButton.gameObject.SetActive(againShown);
+                if (farmButton)
+                {
+                    farmButton.gameObject.SetActive(true);
+                    var home = (RectTransform)farmButton.transform;
+                    if (farmX == null) farmX = home.anchoredPosition.x;
+                    home.anchoredPosition = new Vector2(againShown ? farmX.Value : 0f, home.anchoredPosition.y);
+                }
                 var again = (RectTransform)againButton.transform;
                 again.anchoredPosition = new Vector2(farm ? -210f : 0f, again.anchoredPosition.y);
             }

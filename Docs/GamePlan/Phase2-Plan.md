@@ -99,7 +99,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
-**Status (2026-12-15): daily missions, the daily chest and the login ladder with its bolt-action rifle are built and checked in the editor.**
+**Status (2026-12-15): daily missions, the daily chest, the login ladder with its bolt-action rifle and the daily hunt are built and checked in the editor.**
 - **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
 - **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
 - **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
@@ -115,7 +115,12 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - The gun is chosen on the hunt briefing (a Gun button beside Start, shown only when the hunter owns two guns); the choice is saved (`SaveData.huntWeapon`) and equipped when a hunt starts (`Hunt/WeaponLoadout`).
   - Hunter level 5 now opens **quiet boots** instead of the rifle.
 - **Checks:** 8 login tests and 5 gun-choice tests (63 edit-mode tests, all passing). In play mode: the panel on day 0, days 1 to 7 each paid once, the rifle granted, the gun switched on the briefing, its bolt cycle, reload and empty reload in first person.
-- **Still to come in M4:** the daily hunt, the trail camera, the dog, the workshop with its tools, hunt 6 and notifications.
+- **Daily hunt** (owner: a prowler came round a pen, nothing taken): rules in `Scripts/Hunt/DailyHuntRules` (the day's plan, the streak, one paid win a day), the runtime in `DailyHunt`, the layout in the Meadow in `DailyHuntLayout`, values in `Data/Hunts/Resources/DailyHuntConfig`, saved in `SaveData.dailyHunt`.
+  - Opens after hunt 2. Each day: one of the predators met so far, one of five pens, one of 55 routes on the navigation mesh (52 to 93 m) to one of 12 resting spots, dawn about a third of days, a random wind, 2 signs at the pen, 3 or 4 on the trail and the bed 14 m before the predator lying up. Never the same predator or pen two days running when there is a choice.
+  - Pays the story hunt's coins and leather plus 3 gems, the first win of the day only. Streak: +10% coins a day, day 7 +60% and 12 extra gems; a missed day pauses it.
+  - Built by `GrayboxR01Builder.Daily` (routes after the navigation mesh is baked; a resting wolf, fox and jackal; one sign of each kind to copy). The hunt board has its pin and card (`HuntBoardPanel`); the result card names the gems and the streak day and hides Hunt again once it is won.
+  - **Checks:** 10 new edit-mode tests (73 in all, all passing). In play mode: the board's pin and card, a wolf day (briefing, the wolf lying at the end of its trail, a clean kill paying 200 coins, 2 leather and 3 gems, streak day 1, no story stars or hunt marked done), a replay the same day paying nothing, the board's done state, a jackal day at dawn and a fox day, and six days of layouts.
+- **Still to come in M4:** the trail camera, the dog, the workshop with its tools, hunt 6 and notifications.
 
 ### M5. Store, purchases and ads
 

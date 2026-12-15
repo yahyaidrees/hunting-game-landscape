@@ -559,6 +559,39 @@ MonoBehaviour:
     m_Localized: Next reward in {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 1822807166816256
+    m_Localized: Daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308672
+    m_Localized: Up to {0} coins + {1} gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308673
+    m_Localized: A new prowler every day, once you finish "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308674
+    m_Localized: Done for today. A new prowler in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308675
+    m_Localized: 'Daily streak: day {0} of 7, +{1}% coins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308676
+    m_Localized: 'Daily streak: day 7 of 7, +{0}% coins and {1} extra gems'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308677
+    m_Localized: 'Daily hunt won: +{0} gems, streak day {1} of 7'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1822807393308678
+    m_Localized: 'Today''s daily hunt is already won: come back tomorrow for a new
+      one.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
