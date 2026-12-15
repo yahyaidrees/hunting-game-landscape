@@ -990,6 +990,46 @@ The counts are planning assumptions. A new player doing 2 to 3 story hunts a day
 - Write mission text and clues in a small, structured format so new hunts can be added as data, without code changes.
 - Plan the first 30 hunts in a spreadsheet before building: region, animal, mission type, new idea introduced, difficulty.
 
+### Region 1: the Meadow's ten story hunts (owner, 2026-12-15)
+
+Region 1 carries about a third of the 30 relaunch hunts: **ten story hunts**, then the pine forest. Hunts 1 to 5 are built. Hunts 6 to 10 were agreed on 2026-12-15. Each one brings **one new tool or mission type**, so the Meadow teaches what the later regions need: the plan's tools (section 6) and mission types (section 7). They also give the farm economy (section 9) its first things worth buying.
+
+Each hunt keeps the shape that hunts 3 to 5 set:
+- **Opening:** a skippable cutscene of the attack, the first time the hunt is played.
+- **The hunt:** tracking and the shot.
+- **Rescue:** where an animal was taken alive, the farmer saves it after the kill.
+- **Goals:** three optional goals give the stars.
+
+The Meadow's predators are the fox, the jackal and the wild dog (section 4).
+
+| # | Name | Predator, time | What happens | Mission type | New for the player | Status |
+|---|---|---|---|---|---|---|
+| 1 | Tutorial | Wolf, night | A wolf takes a young goat from the pen. The player tracks it to the kill, shoots, carries the goat home and treats it | Track and hunt, rescue | Every control; signs and the map | Built |
+| 2 | The sheep thief | Wolf, day | A wolf takes a sheep while the farmer shouts after it | Track and hunt | Hunting unguided | Built |
+| 3 | The hen house | Fox, dawn | The fox squeezes under the hen run's wire and takes a hen. The hen is carried back to the run | Track and hunt, rescue | A small, nervous raider | Built |
+| 4 | Under the fence | Jackal, dawn | The jackal digs under the paddock fence and takes a lamb. The lamb gets water from the pond | Track and hunt, rescue | Dug signs; fetching what the animal needs | Built |
+| 5 | The grey wolf | Wolf, day | A big wolf takes a calf. The calf is led home on its rope, collapses, and is vaccinated | Track and hunt, rescue | A harder wolf; a longer rescue | Built |
+| 6 | The vixen | Fox, dusk and night | A second fox, a wary vixen, comes every night. She bolts at the first noise. The farmer sets a **cage trap** at her gap in the hen run and fastens the **trail camera** on her path. **A few hours later** (real time) the trap is sprung and empty, with red fur on the wire, and the camera has her at 2:14 a.m. heading for the stream. Her trail splits there, **one fresh, one old**, and the fresh one leads to her | Trap and survey | Cage trap; trail camera photos; a fresh trail against an old one (tracking stage 2) | Planned: Phase 2, M4 |
+| 7 | The pack at the paddock | **Wild dogs** (3 to 4), night | A pack circles the paddock and the sheep crowd into a corner. The farmer climbs the new **watchtower** with a lamp and holds the paddock through **three waves**. The scarred leader is grazed and gets away | Defense (watch post) | Watchtower; a pack that flanks; shooting by lamplight | Planned: Phase 3 |
+| 8 | The jackal's cache | Jackal, dusk | Hens go missing and are never found. Tracks lead to where the jackal buries its kills. Three hides are marked; only the **downwind** one works, and the **wind checker** shows which. The jackal comes back at dusk and stops to listen before it eats | Stakeout | Wind checker; choosing a hide; waiting quietly | Planned: Phase 3 |
+| 9 | The fox in the long grass | Fox, day | In daylight a fox snatches a hen from the free-range flock and vanishes into tall grass, where its tracks are lost. From the rocky high point the farmer blows a **predator call** (a hurt rabbit's cry, three uses). The fox comes out into the open to look, drops the hen, and offers a long shot in the wind. Call too often and it stops answering. The hen is carried home | Long shot, rescue | Predator call; a long shot with wind drift | Planned: Phase 3 |
+| 10 | The pack leader (Region 1 finale) | Wild dog leader and pack, day | The scarred leader from hunt 7 scatters the goats into the woods. The **dog** points the player to each of the three lost goats in turn. The player walks them home along the path while the pack shadows them, then faces the leader at the stream crossing | Herd escort | The dog on a hunt; guiding livestock | Planned: Phase 3 |
+
+Notes:
+- **Tracking stage 2, "Judge",** starts with hunt 6. Freshness comes in hunt 6, wind in hunt 8 and noise in hunt 9, as the mastery curve in section 6 asks.
+- **How the tools carry on:**
+  - **Trap:** reusable. Set at a pen, it lowers that pen's raid loss for 8 hours (section 8).
+  - **Call:** fox and jackal answer it in daily hunts too.
+  - **Wind checker:** a cheap consumable for any hunt.
+  - **Watchtower:** opens the Watch post mode.
+  - **Hunt 10's trophy:** the leader's trophy goes on the hunter's lodge wall.
+- **New assets:**
+  - **The wild dog:** a new Meshy model, made straight before rigging (owner's rule), with a pack version of the wolf's AI.
+  - **Models:** a cage trap, a watchtower, a lamp and a call.
+  - **Sounds:** from ElevenLabs.
+  - **Openings and rescues:** recorded and checked frame by frame, as for hunts 3 to 5.
+- **First-week calendar (section 10) to settle when Phase 3 starts:** at two to three story hunts a day, the ten Meadow hunts run to about day 3, so the pine forest moves from day 3 to day 4.
+
 ## 17. Technical plan (Unity, Android)
 
 The technical goal is simple: run smoothly on mid and low-end Android phones, let the game be changed without shipping a new build, and measure everything.

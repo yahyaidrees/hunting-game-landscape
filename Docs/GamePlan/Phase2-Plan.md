@@ -85,6 +85,16 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 - **Trail camera:** placed on day 0; photos arrive after a few hours and reveal the next predator.
 - **The dog arrives on day 1:** see decision 3 for how much of the dog Phase 2 includes.
 - **Workshop and first craft:** craft the first scope from materials (day 2).
+- **The workshop's first tools (owner, 2026-12-15),** so coins and materials have something to buy from day 2:
+  - **Cage trap:** wood and iron. It is reusable; set at a pen, it lowers that pen's raid loss for 8 hours.
+  - **Predator call:** leather and wood, with three uses a charge. Fox and jackal answer it.
+  - **Wind checker:** coins, in packs of five, with the first three free.
+  - Hunt 9 and the daily hunts use the call; hunt 8 uses the wind checker.
+- **Hunt 6, "The vixen"** (game plan section 16, Region 1's ten hunts): a trap and survey hunt.
+  - The farmer sets the cage trap and the trail camera on the vixen's path.
+  - A few hours later, the camera photos send him after her, along a fresh trail beside an old one.
+  - It uses only M4's pieces (the trail camera, the trap), so day 2 gets a story hunt with its new tools.
+  - Hunts 7 to 10 stay in Phase 3: they need the watchtower, the wild dog pack, the stakeout and the herd escort.
 - **Notifications:** at most two a day, opt-in, asked for only after the first win, and always about something real ("Your trail camera has new photos").
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
