@@ -154,6 +154,16 @@ namespace Game.Editor
             SetArray(so.FindProperty("hunts"), new Object[] { setup1, setup2 }.Concat(later).Concat(new Object[] { daily }).ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            // the trail camera (M4): left at the kill site after a won hunt; it photographs the predators the scene has
+            var shooter = go.AddComponent<TrailCamShooter>();
+            string[] camSpecies = { "Wolf", "Fox", "Jackal" };
+            var camPrefabs = camSpecies.Select(n => root.Find("Daily_" + n)).Select(t => t ? PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject) : null).ToArray();
+            for (int i = 0; i < camPrefabs.Length; i++) if (!camPrefabs[i]) log.AppendLine($"WARNING: trail camera: no {camSpecies[i]} prefab");
+            var camSo = new SerializedObject(shooter);
+            SetArray(camSo.FindProperty("prefabs"), camPrefabs.Cast<Object>().ToArray());
+            camSo.FindProperty("placedSound").objectReferenceValue = audioAssets?.trailCamPlaced;
+            camSo.ApplyModifiedPropertiesWithoutUndo();
+
             // "Hunt again" reloads the scene, which needs it in the build list
             GameScenes.ApplyToBuildSettings();
             log.AppendLine($"hunt session: {hunt.huntId} \"{hunt.title}\", target {(wolf ? wolf.name : "MISSING")}");
@@ -571,12 +581,41 @@ namespace Game.Editor
             var again = ButtonAt("AgainButton", res, "Hunt again", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
             var farm = ButtonAt("FarmButton", res, UiStrings.ResultToFarm.english, amber);   // the home screen (Phase 2)
             ((RectTransform)farm.transform).anchoredPosition = new Vector2(210f, 80f);
+            // M4: the trail camera, a tab on the card's right edge (shown only after a win while the camera is free)
+            var camTab = NewRect("CameraButton", res);
+            camTab.anchorMin = camTab.anchorMax = new Vector2(1f, 0f);
+            camTab.pivot = new Vector2(0f, 0f);
+            camTab.anchoredPosition = new Vector2(20f, 40f);
+            camTab.sizeDelta = new Vector2(300f, 340f);
+            var camBg = camTab.gameObject.AddComponent<Image>();
+            camBg.color = new Color(parchment.r, parchment.g, parchment.b, 0.97f);
+            var cam = camTab.gameObject.AddComponent<Button>();
+            cam.targetGraphic = camBg;
+            var camBand = NewRect("Band", camTab);
+            camBand.anchorMin = new Vector2(0f, 1f); camBand.anchorMax = Vector2.one; camBand.pivot = new Vector2(0.5f, 1f);
+            camBand.anchoredPosition = Vector2.zero; camBand.sizeDelta = new Vector2(0f, 14f);
+            camBand.gameObject.AddComponent<Image>().color = forest;
+            var camIcon = NewRect("Icon", camTab);
+            Anchor(camIcon, new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(160f, 160f));
+            var camImg = camIcon.gameObject.AddComponent<Image>();
+            camImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_TrailCam.png");
+            camImg.preserveAspect = true;
+            camImg.raycastTarget = false;
+            var camText = NewText("Label", camTab, font, UiStrings.CamLeave.english, 34, ink, TextAnchor.MiddleCenter);
+            camText.fontStyle = FontStyle.Bold;
+            camText.resizeTextForBestFit = true; camText.resizeTextMinSize = 24; camText.resizeTextMaxSize = 34;
+            camText.horizontalOverflow = HorizontalWrapMode.Wrap; camText.verticalOverflow = VerticalWrapMode.Truncate;
+            var camTextRect = camText.rectTransform;
+            camTextRect.anchorMin = Vector2.zero; camTextRect.anchorMax = new Vector2(1f, 0f); camTextRect.pivot = new Vector2(0.5f, 0f);
+            camTextRect.anchoredPosition = new Vector2(0f, 20f); camTextRect.sizeDelta = new Vector2(-36f, 120f);
+            camTab.gameObject.SetActive(false);
 
             var view = flow.gameObject.AddComponent<HuntFlowView>();
             SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody),
                 ("briefingFacts", bFacts), ("briefingGoals", bGoals), ("startButton", start), ("gunButton", gun), ("gunLabel", gunText),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
-                ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm));
+                ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm),
+                ("cameraButton", cam));
             var so = new SerializedObject(view);
             SetArray(so.FindProperty("hideWithCards"), others.Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();

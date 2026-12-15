@@ -41,6 +41,9 @@ namespace Game.UI
         [FormerlySerializedAs("nextButton")]
         [SerializeField] Button farmButton;
 
+        [Tooltip("After a won hunt: leave the trail camera here (M4). Its label says when the photos come.")]
+        [SerializeField] Button cameraButton;
+
         [Tooltip("Hunt HUD parts hidden while a card shows (sticks, buttons, panels).")]
         [SerializeField] GameObject[] hideWithCards;
 
@@ -55,6 +58,7 @@ namespace Game.UI
             if (gunButton) gunButton.onClick.AddListener(() => { if (WeaponLoadout.Active) WeaponLoadout.Active.Next(); ShowGun(); });
             SetLabel(againButton, UiStrings.ResultHuntAgain);
             SetLabel(farmButton, UiStrings.ResultToFarm);
+            if (cameraButton) cameraButton.onClick.AddListener(LeaveCamera);
             briefing.SetActive(false);
             result.SetActive(false);
         }
@@ -72,6 +76,27 @@ namespace Game.UI
         {
             var t = b ? b.GetComponentInChildren<Text>(true) : null;
             if (t) t.text = s.Text;
+        }
+
+        // The photos are taken on the spot: a few frames' work, once.
+        void LeaveCamera()
+        {
+            var shooter = Game.Hunt.TrailCamShooter.Active;
+            bool left = shooter && session && shooter.Leave(session);
+            var label = cameraButton.GetComponentInChildren<Text>(true);
+            if (label) label.text = left ? UiStrings.CamLeft.Format(Mathf.RoundToInt(Game.Economy.TrailCam.Config.hoursToPhotos))
+                                         : UiStrings.CamFailed.Text;
+            cameraButton.interactable = false;
+        }
+
+        void ShowCamera()
+        {
+            if (!cameraButton) return;
+            var shooter = Game.Hunt.TrailCamShooter.Active;
+            bool can = shooter && shooter.CanLeave(session);
+            cameraButton.gameObject.SetActive(can);
+            cameraButton.interactable = can;
+            SetLabel(cameraButton, UiStrings.CamLeave);
         }
 
         void OnDestroy()
@@ -185,6 +210,7 @@ namespace Game.UI
                 }
                 var again = (RectTransform)againButton.transform;
                 again.anchoredPosition = new Vector2(farm ? -210f : 0f, again.anchoredPosition.y);
+                ShowCamera();
             }
         }
     }

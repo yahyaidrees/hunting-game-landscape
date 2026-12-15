@@ -51,6 +51,7 @@ namespace Game.Editor
             var log = new StringBuilder("[farm] ");
             var catalog = EnsureData(log);
             EnsureDailyConfig(log);
+            EnsureTrailCamConfig(log);
             EnsureLoginConfig(log);
             CopyMeadow();
 
@@ -406,12 +407,14 @@ namespace Game.Editor
             var right = RightSide(safe, out var rightRefs);
             DailyButton(safe, out var dailyRefs);
             LoginButton(safe, out var loginRefs);
+            CameraButton(safe, out var cameraRefs);
             var toast = Toast(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
             var board = BoardUi(root);
             var daily = DailyPanelUi(root);
             var login = LoginPanelUi(root);
+            var trailCam = TrailCamPanelUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var loading = Loading(root, out var loadingText);
 
@@ -430,8 +433,9 @@ namespace Game.Editor
                 ("loadingCover", loading), ("loadingText", loadingText),
                 ("daily", daily), ("dailyButton", dailyRefs.button), ("dailyLabel", dailyRefs.label),
                 ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
-                ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, toast, veteran welcome; ");
+                ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge),
+                ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge));
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, toast, veteran welcome; ");
         }
 
         // the tag over a building

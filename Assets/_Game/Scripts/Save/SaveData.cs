@@ -43,6 +43,7 @@ namespace Game.Save
         public LoginData login = new LoginData();
         /// <summary>The daily hunt's wins and its weekly streak (M4).</summary>
         public DailyHuntData dailyHunt = new DailyHuntData();
+        public TrailCamData trailCam = new TrailCamData();
         /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
         public string huntWeapon = "";
 
@@ -119,6 +120,9 @@ namespace Game.Save
             login ??= new LoginData();
             huntWeapon ??= "";
             dailyHunt ??= new DailyHuntData();
+            trailCam ??= new TrailCamData();
+            trailCam.roll ??= new List<TrailPhoto>();
+            trailCam.album ??= new List<TrailPhoto>();
             appVersion ??= "";
         }
     }
@@ -259,6 +263,35 @@ namespace Game.Save
         public string id = "";
         public int progress;
         public bool claimed;
+    }
+
+    /// <summary>
+    /// The trail camera (M4; owner, 2026-12-15): left at a kill site after a won hunt, its night photos are ready a
+    /// few hours later on the farm. The photos themselves are image files beside the save (TrailCam/), named here.
+    /// </summary>
+    [Serializable]
+    public sealed class TrailCamData
+    {
+        /// <summary>The camera is out (placed, photos not collected yet).</summary>
+        public bool placed;
+        public long placedUtc, readyUtc;
+        /// <summary>Where it was left (the hunt's title) and the hunt.</summary>
+        public string place = "", huntId = "";
+        /// <summary>The photos it is taking (shown once ready).</summary>
+        public List<TrailPhoto> roll = new List<TrailPhoto>();
+        /// <summary>Collected photos, newest first.</summary>
+        public List<TrailPhoto> album = new List<TrailPhoto>();
+        /// <summary>Times it was placed, over all time.</summary>
+        public int rolls;
+    }
+
+    /// <summary>One trail camera photo: its file, who is in it and the time stamp (minutes after midnight).</summary>
+    [Serializable]
+    public sealed class TrailPhoto
+    {
+        public string file = "";
+        public string species = "";
+        public int minute;
     }
 
     /// <summary>The daily hunt (M4): one generated hunt a day, paid once, with a weekly streak.</summary>

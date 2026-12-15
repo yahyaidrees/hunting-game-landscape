@@ -22,7 +22,7 @@ namespace Game.Editor.UiKit
 
         public static readonly string[] Icons = { "Coin", "Gem", "Badge", "Wood", "Iron", "Leather", "Settings", "Timer", "GoatPen", "Income",
                                                      "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal",
-                                                     "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer", "Calendar" };
+                                                     "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer", "Calendar", "TrailCam" };
 
         /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
         public static readonly string[] RenderedIcons = { "Rifle" };

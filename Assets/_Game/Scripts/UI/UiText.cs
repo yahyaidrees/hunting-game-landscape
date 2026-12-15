@@ -192,6 +192,22 @@ namespace Game.UI
         public static readonly Str DailyResult = new Str("daily_hunt.result", "Daily hunt won: +{0} gems, streak day {1} of 7");
         public static readonly Str DailyResultPaid = new Str("daily_hunt.result_paid", "Today's daily hunt is already won: come back tomorrow for a new one.");
 
+        // ---------- trail camera (M4) ----------
+        public static readonly Str CamLeave = new Str("trail_cam.leave", "Leave trail camera");
+        public static readonly Str CamLeft = new Str("trail_cam.left", "Camera set: photos in {0} h");
+        public static readonly Str CamFailed = new Str("trail_cam.failed", "The camera would not take here");
+        public static readonly Str CamButton = new Str("trail_cam.button", "Camera");
+        public static readonly Str CamTitle = new Str("trail_cam.title", "Trail camera");
+        public static readonly Str CamWaiting = new Str("trail_cam.waiting", "Your camera is out at \"{0}\". Its photos are ready in {1}.");
+        public static readonly Str CamReady = new Str("trail_cam.ready", "The camera at \"{0}\" caught something last night.");
+        public static readonly Str CamNone = new Str("trail_cam.none", "No camera out. Win a hunt and leave the camera at the kill site to see what comes by at night.");
+        public static readonly Str CamCollect = new Str("trail_cam.collect", "Collect  +{0} coins  +{1} XP");
+        public static readonly Str CamCollected = new Str("trail_cam.collected", "Photos added to the album: +{0} coins, +{1} XP");
+        public static readonly Str CamAlbum = new Str("trail_cam.album", "Album");
+        public static readonly Str CamAlbumEmpty = new Str("trail_cam.album_empty", "No photos yet.");
+        public static readonly Str CamAlbumPage = new Str("trail_cam.album_page", "{0} of {1}");
+        public static readonly Str CamBack = new Str("trail_cam.back", "Back");
+
         // ---------- briefing (M3) ----------
         public static readonly Str BriefSuspect = new Str("brief.suspect", "Suspected: {0}");
         public static readonly Str BriefWind = new Str("brief.wind", "Wind: {0}, {1}");

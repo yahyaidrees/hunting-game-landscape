@@ -592,6 +592,67 @@ MonoBehaviour:
       one.'
     m_Metadata:
       m_Items: []
+  - m_Id: 1832250143150080
+    m_Localized: 'Daily streak: day 1 of 7. Each win adds coins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562112
+    m_Localized: Leave trail camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562113
+    m_Localized: 'Camera set: photos in {0} h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562114
+    m_Localized: The camera would not take here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562115
+    m_Localized: Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562116
+    m_Localized: Trail camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562117
+    m_Localized: Your camera is out at "{0}". Its photos are ready in {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562118
+    m_Localized: The camera at "{0}" caught something last night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562119
+    m_Localized: No camera out. Win a hunt and leave the camera at the kill site
+      to see what comes by at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562120
+    m_Localized: Collect  +{0} coins  +{1} XP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562121
+    m_Localized: 'Photos added to the album: +{0} coins, +{1} XP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562122
+    m_Localized: Album
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562123
+    m_Localized: No photos yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562124
+    m_Localized: '{0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562125
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

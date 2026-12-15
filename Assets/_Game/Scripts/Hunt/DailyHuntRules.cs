@@ -80,6 +80,7 @@ namespace Game.Hunt
 
         /// <summary>The day before a yyyymmdd day.</summary>
         public static int DayBefore(int day) => KeyOf(DateOf(day).AddDays(-1));
+        public static int DayAfter(int day) => KeyOf(DateOf(day).AddDays(1));
 
         /// <summary>The days are picked one after the other from here, so each day knows the day before's real pick.</summary>
         static readonly DateTime Epoch = new DateTime(2026, 1, 1);

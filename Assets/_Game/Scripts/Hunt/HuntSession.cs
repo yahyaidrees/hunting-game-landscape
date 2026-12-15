@@ -155,6 +155,18 @@ namespace Game.Hunt
 
         static bool IsDailySetup(HuntSetup s) => s && s.GetComponent<DailyHuntLayout>();
 
+        /// <summary>The predator of the first story hunt in this scene not won yet ("Fox"), or null when all are won.</summary>
+        public string NextStoryPredator()
+        {
+            if (hunts == null) return null;
+            foreach (var h in hunts)
+                if (h && h.hunt && !IsDailySetup(h) && !SaveGame.Data.IsHuntDone(h.hunt.huntId)) return h.hunt.predator;
+            return null;
+        }
+
+        /// <summary>The hunt ended with the predator down.</summary>
+        public bool Won => Stage == HuntStage.Result && (Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill);
+
         void Start()
         {
             health = target ? target.Health : null;

@@ -583,6 +583,66 @@ MonoBehaviour:
     m_Key: daily_hunt.result_paid
     m_Metadata:
       m_Items: []
+  - m_Id: 1832250143150080
+    m_Key: daily_hunt.streak_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562112
+    m_Key: trail_cam.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562113
+    m_Key: trail_cam.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562114
+    m_Key: trail_cam.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562115
+    m_Key: trail_cam.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562116
+    m_Key: trail_cam.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562117
+    m_Key: trail_cam.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562118
+    m_Key: trail_cam.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562119
+    m_Key: trail_cam.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562120
+    m_Key: trail_cam.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562121
+    m_Key: trail_cam.collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562122
+    m_Key: trail_cam.album
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562123
+    m_Key: trail_cam.album_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562124
+    m_Key: trail_cam.album_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832250281562125
+    m_Key: trail_cam.back
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

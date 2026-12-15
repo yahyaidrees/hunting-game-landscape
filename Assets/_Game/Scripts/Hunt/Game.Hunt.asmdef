@@ -9,7 +9,8 @@
         "Game.Player",
         "Game.Environment",
         "Game.Save",
-        "Game.Economy"
+        "Game.Economy",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

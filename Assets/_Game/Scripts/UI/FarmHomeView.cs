@@ -63,6 +63,13 @@ namespace Game.UI
         [SerializeField] GameObject dailyBadge;
         [SerializeField] TMP_Text dailyBadgeCount;
 
+        [Header("Trail camera (M4)")]
+        [SerializeField] TrailCamPanel trailCam;
+        [SerializeField] Button cameraButton;
+        [SerializeField] TMP_Text cameraLabel;
+        [Tooltip("Shown while the camera's photos are ready.")]
+        [SerializeField] GameObject cameraBadge;
+
         [Header("Login ladder (M4)")]
         [SerializeField] LoginPanel login;
         [SerializeField] Button loginButton;
@@ -103,6 +110,7 @@ namespace Game.UI
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
             if (dailyButton) dailyButton.onClick.AddListener(OpenDaily);
             if (loginButton) loginButton.onClick.AddListener(() => OpenLogin(false));
+            if (cameraButton) cameraButton.onClick.AddListener(OpenCamera);
             if (loadingCover) loadingCover.SetActive(false);
             buildingPanel.Message += toast.Show;
         }
@@ -116,6 +124,7 @@ namespace Game.UI
             Daily.Changed += ShowDaily;
             Daily.MissionDone += OnMissionDone;
             Login.Changed += ShowDaily;
+            TrailCam.Changed += ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
         }
 
@@ -128,6 +137,7 @@ namespace Game.UI
             Daily.Changed -= ShowDaily;
             Daily.MissionDone -= OnMissionDone;
             Login.Changed -= ShowDaily;
+            TrailCam.Changed -= ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
         }
 
@@ -157,6 +167,7 @@ namespace Game.UI
             huntButton.interactable = next.hunt;
             if (dailyLabel) dailyLabel.text = UiStrings.DailyButton.Text;
             if (loginLabel) loginLabel.text = UiStrings.LoginButton.Text;
+            if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
             ShowFarm();
             ShowDaily();
@@ -205,11 +216,12 @@ namespace Game.UI
         }
 
         bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
-                             || (login && login.IsOpen);
+                             || (login && login.IsOpen) || (trailCam && trailCam.IsOpen);
 
         void ShowDaily()
         {
             if (loginBadge) loginBadge.SetActive(Login.Ready);
+            if (cameraBadge) cameraBadge.SetActive(TrailCam.Ready);   // the photos are ready (checked each second)
             if (!dailyBadge) return;
             int waiting = Daily.Waiting;
             dailyBadge.SetActive(waiting > 0);
@@ -220,6 +232,12 @@ namespace Game.UI
         {
             if (!daily || SceneFlow.Loading || AnyPanelOpen) return;
             daily.Open();
+        }
+
+        void OpenCamera()
+        {
+            if (!trailCam || SceneFlow.Loading || AnyPanelOpen) return;
+            trailCam.Open();
         }
 
         void OpenLogin(bool automatic)

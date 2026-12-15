@@ -38,6 +38,8 @@ namespace Game.Editor
             public SoundCue shot, bolt, dryFire, reload, scope, hitAnimal, killCameraWhoosh, defaultImpact;
             public SoundCue knockedDown, defaultSteps, wolfHowl, wolfAlarm, wolfCharge, wolfHurt, ambience;
             public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt;
+            /// <summary>M4: the trail camera strapped to a tree (TL-02).</summary>
+            public SoundCue trailCamPlaced;
             public ParticleSystem impactDust, hitPuff, barrelSmoke;
             public Material muzzleFlash;
         }
@@ -105,6 +107,10 @@ namespace Game.Editor
             var boltShots = new[] { "SFX_BoltRifleShot_01.wav", "SFX_BoltRifleShot_02.wav" }
                 .Select(n => File.Exists($"{AudioDir}/Weapons/{n}") ? CopyOldClip(null, $"{AudioDir}/Weapons/{n}", true, log) : null).Where(c => c).ToArray();
             a.boltShot = Cue("Cue_BoltRifleShot", c => { c.clips = boltShots; c.output = G("Weapons"); c.spatialBlend = 0f; c.priority = 0; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.02f); c.placeholderFor = ""; }, log);
+            // M4: the trail camera strapped to a tree (TL-02, ElevenLabs take 2 of 3, trimmed and levelled)
+            EnsureFolder(AudioDir + "/Tools");
+            var camClip = File.Exists($"{AudioDir}/Tools/SFX_TrailCamPlaced_01.wav") ? CopyOldClip(null, $"{AudioDir}/Tools/SFX_TrailCamPlaced_01.wav", true, log) : null;
+            a.trailCamPlaced = Cue("Cue_TrailCamPlaced", c => { c.clips = camClip ? new[] { camClip } : new AudioClip[0]; c.output = G("UI"); c.spatialBlend = 0f; c.volume = 0.9f; c.volumeJitter = 0f; c.pitch = Vector2.one; c.priority = 40; c.placeholderFor = ""; }, log);
             a.bolt = Cue("Cue_Bolt", c => { c.clips = PHClips("Bolt", 2); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.7f; c.placeholderFor = "WPN-04 bolt action"; }, log);
             a.dryFire = Cue("Cue_DryFire", c => { c.clips = PHClips("DryFire", 2); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.8f; c.placeholderFor = "WPN-06 empty weapon"; }, log);
             a.reload = Cue("Cue_Reload", c => { c.clips = PHClips("Reload", 1); c.output = G("Weapons"); c.spatialBlend = 0f; c.volume = 0.7f; c.placeholderFor = "WPN-05 rifle reload"; }, log);
