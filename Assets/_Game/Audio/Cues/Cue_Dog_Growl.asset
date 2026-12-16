@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c47ab332cf6a822429b8e78bbcb96d60, type: 3}
+  m_Name: Cue_Dog_Growl
+  m_EditorClassIdentifier: Game.Core::Game.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: 8975d9a7fffb6f6478c923376ff1e396, type: 3}
+  - {fileID: 8300000, guid: bea8023c3dcd23544872cdded691c9bd, type: 3}
+  output: {fileID: 6244065033406422617, guid: 29e58f7a2caca4a4fa87db884eae60ff, type: 2}
+  category: 0
+  volume: 0.75
+  volumeJitter: 0.1
+  pitch: {x: 0.97, y: 1.02}
+  spatialBlend: 1
+  minDistance: 3
+  maxDistance: 40
+  priority: 30
+  loop: 0
+  placeholderFor: 

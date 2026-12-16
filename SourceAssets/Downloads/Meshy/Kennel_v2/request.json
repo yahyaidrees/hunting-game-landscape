@@ -1,0 +1,10 @@
+{
+  "prompt": "A classic wooden dog house, closed on all four sides: the front wall is solid weathered vertical planks with one small arched doorway cut in its centre, the doorway only half as wide as the front wall and two thirds of its height; plank side walls and back wall, a pitched gable roof of overlapping wooden shingles with a small overhang, sitting on a low plank base. Rustic, hand-made, realistic farm dog kennel, game asset, single object, about one metre long, eighty centimetres wide and one metre tall, no text, no sign, no dog, no chain, no bowl, no ground, no people.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 4000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

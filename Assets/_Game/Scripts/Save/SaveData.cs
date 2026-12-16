@@ -44,6 +44,8 @@ namespace Game.Save
         /// <summary>The daily hunt's wins and its weekly streak (M4).</summary>
         public DailyHuntData dailyHunt = new DailyHuntData();
         public TrailCamData trailCam = new TrailCamData();
+        /// <summary>The hunting dog (M4, decision 3): when it came, its name, the signs it has found.</summary>
+        public DogData dog = new DogData();
         /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
         public string huntWeapon = "";
 
@@ -123,6 +125,8 @@ namespace Game.Save
             trailCam ??= new TrailCamData();
             trailCam.roll ??= new List<TrailPhoto>();
             trailCam.album ??= new List<TrailPhoto>();
+            dog ??= new DogData();
+            dog.name ??= "";
             appVersion ??= "";
         }
     }
@@ -292,6 +296,25 @@ namespace Game.Save
         public string file = "";
         public string species = "";
         public int minute;
+    }
+
+    /// <summary>
+    /// The hunting dog (M4; Phase 2 decision 3): it arrives the day after the first farm visit, the player names it,
+    /// it lives at the kennel and comes on hunts, where it finds the nearest sign. Days are yyyymmdd, as in
+    /// <see cref="DailyData"/>.
+    /// </summary>
+    [Serializable]
+    public sealed class DogData
+    {
+        /// <summary>The day of the first farm visit with the dog's rules in the game (0: not yet); it arrives a later day.</summary>
+        public int firstDay;
+        /// <summary>It has come and been named.</summary>
+        public bool arrived;
+        /// <summary>Unix seconds (UTC) of its arrival.</summary>
+        public long arrivedUtc;
+        public string name = "";
+        /// <summary>Signs it has led the hunter to, over all hunts.</summary>
+        public int signsFound;
     }
 
     /// <summary>The daily hunt (M4): one generated hunt a day, paid once, with a weekly streak.</summary>

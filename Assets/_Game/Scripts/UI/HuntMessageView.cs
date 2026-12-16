@@ -26,12 +26,14 @@ namespace Game.UI
         {
             AnimalHealth.AnyHit += OnAnimalHit;
             AnimalBrain.AnyStateChanged += OnAnimalState;
+            Game.Hunt.HuntDog.Answered += OnDog;
         }
 
         void OnDisable()
         {
             AnimalHealth.AnyHit -= OnAnimalHit;
             AnimalBrain.AnyStateChanged -= OnAnimalState;
+            Game.Hunt.HuntDog.Answered -= OnDog;
             if (weapon) weapon.Fired -= OnFired;
             if (weapon) weapon.Empty -= OnEmpty;
             if (hunter) hunter.Attacked -= OnAttacked;
@@ -59,6 +61,16 @@ namespace Game.UI
         {
             if (!r.hitAnimal) Show(r.hitSomething ? $"Missed. The shot hit the ground at {r.distance:0} m." : "Missed.");
         }
+
+        // the dog's answer when sent for a sign (M4)
+        void OnDog(Game.Hunt.HuntDog.Outcome o, string name) => Show(o switch
+        {
+            Game.Hunt.HuntDog.Outcome.Pointing => UiStrings.DogPointing.Format(name),
+            Game.Hunt.HuntDog.Outcome.Found => UiStrings.DogFound.Format(name),
+            Game.Hunt.HuntDog.Outcome.NothingNear => UiStrings.DogNothing.Format(name),
+            Game.Hunt.HuntDog.Outcome.PredatorNear => UiStrings.DogPredatorNear.Format(name),
+            _ => UiStrings.DogQuiet.Format(name),
+        });
 
         void OnEmpty() => Show("Empty. Reload.");
 

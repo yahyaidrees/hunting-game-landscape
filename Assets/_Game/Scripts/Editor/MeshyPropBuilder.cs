@@ -15,6 +15,11 @@ namespace Game.Editor
     {
         public const string BucketPrefab = "Assets/_Game/Prefabs/Props/WaterBucket.prefab";
         public const string HenHousePrefab = "Assets/_Game/Prefabs/Props/HenHouse.prefab";
+        public const string KennelPrefab = "Assets/_Game/Prefabs/Props/Kennel.prefab";
+        /// <summary>The kennel to its roof's ridge (M4: the hunting dog's home, a shepherd dog lies in its doorway).</summary>
+        public const float KennelHeight = 1.05f;
+        /// <summary>The Meshy kennel's doorway faces this way in its own space (degrees about Y from +Z); the prefab turns it to +Z.</summary>
+        const float KennelDoorYaw = 0f;
 
         /// <summary>The bucket stands this tall with its handle up (a farm bucket: about 30 cm of wood).</summary>
         public const float BucketHeight = 0.44f;
@@ -29,6 +34,14 @@ namespace Game.Editor
         /// <summary>The hen house, its door (and the foot of its ramp) toward its local +Z, with a "RampFoot" marker.</summary>
         public static GameObject HenHouse() => Build("HenHouse", "HenHouse", HenHousePrefab, HenHouseHeight,
             new Color(0.62f, 0.58f, 0.53f), 0.12f, true, MarkRamp);   // Meshy's wood is new pine: aged to the farm's weathered timber (darker after seeing it by the house)
+
+        /// <summary>The kennel (second Meshy try: closed walls, one arched doorway), its doorway toward its local +Z.</summary>
+        public static GameObject Kennel() => Build("Kennel_v2", "Kennel", KennelPrefab, KennelHeight,
+            new Color(0.66f, 0.6f, 0.53f), 0.1f, false, (root, b) =>
+            {
+                var mesh = root.transform.Find("Mesh");
+                mesh.RotateAround(new Vector3(b.center.x, 0f, b.center.z), Vector3.up, -KennelDoorYaw);
+            });
 
         static GameObject Build(string source, string name, string prefabPath, float height, Color tint, float smoothness, bool collider,
             System.Action<GameObject, Bounds> extra)

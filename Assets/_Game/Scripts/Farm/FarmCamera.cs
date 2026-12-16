@@ -37,6 +37,8 @@ namespace Game.Farm
 
         /// <summary>A building was tapped.</summary>
         public event Action<FarmBuilding> BuildingTapped;
+        /// <summary>The dog or its kennel was tapped (M4); it wins over a building behind it.</summary>
+        public event Action<FarmDog> DogTapped;
 
         /// <summary>Off while a panel covers the farm.</summary>
         public bool InputEnabled { get; set; } = true;
@@ -193,13 +195,16 @@ namespace Game.Farm
             var ray = cam.ScreenPointToRay(pos);
             int n = Physics.RaycastNonAlloc(ray, hits, 600f, ~0, QueryTriggerInteraction.Collide);
             FarmBuilding best = null;
+            FarmDog dog = null;
             float bestDist = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
+                if (!dog) dog = hits[i].collider.GetComponentInParent<FarmDog>();
                 var b = hits[i].collider.GetComponentInParent<FarmBuilding>();
                 if (b && hits[i].distance < bestDist) { best = b; bestDist = hits[i].distance; }
             }
-            if (best) BuildingTapped?.Invoke(best);
+            if (dog) DogTapped?.Invoke(dog);
+            else if (best) BuildingTapped?.Invoke(best);
         }
     }
 }

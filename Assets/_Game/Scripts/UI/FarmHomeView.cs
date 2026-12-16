@@ -77,6 +77,10 @@ namespace Game.UI
         [Tooltip("Shown while today's reward is waiting.")]
         [SerializeField] GameObject loginBadge;
 
+        [Header("The hunting dog (M4)")]
+        [SerializeField] DogPanel dogPanel;
+        [SerializeField] Game.Farm.FarmDog farmDog;
+
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
@@ -113,6 +117,7 @@ namespace Game.UI
             if (cameraButton) cameraButton.onClick.AddListener(OpenCamera);
             if (loadingCover) loadingCover.SetActive(false);
             buildingPanel.Message += toast.Show;
+            if (dogPanel) dogPanel.Adopted += OnDogAdopted;
         }
 
         void OnEnable()
@@ -126,6 +131,7 @@ namespace Game.UI
             Login.Changed += ShowDaily;
             TrailCam.Changed += ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
+            if (farmCamera) farmCamera.DogTapped += OnDogTapped;
         }
 
         void OnDisable()
@@ -139,6 +145,7 @@ namespace Game.UI
             Login.Changed -= ShowDaily;
             TrailCam.Changed -= ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
+            if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
         }
 
         void Start()
@@ -169,6 +176,7 @@ namespace Game.UI
             if (loginLabel) loginLabel.text = UiStrings.LoginButton.Text;
             if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
+            Dog.Begin();     // so does the dog
             ShowFarm();
             ShowDaily();
 
@@ -185,9 +193,13 @@ namespace Game.UI
             }
             else if (welcome) welcome.gameObject.SetActive(false);
 
+            // the dog comes the day after the first visit (the veteran welcome goes first); the login reward follows its naming
+            bool dogShown = !showWelcome && dogPanel && Dog.Due;
+            if (dogShown) dogPanel.OpenArrival();
+
             // today's login reward, once a run per day (the veteran welcome goes first; the reward waits for the next visit)
             bool loginShown = false;
-            if (!showWelcome && login && Login.Ready && autoLoginDay != Daily.Today)
+            if (!showWelcome && !dogShown && login && Login.Ready && autoLoginDay != Daily.Today)
             {
                 autoLoginDay = Daily.Today;
                 login.Open(true);
@@ -196,7 +208,7 @@ namespace Game.UI
 
             AnalyticsEvents.Log("farm_open", ("next", next.hunt ? next.hunt.huntId : ""), ("coins", Wallet.Get(Currency.Coins)),
                                 ("gems", Wallet.Get(Currency.Gems)), ("waiting", Game.Farm.Farm.Waiting), ("raid", Game.Farm.Farm.RaidActive),
-                                ("farm_level", Game.Farm.Farm.FarmLevel), ("welcome", showWelcome), ("login", loginShown));
+                                ("farm_level", Game.Farm.Farm.FarmLevel), ("welcome", showWelcome), ("login", loginShown), ("dog", dogShown));
         }
 
         /// <summary>The day the login panel last opened by itself (per run: a farm visit after a hunt does not reopen it).</summary>
@@ -216,7 +228,7 @@ namespace Game.UI
         }
 
         bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
-                             || (login && login.IsOpen) || (trailCam && trailCam.IsOpen);
+                             || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen);
 
         void ShowDaily()
         {
@@ -244,6 +256,49 @@ namespace Game.UI
         {
             if (!login || SceneFlow.Loading || AnyPanelOpen) return;
             login.Open(automatic);
+        }
+
+        // ---------- the dog (M4) ----------
+
+        void OnDogAdopted()
+        {
+            if (farmDog)
+            {
+                farmDog.Arrive();
+                if (farmCamera) farmCamera.FocusOn(farmDog.Body.position, 0.25f);
+            }
+            toast.Show(UiStrings.DogArrived.Format(Dog.Name));
+            // the login reward waited for the dog
+            if (login && Login.Ready && autoLoginDay != Daily.Today)
+            {
+                autoLoginDay = Daily.Today;
+                StartCoroutine(OpenLoginLater(4f));
+            }
+        }
+
+        System.Collections.IEnumerator OpenLoginLater(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            OpenLogin(true);
+        }
+
+        void OnDogTapped(Game.Farm.FarmDog dog)
+        {
+            if (!dogPanel || SceneFlow.Loading || AnyPanelOpen) return;
+            if (!Dog.Arrived)
+            {
+                if (Dog.Due) dogPanel.OpenArrival();
+                else toast.Show(UiStrings.DogComing.Text);
+                return;
+            }
+            dog.Greet(farmCamera ? farmCamera.transform.position : Camera.main.transform.position);
+            StartCoroutine(OpenDogLater());
+        }
+
+        System.Collections.IEnumerator OpenDogLater()
+        {
+            yield return new WaitForSecondsRealtime(0.9f);   // the wag and the bark first
+            if (!AnyPanelOpen && !SceneFlow.Loading) dogPanel.OpenInfo();
         }
 
         // collecting income can finish a mission while the player is on the farm

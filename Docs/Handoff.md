@@ -1,6 +1,6 @@
 # Handoff: Farmer of the Jungle
 
-Written 2026-12-14. State of `main`: commit 6de91b7 (2026-12-15), pushed to GitHub.
+Updated 2026-12-16. State of `main`: the dog is committed ("Phase 2 M4: the hunting dog") on top of 977a06f; not pushed.
 
 ## Where things are
 
@@ -25,9 +25,9 @@ The old hunting game is rebuilt as a new project on the same Play Store listing.
 - **Phase 2 M2:** farm home screen, income, upgrades, field-journal UI kit.
 - **Phase 2 M3:** hunt board, briefing, stars, hunter and farm level, hunts 3 to 5 (fox, jackal, grey wolf) with their openings and live-prey rescues.
 
-- **Phase 2 M4 (started 2026-12-15):** daily missions and the daily chest (committed 6664d53); the login ladder with its day-7 bolt-action rifle, the gun choice on the briefing and its own shot sound (committed 93fac0a); the daily hunt, a prowler at one of five pens tracked to where it lies up, with a weekly streak (committed ce20a3d); the trail camera, left at the kill site after a won hunt, with three night photos on the farm 4 hours later (not committed yet). See Phase2-Plan, M4 status.
+- **Phase 2 M4 (started 2026-12-15):** daily missions and the daily chest (committed 6664d53); the login ladder with its day-7 bolt-action rifle, the gun choice on the briefing and its own shot sound (committed 93fac0a); the daily hunt, a prowler at one of five pens tracked to where it lies up, with a weekly streak (committed ce20a3d); the trail camera, left at the kill site after a won hunt, with three night photos on the farm 4 hours later (committed 977a06f). The **hunting dog** (2026-12-16, committed): it arrives on day 1 and is named by the player, lives at a kennel on the farm, and on hunts points at the nearest unread sign from a dog button. The daily hunt, the trail camera and the dog are not in any phone build yet. See Phase2-Plan, M4 status.
 
-M1 to M3 are checked **in the editor only**. None of it has run on a phone. The last test run (2026-12-15) had 82 of 82 edit-mode tests passing.
+M1 to M3 are checked **in the editor only**. None of it has run on a phone. The last test run (2026-12-16) had 89 of 89 edit-mode tests passing.
 
 ## Open bugs and loose ends
 
@@ -38,6 +38,21 @@ Cosmetic, seen while recording the hunt 5 cutscenes:
 Project and release:
 - Unity sometimes deletes the "PC" quality level and switches Unity Connect on by itself. Check `git status ProjectSettings/` at the start of a session and do not commit that drift.
 - Before production: Crashlytics symbol upload (needs the Firebase CLI and a login) and the trader status declaration in Play Console.
+
+Trail camera (2026-12-15), seen or untested:
+- None of it has run on a phone. The photos are rendered on the spot (about 0.3 s in the editor); check the pause on the A30s.
+- The placed sound (TL-02) has no beep: none of the three ElevenLabs takes had one, so take 2 (strap, buckle, latch) is used.
+- The photo sky is dark grey, so tree outlines show; can be made fully black if the owner prefers.
+- The camera label wrap and the album's back-arrow fix were rebuilt but not captured in play again.
+- Console on entering play: "[progression] no ProgressionConfig under Resources" with a missing-script warning. Looks older than the trail camera; not investigated.
+- A won story hunt replay still pays in full every time (100 coins + 50 per goal, leather, XP). The owner has not asked to reduce it.
+
+The dog (2026-12-16), seen or untested:
+- None of it has run on a phone. Check the dog button's place against the move stick on a real screen, and the farm's frame rate with the dog walking.
+- Its point is the Truebones "sense" clip: standing square with the nose raised into the air, not a classic pointer's pose. The owner may want a different look.
+- The name field on the arrival panel has a greyish background (the kit's bar sprite); it could be made paper-coloured.
+- A growl or sniff while it is catching up stops it for a moment, then it carries on.
+- Not checked in play: the dog left behind by more than 60 m catching up out of sight. (A sign read during the point, and one read after the hunter walked up to it, were both counted.)
 
 Not yet done or not recorded:
 - The owner has not reported on the new hunts 3 to 5.
@@ -61,7 +76,7 @@ Not yet done or not recorded:
 
 1. Build 107 with the owner's reviews (on the owner's go-ahead) and check it on the A30s.
 2. Check M1 to M3 with build 106 on the A30s (the weakest phone), including frame rate with the new cutscenes and farm.
-3. Go on with **M4, the daily loop**. Daily missions, the chest, the login ladder, the daily hunt and the trail camera are done. Still to do: the dog, workshop (first scope, cage trap, predator call, wind checker), hunt 6 "The vixen", notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
+3. Go on with **M4, the daily loop**. Daily missions, the chest, the login ladder, the daily hunt and the trail camera are done (all committed). The dog is done too (committed). Next is the workshop (first scope, cage trap, predator call, wind checker), then hunt 6 "The vixen", then notifications. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10 are Phase 3.
 
 ## Working notes
 
@@ -73,5 +88,6 @@ Not yet done or not recorded:
 - **Testing the login ladder:** the same clock override; the ladder starts on the first farm visit, so day 1 is ready at `AddDays(1)`. The panel's Take button is `LoginPanel.takeButton`. The farm panels fade in on real time: unpause play (`EditorApplication.Step()` leaves it paused) before capturing.
 - **Testing the trail camera:** win a hunt (`StoryTest.Kill()`, then `StoryTest.GoTask()` through a rescue), press the result card's camera tab, then on the farm set `TrailCam.ClockOverride` to 4 hours ahead (reset it to null afterwards). `.ai-game-dev/snippets/CamProbe.cs` takes photos at any kill site without winning (in a loaded hunt). The photos are files in `persistentDataPath/TrailCam`: delete the test ones when the save is restored.
 - **Testing the daily hunt:** from the farm, `SceneFlow.ToHunt("R01_Meadow_Graybox", "R01_DAILY")` (or the board's daily pin); `Daily.ClockOverride` picks the day. Play mode often does not tick while a csharp-exec snippet waits: drive it with `EditorApplication.Step()` in an await loop. `HuntSession.Active.DailyPlan` gives the day's predator, pen, route and signs.
+- **Testing the dog:** its save is `Dog.Data` (a non-public static property, reached by reflection). For the arrival, set `firstDay` to yesterday's key and reload the Farm. To start with it already there, set `arrived = true` and a name, then reload the Farm or load a hunt. `FarmHomeView.OnDogTapped(farmDog)` (non-public) is the tap; `HuntDog.Active.Seek()` is the dog button. Its point lasts 25 s and its button rests 20 s, so check the point inside one snippet. Restore `save.json` afterwards.
 - **The bolt-action rifle's model** comes from `Tools/Blender/build_bolt_rifle.py` (Blender 4.5, `-b --factory-startup --python`), which needs the Sketchfab download in `SourceAssets/Downloads/Sketchfab/BoltRifle/` (not in git, 324 MB; uid 09c6c23bde8547b1880d76d6b95cd481). It writes the skeleton and meshes only, never clips: Blender's FBX round trip spoils the rifle's clips. `GrayboxR01Builder.BoltRifle` puts the meshes on the hunting rifle's own rig, working each bone's bind pose out again from the old gun's.
 - **Android builds** go through the `Game/Build` menu only, so the Unity MCP plugin is left out.

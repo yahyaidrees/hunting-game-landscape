@@ -297,6 +297,35 @@ namespace Game.Editor
             Fill(senseLabel.rectTransform, Vector2.zero, Vector2.zero);
             SetRefs(sense.gameObject.AddComponent<HunterSenseButtonView>(), ("button", senseButton), ("cooldownFill", cdImg), ("label", senseLabel));
 
+            // Left edge, under Sense: the hunting dog (M4), shown only while it is on the hunt; labelled with its name.
+            var dogHolder = NewRect("Dog", safe);
+            Anchor(dogHolder, new Vector2(0f, 0.5f), new Vector2(110f, -120f), new Vector2(140f, 140f));
+            var dogVisual = NewRect("Button", dogHolder);
+            Fill(dogVisual, Vector2.zero, Vector2.zero);
+            var dogGroup = dogVisual.gameObject.AddComponent<CanvasGroup>();
+            var dogImg = dogVisual.gameObject.AddComponent<Image>();
+            dogImg.sprite = knob; dogImg.color = new Color(bark.r, bark.g, bark.b, 0.88f);
+            var dogButton = dogVisual.gameObject.AddComponent<Button>();
+            dogButton.targetGraphic = dogImg;
+            var dogIcon = NewRect("Icon", dogVisual);
+            Anchor(dogIcon, new Vector2(0.5f, 0.5f), new Vector2(0f, 14f), new Vector2(84f, 84f));
+            var dogIconImg = dogIcon.gameObject.AddComponent<Image>();
+            dogIconImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_Dog.png");
+            dogIconImg.preserveAspect = true; dogIconImg.raycastTarget = false;
+            var dogCd = NewRect("Cooldown", dogVisual);
+            Fill(dogCd, Vector2.zero, Vector2.zero);
+            var dogCdImg = dogCd.gameObject.AddComponent<Image>();
+            dogCdImg.sprite = knob; dogCdImg.color = new Color(0f, 0f, 0f, 0.55f); dogCdImg.raycastTarget = false;
+            dogCdImg.type = Image.Type.Filled; dogCdImg.fillMethod = Image.FillMethod.Vertical;
+            dogCdImg.fillOrigin = (int)Image.OriginVertical.Top; dogCdImg.fillAmount = 0f;
+            var dogLabel = NewText("Label", dogVisual, font, "Sheru", 24, parchment, TextAnchor.LowerCenter);
+            dogLabel.resizeTextForBestFit = true; dogLabel.resizeTextMinSize = 14; dogLabel.resizeTextMaxSize = 24;
+            dogLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Fill(dogLabel.rectTransform, new Vector2(12f, 10f), new Vector2(-12f, -96f));
+            dogVisual.gameObject.SetActive(false);
+            SetRefs(dogHolder.gameObject.AddComponent<DogButtonView>(), ("visual", dogVisual.gameObject), ("button", dogButton),
+                    ("cooldownFill", dogCdImg), ("label", dogLabel), ("group", dogGroup));
+
             // Right side, above crouch: Inspect (lantern amber: the main action while tracking).
             var inspect = NewRect("Inspect", safe);
             Anchor(inspect, new Vector2(1f, 0f), new Vector2(-620f, 320f), new Vector2(230f, 92f));

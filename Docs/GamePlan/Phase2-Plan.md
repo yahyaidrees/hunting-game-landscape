@@ -99,7 +99,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
-**Status (2026-12-15): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt and the trail camera are built and checked in the editor.**
+**Status (2026-12-16): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt, the trail camera and the dog are built and checked in the editor.**
 - **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
 - **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
 - **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
@@ -129,7 +129,21 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - 4 hours later the farm's Camera button (above Rewards, with a red dot) shows the three photos with their time stamps (21:00 to 05:00) and who came by. Collect pays 20 coins and 15 XP a photo, and the photos go to an album (24 kept, 6 a page).
   - Built by `FarmSceneBuilder.TrailCam` and `GrayboxR01Builder.Hunt`; the TL-02 sound (ElevenLabs) is `Cue_TrailCamPlaced`; a new trail camera icon.
   - **Checks:** 9 new edit-mode tests (82 in all, all passing). In play mode: hunt 2 won, the camera left (fox, wolf, fox), the photos checked at four kill sites, the farm's waiting and ready states, Collect paying 60 coins and 45 XP, and the album's pages.
-- **Still to come in M4:** the dog, the workshop with its tools, hunt 6 and notifications. More cameras come from the workshop later.
+- **The dog** (decision 3): rules in `Scripts/Economy/DogRules`, the runtime in `Dog`, saved in `SaveData.dog`, with no version bump. Its body is `Scripts/Animals/DogMotor`, shared by the farm (`Farm/FarmDog`) and the hunt (`Hunt/HuntDog`).
+  - **Arrival:** the first farm visit marks day 0, and the dog comes on the next visit from day 1. A panel shows it with a suggested name (one of 12, such as Sheru, Moti, Raja or Toofan) and an "Another name" button. The player can also type a name: up to 12 letters, digits, apostrophes or hyphens, with the first letter raised. Welcome names it, and the dog runs in from the farm's east edge and wags. On that day the login reward waits until the dog has come.
+  - **On the farm:** a kennel stands in front of the farmhouse (Meshy, with a closed front and an arched door). The dog lies in its doorway, gets up to wander the yard, sniffs, sits, looks about, scratches or shakes, then walks back to lie down.
+    - During a raid it trots to the paddock and barks toward the raiders.
+    - A tap on the dog or the kennel makes it stand, face the player, wag and bark. Then a panel opens with its name, the signs it has found and a Rename button.
+  - **On hunts:** it joins at the first sign (the Investigate or Track stage) and keeps to the hunter's right, walking, trotting or running to catch up. While it waits it looks about and sniffs, and after 20 s it sits.
+    - The **dog button** sits on the left under Sense and shows its name. It sends the dog to the nearest unread sign within 45 m that it can reach (never the kill site or a bed). The dog stops 1.4 m short of the sign, points with its nose up, and the sign gets a ring for 25 s. Then the button rests for 20 s.
+    - A sign the hunter reads while the dog points, or within a minute after, counts as one the dog found and earns a wag.
+    - With the predator within 30 m, the dog growls instead of going. In the stalk and while following blood it stays silent, and the button is dimmed and says why.
+    - It leaves at the rescue, the treatment and the result. Real scent tracking stays in Phase 3.
+  - **Model:** the Truebones dog (licensed, as in the inventory) with its tan coat and black saddle, plus 18 of its clips. The run and trot are played in place: their clips carry the dog 7 m and 4.5 m a loop on the root bone, which the importer leaves in the pose, so `DogMotor` holds that bone under the dog after the animator has posed it (seen by the owner: the body ran ahead and snapped back). Sit, rest and lie-down are timed in code: lie-down is the get-up clip played backward.
+  - **Built by:** `GrayboxR01Builder.Dog` (model, controller, material, prefab, the four sound cues, the hunt's dog and its HUD button in `.Tracking`), `FarmSceneBuilder.Dog` (kennel, the dog's spots and the panel) and `MeshyPropBuilder.Kennel`.
+  - **Sounds:** eight ElevenLabs sounds (point whine, happy bark, alert bark, growl, two takes each). Two new icons: dog and kennel.
+  - **Checks:** 7 new edit-mode tests (89 in all, all passing). In play mode, on the farm: the arrival panel, a name suggested and adopted, the arrival, rest, wander and lie-down cycle, the tap (wag, then the panel, also from lying down), and the raid guard. In a hunt: the dog joins, the button and its name, a point at hunt 5's first print with the ring, signs read during a point and just after it counted, the growl near the wolf, silence in the stalk, and leaving at the result.
+- **Still to come in M4:** the workshop with its tools, hunt 6 and notifications. More cameras come from the workshop later.
 
 ### M5. Store, purchases and ads
 

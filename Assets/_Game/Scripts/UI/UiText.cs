@@ -297,6 +297,29 @@ namespace Game.UI
             return string.Join(", ", parts);
         }
 
+        // ---- the hunting dog (M4, decision 3) ----
+        public static readonly Str DogArrivalTitle = new Str("dog.arrival_title", "A dog for the farm");
+        public static readonly Str DogArrivalBody = new Str("dog.arrival_body",
+            "A farm dog came up the valley path this morning and will not leave the goats' side. It can stay: there is a kennel by the house.\n\n" +
+            "It will come with you on hunts and find the signs you walk past. What will you call it?");
+        public static readonly Str DogNameHint = new Str("dog.name_hint", "Dog's name");
+        public static readonly Str DogAnotherName = new Str("dog.another_name", "Another name");
+        public static readonly Str DogWelcome = new Str("dog.welcome", "Welcome {0}");
+        public static readonly Str DogArrived = new Str("dog.arrived", "{0} has a home at the kennel.");
+        public static readonly Str DogInfo = new Str("dog.info",
+            "{0} lives at the kennel and comes with you on every hunt.\n\n" +
+            "On a hunt, tap {0}'s button: {0} runs to the nearest sign you have not read and points at it. When the predator is close, {0} stays quiet at your side.");
+        public static readonly Str DogSignsFound = new Str("dog.signs_found", "Signs found: {0}");
+        public static readonly Str DogRename = new Str("dog.rename", "Rename");
+        public static readonly Str DogSave = new Str("dog.save", "Save");
+        public static readonly Str DogClose = new Str("dog.close", "Close");
+        public static readonly Str DogComing = new Str("dog.coming", "The kennel is ready. A dog is coming up the valley path: come back tomorrow to meet it.");
+        public static readonly Str DogPointing = new Str("dog.pointing", "{0} has picked up something. Follow!");
+        public static readonly Str DogFound = new Str("dog.found", "Good dog, {0}!");
+        public static readonly Str DogNothing = new Str("dog.nothing", "{0} sniffs about: no unread sign nearby.");
+        public static readonly Str DogPredatorNear = new Str("dog.predator_near", "{0} growls and will not go: the predator is close.");
+        public static readonly Str DogQuiet = new Str("dog.quiet", "{0} stays at your side, silent: the predator is close.");
+
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +

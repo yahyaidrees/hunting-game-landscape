@@ -63,8 +63,9 @@ namespace Game.Editor
                 CaptureBoardMap(scene, log);   // M3: the hunt board's map, from the Meadow while its hunts are still in
                 var background = Strip(scene, log);
                 var buildings = PlaceBuildings(scene, catalog, log);
+                var farmDog = PlaceDog(scene, log);   // M4: the kennel and the hunting dog
                 var cam = AddCamera(scene, background, out var farmCamera);
-                BuildUi(catalog, farmCamera, log);
+                BuildUi(catalog, farmCamera, farmDog, log);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -381,7 +382,7 @@ namespace Game.Editor
             return card;
         }
 
-        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, StringBuilder log)
+        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, FarmDog farmDog, StringBuilder log)
         {
             var es = new GameObject("EventSystem", typeof(EventSystem));
             es.AddComponent<InputSystemUIInputModule>();
@@ -415,6 +416,7 @@ namespace Game.Editor
             var daily = DailyPanelUi(root);
             var login = LoginPanelUi(root);
             var trailCam = TrailCamPanelUi(root);
+            var dogPanel = DogPanelUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var loading = Loading(root, out var loadingText);
 
@@ -434,8 +436,9 @@ namespace Game.Editor
                 ("daily", daily), ("dailyButton", dailyRefs.button), ("dailyLabel", dailyRefs.label),
                 ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
                 ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge),
-                ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, toast, veteran welcome; ");
+                ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
+                ("dogPanel", dogPanel), ("farmDog", farmDog));
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, toast, veteran welcome; ");
         }
 
         // the tag over a building
