@@ -14,6 +14,9 @@ namespace Game.Farm
         public int builders;
         /// <summary>While the cage trap is set, a raid takes this share of what it would (1: no trap effect).</summary>
         public double trapRaidLossScale;
+        /// <summary>The woodpile gathers one wood in this many hours, up to <see cref="woodpileCap"/>.</summary>
+        public double woodpileHours;
+        public int woodpileCap;
         /// <summary>Seconds to build from a level (0-based: 0 is the upgrade from level 1 to 2).</summary>
         public Func<int, int> upgradeSeconds;
     }
@@ -42,6 +45,55 @@ namespace Game.Farm
             }
             foreach (var def in catalog.buildings)
                 if (def && f.Find(def.id) == null) f.buildings.Add(new BuildingData { id = def.id, level = 1 });
+        }
+
+        // ---------- the woodpile ----------
+
+        static long WoodSeconds(FarmTuning t) => Math.Max(60L, (long)Math.Round(t.woodpileHours * 3600.0));
+
+        /// <summary>Starts the woodpile with one wood ready (the first visit shows what it does). True when it started now.</summary>
+        public static bool BeginWoodpile(FarmData f, FarmTuning t, long now)
+        {
+            if (f.woodFromUtc != 0) return false;
+            f.woodFromUtc = now - WoodSeconds(t);
+            return true;
+        }
+
+        /// <summary>Wood waiting at the woodpile (0 to the cap).</summary>
+        public static int WoodReady(FarmData f, FarmTuning t, long now)
+        {
+            if (f.woodFromUtc == 0 || now <= f.woodFromUtc) return 0;
+            return (int)Math.Min(Math.Max(1, t.woodpileCap), (now - f.woodFromUtc) / WoodSeconds(t));
+        }
+
+        /// <summary>Seconds until the next wood (0 when the woodpile is full).</summary>
+        public static long WoodNextSeconds(FarmData f, FarmTuning t, long now)
+        {
+            if (WoodReady(f, t, now) >= Math.Max(1, t.woodpileCap)) return 0;
+            long step = WoodSeconds(t);
+            if (f.woodFromUtc == 0 || now < f.woodFromUtc) return step;
+            return step - (now - f.woodFromUtc) % step;
+        }
+
+        /// <summary>How far the next wood is (0..1; 1 when full).</summary>
+        public static float WoodProgress(FarmData f, FarmTuning t, long now)
+        {
+            long step = WoodSeconds(t);
+            return (float)(1.0 - WoodNextSeconds(f, t, now) / (double)step);
+        }
+
+        /// <summary>
+        /// Takes the wood waiting. Time toward the next one is kept, except when the pile was full (it stopped
+        /// gathering then, so the count starts again now). A clock moved back restarts it too. Returns the wood taken.
+        /// </summary>
+        public static int CollectWood(FarmData f, FarmTuning t, long now)
+        {
+            if (f.woodFromUtc > now) { f.woodFromUtc = now; return 0; }
+            int n = WoodReady(f, t, now);
+            if (n <= 0) return 0;
+            if (n >= Math.Max(1, t.woodpileCap)) f.woodFromUtc = now;
+            else f.woodFromUtc += n * WoodSeconds(t);
+            return n;
         }
 
         // ---------- raids ----------

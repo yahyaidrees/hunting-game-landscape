@@ -45,6 +45,8 @@ namespace Game.Farm
             freeUpgrades = EconomyValues.FreeUpgrades,
             builders = EconomyValues.Builders,
             trapRaidLossScale = Workshop.Config.trapRaidLossScale,
+            woodpileHours = EconomyValues.WoodpileHours,
+            woodpileCap = EconomyValues.WoodpileCap,
             upgradeSeconds = EconomyValues.UpgradeSeconds,
         };
 
@@ -54,6 +56,7 @@ namespace Game.Farm
             Catalog = catalog;
             bool first = !Data.started;
             FarmRules.Setup(Data, catalog, Now);
+            if (FarmRules.BeginWoodpile(Data, Tuning, Now)) SaveGame.Save();
             if (first)
             {
                 // the tutorial hunt was won before the farm existed: the first raid comes a day after it
@@ -114,6 +117,24 @@ namespace Game.Farm
         public static double IncomePerHour => Catalog ? FarmRules.IncomePerHour(Data, Catalog, Tuning, Now) : 0;
 
         // ---------- the cage trap (M4, workshop) ----------
+
+        // ---------- the woodpile ----------
+
+        public static int WoodReady => FarmRules.WoodReady(Data, Tuning, Now);
+        public static long WoodNextSeconds => FarmRules.WoodNextSeconds(Data, Tuning, Now);
+        public static float WoodProgress => FarmRules.WoodProgress(Data, Tuning, Now);
+
+        /// <summary>Takes the wood at the woodpile into the wallet. Returns how much (0 when none is ready).</summary>
+        public static int CollectWood()
+        {
+            int n = FarmRules.CollectWood(Data, Tuning, Now);
+            if (n <= 0) { SaveGame.Save(); return 0; }
+            Wallet.Add(Currency.Wood, n, "woodpile", false);
+            AnalyticsEvents.Log("woodpile_collect", ("wood", n));
+            SaveGame.Save();
+            Changed?.Invoke();
+            return n;
+        }
 
         /// <summary>The cage trap was set, or sprang.</summary>
         public static event Action TrapChanged;

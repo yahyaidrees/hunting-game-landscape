@@ -221,6 +221,8 @@ namespace Game.Save
         public long countedToUtc;
         /// <summary>The cage trap guards the paddock until this moment (0: never set).</summary>
         public long trapUntilUtc;
+        /// <summary>The woodpile's wood is counted from this moment (0: not started; it starts with one ready).</summary>
+        public long woodFromUtc;
         /// <summary>The last hunt that ended with the predator killed (0: none yet; the farm's start counts).</summary>
         public long lastHuntWonUtc;
         /// <summary>Upgrades started so far (the first ones are free, plan section 9).</summary>

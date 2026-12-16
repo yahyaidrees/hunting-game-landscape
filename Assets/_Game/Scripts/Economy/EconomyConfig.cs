@@ -40,6 +40,10 @@ namespace Game.Economy
         public int freeUpgrades = 1;
         [Tooltip("eco_raid_after_hours: a raid appears this many hours after the last won hunt")]
         public float raidAfterHours = 24f;
+        [Tooltip("eco_woodpile_hours: the woodpile by the house gathers one wood in this many hours")]
+        public float woodpileHours = 8f;
+        [Tooltip("eco_woodpile_cap: it holds at most this much wood until it is collected")]
+        public int woodpileCap = 3;
         [Tooltip("eco_finish_minutes_per_gem: finishing an upgrade now costs one gem per this many minutes left (at least one)")]
         public float finishMinutesPerGem = 10f;
         [Tooltip("eco_builders: upgrades that can run at the same time")]
@@ -80,6 +84,8 @@ namespace Game.Economy
         public static float StorageHours => RemoteTuning.GetFloat("eco_storage_hours", Config.storageHours);
         public static int FreeUpgrades => RemoteTuning.GetInt("eco_free_upgrades", Config.freeUpgrades);
         public static float RaidAfterHours => RemoteTuning.GetFloat("eco_raid_after_hours", Config.raidAfterHours);
+        public static float WoodpileHours => Mathf.Max(0.1f, RemoteTuning.GetFloat("eco_woodpile_hours", Config.woodpileHours));
+        public static int WoodpileCap => Mathf.Max(1, RemoteTuning.GetInt("eco_woodpile_cap", Config.woodpileCap));
         public static float FinishMinutesPerGem => RemoteTuning.GetFloat("eco_finish_minutes_per_gem", Config.finishMinutesPerGem);
         public static int Builders => Mathf.Max(1, RemoteTuning.GetInt("eco_builders", Config.builders));
 

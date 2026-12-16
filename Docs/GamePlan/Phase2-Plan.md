@@ -99,7 +99,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
-**Status (2026-12-16): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt, the trail camera, the dog and the workshop with its first four tools are built and checked in the editor.**
+**Status (2026-12-16): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt, the trail camera, the dog and the workshop with its first four tools are built and checked in the editor, and so are the farm's materials row and the woodpile.**
 - **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
 - **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
 - **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
@@ -154,6 +154,13 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - **Built by:** `FarmSceneBuilder.Workshop` (workshop, frame, trap, tags, panel), `MeshyPropBuilder.Workshop` and `.WorkshopFrame`, `CageTrapBuilder`, and `GrayboxR01Builder.Workshop` (the tools, the scent fan texture, the HUD buttons, the four sound cues).
   - **Assets:** the workshop and its frame (Meshy); four icons (workshop, cage trap, predator call, wind checker); eight ElevenLabs sounds (the call, the puff, the trap being set, crafting; two takes each).
   - **Checks:** 8 new edit-mode tests (97 in all, all passing). In play mode, on the farm: the frame and its countdown on the building day, the workshop and the three free puffs the next day, the panel, a cage trap made, finished for gems and collected, the trap appearing sprung, set by a tap, and the raid loss halved. In the daily hunt: both buttons, the 6x scope fitted, a jackal lying up 51 m away answering the call and stopping at 36 m, and the puff with its fan opening downwind.
+- **Materials row and the woodpile** (owner, 2026-12-16: "add the materials row and make the woodpile give wood"):
+  - **Materials row:** a pill under the coin and gem counters on the farm shows wood, iron and leather, each counting up when it changes (`CurrencyCounter`). Before it, nothing on screen showed the materials.
+  - **Woodpile:** the log stack beside the farmhouse can now be tapped. It makes 1 wood every 8 hours (`eco_woodpile_hours`) and holds up to 3 (`eco_woodpile_cap`). It starts with 1 ready on the first farm visit. A tag over it reads "Firewood: N wood" with an amber dot when there is wood, otherwise "Wood in …" with a bar. A tap collects everything ready, with its own sound and a toast. Collecting keeps the time already counted toward the next wood, unless the pile was full. If the phone's clock is moved back, the pile restarts from empty.
+  - **Code:** `FarmRules.BeginWoodpile`, `WoodReady`, `WoodNextSeconds` and `CollectWood`; `Farm.CollectWood`; `FarmWoodpile` (the tap target); `FarmCamera.WoodpileTapped`. Saved as `FarmData.woodFromUtc`, with no version bump. Analytics: `woodpile_collect`.
+  - **Built by:** `FarmSceneBuilder.Workshop` (`PlaceWoodpile`, `MaterialsRow`) and `GrayboxR01Builder.Workshop` (`Cue_WoodCollect`).
+  - **Assets:** two ElevenLabs takes of firewood being gathered.
+  - **Checks:** 2 new edit-mode tests (99 in all). In play mode, a new player's farm showed the row and "Firewood: 1 wood". A tap gave +1 wood, with the toast; the tag changed to "Wood in 7 h 58 min" with its bar, and the wood counter went to 1.
 - **Still to come in M4:** hunt 6 and notifications. More cameras come from the workshop later.
 
 ### M5. Store, purchases and ads

@@ -342,6 +342,10 @@ namespace Game.UI
         public static readonly Str TrapLeft = new Str("trap.left", "Trap set: {0}");
         public static readonly Str TrapSprung = new Str("trap.sprung", "Trap sprung: tap to set");
         public static readonly Str TrapReady = new Str("trap.ready", "Cage trap: tap to set");
+        public static readonly Str WoodpileReady = new Str("woodpile.ready", "Firewood: {0} wood");
+        public static readonly Str WoodpileNext = new Str("woodpile.next", "Wood in {0}");
+        public static readonly Str WoodpileCollected = new Str("woodpile.collected", "+{0} wood from the woodpile");
+        public static readonly Str WoodpileWait = new Str("woodpile.wait", "The woodpile gives a wood every {0} hours. The next is ready in {1}.");
         public static readonly Str RaidTrapHint = new Str("farm.raid_trap_hint", "Set the cage trap: halve this loss");
         public static readonly Str FarmRaidLossTrap = new Str("farm.raid_loss_trap", "Income -{0}% until you hunt (trap set)");
         public static readonly Str TrapStillSet = new Str("trap.still_set", "The cage trap is set. {0} left.");

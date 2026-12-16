@@ -99,6 +99,67 @@ namespace Game.Editor
             return new WorkshopParts { workshop = fw, trap = ft };
         }
 
+        /// <summary>
+        /// The firewood pile against the farmhouse (part of the farm's mesh, with its own collider "WoodPile"): a tap
+        /// area a little larger than it and the tag's point, so it can be tapped for its wood.
+        /// </summary>
+        static FarmWoodpile PlaceWoodpile(Scene scene, StringBuilder log)
+        {
+            Transform pile = null;
+            foreach (var c in Object.FindObjectsByType<BoxCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (c.name == "WoodPile" && c.gameObject.scene == scene) { pile = c.transform; break; }
+            if (!pile) { log.Append("WARNING: no WoodPile collider, woodpile not placed; "); return null; }
+            var box = pile.GetComponent<BoxCollider>();
+            var root = new GameObject("FarmWoodpile");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.transform.SetPositionAndRotation(pile.TransformPoint(box.center), pile.rotation);
+            var tap = root.AddComponent<BoxCollider>();   // a trigger in front of the solid one: easier to hit from the farm camera
+            tap.isTrigger = true;
+            tap.size = Vector3.Scale(box.size, pile.lossyScale) + new Vector3(0.8f, 0.8f, 1.2f);
+            var marker = new GameObject("MarkerPoint").transform;
+            marker.SetParent(root.transform, false);
+            marker.position = root.transform.position + Vector3.up * 1.4f;
+            var wp = root.AddComponent<FarmWoodpile>();
+            Kit.SetRefs(wp, ("markerPoint", marker));
+            log.Append("woodpile made tappable; ");
+            return wp;
+        }
+
+        /// <summary>
+        /// Under the coin and gem counters: wood, iron and leather with what the player has, so a cost in the
+        /// workshop or a building panel can be checked at a glance. Each counts up like the coins.
+        /// </summary>
+        static RectTransform MaterialsRow(RectTransform topBar)
+        {
+            var r = Kit.Place(Kit.Rect("Materials", topBar), Vector2.one, new Vector2(-158f, -112f), new Vector2(590f, 54f), Vector2.one);
+            Kit.Image(r, Kit.Sprite("S_Pill"), Color.white, Image.Type.Sliced);
+            var hl = r.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.padding = new RectOffset(22, 22, 4, 4); hl.spacing = 10f; hl.childAlignment = TextAnchor.MiddleCenter;
+            hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = true; hl.childForceExpandHeight = false;
+            void Item(Game.Save.Currency c, string icon)
+            {
+                var item = Kit.Rect(c.ToString(), r);
+                var il = item.gameObject.AddComponent<HorizontalLayoutGroup>();
+                il.spacing = 8f; il.childAlignment = TextAnchor.MiddleCenter;
+                il.childControlWidth = true; il.childControlHeight = true; il.childForceExpandWidth = false; il.childForceExpandHeight = false;
+                var ic = Kit.Rect("Icon", item);
+                Kit.Image(ic, Kit.Icon(icon), Color.white);
+                var le = ic.gameObject.AddComponent<LayoutElement>();
+                le.preferredWidth = le.preferredHeight = 44f;
+                var t = Kit.TextChild(item, "Amount", "0", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.MidlineLeft, Kit.Style.Outlined);
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                var counter = item.gameObject.AddComponent<CurrencyCounter>();
+                Kit.SetRefs(counter, ("amount", t));
+                var so = new SerializedObject(counter);
+                so.FindProperty("currency").enumValueIndex = (int)c;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            Item(Game.Save.Currency.Wood, "Wood");
+            Item(Game.Save.Currency.Iron, "Iron");
+            Item(Game.Save.Currency.Leather, "Leather");
+            return r;
+        }
+
         /// <summary>Over the raid alert: "Set the cage trap" with its icon, amber, shown while a raid is on and the trap is not set.</summary>
         static Button RaidTrapHint(RectTransform safe, out TMP_Text label)
         {

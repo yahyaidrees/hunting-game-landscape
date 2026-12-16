@@ -43,6 +43,8 @@ namespace Game.Farm
         public event Action<FarmWorkshop> WorkshopTapped;
         /// <summary>The cage trap was tapped.</summary>
         public event Action<FarmTrap> TrapTapped;
+        /// <summary>The woodpile by the house was tapped.</summary>
+        public event Action<FarmWoodpile> WoodpileTapped;
 
         /// <summary>Off while a panel covers the farm.</summary>
         public bool InputEnabled { get; set; } = true;
@@ -202,23 +204,26 @@ namespace Game.Farm
             FarmDog dog = null;
             FarmWorkshop workshop = null;
             FarmTrap trap = null;
+            FarmWoodpile wood = null;
             float bestDist = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 if (!dog) dog = hits[i].collider.GetComponentInParent<FarmDog>();
                 if (hits[i].distance >= bestDist) continue;
-                // the nearest of a building, the workshop or the trap (hits come unsorted)
+                // the nearest of a building, the workshop, the trap or the woodpile (hits come unsorted)
                 var b = hits[i].collider.GetComponentInParent<FarmBuilding>();
                 var w = b ? null : hits[i].collider.GetComponentInParent<FarmWorkshop>();
                 var t = b || w ? null : hits[i].collider.GetComponentInParent<FarmTrap>();
+                var p = b || w || t ? null : hits[i].collider.GetComponentInParent<FarmWoodpile>();
                 if (w && !w.Shown) w = null;
                 if (t && !t.Shown) t = null;
-                if (!b && !w && !t) continue;
-                best = b; workshop = w; trap = t; bestDist = hits[i].distance;
+                if (!b && !w && !t && !p) continue;
+                best = b; workshop = w; trap = t; wood = p; bestDist = hits[i].distance;
             }
             if (dog) DogTapped?.Invoke(dog);
             else if (trap) TrapTapped?.Invoke(trap);
             else if (workshop) WorkshopTapped?.Invoke(workshop);
+            else if (wood) WoodpileTapped?.Invoke(wood);
             else if (best) BuildingTapped?.Invoke(best);
         }
     }

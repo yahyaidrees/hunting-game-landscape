@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Game.Core.Analytics;
+using Game.Core.Audio;
 using Game.Core.Flow;
 using Game.Economy;
 using Game.Farm;
@@ -88,6 +89,9 @@ namespace Game.UI
         [SerializeField] WorldTag tagPrefab;
         [SerializeField] Sprite workshopIcon;
         [SerializeField] Sprite trapIcon;
+        [SerializeField] FarmWoodpile farmWoodpile;
+        [SerializeField] Sprite woodIcon;
+        [SerializeField] SoundCue woodCue;
         [Tooltip("Over the raid alert while a raid is on and the cage trap is not set: a tap sets it.")]
         [SerializeField] Button raidTrapHint;
         [SerializeField] TMP_Text raidTrapHintLabel;
@@ -150,6 +154,7 @@ namespace Game.UI
             if (farmCamera) farmCamera.DogTapped += OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped += OnWorkshopTapped;
             if (farmCamera) farmCamera.TrapTapped += OnTrapTapped;
+            if (farmCamera) farmCamera.WoodpileTapped += OnWoodpileTapped;
         }
 
         void OnDisable()
@@ -166,6 +171,7 @@ namespace Game.UI
             if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped -= OnWorkshopTapped;
             if (farmCamera) farmCamera.TrapTapped -= OnTrapTapped;
+            if (farmCamera) farmCamera.WoodpileTapped -= OnWoodpileTapped;
         }
 
         void Start()
@@ -371,6 +377,34 @@ namespace Game.UI
                 t.Bind(cam, trapIcon, () => farmTrap.MarkerPoint, () => farmTrap.Shown, TrapTag);
                 t.Tapped += () => OnTrapTapped(farmTrap);
             }
+            if (farmWoodpile)
+            {
+                var t = Instantiate(tagPrefab, markerLayer);
+                t.gameObject.SetActive(true);
+                t.name = "WoodpileTag";
+                t.Bind(cam, woodIcon, () => farmWoodpile.MarkerPoint, null, WoodpileTag);
+                t.Tapped += () => OnWoodpileTapped(farmWoodpile);
+            }
+        }
+
+        static void WoodpileTag(WorldTag t)
+        {
+            int n = Game.Farm.Farm.WoodReady;
+            if (n > 0) t.Set(UiStrings.WoodpileReady.Format(n), -1f, true);
+            else t.Set(UiStrings.WoodpileNext.Format(UiStrings.Duration(Game.Farm.Farm.WoodNextSeconds)), Game.Farm.Farm.WoodProgress, false);
+        }
+
+        void OnWoodpileTapped(FarmWoodpile pile)
+        {
+            if (SceneFlow.Loading || AnyPanelOpen) return;
+            int n = Game.Farm.Farm.CollectWood();
+            if (n > 0)
+            {
+                if (woodCue) AudioService.Play(woodCue, pile.transform.position + Vector3.up * 0.5f);
+                toast.Show(UiStrings.WoodpileCollected.Format(n));
+            }
+            else toast.Show(UiStrings.WoodpileWait.Format(EconomyValues.WoodpileHours.ToString("0.#", CultureInfo.CurrentCulture),
+                                                           UiStrings.Duration(Game.Farm.Farm.WoodNextSeconds)));
         }
 
         static void WorkshopTag(WorldTag t)

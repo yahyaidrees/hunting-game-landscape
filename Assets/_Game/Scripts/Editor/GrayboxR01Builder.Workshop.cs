@@ -18,7 +18,7 @@ namespace Game.Editor
     /// </summary>
     public static partial class GrayboxR01Builder
     {
-        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft; }
+        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft, wood; }
 
         /// <summary>The tools' sounds: the call and the puff on hunts, the trap and the bench on the farm.</summary>
         internal static ToolSounds EnsureToolSounds(StringBuilder log)
@@ -55,6 +55,8 @@ namespace Game.Editor
                 call = Cue("Cue_PredatorCall", c => { c.clips = Clips("Tools", "SFX_PredatorCall_01", "SFX_PredatorCall_02"); c.output = player; c.spatialBlend = 0f; c.volume = 0.9f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 20; c.placeholderFor = ""; }, log),
                 puff = Cue("Cue_WindChecker", c => { c.clips = Clips("Tools", "SFX_WindChecker_01", "SFX_WindChecker_02"); c.output = player; c.spatialBlend = 0f; c.volume = 0.8f; c.pitch = new Vector2(0.95f, 1.05f); c.priority = 60; c.placeholderFor = ""; }, log),
                 trapSet = Cue("Cue_TrapSet", c => { c.clips = Clips("Tools", "SFX_TrapSet_01", "SFX_TrapSet_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.9f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
+                // the woodpile on the farm: logs picked up (ElevenLabs, two takes trimmed and levelled)
+                wood = Cue("Cue_WoodCollect", c => { c.clips = Clips("Farm", "SFX_WoodCollect_01", "SFX_WoodCollect_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.96f, 1.04f); c.priority = 40; c.placeholderFor = ""; }, log),
                 craft = Cue("Cue_Craft", c => { c.clips = Clips("Farm", "SFX_Craft_01", "SFX_Craft_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
             };
         }

@@ -113,6 +113,42 @@ namespace Game.Tests
         }
 
         [Test]
+        public void TheWoodpileStartsWithOneAndFillsToItsCap()
+        {
+            tuning.woodpileHours = 8; tuning.woodpileCap = 3;
+            var f = new FarmData();
+            const long T0 = 1_000_000;
+            Assert.AreEqual(0, FarmRules.WoodReady(f, tuning, T0), "not started");
+            Assert.IsTrue(FarmRules.BeginWoodpile(f, tuning, T0));
+            Assert.IsFalse(FarmRules.BeginWoodpile(f, tuning, T0 + 10), "starts once");
+            Assert.AreEqual(1, FarmRules.WoodReady(f, tuning, T0), "one ready on the first visit");
+            Assert.AreEqual(2, FarmRules.WoodReady(f, tuning, T0 + 8 * 3600));
+            Assert.AreEqual(3, FarmRules.WoodReady(f, tuning, T0 + 30 * 3600), "capped");
+            Assert.AreEqual(0, FarmRules.WoodNextSeconds(f, tuning, T0 + 30 * 3600), "full: nothing to wait for");
+        }
+
+        [Test]
+        public void CollectingWoodKeepsTheTimeTowardTheNextUnlessFull()
+        {
+            tuning.woodpileHours = 8; tuning.woodpileCap = 3;
+            var f = new FarmData();
+            const long T0 = 1_000_000;
+            FarmRules.BeginWoodpile(f, tuning, T0);
+            // 1 ready at T0, a second at T0+8h; collected at T0+10h: 2 taken, 2 h toward the next kept
+            Assert.AreEqual(2, FarmRules.CollectWood(f, tuning, T0 + 10 * 3600));
+            Assert.AreEqual(0, FarmRules.WoodReady(f, tuning, T0 + 10 * 3600));
+            Assert.AreEqual(6 * 3600, FarmRules.WoodNextSeconds(f, tuning, T0 + 10 * 3600));
+            Assert.AreEqual(0, FarmRules.CollectWood(f, tuning, T0 + 11 * 3600), "nothing ready");
+            // left full for days: 3 taken, and the count starts again from then
+            long late = T0 + 100 * 3600;
+            Assert.AreEqual(3, FarmRules.CollectWood(f, tuning, late));
+            Assert.AreEqual(8 * 3600, FarmRules.WoodNextSeconds(f, tuning, late));
+            // the clock moved back: nothing, and it restarts from the earlier time
+            Assert.AreEqual(0, FarmRules.CollectWood(f, tuning, late - 50 * 3600));
+            Assert.AreEqual(late - 50 * 3600, f.woodFromUtc);
+        }
+
+        [Test]
         public void TheCageTrapHalvesTheRaidUntilItSprings()
         {
             var f = NewFarm();

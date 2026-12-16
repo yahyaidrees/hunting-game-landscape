@@ -66,8 +66,9 @@ namespace Game.Editor
                 var buildings = PlaceBuildings(scene, catalog, log);
                 var farmDog = PlaceDog(scene, log);   // M4: the kennel and the hunting dog
                 var workshop = PlaceWorkshop(scene, log);   // M4: the workshop and the cage trap
+                var woodpile = PlaceWoodpile(scene, log);    // the firewood pile gives wood
                 var cam = AddCamera(scene, background, out var farmCamera);
-                BuildUi(catalog, farmCamera, farmDog, workshop, log);
+                BuildUi(catalog, farmCamera, farmDog, workshop, woodpile, log);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -384,7 +385,7 @@ namespace Game.Editor
             return card;
         }
 
-        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, FarmDog farmDog, WorkshopParts workshop, StringBuilder log)
+        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, FarmDog farmDog, WorkshopParts workshop, FarmWoodpile woodpile, StringBuilder log)
         {
             var es = new GameObject("EventSystem", typeof(EventSystem));
             es.AddComponent<InputSystemUIInputModule>();
@@ -407,6 +408,7 @@ namespace Game.Editor
             var safe = Kit.Stretch(Kit.Rect("SafeArea", root));
             safe.gameObject.AddComponent<SafeAreaFitter>();
             var top = TopBar(safe, out var refs);
+            MaterialsRow(top);
             var income = IncomeCard(safe, out var incomeRefs);
             var right = RightSide(safe, out var rightRefs);
             var trapHint = RaidTrapHint(safe, out var trapHintLabel);
@@ -444,7 +446,8 @@ namespace Game.Editor
                 ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
                 ("dogPanel", dogPanel), ("farmDog", farmDog),
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
-                ("tagPrefab", tagTemplate), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
+                ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
+                ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
             log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, toast, veteran welcome; ");
         }
 
