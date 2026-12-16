@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H06a
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: She's back. A vixen this time... and she's too clever to follow in the
+      dark.
+    voice: {fileID: 8300000, guid: 3a814c08f2ddaa34bbe7f1f36bcfcd57, type: 3}
+    speaker: 1
+  investigate:
+    text: Start at the hen run. Find where she gets in.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Trap's set. Now follow her way out, and find a tree on her path for the
+      camera.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: Slow now. Check the wind before you take another step. Keep it blowing
+      in your face.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: 'Now find its blood on the ground and follow it. Stay ready: a hurt wolf
+      can turn on you.'
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 2
+    line:
+      text: Paler, finer hair. A vixen.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: In and out on one line. She comes the same way every night.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: She marks her way. East, past the house.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: The old hole in the wire, on the east side of the run.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost her line? Hunter Sense shows the next sign.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 45
+  firstScope:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: Quiet. She'll hear about it from the birds.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setTrap:
+    text: Set the cage trap right outside her gap. Walk to it.
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: This oak. Strap the camera on the trunk, facing her path.
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

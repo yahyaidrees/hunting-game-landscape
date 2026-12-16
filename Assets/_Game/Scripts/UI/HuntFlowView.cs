@@ -24,6 +24,9 @@ namespace Game.UI
         [Tooltip("M4: the gun taken on the hunt; shown when the hunter owns more than one. Tapping takes the next.")]
         [SerializeField] Button gunButton;
         [SerializeField] Text gunLabel;
+        [Tooltip("Hunt 6, part two: the trail camera's night photo beside the story, with its time under it.")]
+        [SerializeField] RawImage briefingPhoto;
+        [SerializeField] Text briefingPhotoCaption;
 
         [Header("Result")]
         [SerializeField] GameObject result;
@@ -49,6 +52,8 @@ namespace Game.UI
 
         HuntSession session;
         float? farmX;
+        Texture2D photo;
+        float? bodyRight;
 
         void Awake()
         {
@@ -102,6 +107,23 @@ namespace Game.UI
         void OnDestroy()
         {
             if (session) session.StageChanged -= Show;
+            if (photo) Destroy(photo);
+        }
+
+        // the camera's photo of the vixen on part two's briefing (hunt 6); the story narrows to make room for it
+        void ShowPhoto()
+        {
+            if (!briefingPhoto) return;
+            string file = session.BriefingPhoto;
+            if (!photo && !string.IsNullOrEmpty(file)) photo = Game.Economy.TrailCam.LoadPhoto(file);
+            bool show = photo;
+            briefingPhoto.gameObject.SetActive(show);
+            if (show) briefingPhoto.texture = photo;
+            if (briefingPhotoCaption) briefingPhotoCaption.text = show ? session.Hunt.photoCaption : "";
+            var body = briefingBody.rectTransform;
+            bodyRight ??= body.offsetMax.x;
+            float room = ((RectTransform)briefingPhoto.transform).rect.width + 36f;
+            body.offsetMax = new Vector2(show ? bodyRight.Value - room : bodyRight.Value, body.offsetMax.y);
         }
 
         /// <summary>One line per goal: a filled star when met, an empty one when not (the result marks new stars).</summary>
@@ -130,6 +152,32 @@ namespace Game.UI
             var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Hunter, r.levelBefore, r.levelAfter);
             if (opened.Count > 0) line += "\n" + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
             return line;
+        }
+
+        // A trap and survey hunt's first visit ended (hunt 6): what was set and when to come back. Nothing is paid
+        // and nothing can be played again: only Back to the farm, centred.
+        void ShowSet()
+        {
+            var r = session.Report;
+            resultTitle.text = session.ResultTitle;
+            resultStars.text = "";
+            resultBody.text = session.ResultText;
+            int minutes = Mathf.FloorToInt(r.seconds / 60f), secs = Mathf.FloorToInt(r.seconds % 60f);
+            resultStats.text = $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound}";
+            if (resultGoals) resultGoals.text = "";
+            resultCoins.text = UiStrings.SurveyBack.Format(UiStrings.Duration(Game.Hunt.HuntSurveys.SecondsLeft(session.SurveyHunt)));
+            if (resultLevel)
+                resultLevel.text = r.dailyDone.Count == 1 ? UiStrings.DailyMissionDone.Format(UiStrings.Mission(r.dailyDone[0]))
+                    : r.dailyDone.Count > 1 ? UiStrings.DailyMissionsDone.Format(r.dailyDone.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)) : "";
+            againButton.gameObject.SetActive(!farmButton);
+            if (farmButton)
+            {
+                farmButton.gameObject.SetActive(true);
+                var home = (RectTransform)farmButton.transform;
+                if (farmX == null) farmX = home.anchoredPosition.x;
+                home.anchoredPosition = new Vector2(0f, home.anchoredPosition.y);
+            }
+            if (cameraButton) cameraButton.gameObject.SetActive(false);
         }
 
         /// <summary>The gun button beside Start, only when there is a choice (Start moves over to make room).</summary>
@@ -168,8 +216,10 @@ namespace Game.UI
                 }
                 if (briefingGoals) briefingGoals.text = GoalLines(hunt, Game.Save.SaveGame.Data.StarsMask(hunt.huntId), 0, false);
                 ShowGun();
+                ShowPhoto();
             }
-            if (done)
+            if (done && session.Report.outcome == HuntOutcome.Set) ShowSet();
+            else if (done)
             {
                 var r = session.Report;
                 resultTitle.text = session.ResultTitle;

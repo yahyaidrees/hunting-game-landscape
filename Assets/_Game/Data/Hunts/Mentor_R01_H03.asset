@@ -128,4 +128,16 @@ MonoBehaviour:
       first.
     voice: {fileID: 8300000, guid: 826c452d28df5cc4ea4a14a81050147d, type: 3}
     speaker: 1
+  setTrap:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   minGapSeconds: 2

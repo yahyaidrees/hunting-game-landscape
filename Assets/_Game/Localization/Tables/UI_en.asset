@@ -653,6 +653,234 @@ MonoBehaviour:
     m_Localized: Back
     m_Metadata:
       m_Items: []
+  - m_Id: 2189736469598208
+    m_Localized: Take the fresh trail first time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707072
+    m_Localized: The hunt opens in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707073
+    m_Localized: The trap and the camera are out. Back in {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707074
+    m_Localized: 'Go now: {0} gems'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707075
+    m_Localized: Not enough gems. Back in {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901376
+    m_Localized: A dog for the farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901377
+    m_Localized: 'A farm dog came up the valley path this morning and will not leave
+      the goats'' side. It can stay: there is a kennel by the house.
+
+
+      It will
+      come with you on hunts and find the signs you walk past. What will you call
+      it?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901378
+    m_Localized: Dog's name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901379
+    m_Localized: Another name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901380
+    m_Localized: Welcome {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901381
+    m_Localized: '{0} has a home at the kennel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901382
+    m_Localized: '{0} lives at the kennel and comes with you on every hunt.
+
+
+      On
+      a hunt, tap {0}''s button: {0} runs to the nearest sign you have not read and
+      points at it. When the predator is close, {0} stays quiet at your side.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901383
+    m_Localized: 'Signs found: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901384
+    m_Localized: Rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901385
+    m_Localized: Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901386
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901387
+    m_Localized: 'The kennel is ready. A dog is coming up the valley path: come back
+      tomorrow to meet it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901388
+    m_Localized: '{0} has picked up something. Follow!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901389
+    m_Localized: Good dog, {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901390
+    m_Localized: '{0} sniffs about: no unread sign nearby.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901391
+    m_Localized: '{0} growls and will not go: the predator is close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901392
+    m_Localized: '{0} stays at your side, silent: the predator is close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095680
+    m_Localized: Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095681
+    m_Localized: Make gear from coins and materials, one thing at a time on the bench.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095682
+    m_Localized: The workshop is going up by the house. It will be ready tomorrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095683
+    m_Localized: The workshop is ready! Make your first gear. Three wind checker
+      puffs are on the bench to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095684
+    m_Localized: Make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095685
+    m_Localized: Collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095686
+    m_Localized: Finish now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095687
+    m_Localized: 'On the bench: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095688
+    m_Localized: '{0} is ready'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095689
+    m_Localized: Made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095690
+    m_Localized: Bench busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095691
+    m_Localized: Hunter level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095692
+    m_Localized: You have {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095693
+    m_Localized: '{0} is ready in the workshop.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095694
+    m_Localized: '{0} made.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095695
+    m_Localized: The 6x scope is fitted to your hunting rifle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095696
+    m_Localized: The cage trap is by the paddock. Tap it to set it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095697
+    m_Localized: 'Cage trap set by the paddock: for {0} hours a raid takes half.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095698
+    m_Localized: 'Trap set: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095699
+    m_Localized: 'Trap sprung: tap to set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095700
+    m_Localized: 'Cage trap: tap to set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095701
+    m_Localized: 'Firewood: {0} wood'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095702
+    m_Localized: Wood in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095703
+    m_Localized: +{0} wood from the woodpile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095704
+    m_Localized: The woodpile gives a wood every {0} hours. The next is ready in
+      {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095705
+    m_Localized: 'Set the cage trap: halve this loss'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095706
+    m_Localized: Income -{0}% until you hunt (trap set)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095707
+    m_Localized: The cage trap is set. {0} left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095708
+    m_Localized: Something heard the call. Keep still and watch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095709
+    m_Localized: No answer. Nothing near heard it, or it has heard that call too
+      often.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095710
+    m_Localized: The powder drifts downwind. Inside the shaded cone, the predator
+      can smell you.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,10 @@
+{
+  "prompt": "A hunting trail camera: a compact weatherproof box about fifteen centimetres tall, twelve wide and eight deep, in dark green and brown camouflage plastic, a round glass lens in the upper front with a small dark infrared flash panel of tiny LEDs above it and a motion sensor window below, a hinged latch on the side, and a black nylon strap looped through the back. Realistic, slightly scuffed, game asset, single object, no tree, no text, no ground plane.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 3000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

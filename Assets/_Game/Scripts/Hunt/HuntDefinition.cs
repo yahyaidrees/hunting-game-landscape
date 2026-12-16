@@ -85,6 +85,23 @@ namespace Game.Hunt
         public string escapedTitle = "It got away";
         [TextArea(2, 4)] public string escapedText = "The wolf escaped. It will be back for the goats. Read the wind, move slowly and wait for a clear shot.";
 
+        [Header("Trap and survey (hunt 6, the vixen)")]
+        [Tooltip("Above 0: a two-part hunt. The first visit plays its set-up's partOne (set the cage trap and the trail " +
+                 "camera); the hunt itself opens this many hours later, real time (remote key hunt_survey_wait_hours).")]
+        public float surveyWaitHours;
+        [Tooltip("Part one's steps (on part one's own definition): what the HUD asks, and what its marker says.")]
+        public string setTrapTitle = "Set the cage trap";
+        public string setTrapDetail = "Just outside her gap in the wire.";
+        public string trapLabel = "Trap";
+        public string setCameraTitle = "Strap on the trail camera";
+        public string setCameraDetail = "On the trunk, facing her path.";
+        public string cameraLabel = "Camera";
+        [Tooltip("Part one's card. {0}: the hours until the hunt opens.")]
+        public string setResultTitle = "The trap is set";
+        [TextArea(2, 4)] public string setResultText = "The cage trap is at her gap and the camera is on her path. Come back in {0} hours.";
+        [Tooltip("Part two's briefing: the caption under the camera's photo.")]
+        public string photoCaption = "Trail camera, 2:14 a.m.";
+
         [Header("Rewards")]
         [Tooltip("The material a kill pays, besides the coins (the amounts are in the EconomyConfig): a predator's hide gives leather.")]
         public Currency rewardMaterial = Currency.Leather;

@@ -57,6 +57,16 @@ namespace Game.Editor
         public static GameObject WorkshopFrame() => Build("WorkshopFrame", "WorkshopFrame", WorkshopFramePrefab, WorkshopHeight * 1.05f,
             new Color(0.82f, 0.74f, 0.64f), 0.1f, false, (root, b) => Turn(root, b, WorkshopFrameFrontYaw));
 
+        public const string TrailCamPrefab = "Assets/_Game/Prefabs/Props/TrailCam.prefab";
+        /// <summary>A trail camera about 15 cm tall (M4, hunt 6: strapped to the oak on the vixen's path).</summary>
+        public const float TrailCamHeight = 0.16f;
+        /// <summary>The Meshy camera's lens faces this way in its own space (degrees about Y from +Z); the prefab turns it to +Z.</summary>
+        const float TrailCamLensYaw = 90f;   // its big round lens is on its +X side, the strap behind (checked in a render, 2026-12-16)
+
+        /// <summary>The trail camera (Meshy), its lens toward local +Z, its back (the strap) toward -Z.</summary>
+        public static GameObject TrailCam() => Build("TrailCam", "TrailCam", TrailCamPrefab, TrailCamHeight,
+            Color.white, 0.25f, false, (root, b) => Turn(root, b, -TrailCamLensYaw));
+
         static void Turn(GameObject root, Bounds b, float yaw)
         {
             if (Mathf.Approximately(yaw, 0f)) return;

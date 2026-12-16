@@ -23,6 +23,8 @@ namespace Game.Hunt
         Unseen,
         /// <summary>No shot missed.</summary>
         NoMiss,
+        /// <summary>Took the fresh trail first time: no sign on the old trail beside it read (hunt 6).</summary>
+        FreshTrail,
     }
 
     /// <summary>One optional goal of a hunt.</summary>
@@ -39,7 +41,7 @@ namespace Game.Hunt
     /// <summary>What happened in a hunt, as far as the goals need it.</summary>
     public struct HuntFacts
     {
-        public bool killed, cleanKill, fled;
+        public bool killed, cleanKill, fled, wrongTrail;
         public int shots, hits, senseUses, signsRead, signsTotal;
         public float seconds, shotDistance;
     }
@@ -66,6 +68,7 @@ namespace Game.Hunt
                 GoalKind.LongShot => f.shotDistance >= g.value,
                 GoalKind.Unseen => !f.fled,
                 GoalKind.NoMiss => f.hits >= f.shots,
+                GoalKind.FreshTrail => !f.wrongTrail,
                 _ => false,
             };
         }

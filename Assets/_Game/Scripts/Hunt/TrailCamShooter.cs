@@ -75,6 +75,26 @@ namespace Game.Hunt
             return true;
         }
 
+        /// <summary>
+        /// A trap and survey hunt's photo (hunt 6): the camera just strapped on at <paramref name="camPos"/> will see
+        /// the predator walk past <paramref name="look"/> in the night, so it is rendered now, like the trail camera's
+        /// own. Returns the photo's file name, or empty when it could not be made.
+        /// </summary>
+        /// <param name="heading">The way she walks through the frame (flattened); zero: either way.</param>
+        public string SurveyPhoto(HuntSession s, Vector3 camPos, Vector3 look, string who, string huntId, Vector3 heading = default)
+        {
+            if (!s || prefabs == null || !prefabs.Any(p => p)) return "";
+            ulong seed = (ulong)SaveGame.Now * 2654435761UL ^ (ulong)SaveGame.Data.createdUtc;
+            var c = TrailCam.Config;
+            byte[] jpg;
+            look += Vector3.up * 0.35f;
+            using (new Hidden(s))
+            using (new FlashNight(Quaternion.LookRotation(look - camPos), flash, flashReach))
+                jpg = Shoot(camPos, look, who, 0, seed, c.width, c.height, heading);   // pose 0: walking through
+            string file = $"survey_{huntId}_{SaveGame.Now}.jpg";
+            return jpg != null && TrailCam.WritePhoto(file, jpg) ? file : "";
+        }
+
         static string TomorrowsProwler()
         {
             var c = DailyHunt.Config;
@@ -98,7 +118,7 @@ namespace Game.Hunt
             return first;
         }
 
-        byte[] Shoot(Vector3 camPos, Vector3 look, string who, int index, ulong seed, int w, int h)
+        byte[] Shoot(Vector3 camPos, Vector3 look, string who, int index, ulong seed, int w, int h, Vector3 heading = default)
         {
             var prefab = PrefabFor(who);
             var rig = new GameObject("TrailCamShot");
@@ -109,7 +129,7 @@ namespace Game.Hunt
             {
                 var rot = Quaternion.LookRotation(look - camPos);
                 rig.transform.SetPositionAndRotation(camPos, rot);
-                if (prefab) animal = Pose(prefab, camPos, rot, animalDistance, index, seed);
+                if (prefab) animal = Pose(prefab, camPos, rot, animalDistance, index, seed, heading);
 
                 var cam = rig.AddComponent<Camera>();
                 cam.enabled = false;
@@ -152,7 +172,7 @@ namespace Game.Hunt
 
         // A copy of the predator with nothing alive in it, standing side-on in the frame in a pose from its own clips:
         // walking through, nose down, looking round.
-        static GameObject Pose(GameObject prefab, Vector3 camPos, Quaternion view, Vector2 range, int index, ulong seed)
+        static GameObject Pose(GameObject prefab, Vector3 camPos, Quaternion view, Vector2 range, int index, ulong seed, Vector3 heading)
         {
             var holder = new GameObject("TrailCamAnimal");
             holder.SetActive(false);   // nothing in the copy wakes up
@@ -168,6 +188,8 @@ namespace Game.Hunt
             right.y = 0f; fwd.y = 0f;
             Vector3 at = Ground(camPos + fwd.normalized * R(range.x, range.y) + right.normalized * R(-0.9f, 0.9f));
             float side = rng.NextDouble() < 0.5 ? 1f : -1f;
+            heading.y = 0f;
+            if (heading.sqrMagnitude > 0.01f) side = Vector3.Dot(heading, right) >= 0f ? 1f : -1f;   // the way she went
             var face = Quaternion.LookRotation(right.normalized * side) * Quaternion.Euler(0f, R(-35f, 35f), 0f);
             go.transform.SetParent(null, true);
             go.transform.SetPositionAndRotation(at, face);

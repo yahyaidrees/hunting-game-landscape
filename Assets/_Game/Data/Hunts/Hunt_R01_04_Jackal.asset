@@ -64,6 +64,17 @@ MonoBehaviour:
   escapedTitle: It got away
   escapedText: The jackal got away. It knows where the lambs are now. Come in slower,
     and from downwind.
+  surveyWaitHours: 0
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
   rewardMaterial: 4
   stalkDistance: 25
   resultDelay: 2.5

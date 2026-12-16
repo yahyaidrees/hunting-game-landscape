@@ -153,6 +153,7 @@ namespace Game.UI
         public static readonly Str GoalLongShot = new Str("goal.long_shot", "Kill shot from {0} m or more");
         public static readonly Str GoalUnseen = new Str("goal.unseen", "Don't let it see you");
         public static readonly Str GoalNoMiss = new Str("goal.no_miss", "Don't miss a shot");
+        public static readonly Str GoalFreshTrail = new Str("goal.fresh_trail", "Take the fresh trail first time");
 
         public static string Goal(Game.Hunt.HuntGoal g) => g.kind switch
         {
@@ -164,6 +165,7 @@ namespace Game.UI
             Game.Hunt.GoalKind.LongShot => GoalLongShot.Format(Mathf.RoundToInt(g.value)),
             Game.Hunt.GoalKind.Unseen => GoalUnseen.Text,
             Game.Hunt.GoalKind.NoMiss => GoalNoMiss.Text,
+            Game.Hunt.GoalKind.FreshTrail => GoalFreshTrail.Text,
             _ => g.kind.ToString(),
         };
 
@@ -180,6 +182,11 @@ namespace Game.UI
         public static readonly Str BoardDone = new Str("board.done", "Done");
         public static readonly Str BoardNew = new Str("board.new", "New");
         public static readonly Str BoardFarm = new Str("board.farm", "Your farm");
+        // a trap and survey hunt (M4, hunt 6): the wait between setting the trap and the hunt
+        public static readonly Str SurveyBack = new Str("survey.back", "The hunt opens in {0}");
+        public static readonly Str SurveyWaiting = new Str("survey.waiting", "The trap and the camera are out. Back in {0}.");
+        public static readonly Str SurveyRush = new Str("survey.rush", "Go now: {0} gems");
+        public static readonly Str SurveyShort = new Str("survey.short", "Not enough gems. Back in {0}.");
 
         // ---------- daily hunt (M4) ----------
         public static readonly Str DailyPin = new Str("daily_hunt.pin", "Daily");

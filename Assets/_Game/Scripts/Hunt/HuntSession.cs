@@ -14,9 +14,12 @@ namespace Game.Hunt
     /// <summary>The steps of a hunt (plan section 6, "The hunt chain").</summary>
     /// <remarks>Rescue, Medicine and Treat follow the kill in the tutorial (owner, 2026-12-04): carry the wounded goat home,
     /// fetch the medicine, treat it.</remarks>
-    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Rescue, Medicine, Treat, Result }
+    /// <remarks>SetTrap and SetCamera are a trap and survey hunt's first visit (hunt 6): set the cage trap at her gap,
+    /// then strap the trail camera on her path. They come last only to keep the stored numbers of the others.</remarks>
+    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Rescue, Medicine, Treat, Result, SetTrap, SetCamera }
 
-    public enum HuntOutcome { None, CleanKill, Kill, Escaped }
+    /// <remarks>Set: a trap and survey hunt's first visit ended with the trap and the camera out (no kill, no pay).</remarks>
+    public enum HuntOutcome { None, CleanKill, Kill, Escaped, Set }
 
     /// <summary>What happened in one hunt: shown on the result screen and sent to analytics.</summary>
     public sealed class HuntReport
@@ -28,6 +31,8 @@ namespace Game.Hunt
         public int goalsMet, goalsNew;
         /// <summary>The animal ran from the hunter before it was hit.</summary>
         public bool fled;
+        /// <summary>A sign on the old trail was read (hunt 6: the fresh-trail goal is lost).</summary>
+        public bool wrongTrail;
         /// <summary>The material paid besides the coins, and how much of it.</summary>
         public Currency material;
         public int materials;
@@ -68,6 +73,7 @@ namespace Game.Hunt
         float startTime, endAt = -1f;
         bool finished, storyPlaying;
         HuntSetup setup;
+        HuntDefinition surveyHunt;
         DailyHuntLayout daily;
 
         /// <summary>Today's daily hunt is being played (its layout laid out).</summary>
@@ -79,8 +85,17 @@ namespace Game.Hunt
         {
             HuntStage.Rescue or HuntStage.Treat => setup ? setup.rescueAnimal : null,
             HuntStage.Medicine => setup ? setup.medicine : null,
+            HuntStage.SetTrap => setup ? setup.trapSpot : null,
+            HuntStage.SetCamera => setup ? setup.cameraSpot : null,
             _ => null,
         };
+
+        /// <summary>A trap and survey hunt's first visit is being played (set the trap and the camera).</summary>
+        public bool IsSurveyPart => setup && setup.trapSpot;
+        /// <summary>The hunt a first visit sets up (its board entry and save key), or this hunt.</summary>
+        public HuntDefinition SurveyHunt => surveyHunt ? surveyHunt : hunt;
+        /// <summary>Part two's briefing: the camera's photo file (empty: none).</summary>
+        public string BriefingPhoto => !IsSurveyPart && HuntSurveys.IsSurvey(hunt) ? HuntSurveys.Photo(hunt) : "";
         /// <summary>The farm spots used by the rescue story (the cutscenes read them).</summary>
         public HuntSetup Setup => setup;
 
@@ -108,11 +123,23 @@ namespace Game.Hunt
             Game.Core.Wind.WindSystem.BaseDirectionOverride = float.NaN;   // a daily hunt sets its own
             if (hunts == null || hunts.Length == 0) return;
             int chosen = Choose();
+            // a trap and survey hunt (hunt 6) plays its first visit until the trap and the camera are out
+            var use = hunts[chosen];
+            if (use.partOne && use.hunt && HuntSurveys.IsSurvey(use.hunt) && !HuntSurveys.IsSet(use.hunt))
+            {
+                surveyHunt = use.hunt;
+                use = use.partOne;
+            }
             // the others' parts off, then this hunt's on (a part two hunts share, like the medicine box, stays on)
             for (int i = 0; i < hunts.Length; i++)
-                if (i != chosen) foreach (var part in hunts[i].parts) if (part) part.SetActive(false);
-            foreach (var part in hunts[chosen].parts) if (part) part.SetActive(true);
-            setup = hunts[chosen];
+            {
+                if (hunts[i] != use) foreach (var part in hunts[i].parts) if (part) part.SetActive(false);
+                if (hunts[i].partOne && hunts[i].partOne != use) foreach (var part in hunts[i].partOne.parts) if (part) part.SetActive(false);
+            }
+            foreach (var part in use.parts) if (part) part.SetActive(true);
+            if (use.trapSet) use.trapSet.SetActive(false);       // shown once set
+            if (use.cameraSet) use.cameraSet.SetActive(false);
+            setup = use;
             hunt = setup.hunt;
             target = setup.target;
             attackScene = setup.attackScene;
@@ -246,6 +273,11 @@ namespace Game.Hunt
                 UpdateRescue();
                 return;
             }
+            if (Stage == HuntStage.SetTrap || Stage == HuntStage.SetCamera)
+            {
+                UpdateSetting();
+                return;
+            }
             if (!target || !health) return;
             if (health.IsWounded && Stage != HuntStage.FollowBlood) Enter(HuntStage.FollowBlood);
             else if (Stage == HuntStage.Track && Vector3.Distance(target.transform.position, PlayerPosition) < hunt.stalkDistance)
@@ -337,6 +369,50 @@ namespace Game.Hunt
             Finish();
         }
 
+        // ---------- a trap and survey hunt's first visit (hunt 6): set the trap, strap on the camera ----------
+
+        void UpdateSetting()
+        {
+            var spot = TaskTarget;
+            if (!spot) return;
+            Vector3 d = spot.position - PlayerPosition;
+            if (new Vector2(d.x, d.z).magnitude > hunt.reachDistance) return;
+            if (Stage == HuntStage.SetTrap)
+            {
+                if (setup.trapSet) setup.trapSet.SetActive(true);
+                if (setup.trapSound) Game.Core.Audio.AudioService.Play(setup.trapSound, spot.position);
+                AnalyticsEvents.Log("survey_trap", ("hunt", SurveyHunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
+                // her line to the camera tree, unless its sign is already read
+                Enter(killSite && killSite.Discovered ? HuntStage.SetCamera : HuntStage.Track);
+                return;
+            }
+            if (setup.cameraSet) setup.cameraSet.SetActive(true);
+            if (setup.cameraSound) Game.Core.Audio.AudioService.Play(setup.cameraSound, spot.position);
+            FinishSurvey();
+        }
+
+        // The camera is on: its night photo of her is taken now (what it will see is known), the wait starts, and the
+        // card says when to come back. No stars, no pay: those come with the hunt itself.
+        void FinishSurvey()
+        {
+            finished = true;
+            var r = Report;
+            r.outcome = HuntOutcome.Set;
+            r.seconds = Elapsed;
+            r.cluesTotal = tracking ? tracking.Clues.Count : r.cluesFound;
+            string photo = "";
+            var shooter = TrailCamShooter.Active;
+            if (shooter && setup.cameraSet && setup.cameraLook)
+                photo = shooter.SurveyPhoto(this, setup.cameraSet.transform.position, setup.cameraLook.position, SurveyHunt.predator,
+                                            SurveyHunt.huntId, setup.cameraLook.forward);
+            HuntSurveys.Set(SurveyHunt, photo, r.seconds);
+            AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
+                                ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("sense", r.senseUses));
+            r.dailyDone.AddRange(Daily.Count(MissionKind.ReadSigns, r.cluesFound));
+            SaveGame.Save();
+            Enter(HuntStage.Result);
+        }
+
         /// <summary>Puts the hunter at a spot, facing its forward (after a cutscene that moved the farmer).</summary>
         public void MoveHunter(Transform spot)
         {
@@ -362,10 +438,17 @@ namespace Game.Hunt
         {
             Report.cluesFound++;
             bool atScene = attackScene != null && attackScene.Contains(clue);
+            if (OnWrongTrail(clue)) Report.wrongTrail = true;
             AnalyticsEvents.Log("clue_found", ("hunt", hunt.huntId), ("kind", clue.kind), ("scene", atScene), ("seconds", Mathf.RoundToInt(Elapsed)));
-            if (Stage == HuntStage.Investigate && (!atScene || attackScene.All(c => !c || c.Discovered))) Enter(HuntStage.Track);
-            if (clue == killSite && (Stage == HuntStage.Investigate || Stage == HuntStage.Track)) Enter(HuntStage.Stalk);
+            // a first visit sets the trap once the gap is read, and goes to the camera at the tree's sign
+            if (Stage == HuntStage.Investigate && (!atScene || attackScene.All(c => !c || c.Discovered)))
+                Enter(IsSurveyPart ? HuntStage.SetTrap : HuntStage.Track);
+            if (clue == killSite && (Stage == HuntStage.Investigate || Stage == HuntStage.Track))
+                Enter(IsSurveyPart ? HuntStage.SetCamera : HuntStage.Stalk);
         }
+
+        /// <summary>A sign on the old trail beside the fresh one (hunt 6).</summary>
+        public bool OnWrongTrail(Clue clue) => clue && setup && setup.wrongTrail && clue.Trail == setup.wrongTrail;
 
         void OnSense(Clue nearest)
         {
@@ -409,7 +492,7 @@ namespace Game.Hunt
             // a star for each optional goal met (M3); goals count only with the predator down
             var facts = new HuntFacts
             {
-                killed = killed, cleanKill = r.outcome == HuntOutcome.CleanKill, fled = r.fled,
+                killed = killed, cleanKill = r.outcome == HuntOutcome.CleanKill, fled = r.fled, wrongTrail = r.wrongTrail,
                 shots = r.shots, hits = r.hits, senseUses = r.senseUses,
                 signsRead = r.cluesFound, signsTotal = r.cluesTotal, seconds = r.seconds, shotDistance = r.shotDistance,
             };
@@ -476,6 +559,8 @@ namespace Game.Hunt
             HuntStage.Rescue => hunt.rescueTitle,
             HuntStage.Medicine => hunt.medicineTitle,
             HuntStage.Treat => hunt.treatTitle,
+            HuntStage.SetTrap => hunt.setTrapTitle,
+            HuntStage.SetCamera => hunt.setCameraTitle,
             HuntStage.Result => hunt.title,
             _ => hunt.title,
         };
@@ -490,14 +575,17 @@ namespace Game.Hunt
                         int seen = attackScene.Count(c => c && c.Discovered);
                         return Fill(hunt.investigateDetail, seen, attackScene.Length);
                     case HuntStage.Track:
-                        int trailTotal = tracking ? tracking.Clues.Count - attackScene.Length : 0;
-                        int trailFound = tracking ? tracking.Clues.Count(c => c.Discovered && !attackScene.Contains(c)) : 0;
+                        // the old trail beside the fresh one is not hers to count (hunt 6)
+                        int trailTotal = tracking ? tracking.Clues.Count(c => !attackScene.Contains(c) && !OnWrongTrail(c)) : 0;
+                        int trailFound = tracking ? tracking.Clues.Count(c => c.Discovered && !attackScene.Contains(c) && !OnWrongTrail(c)) : 0;
                         return Fill(hunt.trackDetail, trailFound, trailTotal);
                     case HuntStage.Stalk: return hunt.stalkDetail;
                     case HuntStage.FollowBlood: return hunt.followBloodDetail;
                     case HuntStage.Rescue: return hunt.rescueDetail;
                     case HuntStage.Medicine: return hunt.medicineDetail;
                     case HuntStage.Treat: return hunt.treatDetail;
+                    case HuntStage.SetTrap: return hunt.setTrapDetail;
+                    case HuntStage.SetCamera: return hunt.setCameraDetail;
                     default: return "";
                 }
             }
@@ -509,6 +597,7 @@ namespace Game.Hunt
         {
             HuntOutcome.CleanKill => hunt.cleanKillTitle,
             HuntOutcome.Kill => hunt.killTitle,
+            HuntOutcome.Set => hunt.setResultTitle,
             _ => hunt.escapedTitle,
         };
 
@@ -516,6 +605,7 @@ namespace Game.Hunt
         {
             HuntOutcome.CleanKill => hunt.cleanKillText,
             HuntOutcome.Kill => hunt.killText,
+            HuntOutcome.Set => string.Format(hunt.setResultText, Mathf.RoundToInt(HuntSurveys.WaitHours(SurveyHunt))),
             _ => hunt.escapedText,
         };
     }

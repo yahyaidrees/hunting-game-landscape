@@ -133,4 +133,16 @@ MonoBehaviour:
     text: Not yet. The jackal will come back for the lamb. Deal with it first.
     voice: {fileID: 8300000, guid: 53025b1b5c441874f8bcf7038e6632f1, type: 3}
     speaker: 1
+  setTrap:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
   minGapSeconds: 2

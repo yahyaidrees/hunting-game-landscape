@@ -165,6 +165,8 @@ namespace Game.Editor
             GroundDecal(gk.transform, "Patch", a.killSite, new Vector2(2.4f, 1.8f));
             Carcass(root, "Calf_H05", "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f, W(GreyWolfPath[GreyWolfPath.Length - 1]), KillYaw(W, GreyWolfPath) + 80f, gw.transform, log);
 
+            BuildVixenTrails(root, spawn, rot, a, log);   // hunt 6 (M4)
+
             log.AppendLine($"later trails: fox {fox.points.Count} points, jackal {jk.points.Count}, grey wolf {gw.points.Count} " +
                            $"({fox.GetComponentsInChildren<Clue>(true).Length + jk.GetComponentsInChildren<Clue>(true).Length + gw.GetComponentsInChildren<Clue>(true).Length} signs)");
         }
@@ -262,6 +264,7 @@ namespace Game.Editor
             Place(a.foxPrefab, "Fox_H03", FoxPath, 0.16f, a.fox);
             Place(a.jackalPrefab, "Jackal_H04", JackalPath, 0.04f, a.jackal);   // second jackal: its nose reaches straight down, so it stands closer
             Place(a.wolfPrefab, "Wolf_H05", GreyWolfPath, 0.15f, EnsureFifthHuntWolf(a.wolf, log));
+            PlaceVixen(root, spawn, rot, a, log);   // hunt 6 (M4)
         }
 
         // The fifth hunt's wolf: nearly the full wolf. It notices a careless hunter from far off, runs a long way before
@@ -328,7 +331,8 @@ namespace Game.Editor
                 new[] { "H4_Clue_0a_Digging", "H4_Clue_0b_Drag" }, "H4_Clue_4_KillSite", EnvTimeOfDay.Mode.Dawn);
             Setup("Hunt_R01_H05", FifthHuntPath, HuntsDataDir + "/Mentor_R01_H05.asset", ConfigureGreyWolfHunt, "Wolf_H05", "Trail_Wolf5", "MapCentre_H05",
                 new[] { "H5_Clue_0a_Gate", "H5_Clue_0b_Drag" }, "H5_Clue_5_KillSite", EnvTimeOfDay.Mode.Day);
-            log.AppendLine($"later hunts: {list.Count} set up (fox, jackal, grey wolf)");
+            list.Add(BuildVixenSetup(root, session, tutorial, log));   // hunt 6 (M4): the vixen, trap and survey
+            log.AppendLine($"later hunts: {list.Count} set up (fox, jackal, grey wolf, vixen)");
             return list.ToArray();
         }
 

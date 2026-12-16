@@ -567,6 +567,19 @@ namespace Game.Editor
             gunText.resizeTextForBestFit = true; gunText.resizeTextMinSize = 22; gunText.resizeTextMaxSize = 32;
             ((RectTransform)gunText.transform).sizeDelta = new Vector2(-24f, 0f);
             gun.gameObject.SetActive(false);
+            // M4, hunt 6: the trail camera's night photo of the vixen beside the story on part two's briefing (the view
+            // shows it only then, and narrows the story to make room)
+            var photo = NewRect("Photo", brief);
+            photo.anchorMin = photo.anchorMax = Vector2.one; photo.pivot = Vector2.one;
+            photo.anchoredPosition = new Vector2(-40f, -204f); photo.sizeDelta = new Vector2(380f, 214f);
+            var photoImg = photo.gameObject.AddComponent<RawImage>();
+            photoImg.raycastTarget = false;
+            var photoCap = NewText("Caption", photo, font, "", 26, forest, TextAnchor.UpperCenter);
+            photoCap.fontStyle = FontStyle.Bold;
+            var capRect = photoCap.rectTransform;
+            capRect.anchorMin = Vector2.zero; capRect.anchorMax = new Vector2(1f, 0f); capRect.pivot = new Vector2(0.5f, 1f);
+            capRect.anchoredPosition = new Vector2(0f, -8f); capRect.sizeDelta = new Vector2(0f, 36f);
+            photo.gameObject.SetActive(false);
 
             var res = Card("Result", new Vector2(1180f, 960f));
             var rTitle = Line("Title", res, 62, ink, TextAnchor.UpperCenter, 46f, 80f, FontStyle.Bold);
@@ -613,6 +626,7 @@ namespace Game.Editor
             var view = flow.gameObject.AddComponent<HuntFlowView>();
             SetRefs(view, ("briefing", brief.parent.gameObject), ("briefingTitle", bTitle), ("briefingBody", bBody),
                 ("briefingFacts", bFacts), ("briefingGoals", bGoals), ("startButton", start), ("gunButton", gun), ("gunLabel", gunText),
+                ("briefingPhoto", photoImg), ("briefingPhotoCaption", photoCap),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
                 ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm),
                 ("cameraButton", cam));

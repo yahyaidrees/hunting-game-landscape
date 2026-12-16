@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_06_Vixen
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H06
+  title: The vixen
+  targetName: the vixen
+  mentor: {fileID: 11400000, guid: c427a190ca961d54a8e75a83aa575008, type: 2}
+  predator: Fox
+  predatorIcon: {fileID: 21300000, guid: 10001c6785dc9824889415ba04ec1e55, type: 3}
+  summary: A wary vixen comes for the hens every night. Trap her, film her, then
+    follow her fresh trail.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 8
+    value: 0
+  - kind: 6
+    value: 0
+  boardPin: {x: 0.7366099, y: 0.60978585}
+  guided: 0
+  pointFirstSign: 0
+  readSignsOnStep: 1
+  briefing: 'The trap is sprung and empty: she was in it and pulled free. The camera
+    on the oak caught her at 2:14, heading east.
+
+
+    Where her prints split, judge
+    which line is tonight''s. She bolts at the first noise: move slowly, and keep
+    the wind in your face.'
+  investigateTitle: Check the trap
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the vixen
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The vixen is near
+  stalkDetail: She hears everything. Slow and low.
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find her before she goes to ground.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: Clean kill
+  cleanKillText: 'One clean shot on the warier fox. The trap and the camera did their
+    work: the hens are safe.'
+  killTitle: The vixen is down
+  killText: The vixen is down and the hens are safe. A shot just behind the shoulder
+    would have been quicker.
+  escapedTitle: She got away
+  escapedText: The vixen slipped away. She will be back at the hen run. Read the
+    fresh trail, and come in slower.
+  surveyWaitHours: 3
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
+  rewardMaterial: 4
+  stalkDistance: 24
+  resultDelay: 2.5

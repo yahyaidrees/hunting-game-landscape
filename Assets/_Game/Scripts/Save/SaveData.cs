@@ -50,6 +50,8 @@ namespace Game.Save
         public WorkshopData workshop = new WorkshopData();
         /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
         public string huntWeapon = "";
+        /// <summary>Trap and survey hunts (M4, hunt 6): when their trap and camera were set, by hunt id.</summary>
+        public List<HuntSurveyData> surveys = new List<HuntSurveyData>();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -133,6 +135,9 @@ namespace Game.Save
             workshop.crafting ??= "";
             workshop.stock ??= new List<StockData>();
             workshop.stock.RemoveAll(x => x == null || string.IsNullOrEmpty(x.id));
+            surveys ??= new List<HuntSurveyData>();
+            surveys.RemoveAll(x => x == null || string.IsNullOrEmpty(x.huntId));
+            foreach (var s in surveys) s.photo ??= "";
             appVersion ??= "";
         }
     }
@@ -174,6 +179,18 @@ namespace Game.Save
     {
         public string id;
         public int mask;
+    }
+
+    /// <summary>
+    /// A trap and survey hunt's first part (hunt 6, the vixen): when the trap and the trail camera were set (Unix
+    /// seconds, UTC; 0 = not yet), and the camera's photo (a file beside the save, in the trail camera's folder).
+    /// </summary>
+    [Serializable]
+    public sealed class HuntSurveyData
+    {
+        public string huntId;
+        public long setUtc;
+        public string photo = "";
     }
 
     [Serializable]

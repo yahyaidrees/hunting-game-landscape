@@ -58,5 +58,22 @@ namespace Game.Hunt
         public EnvTimeOfDay.Mode timeOfDay = EnvTimeOfDay.Mode.Day;
         [Tooltip("The attack shown before the briefing the first time this hunt is played (hunts 3 to 5).")]
         public OpeningKind opening = OpeningKind.None;
+
+        [Header("Trap and survey (hunt 6, the vixen)")]
+        [Tooltip("The first visit of a two-part hunt (its hunt's surveyWaitHours above 0): a set-up of its own, played " +
+                 "until the trap and the camera are set. Not in the session's list.")]
+        public HuntSetup partOne;
+        [Tooltip("Part one: where the hunter stands to set the cage trap, and the trap shown once set.")]
+        public Transform trapSpot;
+        public GameObject trapSet;
+        [Tooltip("Part one: where the hunter stands to strap on the camera, the camera shown once strapped, and the " +
+                 "point on her path it looks at (its night photo is taken there; its forward is the way she walks).")]
+        public Transform cameraSpot;
+        public GameObject cameraSet;
+        public Transform cameraLook;
+        [Tooltip("Part one: the trap being set (TL-03) and the camera strapped on (TL-02).")]
+        public Game.Core.Audio.SoundCue trapSound, cameraSound;
+        [Tooltip("Part two: the old trail beside the fresh one. Reading a sign on it costs the fresh-trail goal.")]
+        public Trail wrongTrail;
     }
 }

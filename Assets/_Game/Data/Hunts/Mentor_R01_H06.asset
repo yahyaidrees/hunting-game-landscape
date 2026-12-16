@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H06
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: The trap's sprung... and empty. She's a clever one.
+    voice: {fileID: 8300000, guid: f2ad735d763835142ae71fd7fa8290be, type: 3}
+    speaker: 1
+  investigate:
+    text: Look at the trap first. Then her prints.
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: Her trail. Read it the way she went, past the house to the oak.
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: She's close. She heard the last fox die. Slow.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: She's hit. Follow the blood.
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 2
+    line:
+      text: Red fur in the door. She was in it, and pulled free.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: Crisp prints are fresh. Crumbled ones are old. Judge them yourself now.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 1
+    line:
+      text: Still damp. She went this way tonight.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 7
+    line:
+      text: 'Still warm. She''s right here: get down.'
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: Blood. Quick, before she goes to ground.
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: Wide apart. She ran here.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: Fresh, minutes old. She's close.
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: The cage trap, by the hole in the run.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Unsure which way? Hunter Sense shows the next sign.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 50
+  firstScope:
+    text: Small target. Breathe out, hold, squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: Birds going up. Something small is moving over there.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. She heard that.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: That bird is scolding. It's found her.
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: Missed. She'll bolt. Let her settle, then follow.
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: She ran. Give her a minute, then follow the fresh prints. Slower this time.
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setTrap:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: Cold. That's an old trail. Back to the oak, and take the fresh one.
+    voice: {fileID: 0}
+    speaker: 0
+  minGapSeconds: 2

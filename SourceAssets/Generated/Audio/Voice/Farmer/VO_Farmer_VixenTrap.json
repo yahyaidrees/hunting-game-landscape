@@ -1,0 +1,10 @@
+{
+ "text": "[frustrated] The trap's sprung... and empty. [grudging] She's a clever one.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-16",
+ "bytes": 93247
+}

@@ -1,0 +1,10 @@
+{
+ "text": "[tired] She's back. A vixen this time... [low] and she's too clever to follow in the dark.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-16",
+ "bytes": 97009
+}

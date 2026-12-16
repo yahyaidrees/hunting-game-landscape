@@ -643,6 +643,218 @@ MonoBehaviour:
     m_Key: trail_cam.back
     m_Metadata:
       m_Items: []
+  - m_Id: 2189736469598208
+    m_Key: goal.fresh_trail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707072
+    m_Key: survey.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707073
+    m_Key: survey.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707074
+    m_Key: survey.rush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736536707075
+    m_Key: survey.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901376
+    m_Key: dog.arrival_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901377
+    m_Key: dog.arrival_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901378
+    m_Key: dog.name_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901379
+    m_Key: dog.another_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901380
+    m_Key: dog.welcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901381
+    m_Key: dog.arrived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901382
+    m_Key: dog.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901383
+    m_Key: dog.signs_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901384
+    m_Key: dog.rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901385
+    m_Key: dog.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901386
+    m_Key: dog.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901387
+    m_Key: dog.coming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901388
+    m_Key: dog.pointing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901389
+    m_Key: dog.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901390
+    m_Key: dog.nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901391
+    m_Key: dog.predator_near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736540901392
+    m_Key: dog.quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095680
+    m_Key: workshop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095681
+    m_Key: workshop.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095682
+    m_Key: workshop.building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095683
+    m_Key: workshop.opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095684
+    m_Key: workshop.make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095685
+    m_Key: workshop.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095686
+    m_Key: workshop.finish_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095687
+    m_Key: workshop.on_bench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095688
+    m_Key: workshop.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095689
+    m_Key: workshop.made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095690
+    m_Key: workshop.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095691
+    m_Key: workshop.need_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095692
+    m_Key: workshop.in_stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095693
+    m_Key: workshop.craft_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095694
+    m_Key: workshop.collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095695
+    m_Key: workshop.scope_fitted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095696
+    m_Key: workshop.trap_made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095697
+    m_Key: trap.set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095698
+    m_Key: trap.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095699
+    m_Key: trap.sprung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095700
+    m_Key: trap.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095701
+    m_Key: woodpile.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095702
+    m_Key: woodpile.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095703
+    m_Key: woodpile.collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095704
+    m_Key: woodpile.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095705
+    m_Key: farm.raid_trap_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095706
+    m_Key: farm.raid_loss_trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095707
+    m_Key: trap.still_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095708
+    m_Key: tool.call_answered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095709
+    m_Key: tool.call_nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2189736545095710
+    m_Key: tool.wind_checked
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

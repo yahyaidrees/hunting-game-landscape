@@ -56,11 +56,26 @@ namespace Game.UI.Farm
 
         public bool IsOpen => panel && panel.IsOpen;
 
-        Vector2 notePosition;
+        Vector2 notePosition, noteSize;
+        float noteFontSize;
+        TextAlignmentOptions noteAlignment;
+        bool noteKept;
+
+        // the locked note as the builder left it, read once before anything moves it (Open fills the card
+        // before this object's Awake runs, so Awake is too late)
+        void KeepNote()
+        {
+            if (noteKept) return;
+            noteKept = true;
+            notePosition = lockedNote.rectTransform.anchoredPosition;
+            noteSize = lockedNote.rectTransform.sizeDelta;
+            noteFontSize = lockedNote.fontSize;
+            noteAlignment = lockedNote.alignment;
+        }
 
         void Awake()
         {
-            notePosition = lockedNote.rectTransform.anchoredPosition;
+            KeepNote();
             huntButton.onClick.AddListener(Go);
             pinTemplate.gameObject.SetActive(false);
         }
@@ -178,6 +193,7 @@ namespace Game.UI.Farm
             // the next win's streak day; once today's is won, the day it paid
             int day = won ? (DailyHunt.StreakDay + DailyHuntRules.StreakDays - 2) % DailyHuntRules.StreakDays + 1 : DailyHunt.StreakDay;
 
+            NoteInPlace();
             huntTitle.text = open ? h.title : UiStrings.DailyPin.Text;
             var icon = open ? DailyHunt.SpeciesOf(plan).icon : null;
             if (icon) suspectIcon.sprite = icon;
@@ -219,7 +235,8 @@ namespace Game.UI.Farm
         {
             if (index == DailyIndex) { if (dailyPin) SelectDaily(tapped); return; }
             if (dailyPin) dailyPin.Select(false);
-            lockedNote.rectTransform.anchoredPosition = notePosition;
+            NoteInPlace();
+            waitingShown = null;
             if (!catalog || index < 0 || index >= catalog.story.Length || !catalog.story[index].hunt) return;
             selected = index;
             for (int i = 0; i < pins.Count; i++) pins[i].Select(i == index);
@@ -248,7 +265,53 @@ namespace Game.UI.Farm
             huntLabel.text = state == HuntPin.State.Done ? UiStrings.BoardHuntAgain.Text : UiStrings.BoardHunt.Text;
             lockedNote.gameObject.SetActive(locked);
             if (locked) lockedNote.text = UiStrings.BoardLocked.Format(catalog.story[index - 1].hunt.title);
+            if (state == HuntPin.State.Open && HuntSurveys.Waiting(h)) ShowWaiting(h, false);
             if (tapped) AnalyticsEvents.Log("board_pin", ("hunt", h.huntId), ("state", state), ("stars", HuntGoals.Count(mask)));
+        }
+
+        // ---------- a trap and survey hunt waiting (M4, hunt 6) ----------
+
+        // The trap and the camera are out: when the hunt opens, over a button that opens it now for gems.
+        void ShowWaiting(HuntDefinition h, bool short_)
+        {
+            long left = HuntSurveys.SecondsLeft(h);
+            huntButton.gameObject.SetActive(true);
+            huntLabel.text = UiStrings.SurveyRush.Format(HuntSurveys.RushGems(h));
+            KeepNote();
+            lockedNote.gameObject.SetActive(true);
+            // beside the button, in the space left of it: over it, a long note would run into the goals
+            var button = ((RectTransform)huntButton.transform).sizeDelta;
+            var area = ((RectTransform)lockedNote.rectTransform.parent).rect;
+            lockedNote.rectTransform.anchoredPosition = new Vector2(-button.x - 24f, 0f);
+            lockedNote.rectTransform.sizeDelta = new Vector2(Mathf.Max(200f, area.width - button.x - 24f), button.y);
+            lockedNote.fontSize = Mathf.Min(noteFontSize, 27f);
+            lockedNote.alignment = TextAlignmentOptions.MidlineLeft;
+            lockedNote.text = (short_ ? UiStrings.SurveyShort : UiStrings.SurveyWaiting).Format(UiStrings.Duration(left).Replace(' ', '\u00A0'));   // the time on one line
+            waitingShown = h;
+            shortShown = short_;
+        }
+
+        // the locked note back where the builder put it (the waiting note moves and narrows it)
+        void NoteInPlace()
+        {
+            KeepNote();
+            var r = lockedNote.rectTransform;
+            r.anchoredPosition = notePosition; r.sizeDelta = noteSize;
+            lockedNote.fontSize = noteFontSize; lockedNote.alignment = noteAlignment;
+        }
+
+        HuntDefinition waitingShown;
+        bool shortShown;
+        float nextTick;
+
+        // the countdown runs while the board is open; at the end the card shows Hunt
+        void Update()
+        {
+            if (!waitingShown || !IsOpen || Time.unscaledTime < nextTick) return;
+            nextTick = Time.unscaledTime + 1f;
+            if (selected < 0 || selected >= catalog.story.Length || catalog.story[selected].hunt != waitingShown) { waitingShown = null; return; }
+            if (HuntSurveys.Waiting(waitingShown)) ShowWaiting(waitingShown, shortShown);
+            else { waitingShown = null; Select(selected, false); }
         }
 
         void Go()
@@ -263,6 +326,12 @@ namespace Game.UI.Farm
             if (!catalog || selected < 0) return;
             var e = catalog.story[selected];
             if (!e.hunt || StateOf(catalog.story, selected, SaveGame.Data) == HuntPin.State.Locked) return;
+            // the trap and the camera still out: open it now for gems, or say the gems are short
+            if (HuntSurveys.Waiting(e.hunt))
+            {
+                if (!HuntSurveys.Rush(e.hunt)) { ShowWaiting(e.hunt, true); return; }
+                waitingShown = null;
+            }
             Hunt?.Invoke(e);
         }
     }

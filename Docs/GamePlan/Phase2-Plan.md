@@ -99,7 +99,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* play days 0 to 2 with the phone's date moved forward; every day has something new and a reason to return.
 
-**Status (2026-12-16): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt, the trail camera, the dog and the workshop with its first four tools are built and checked in the editor, and so are the farm's materials row and the woodpile.**
+**Status (2026-12-16): daily missions, the daily chest, the login ladder with its bolt-action rifle, the daily hunt, the trail camera, the dog and the workshop with its first four tools are built and checked in the editor, and so are the farm's materials row, the woodpile and hunt 6, "The vixen".**
 - **Code:** rules in `Scripts/Economy/DailyConfig` (`DailyRules`); the runtime in `Daily`; values in `Data/Economy/Resources/DailyConfig`; saved in `SaveData.daily`, with no version bump.
 - **Missions:** each day gets three: one easy, one medium, one hard, each of a different kind, with none repeated from the day before. The kinds are: win hunts, earn stars, read signs, clean kills, rescue animals, and collect livestock income.
 - **Where progress counts:** hunts count in `HuntSession.Finish`, and income counts when it is collected on the farm.
@@ -161,7 +161,15 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - **Built by:** `FarmSceneBuilder.Workshop` (`PlaceWoodpile`, `MaterialsRow`) and `GrayboxR01Builder.Workshop` (`Cue_WoodCollect`).
   - **Assets:** two ElevenLabs takes of firewood being gathered.
   - **Checks:** 2 new edit-mode tests (99 in all). In play mode, a new player's farm showed the row and "Firewood: 1 wood". A tap gave +1 wood, with the toast; the tag changed to "Wood in 7 h 58 min" with its bar, and the wood counter went to 1.
-- **Still to come in M4:** hunt 6 and notifications. More cameras come from the workshop later.
+- **Hunt 6, "The vixen"** (owner, 2026-12-16: "move on to the vixen hunt"; four answers in the decisions log):
+  - **Part 1, at dusk:** the trap and the camera. At the hen run's torn wire the player reads two signs, then sets the cage trap (lent by the ranger: nothing is crafted or given) and follows her trail (two signs) past the house to the big oak, where the trail camera is strapped on. No goals, no shot; the result card reads "The trap is set" with the farm button only, and the camera's night photo of her is rendered then (`TrailCamShooter.SurveyPhoto`, walking the way her trail goes).
+  - **The wait:** 3 real hours (`surveyWaitHours`, remote key `hunt_survey_wait_hours`), saved in `SaveData.surveys` (no version bump). On the board her pin stays Open; the card shows "The trap and the camera are out. Back in …" beside a "Go now: N gems" button (the workshop's rate, `eco_finish_minutes_per_gem`); without the gems it says so. Analytics `survey_set`, `survey_trap`, `survey_rush`.
+  - **Part 2, at first light:** the briefing shows the camera's photo. The trap is sprung and empty (fur on its door), and the farmer says so (voiced). Her fresh trail (3 h old) runs east from the oak to her bed; an old one (40 h, crumbled prints) splits off south at the oak and ends at a cold bed, where the ranger says to go back. Goals: clean kill, **take the fresh trail first time** (new `GoalKind.FreshTrail`, lost by reading any old-trail sign), unseen. She is a warier fox (`Behaviour_Fox_Vixen`: hears 1.5 times farther, alerts sooner, flees 45 m and settles).
+  - **Changed from the plan:** the Meadow has no stream, so the split is at the big oak, not "where the stream splits".
+  - **Code:** `Hunt/HuntSurveys` (`HuntSurveyRules` pure, `HuntSurveys` runtime); `HuntSession` stages `SetTrap`, `SetCamera`, outcome `Set`; a `HuntSetup` with a `partOne` child; `HuntBoardPanel.ShowWaiting`; `HuntFlowView` (briefing photo, the Set card). Built by `GrayboxR01Builder.Vixen` (trails, props, the vixen, both hunt definitions `Hunt_R01_06_Vixen`, `Hunt_R01_06a_VixenSet`) and added to the catalog by `FlowScenesBuilder`.
+  - **Assets:** a trail camera made in Meshy (`MeshyPropBuilder.TrailCam`); two farmer lines (ElevenLabs, David Gruff); the cage trap from `CageTrapBuilder`.
+  - **Checks:** 7 new edit-mode tests (106 in all, all passing). In play mode: part 1 to "The trap is set" with the photo saved; the board's countdown, "Go now: 17 gems", the short-gems note and a rush that opened part 2; part 2's briefing with the photo, the old trail's cold bed with the ranger's line and the lost star, the fresh trail to her bed (5 of 5 signs counted, the old trail not counted), and a clean kill.
+- **Still to come in M4:** notifications. More cameras come from the workshop later.
 
 ### M5. Store, purchases and ads
 

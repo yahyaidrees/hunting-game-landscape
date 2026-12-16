@@ -111,6 +111,14 @@ namespace Game.Hunt
                  "first, it will be back. Said again each time, after a pause.")]
         public MentorLine predatorFirst = new MentorLine("");
 
+        [Header("Trap and survey (hunt 6)")]
+        [Tooltip("Part one: as the SetTrap step starts (the gap is read).")]
+        public MentorLine setTrap = new MentorLine("");
+        [Tooltip("Part one: as the SetCamera step starts (the tree on her path is found).")]
+        public MentorLine setCamera = new MentorLine("");
+        [Tooltip("Part two: the last sign on the old trail is read (her cold bed): go back and take the fresh one.")]
+        public MentorLine wrongTrail = new MentorLine("");
+
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]
         public float minGapSeconds = 1f;

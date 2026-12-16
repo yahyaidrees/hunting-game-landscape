@@ -142,6 +142,8 @@ namespace Game.Hunt
                 case HuntStage.Rescue: Say(script.rescue, keep: true); break;
                 case HuntStage.Medicine: Say(script.medicine, keep: true); break;
                 case HuntStage.Treat: Say(script.treat, keep: true); break;
+                case HuntStage.SetTrap: Say(script.setTrap, keep: true); break;
+                case HuntStage.SetCamera: Say(script.setCamera, keep: true); break;
                 case HuntStage.Result: queue.Clear(); break;
             }
         }
@@ -149,6 +151,13 @@ namespace Game.Hunt
         void OnClue(Clue clue)
         {
             lastProgressAt = Time.time;
+            // the old trail's last sign (her cold bed, hunt 6): this is not the way; the sign kind's lesson does not apply
+            if (session.OnWrongTrail(clue))
+            {
+                var old = session.Setup.wrongTrail.Clues;
+                if (old.Count > 0 && clue == old[old.Count - 1]) Say(script.wrongTrail, urgent: true);
+                return;
+            }
             Say(script.FirstSign(clue.kind), urgent: true);
             bool onTrail = clue.kind != ClueKind.ClawMarks && clue.kind != ClueKind.DragMarks;
             if (onTrail) Say(script.mapHint);

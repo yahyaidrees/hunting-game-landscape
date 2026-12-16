@@ -44,14 +44,24 @@ namespace Game.Hunt
             if (!tracking) tracking = TrackingSystem.Active ? TrackingSystem.Active : FindFirstObjectByType<TrackingSystem>();
             // after the kill every hunt points the way: to the animal, the water or the medicine, and back (owner,
             // 2026-12-11: "a pointer shows where is water")
-            if (session.Stage == HuntStage.Rescue || session.Stage == HuntStage.Medicine || session.Stage == HuntStage.Treat)
+            // a trap and survey hunt's first visit (hunt 6) points at where the trap and the camera go
+            var stage = session.Stage;
+            if (stage == HuntStage.Rescue || stage == HuntStage.Medicine || stage == HuntStage.Treat
+                || stage == HuntStage.SetTrap || stage == HuntStage.SetCamera)
             {
                 var task = session.TaskTarget;
                 if (task && task.gameObject.activeInHierarchy)
                 {
                     HasTarget = true;
                     TargetIsAnimal = false;
-                    TargetLabel = session.Stage == HuntStage.Medicine ? session.Hunt.medicineLabel : session.Hunt.rescueLabel;
+                    var h = session.Hunt;
+                    TargetLabel = stage switch
+                    {
+                        HuntStage.Medicine => h.medicineLabel,
+                        HuntStage.SetTrap => h.trapLabel,
+                        HuntStage.SetCamera => h.cameraLabel,
+                        _ => h.rescueLabel,
+                    };
                     TargetPosition = task.position + Vector3.up * 0.4f;
                 }
                 return;
