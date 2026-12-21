@@ -201,6 +201,26 @@ namespace Game.Farm
             }
         }
 
+        /// <summary>
+        /// When the storage will be full if nobody collects: counted forward on a copy of the farm, so raids, the
+        /// trap and finishing upgrades all count. 0 when it is already full, earns nothing, or will not fill within
+        /// <paramref name="withinHours"/>. Exact to <paramref name="stepSeconds"/>.
+        /// </summary>
+        public static long StorageFullUtc(FarmData f, FarmCatalog c, FarmTuning t, long now, double withinHours = 72, int stepSeconds = 300)
+        {
+            if (f == null || !c || !f.started) return 0;
+            var copy = UnityEngine.JsonUtility.FromJson<FarmData>(UnityEngine.JsonUtility.ToJson(f));
+            Advance(copy, c, t, now);
+            if (copy.stored >= Capacity(copy, c, t) - 1e-6 || IncomePerHour(copy, c, false) <= 0) return 0;
+            long end = now + (long)(withinHours * 3600.0), step = Math.Max(60, stepSeconds);
+            for (long at = now + step; at <= end; at += step)
+            {
+                Advance(copy, c, t, at);
+                if (copy.stored >= Capacity(copy, c, t) - 1e-6) return at;
+            }
+            return 0;
+        }
+
         /// <summary>Takes the whole coins out of the storage (fractions stay) and returns them.</summary>
         public static int TakeStored(FarmData f)
         {

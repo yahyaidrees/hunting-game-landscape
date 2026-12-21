@@ -374,37 +374,64 @@ namespace Game.Hunt
         void UpdateSetting()
         {
             var spot = TaskTarget;
-            if (!spot) return;
+            if (storyPlaying || !spot) return;
             Vector3 d = spot.position - PlayerPosition;
             if (new Vector2(d.x, d.z).magnitude > hunt.reachDistance) return;
+            var story = FindFirstObjectByType<IntroCutscene>();
             if (Stage == HuntStage.SetTrap)
             {
-                if (setup.trapSet) setup.trapSet.SetActive(true);
-                if (setup.trapSound) Game.Core.Audio.AudioService.Play(setup.trapSound, spot.position);
                 AnalyticsEvents.Log("survey_trap", ("hunt", SurveyHunt.huntId), ("seconds", Mathf.RoundToInt(Elapsed)));
-                // her line to the camera tree, unless its sign is already read
-                Enter(killSite && killSite.Discovered ? HuntStage.SetCamera : HuntStage.Track);
+                // the farmer carries the trap to her gap and sets it (owner, 2026-12-21); without the story, it is there
+                if (story) { storyPlaying = true; story.PlaySetTrap(() => { storyPlaying = false; TrapSet(spot, false); }); }
+                else TrapSet(spot, true);
+                return;
+            }
+            // the photo is rendered first: the story ends on it, frozen out of her night walk past the camera
+            string photo = SurveyPhoto();
+            if (story)
+            {
+                storyPlaying = true;
+                var tex = string.IsNullOrEmpty(photo) ? null : Game.Economy.TrailCam.LoadPhoto(photo);
+                story.PlaySetCamera(tex, SurveyHunt.photoCaption, () =>
+                {
+                    storyPlaying = false;
+                    if (tex) Destroy(tex, 2f);   // the screen lets go of it as it fades
+                    if (setup.cameraSet) setup.cameraSet.SetActive(true);
+                    FinishSurvey(photo);
+                });
                 return;
             }
             if (setup.cameraSet) setup.cameraSet.SetActive(true);
             if (setup.cameraSound) Game.Core.Audio.AudioService.Play(setup.cameraSound, spot.position);
-            FinishSurvey();
+            FinishSurvey(photo);
         }
 
-        // The camera is on: its night photo of her is taken now (what it will see is known), the wait starts, and the
-        // card says when to come back. No stars, no pay: those come with the hunt itself.
-        void FinishSurvey()
+        void TrapSet(Transform spot, bool sound)
+        {
+            if (setup.trapSet) setup.trapSet.SetActive(true);
+            if (sound && setup.trapSound) Game.Core.Audio.AudioService.Play(setup.trapSound, spot.position);
+            // her line to the camera tree, unless its sign is already read
+            Enter(killSite && killSite.Discovered ? HuntStage.SetCamera : HuntStage.Track);
+        }
+
+        // The camera's night photo of her: rendered as it is strapped on (what it will see is known). Empty: none.
+        string SurveyPhoto()
+        {
+            var shooter = TrailCamShooter.Active;
+            if (!shooter || !setup.cameraSet || !setup.cameraLook) return "";
+            return shooter.SurveyPhoto(this, setup.cameraSet.transform.position, setup.cameraLook.position, SurveyHunt.predator,
+                                       SurveyHunt.huntId, setup.cameraLook.forward);
+        }
+
+        // The camera is on: the wait starts, and the card says when to come back. No stars, no pay: those come with the
+        // hunt itself.
+        void FinishSurvey(string photo)
         {
             finished = true;
             var r = Report;
             r.outcome = HuntOutcome.Set;
             r.seconds = Elapsed;
             r.cluesTotal = tracking ? tracking.Clues.Count : r.cluesFound;
-            string photo = "";
-            var shooter = TrailCamShooter.Active;
-            if (shooter && setup.cameraSet && setup.cameraLook)
-                photo = shooter.SurveyPhoto(this, setup.cameraSet.transform.position, setup.cameraLook.position, SurveyHunt.predator,
-                                            SurveyHunt.huntId, setup.cameraLook.forward);
             HuntSurveys.Set(SurveyHunt, photo, r.seconds);
             AnalyticsEvents.Log("hunt_end", ("hunt", hunt.huntId), ("outcome", r.outcome), ("seconds", Mathf.RoundToInt(r.seconds)),
                                 ("clues", r.cluesFound), ("clues_total", r.cluesTotal), ("sense", r.senseUses));

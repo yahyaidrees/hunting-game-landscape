@@ -794,6 +794,29 @@ namespace Game.Editor
                 b.SetActive(false);
             }
 
+            // hunt 6's cage trap, carried by its handle and set at the vixen's gap: a copy under a carry point at the
+            // foot of its handle (its middle, on the ground), with its door shut and the bait to drop in
+            var trapOld = intro.Find("StoryTrap");
+            if (trapOld) Object.DestroyImmediate(trapOld.gameObject);
+            Transform storyTrap = null;
+            var trapPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CageTrapBuilder.PrefabPath);
+            if (!trapPrefab) trapPrefab = CageTrapBuilder.Build();
+            if (trapPrefab)
+            {
+                storyTrap = new GameObject("StoryTrap").transform;
+                storyTrap.SetParent(intro, false);
+                var t = (GameObject)PrefabUtility.InstantiatePrefab(trapPrefab, intro.gameObject.scene);
+                t.name = "CageTrap";
+                t.transform.SetParent(storyTrap, false);
+                t.transform.localPosition = new Vector3(0f, 0f, -CageTrapBuilder.Length * 0.5f);
+                var open = t.transform.Find("DoorOpen");
+                var shut = t.transform.Find("DoorShut");
+                if (open) open.gameObject.SetActive(false);
+                if (shut) shut.gameObject.SetActive(true);
+                TrapBait(t.transform, log);
+                storyTrap.gameObject.SetActive(false);
+            }
+
             // a point in the farmer's right palm (the rope's end when he holds it)
             var hand = farmer.GetBoneTransform(HumanBodyBones.RightHand);
             var index = farmer.GetBoneTransform(HumanBodyBones.RightIndexProximal);
@@ -824,6 +847,11 @@ namespace Game.Editor
             so.FindProperty("bucketWater").objectReferenceValue = bucketWater;
             so.FindProperty("bucketGrip").floatValue = MeshyPropBuilder.BucketHeight - 0.03f;
             so.FindProperty("farmerGrip").objectReferenceValue = grip;
+            so.FindProperty("storyTrap").objectReferenceValue = storyTrap;
+            so.FindProperty("trapGrip").floatValue = CageTrapBuilder.HandleTop - 0.01f;
+            so.FindProperty("trapLength").floatValue = CageTrapBuilder.Length;
+            so.FindProperty("trapHeight").floatValue = CageTrapBuilder.Height;
+            so.FindProperty("cameraGrip").floatValue = MeshyPropBuilder.TrailCamHeight * 0.85f;
             so.FindProperty("lambDrinkReach").floatValue = graze + 0.04f;   // the bucket's near half under its muzzle
             so.ApplyModifiedPropertiesWithoutUndo();
             log.AppendLine($"story cast: fox and hen, jackal and lamb, wolf and calf; dig dirt, house door, the bucket (lamb drinks {graze:0.00} m ahead)");

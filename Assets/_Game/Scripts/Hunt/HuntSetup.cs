@@ -23,8 +23,10 @@ namespace Game.Hunt
         Lead,
     }
 
-    /// <summary>The attack shown before a hunt's briefing, the first time it is played (owner, 2026-12-11).</summary>
-    public enum OpeningKind { None, Fox, Jackal, Wolf }
+    /// <summary>The attack shown before a hunt's briefing, the first time it is played (owner, 2026-12-11). Hunt 6
+    /// (owner, 2026-12-21): the vixen raiding the hen run at dusk before part one, and the farmer finding the trap
+    /// sprung and empty at first light before part two.</summary>
+    public enum OpeningKind { None, Fox, Jackal, Wolf, Vixen, VixenMorning }
 
     public sealed class HuntSetup : MonoBehaviour
     {

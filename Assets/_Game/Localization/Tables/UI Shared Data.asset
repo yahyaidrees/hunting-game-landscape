@@ -855,6 +855,58 @@ MonoBehaviour:
     m_Key: tool.wind_checked
     m_Metadata:
       m_Items: []
+  - m_Id: 2202890914238464
+    m_Key: notify.raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318848
+    m_Key: notify.raid_no_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318849
+    m_Key: notify.full_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318850
+    m_Key: notify.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318851
+    m_Key: notify.channel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318852
+    m_Key: notify.channel_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318853
+    m_Key: notify.ask_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318854
+    m_Key: notify.ask_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318855
+    m_Key: notify.ask_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318856
+    m_Key: notify.ask_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318857
+    m_Key: notify.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318858
+    m_Key: notify.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318859
+    m_Key: notify.denied
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

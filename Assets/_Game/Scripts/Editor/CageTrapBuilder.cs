@@ -19,6 +19,8 @@ namespace Game.Editor
         const string ArtDir = "Assets/_Game/Art/Environment/Props/CageTrap";
         const float L = 0.95f, W = 0.30f, H = 0.33f, Bar = 0.008f;
         const float Cell = 0.025f;   // a welded square
+        /// <summary>Its length (the door at +Z), its height, and the top of the carry handle over its middle.</summary>
+        public const float Length = L, Height = H, HandleTop = H + 0.07f;
 
         [MenuItem("Game/Props/Build Cage Trap")]
         public static void BuildMenu() { Build(); Debug.Log("props: cage trap"); }

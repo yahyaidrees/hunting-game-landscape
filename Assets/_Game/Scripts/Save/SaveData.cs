@@ -52,6 +52,9 @@ namespace Game.Save
         public string huntWeapon = "";
         /// <summary>Trap and survey hunts (M4, hunt 6): when their trap and camera were set, by hunt id.</summary>
         public List<HuntSurveyData> surveys = new List<HuntSurveyData>();
+        /// <summary>Phone notifications (M4): the farm card's asks and what was sent. The on/off switch is a device
+        /// setting (GameSettings.Notifications), like the phone's own permission.</summary>
+        public NotifyData notify = new NotifyData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -138,6 +141,9 @@ namespace Game.Save
             surveys ??= new List<HuntSurveyData>();
             surveys.RemoveAll(x => x == null || string.IsNullOrEmpty(x.huntId));
             foreach (var s in surveys) s.photo ??= "";
+            notify ??= new NotifyData();
+            notify.sentUtc ??= new List<long>();
+            notify.plannedUtc ??= new List<long>();
             appVersion ??= "";
         }
     }
@@ -408,5 +414,19 @@ namespace Game.Save
     {
         public string id;
         public int count;
+    }
+
+    /// <summary>Phone notifications (M4; owner, 2026-12-16): the farm card asking for them, and when they were sent.</summary>
+    [Serializable]
+    public sealed class NotifyData
+    {
+        /// <summary>Times the farm card asked (it asks at most twice).</summary>
+        public int asks;
+        /// <summary>When it last asked (Unix seconds, UTC).</summary>
+        public long lastAskUtc;
+        /// <summary>When notifications already sent were due: they count toward the day's cap.</summary>
+        public List<long> sentUtc = new List<long>();
+        /// <summary>When the notifications scheduled on leaving the game are due (on return, the past ones were sent).</summary>
+        public List<long> plannedUtc = new List<long>();
     }
 }

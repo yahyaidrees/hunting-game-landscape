@@ -30,7 +30,13 @@ namespace Game.UI
         [SerializeField] Button skip;
         [SerializeField] CanvasGroup skipGroup;
         [SerializeField] float skipAfterSeconds = 1.5f;
+        [Header("Photo and flash (hunt 6's trail camera)")]
+        [SerializeField] CanvasGroup photo;
+        [SerializeField] RawImage photoImage;
+        [SerializeField] AspectRatioFitter photoFit;
+        [SerializeField] Image flash;
 
+        float photoUntil, flashStart, flashSeconds;
         float subtitleUntil, captionUntil, fadeFrom, fadeTo, fadeStart, fadeSeconds, bars, shownAt;
 
         void Awake()
@@ -39,6 +45,8 @@ namespace Game.UI
             subtitle.alpha = 0f;
             caption.alpha = 0f;
             skipGroup.alpha = 0f;
+            if (photo) photo.alpha = 0f;
+            SetFlash(0f);
             skip.onClick.AddListener(() => { if (intro) intro.Skip(); });
             // the first-launch intro starts black; the later story cutscenes (the rescue, the treatment, the sheep
             // raid) switch the screen on when they start
@@ -55,6 +63,8 @@ namespace Game.UI
             intro.Caption += OnCaption;
             intro.Fade += OnFade;
             intro.Started += OnStarted;
+            intro.Photo += OnPhoto;
+            intro.Flash += OnFlash;
         }
 
         void OnDisable()
@@ -64,6 +74,8 @@ namespace Game.UI
             intro.Caption -= OnCaption;
             intro.Fade -= OnFade;
             intro.Started -= OnStarted;
+            intro.Photo -= OnPhoto;
+            intro.Flash -= OnFlash;
         }
 
         void OnStarted()
@@ -96,6 +108,30 @@ namespace Game.UI
             if (seconds <= 0f) SetBlack(to);
         }
 
+        // the photo at once (the frame freezes into it), over the picture and under the black
+        void OnPhoto(Texture tex, float seconds)
+        {
+            if (!photo || !photoImage) return;
+            photoImage.texture = tex;
+            if (photoFit && tex && tex.height > 0) photoFit.aspectRatio = tex.width / (float)tex.height;
+            photo.alpha = 1f;
+            photoUntil = Time.unscaledTime + seconds;
+        }
+
+        void OnFlash(float seconds)
+        {
+            flashStart = Time.unscaledTime;
+            flashSeconds = Mathf.Max(0.05f, seconds);
+            SetFlash(1f);
+        }
+
+        void SetFlash(float a)
+        {
+            if (!flash) return;
+            var c = flash.color; c.a = a; flash.color = c;
+            flash.enabled = a > 0.001f;
+        }
+
         void SetBlack(float a)
         {
             var c = black.color; c.a = a; black.color = c;
@@ -111,6 +147,12 @@ namespace Game.UI
             if (fadeSeconds > 0f) SetBlack(Mathf.Lerp(fadeFrom, fadeTo, Mathf.Clamp01((now - fadeStart) / fadeSeconds)));
             else SetBlack(fadeTo);
 
+            if (flash && flash.enabled) SetFlash(1f - Mathf.Clamp01((now - flashStart) / flashSeconds));
+            if (photo && photo.alpha > 0f)
+            {
+                photo.alpha = Mathf.MoveTowards(photo.alpha, now < photoUntil ? 1f : 0f, dt * 2.5f);
+                if (photo.alpha <= 0f && photoImage) photoImage.texture = null;   // the story destroys it
+            }
             subtitle.alpha = Mathf.MoveTowards(subtitle.alpha, now < subtitleUntil ? 1f : 0f, dt * 4f);
             caption.alpha = Mathf.MoveTowards(caption.alpha, now < captionUntil ? 1f : 0f, dt * 1.5f);
             bool canSkip = intro && intro.CanSkip && now - shownAt > skipAfterSeconds;
@@ -123,7 +165,7 @@ namespace Game.UI
             bottomBar.sizeDelta = new Vector2(0f, h);
 
             // done: the picture is back and every overlay has gone
-            if (!playing && black.color.a <= 0.001f && bars <= 0f && caption.alpha <= 0f && subtitle.alpha <= 0f)
+            if (!playing && black.color.a <= 0.001f && bars <= 0f && caption.alpha <= 0f && subtitle.alpha <= 0f && (!photo || photo.alpha <= 0f))
                 canvas.enabled = false;
         }
     }

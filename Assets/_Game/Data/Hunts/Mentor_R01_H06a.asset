@@ -17,9 +17,8 @@ MonoBehaviour:
   mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
   farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
   opening:
-    text: She's back. A vixen this time... and she's too clever to follow in the
-      dark.
-    voice: {fileID: 8300000, guid: 3a814c08f2ddaa34bbe7f1f36bcfcd57, type: 3}
+    text: Right. A trap at her gap, and a camera on her way out.
+    voice: {fileID: 0}
     speaker: 1
   investigate:
     text: Start at the hen run. Find where she gets in.

@@ -364,6 +364,7 @@ namespace Game.Editor
             SliderRow(Left, 2, "Button size", SettingKey.ButtonScale);
             ToggleRow(Left, 3, "Invert look", SettingKey.InvertLook);
             ToggleRow(Left, 4, "Left-handed", SettingKey.LeftHanded);
+            ToggleRow(Left, 5, "Farm alerts", SettingKey.Notifications);
 
             Label(card, "GRAPHICS AND SOUND", Right, Top, ColW, 28, forest, TextAnchor.MiddleLeft, FontStyle.Bold);
             ChoiceRow(Right, 0, "Quality", SettingKey.QualityTier,

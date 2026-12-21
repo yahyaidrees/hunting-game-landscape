@@ -68,6 +68,8 @@ namespace Game.Hunt
         float bucketBlend;
         Vector3 bucketPlacePos;
         Quaternion bucketPlaceRot = Quaternion.identity;
+        // how far out to his right it hangs, clear of his leg (the cage trap is wider than the bucket)
+        float carrySide = 0.05f;
 
         // the middle of his right palm
         Vector3 RightPalm()
@@ -85,7 +87,7 @@ namespace Game.Hunt
             if (!storyBucket || bucketHold == BucketHold.None) return;
             Vector3 palm = RightPalm();
             Quaternion hang = Quaternion.LookRotation(Flat(farmer.transform.forward));
-            Vector3 hanging = palm - Vector3.up * bucketGrip + farmer.transform.right * 0.05f;   // clear of his leg
+            Vector3 hanging = palm - Vector3.up * bucketGrip + farmer.transform.right * carrySide;   // clear of his leg
             Vector3 pos = Vector3.Lerp(hanging, bucketPlacePos, bucketBlend);
             Quaternion rot = Quaternion.Slerp(hang, bucketPlaceRot, bucketBlend);
             storyBucket.SetPositionAndRotation(pos, rot);

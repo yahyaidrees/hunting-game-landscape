@@ -109,6 +109,11 @@ namespace Game.UI
         [SerializeField] Button welcomeOk;
         [SerializeField] TMP_Text welcomeOkLabel;
 
+        [Header("Farm alerts (M4)")]
+        [SerializeField] KitPanel notifyAsk;
+        [SerializeField] TMP_Text notifyTitle, notifyBody, notifyYesLabel, notifyNoLabel;
+        [SerializeField] Button notifyYes, notifyNo;
+
         [Header("Loading")]
         [SerializeField] GameObject loadingCover;
         [SerializeField] TMP_Text loadingText;
@@ -130,6 +135,8 @@ namespace Game.UI
             if (coinsPlus) coinsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
             if (gemsPlus) gemsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
+            if (notifyYes) notifyYes.onClick.AddListener(() => AnswerNotify(true));
+            if (notifyNo) notifyNo.onClick.AddListener(() => AnswerNotify(false));
             if (dailyButton) dailyButton.onClick.AddListener(OpenDaily);
             if (loginButton) loginButton.onClick.AddListener(() => OpenLogin(false));
             if (cameraButton) cameraButton.onClick.AddListener(OpenCamera);
@@ -256,11 +263,12 @@ namespace Game.UI
             ShowDaily();   // a new day at midnight
             ShowRaid();    // a raid can start, and the trap spring, while the farm is open
             WorkshopTick();
+            AskNotify();
         }
 
         bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
-                             || (workshopPanel && workshopPanel.IsOpen);
+                             || (workshopPanel && workshopPanel.IsOpen) || (notifyAsk && notifyAsk.IsOpen);
 
         void ShowDaily()
         {
@@ -541,6 +549,36 @@ namespace Game.UI
             AnalyticsEvents.Log("farm_hunt", ("hunt", e.hunt.huntId), ("raid", Game.Farm.Farm.RaidActive),
                                 ("replay", SaveGame.Data.IsHuntDone(e.hunt.huntId)));
             SceneFlow.ToHunt(e.scene, e.hunt.huntId);
+        }
+
+        // ---------- farm alerts (M4; owner, 2026-12-16) ----------
+
+        bool notifyAsked;   // this visit
+
+        // after the first win, once the farm has settled and nothing else is open: may we send farm alerts?
+        void AskNotify()
+        {
+            if (!notifyAsk || notifyAsked || Time.timeSinceLevelLoad < 3f || SceneFlow.Loading || AnyPanelOpen
+                || !string.IsNullOrEmpty(pendingToast) || !PhoneNotifications.ShouldAsk) return;
+            notifyAsked = true;
+            notifyTitle.text = UiStrings.NotifyAskTitle.Text;
+            notifyBody.text = UiStrings.NotifyAskBody.Text;
+            notifyYesLabel.text = UiStrings.NotifyAskYes.Text;
+            notifyNoLabel.text = UiStrings.NotifyAskNo.Text;
+            PhoneNotifications.Asked();
+            notifyAsk.Open();
+        }
+
+        void AnswerNotify(bool yes)
+        {
+            notifyAsk.Close();
+            if (!yes)
+            {
+                PhoneNotifications.Answer(false, null);
+                toast.Show(UiStrings.NotifyLaterToast.Text);
+                return;
+            }
+            PhoneNotifications.Answer(true, r => toast.Show(r == NotifyPermission.Allowed ? UiStrings.NotifyOnToast.Text : UiStrings.NotifyDeniedToast.Text));
         }
 
         void CloseWelcome()

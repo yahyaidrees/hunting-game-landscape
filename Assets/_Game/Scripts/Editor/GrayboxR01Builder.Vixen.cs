@@ -22,8 +22,10 @@ namespace Game.Editor
         const string SixthHuntPath = HuntsDataDir + "/Hunt_R01_06_Vixen.asset";
         const string SixthSetPath = HuntsDataDir + "/Hunt_R01_06a_VixenSet.asset";
 
-        // the trap stands just outside the hole, its door (+Z) toward it; the hunter sets it from its far end
-        static readonly Vector2 VixenTrapAt = new Vector2(20.35f, 15.9f);
+        // the trap stands just outside the hole, its door (+Z) toward it; the hunter sets it from its far end. This is
+        // its back end (its pivot): the door end is a trap's length west, at the wire (19.8) by the hole (2026-12-21:
+        // from 20.35 its door end stood half a metre inside the run)
+        static readonly Vector2 VixenTrapAt = new Vector2(19.92f + CageTrapBuilder.Length, 15.9f);
         static readonly Vector2 VixenTrapStand = new Vector2(21.55f, 15.5f);
         // the big lone oak east of the farm (the dressing's MD_TreeOak at about 43.0, 8.4): the camera tree
         static readonly Vector2 VixenOak = new Vector2(43.0f, 8.4f);
@@ -98,7 +100,7 @@ namespace Game.Editor
             // ----- part two: last night's line again, fresh, and on to her bed; the old line beside it -----
             var two = NewTrail("Trail_Vixen", Concat(VixenLine, VixenFresh), 3f, "MapCentre_H06", MidOf(Concat(VixenLine, VixenFresh)));
             // at the trap's door end (toward the hole), the fur caught in the shut door's wire
-            var t0 = AddClue(two, "H6_Clue_0a_Trap", ClueKind.FurOrTwig, W(new Vector2(VixenTrapAt.x - 0.42f, VixenTrapAt.y)), 0f,
+            var t0 = AddClue(two, "H6_Clue_0a_Trap", ClueKind.FurOrTwig, W(new Vector2(VixenTrapAt.x - CageTrapBuilder.Length + 0.01f, VixenTrapAt.y)), 0f,
                 "The cage trap is sprung and empty. Red fur is caught in the door: she was half in and pulled free. She " +
                 "knows traps now, and she ran.", a, 1.6f);
             FurAndTwig(t0.transform, redHair, redHair);
@@ -144,7 +146,8 @@ namespace Game.Editor
             var setProps = new GameObject("VixenSetProps").transform;
             setProps.SetParent(root, false);
             VixenTrap(setProps, "CageTrap_Set", spawn, rot, true, log);
-            VixenCamera(setProps, "TrailCam_Set", spawn, rot, out var camStand, log);
+            var camSet = VixenCamera(setProps, "TrailCam_Set", spawn, rot, out var camStand, log);
+            TrailCamLed(camSet, log);
             Spot(setProps, "TrapSpot", W(VixenTrapStand));
             Spot(setProps, "CameraSpot", camStand);
             // the point on her path the camera sees, turned the way she goes out (east, toward the oak): her photo shows that
@@ -222,7 +225,57 @@ namespace Game.Editor
             var shut = go.transform.Find("DoorShut");
             if (open) open.gameObject.SetActive(set);
             if (shut) shut.gameObject.SetActive(!set);
+            if (set) TrapBait(go.transform, log).SetActive(true);
             return go;
+        }
+
+        /// <summary>The bait in a set cage trap: a lump of meat on the floor behind the treadle (hidden: the story drops it in).</summary>
+        static GameObject TrapBait(Transform trap, StringBuilder log)
+        {
+            var old = trap.Find("Bait");
+            if (old) Object.DestroyImmediate(old.gameObject);
+            var bait = new GameObject("Bait").transform;
+            bait.SetParent(trap, false);
+            bait.localPosition = new Vector3(0.02f, 0.02f, 0.16f);
+            var mat = LitMaterial("GB_TrapBait", new Color(0.42f, 0.13f, 0.1f), log);
+            Primitive(PrimitiveType.Sphere, bait, "Meat", new Vector3(0f, 0.025f, 0f), Quaternion.Euler(0f, 30f, 0f), new Vector3(0.1f, 0.05f, 0.07f), mat);
+            Primitive(PrimitiveType.Sphere, bait, "Meat2", new Vector3(0.035f, 0.02f, 0.03f), Quaternion.Euler(0f, -20f, 0f), new Vector3(0.06f, 0.04f, 0.05f), mat);
+            bait.gameObject.SetActive(false);
+            return bait.gameObject;
+        }
+
+        /// <summary>The trail camera's little red light, on its face (off: the story blinks it).</summary>
+        static void TrailCamLed(GameObject cam, StringBuilder log)
+        {
+            var old = cam.transform.Find("Led");
+            if (old) Object.DestroyImmediate(old.gameObject);
+            // its body's box in its own space, from its vertices (world boxes swell once it is turned onto the trunk)
+            bool any = false;
+            var b = new Bounds();
+            foreach (var mf in cam.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh) continue;
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    Vector3 local = cam.transform.InverseTransformPoint(mf.transform.TransformPoint(v));
+                    if (!any) { b = new Bounds(local, Vector3.zero); any = true; } else b.Encapsulate(local);
+                }
+            }
+            if (!any) return;
+            string path = $"{GrayboxMatDir}/GB_TrailCamLed.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!mat)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "GB_TrailCamLed" };
+                mat.SetColor("_BaseColor", new Color(1f, 0.08f, 0.04f));
+                AssetDatabase.CreateAsset(mat, path);
+                log.AppendLine("created " + path);
+            }
+            var led = new GameObject("Led").transform;
+            led.SetParent(cam.transform, false);
+            led.localPosition = new Vector3(Mathf.Lerp(b.min.x, b.max.x, 0.25f), Mathf.Lerp(b.min.y, b.max.y, 0.8f), b.max.z + 0.002f);
+            Primitive(PrimitiveType.Sphere, led, "Light", Vector3.zero, Quaternion.identity, Vector3.one * 0.012f, mat);
+            led.gameObject.SetActive(false);
         }
 
         // The oak's trunk from the dressing's scatter: its middle and its radius at chest height toward a point (the
@@ -328,6 +381,7 @@ namespace Game.Editor
             if (!props || !setProps) { log.AppendLine("WARNING: vixen: no props (BuildVixenTrails did not run)"); return s; }
             var centre = Spot(s.transform, "MapCentre", trail ? trail.Find("MapCentre_H06").position : Vector3.zero);
             s.hunt = h; s.target = vixen; s.mapCentre = centre; s.timeOfDay = EnvTimeOfDay.Mode.Dawn;
+            s.opening = OpeningKind.VixenMorning;   // the trap found sprung and empty (owner, 2026-12-21)
             s.attackScene = new[] { Find("H6_Clue_0a_Trap"), Find("H6_Clue_0b_Print") }.Where(x => x).ToArray();
             s.killSite = Find("H6_Clue_5_Bed");
             s.wrongTrail = old ? old.GetComponent<Trail>() : null;
@@ -339,6 +393,7 @@ namespace Game.Editor
             p1.transform.SetParent(s.transform, false);
             var centre1 = Spot(p1.transform, "MapCentre", trailSet ? trailSet.Find("MapCentre_H06a").position : Vector3.zero);
             p1.hunt = hs; p1.mapCentre = centre1; p1.timeOfDay = EnvTimeOfDay.Mode.Dawn;   // dusk: the warm low light
+            p1.opening = OpeningKind.Vixen;   // she comes and escapes (owner, 2026-12-21)
             p1.attackScene = new[] { Find("H6a_Clue_0a_Hair"), Find("H6a_Clue_0b_Print") }.Where(x => x).ToArray();
             p1.killSite = Find("H6a_Clue_2_Oak");
             p1.trapSpot = setProps.Find("TrapSpot");
@@ -387,7 +442,8 @@ namespace Game.Editor
             h.setResultText = "The cage trap is at her gap and the camera is on the oak. Come back in {0} hours to see what they caught.";
             h.stalkDistance = 0f;
 
-            m.opening = Farmer("She's back. A vixen this time... and she's too clever to follow in the dark.", "VixenBack");
+            // the opening cutscene says "She's back..." (VixenBack): the hunt starts on the plan instead
+            m.opening = Say("Right. A trap at her gap, and a camera on her way out.", MentorSpeaker.Farmer);
             m.investigate = Say("Start at the hen run. Find where she gets in.");
             m.investigateHint = Say("The old hole in the wire, on the east side of the run.");
             m.setTrap = Say("Set the cage trap right outside her gap. Walk to it.");
@@ -445,7 +501,8 @@ namespace Game.Editor
             h.escapedText = "The vixen slipped away. She will be back at the hen run. Read the fresh trail, and come in slower.";
             h.stalkDistance = 24f;
 
-            m.opening = Farmer("The trap's sprung... and empty. She's a clever one.", "VixenTrap");
+            // the morning cutscene says "The trap's sprung..." (VixenTrap): the hunt starts on what comes next
+            m.opening = Say("She can't have gone far since. Let's see where she went.", MentorSpeaker.Farmer);
             m.investigate = Say("Look at the trap first. Then her prints.");
             m.investigateHint = Say("The cage trap, by the hole in the run.");
             m.track = Say("Her trail. Read it the way she went, past the house to the oak.");

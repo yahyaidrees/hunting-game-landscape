@@ -18,6 +18,7 @@ namespace Game.Core.Settings
         const string LookKey = "settings.look.sensitivity", ScopeKey = "settings.look.scope", InvertKey = "settings.look.invert";
         const string LeftKey = "settings.hud.lefthanded", ButtonKey = "settings.hud.buttonscale";
         const string TierKey = "settings.graphics.tier", FpsKey = "settings.graphics.fps";
+        const string NotifyKey = "settings.notifications";
         const string MeasuredKey = "settings.graphics.measured", MeasuredDoneKey = "settings.graphics.measured.done";
         const string MeasuredDeviceKey = "settings.graphics.measured.device", MeasuredVersionKey = "settings.graphics.measured.version";
         /// <summary>Raise when the measuring rules change, so every phone measures itself again.</summary>
@@ -28,7 +29,7 @@ namespace Game.Core.Settings
         public const int AutoTier = -1;
 
         static bool loaded;
-        static bool blood, invertLook, leftHanded;
+        static bool blood, invertLook, leftHanded, notifications;
         static float music, sound, voice, look, scope, buttonScale;
         static int tierChoice, frameRate;
         static int measured = -1;   // -1: this device has not been measured
@@ -45,6 +46,7 @@ namespace Game.Core.Settings
             if (loaded) return;
             loaded = true;
             blood = PlayerPrefs.GetInt(BloodKey, 1) == 1;
+            notifications = PlayerPrefs.GetInt(NotifyKey, 0) == 1;
             music = PlayerPrefs.GetFloat(MusicKey, 0.8f);
             sound = PlayerPrefs.GetFloat(SoundKey, 1f);
             voice = PlayerPrefs.GetFloat(VoiceKey, 1f);
@@ -66,6 +68,10 @@ namespace Game.Core.Settings
         static void SaveFloat(string key, float value) { PlayerPrefs.SetFloat(key, value); Changed?.Invoke(); }
 
         /// <summary>Light blood (drops, a small puff). Off shows neutral marks instead; the trail still works.</summary>
+        /// <summary>The player wants farm alerts on this phone (M4; off until they say yes on the farm or in Settings).
+        /// The phone's own permission is asked for separately (Game.UI.PhoneNotifications).</summary>
+        public static bool Notifications { get { Load(); return notifications; } set { Load(); notifications = value; SaveInt(NotifyKey, value ? 1 : 0); } }
+
         public static bool Blood { get { Load(); return blood; } set { Load(); blood = value; SaveInt(BloodKey, value ? 1 : 0); } }
 
         public static float MusicVolume { get { Load(); return music; } set { Load(); music = Mathf.Clamp01(value); SaveFloat(MusicKey, music); } }

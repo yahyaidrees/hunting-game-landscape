@@ -9,7 +9,9 @@ namespace Game.UI
     public enum SettingKey
     {
         LookSensitivity, ScopeSensitivity, ButtonScale, MusicVolume, SoundVolume, VoiceVolume,
-        InvertLook, LeftHanded, Blood, QualityTier, FrameRate
+        InvertLook, LeftHanded, Blood, QualityTier, FrameRate,
+        /// <summary>Farm alerts (M4): turning it on asks the phone's permission.</summary>
+        Notifications
     }
 
     static class SettingAccess
@@ -58,6 +60,7 @@ namespace Game.UI
             SettingKey.InvertLook => GameSettings.InvertLook,
             SettingKey.LeftHanded => GameSettings.LeftHanded,
             SettingKey.Blood => GameSettings.Blood,
+            SettingKey.Notifications => PhoneNotifications.On,
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, "not an on/off option")
         };
 
@@ -68,6 +71,10 @@ namespace Game.UI
                 case SettingKey.InvertLook: GameSettings.InvertLook = v; break;
                 case SettingKey.LeftHanded: GameSettings.LeftHanded = v; break;
                 case SettingKey.Blood: GameSettings.Blood = v; break;
+                case SettingKey.Notifications:
+                    if (v) PhoneNotifications.TurnOn("settings", true);
+                    else PhoneNotifications.TurnOff("settings");
+                    break;
                 default: throw new ArgumentOutOfRangeException(nameof(key), key, "not an on/off option");
             }
         }

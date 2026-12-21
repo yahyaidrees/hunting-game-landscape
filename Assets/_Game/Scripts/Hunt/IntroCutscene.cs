@@ -442,6 +442,7 @@ namespace Game.Hunt
             public AudioClip foxShout, foxVow, jackalShout, jackalVow, wolfShout, wolfVow;   // the openings of hunts 3 to 5
             public AudioClip henLift, henHome, bucketFill, lambDrink;                       // the hen and the lamb's water
             public AudioClip calfRope, calfDown, calfInject, calfHome;                       // the calf
+            public AudioClip vixenBack, vixenTrap;                                           // hunt 6's two openings
         }
 
         /// <summary>The day raid's and the lamb's sounds (ElevenLabs sound effects). Any left empty falls back to the goat bleat or silence.</summary>
@@ -718,8 +719,9 @@ namespace Game.Hunt
             // a bucket still in his hands goes with him (one set down by the lamb stays)
             if (bucketHold != BucketHold.None && storyBucket) storyBucket.gameObject.SetActive(false);
             bucketHold = BucketHold.None; bucketBlend = 0f; following = false;
+            ReturnBucket();   // the carry back to the bucket (hunt 6 lends it the cage trap and the camera)
             holding = false;
-            farmer.CrossFadeInFixedTime("Idle", 0f);
+            if (farmer.gameObject.activeInHierarchy) farmer.CrossFadeInFixedTime("Idle", 0f);   // (hunt 6's camera story hides him for the night)
             if (syringe) syringe.gameObject.SetActive(false);
             syringeSite = Vector3.zero;
             farmer.gameObject.SetActive(false);
@@ -1730,6 +1732,8 @@ namespace Game.Hunt
             string after = opening != OpeningKind.None ? openingAfter : raidMode ? null : dawn;
             if (!night && !string.IsNullOrEmpty(after)) Caption?.Invoke(after, skipped ? 0.9f : 1.6f);   // a later time of day is named
             carrying = false;
+            holding = false;
+            if (handsIK) handsIK.Clear();   // (hunt 6's morning has his hands on the trap)
             ShowActors(false);
             ReleaseHerd();   // an opening's held animals (skipped or not)
             if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Day);

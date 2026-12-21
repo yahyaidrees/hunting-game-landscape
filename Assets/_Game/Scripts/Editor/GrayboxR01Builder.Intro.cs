@@ -155,7 +155,8 @@ namespace Game.Editor
             // the farmer's voice (ElevenLabs "Bill", 2026-12-10): Voice/Farmer/VO_Farmer_<Line>.mp3 per subtitle
             foreach (var line in new[] { "quiet", "shout", "taken", "vow", "raidShout", "raidVow", "lift", "home", "inject", "recovered", "lambHome",
                                          "foxShout", "foxVow", "jackalShout", "jackalVow", "wolfShout", "wolfVow",
-                                         "henLift", "henHome", "bucketFill", "lambDrink", "calfRope", "calfDown", "calfInject", "calfHome" })
+                                         "henLift", "henHome", "bucketFill", "lambDrink", "calfRope", "calfDown", "calfInject", "calfHome",
+                                         "vixenBack", "vixenTrap" })
                 so.FindProperty("farmerVoice." + line).objectReferenceValue = Clip($"Voice/Farmer/VO_Farmer_{char.ToUpperInvariant(line[0])}{line.Substring(1)}.mp3");
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),
@@ -661,6 +662,23 @@ namespace Game.Editor
             var black = NewRect("Black", rootRect);
             Stretch(black);
             var blackImg = black.gameObject.AddComponent<Image>(); blackImg.color = Color.black;
+            // the trail camera's photo (hunt 6): over the picture and the bars, under the black; the flash over both
+            var photo = NewRect("Photo", rootRect);
+            Stretch(photo);
+            photo.SetSiblingIndex(black.GetSiblingIndex());
+            var photoBack = photo.gameObject.AddComponent<Image>(); photoBack.color = Color.black; photoBack.raycastTarget = false;
+            var photoGroup = photo.gameObject.AddComponent<CanvasGroup>();
+            photoGroup.alpha = 0f; photoGroup.blocksRaycasts = false; photoGroup.interactable = false;
+            var picture = NewRect("Picture", photo);
+            Stretch(picture);
+            var pictureImg = picture.gameObject.AddComponent<RawImage>(); pictureImg.raycastTarget = false;
+            var pictureFit = picture.gameObject.AddComponent<AspectRatioFitter>();
+            pictureFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            pictureFit.aspectRatio = 16f / 9f;
+            var flash = NewRect("Flash", rootRect);
+            Stretch(flash);
+            var flashImg = flash.gameObject.AddComponent<Image>(); flashImg.color = new Color(1f, 1f, 1f, 0f); flashImg.raycastTarget = false;
+            flashImg.enabled = false;
             cap.SetParent(rootRect, true); cap.SetAsLastSibling();   // captions show over the black
 
             // skip, top right
@@ -678,8 +696,9 @@ namespace Game.Editor
             var view = root.AddComponent<IntroCutsceneView>();
             SetRefs(view, ("intro", intro), ("canvas", canvas), ("topBar", top), ("bottomBar", bottom),
                 ("subtitle", subGroup), ("speaker", who), ("line", said), ("portrait", picImg),
-                ("caption", capGroup), ("captionText", capText), ("black", blackImg), ("skip", skipBtn), ("skipGroup", skipGroup));
-            log.AppendLine("intro screen: bars, subtitle with portrait, caption, fade, skip");
+                ("caption", capGroup), ("captionText", capText), ("black", blackImg), ("skip", skipBtn), ("skipGroup", skipGroup),
+                ("photo", photoGroup), ("photoImage", pictureImg), ("photoFit", pictureFit), ("flash", flashImg));
+            log.AppendLine("intro screen: bars, subtitle with portrait, caption, fade, skip, photo and flash");
         }
     }
 }

@@ -98,12 +98,43 @@ namespace Game.Hunt
         IEnumerator PlayOpening()
         {
             var kind = opening;
-            var cast = kind == OpeningKind.Fox ? foxCast : kind == OpeningKind.Jackal ? jackalCast : wolfCast;
+            bool vixen = kind == OpeningKind.Vixen || kind == OpeningKind.VixenMorning;
+            var cast = kind == OpeningKind.Fox || vixen ? foxCast : kind == OpeningKind.Jackal ? jackalCast : wolfCast;
             playing = true;
             openingsPlayedThisRun.Add(HuntId);
             startTime = Time.time;
             // the intro's own cast stays away; this opening's predator and prey take their parts
             foreach (var a in new Component[] { wolf, goat, rifle }) if (a) a.gameObject.SetActive(false);
+            UseCast(cast);
+            farmer.gameObject.SetActive(true);
+            // the vixen takes no hen (she is driven off first); in the morning only the farmer is there
+            if (kind != OpeningKind.VixenMorning) wolf.gameObject.SetActive(true);
+            if (!vixen) goat.gameObject.SetActive(true);
+
+            // the jackal's at first light, as its hunt (owner, 2026-12-15: a night opening before a dawn hunt jarred);
+            // the vixen's in her hunt's own light
+            var mode = vixen ? (HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Dawn)
+                     : kind == OpeningKind.Fox || kind == OpeningKind.Jackal ? EnvTimeOfDay.Mode.Dawn : EnvTimeOfDay.Mode.Day;
+            BeginOpening(mode);
+            AnalyticsEvents.Log("opening_start", ("hunt", HuntId));
+            Started?.Invoke();
+            Fade?.Invoke(1f, 0f);
+            Fade?.Invoke(0f, 1.4f);
+            openingAfter = null;
+            yield return kind switch
+            {
+                OpeningKind.Fox => FoxOpening(),
+                OpeningKind.Jackal => JackalOpening(),
+                OpeningKind.Vixen => VixenOpening(),
+                OpeningKind.VixenMorning => VixenMorning(),
+                _ => WolfOpening(),
+            };
+            yield return End(skipped: false);
+        }
+
+        // an opening's predator and prey become the puppets the actor code drives (the wolf and the goat of the intro)
+        void UseCast(OpeningCast cast)
+        {
             wolf = cast.predator; wolfJaw = cast.bite; biteOffset = Vector3.zero;
             predatorRunClip = Mathf.Max(0.5f, cast.runClipSpeed);
             predatorWalkClip = cast.walkClipSpeed;
@@ -117,20 +148,6 @@ namespace Game.Hunt
                 for (int d = 0; d < 3 && t && t.childCount > 0; d++) t = t.GetChild(0);
                 legTips[i] = t;
             }
-            farmer.gameObject.SetActive(true);
-            wolf.gameObject.SetActive(true);
-            goat.gameObject.SetActive(true);
-
-            // the jackal's at first light, as its hunt (owner, 2026-12-15: a night opening before a dawn hunt jarred)
-            var mode = kind == OpeningKind.Fox || kind == OpeningKind.Jackal ? EnvTimeOfDay.Mode.Dawn : EnvTimeOfDay.Mode.Day;
-            BeginOpening(mode);
-            AnalyticsEvents.Log("opening_start", ("hunt", HuntId));
-            Started?.Invoke();
-            Fade?.Invoke(1f, 0f);
-            Fade?.Invoke(0f, 1.4f);
-            openingAfter = null;
-            yield return kind == OpeningKind.Fox ? FoxOpening() : kind == OpeningKind.Jackal ? JackalOpening() : WolfOpening();
-            yield return End(skipped: false);
         }
 
         // the hunt's screen away, the shot camera on, the opening's light; by day the day's sounds go on
@@ -267,12 +284,24 @@ namespace Game.Hunt
         }
 
         // the last shot of an opening: from his side, his face turned to where it went, a slow move in (the raid's)
-        IEnumerator LookingAfter(Animator who, string line, AudioClip voice)
+        // (clear: from whichever side has nothing in front of the lens; hunt 6's corner of the run has its posts)
+        IEnumerator LookingAfter(Animator who, string line, AudioClip voice, bool clear = false)
         {
             Vector3 dir = who.transform.forward, side = Vector3.Cross(Vector3.up, dir);
             Vector3 head = who.transform.position + Vector3.up * 1.5f;
             Vector3 camAt = who.transform.position + side * 2.3f + dir * 0.35f + Vector3.up * 1.55f;
             Vector3 lookAt = head + dir * 0.5f;
+            if (clear)
+            {
+                // in front of him, three-quarters on, his face and where he looks behind him: the side with nothing
+                // in the way
+                Vector3 p = who.transform.position;
+                lookAt = head + dir * 0.15f;
+                camAt = ClearShot(lookAt, p + dir * 2.2f + side * 1.3f + Vector3.up * 1.6f, p + dir * 2.2f - side * 1.3f + Vector3.up * 1.6f,
+                                  p + dir * 1.6f + side * 2.0f + Vector3.up * 1.6f, p + dir * 1.6f - side * 2.0f + Vector3.up * 1.6f);
+                side = Vector3.Dot(camAt - p, side) >= 0f ? side : -side;
+                side *= 0.6f;   // a smaller drift across
+            }
             Shot(camAt, camAt - side * 0.45f, 4f, lookAt, lookAt, fov: 40f);
             yield return Wait(0.5f);
             Say(line, 2.8f, voice);

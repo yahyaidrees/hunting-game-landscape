@@ -425,6 +425,8 @@ namespace Game.Editor
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
             var welcome = Welcome(root, out var welcomeRefs);
+            var notifyAsk = NotifyAskUi(root, out var notifyRefs);
+            NotificationSettingsSetup(log);
             var loading = Loading(root, out var loadingText);
 
             var view = new GameObject("FarmScreen").AddComponent<FarmHomeView>();
@@ -439,6 +441,8 @@ namespace Game.Editor
                 ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("markerLayer", markers), ("toast", toast), ("board", board),
                 ("welcome", welcome), ("welcomeTitle", welcomeRefs.title), ("welcomeBody", welcomeRefs.body),
                 ("welcomeOk", welcomeRefs.ok), ("welcomeOkLabel", welcomeRefs.okLabel),
+                ("notifyAsk", notifyAsk), ("notifyTitle", notifyRefs.title), ("notifyBody", notifyRefs.body),
+                ("notifyYes", notifyRefs.yes), ("notifyYesLabel", notifyRefs.yesLabel), ("notifyNo", notifyRefs.no), ("notifyNoLabel", notifyRefs.noLabel),
                 ("loadingCover", loading), ("loadingText", loadingText),
                 ("daily", daily), ("dailyButton", dailyRefs.button), ("dailyLabel", dailyRefs.label),
                 ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
@@ -448,7 +452,7 @@ namespace Game.Editor
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
                 ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, toast, veteran welcome; ");
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, toast, veteran welcome, farm alerts card; ");
         }
 
         // the tag over a building

@@ -881,6 +881,63 @@ MonoBehaviour:
       can smell you.
     m_Metadata:
       m_Items: []
+  - m_Id: 2202890914238464
+    m_Localized: Your livestock income is down {0}% until you go hunting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318848
+    m_Localized: Go hunting to drive them off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318849
+    m_Localized: Your farm's storage is full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318850
+    m_Localized: '{0} coins are waiting. Nothing more comes in until you collect.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318851
+    m_Localized: Farm alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318852
+    m_Localized: Raids on your livestock, and your farm's storage filling up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318853
+    m_Localized: Farm alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318854
+    m_Localized: 'Want to know when wolves come for your livestock, and when your
+      farm''s storage is full?
+
+
+      We''ll tell you at most twice a day, and never
+      at night.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318855
+    m_Localized: Yes, tell me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318856
+    m_Localized: Not now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318857
+    m_Localized: Farm alerts are on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318858
+    m_Localized: You can turn farm alerts on in a hunt's Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202891002318859
+    m_Localized: Farm alerts are off. You can turn them on in a hunt's Settings.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

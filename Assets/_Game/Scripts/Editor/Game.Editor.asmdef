@@ -26,7 +26,8 @@
         "Unity.Addressables.Editor",
         "Unity.Addressables.Android",
         "Unity.Addressables.Android.Editor",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.Notifications"
     ],
     "includePlatforms": [
         "Editor"

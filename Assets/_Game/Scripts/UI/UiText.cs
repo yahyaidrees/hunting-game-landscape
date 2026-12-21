@@ -188,6 +188,22 @@ namespace Game.UI
         public static readonly Str SurveyRush = new Str("survey.rush", "Go now: {0} gems");
         public static readonly Str SurveyShort = new Str("survey.short", "Not enough gems. Back in {0}.");
 
+        // phone notifications (M4; owner, 2026-12-16: raids and full storage)
+        public static readonly Str NotifyRaid = new Str("notify.raid", "Your livestock income is down {0}% until you go hunting.");
+        public static readonly Str NotifyRaidNoLoss = new Str("notify.raid_no_loss", "Go hunting to drive them off.");
+        public static readonly Str NotifyFullTitle = new Str("notify.full_title", "Your farm's storage is full");
+        public static readonly Str NotifyFull = new Str("notify.full", "{0} coins are waiting. Nothing more comes in until you collect.");
+        public static readonly Str NotifyChannel = new Str("notify.channel", "Farm alerts");
+        public static readonly Str NotifyChannelInfo = new Str("notify.channel_info", "Raids on your livestock, and your farm's storage filling up");
+        public static readonly Str NotifyAskTitle = new Str("notify.ask_title", "Farm alerts");
+        public static readonly Str NotifyAskBody = new Str("notify.ask_body",
+            "Want to know when wolves come for your livestock, and when your farm's storage is full?\n\nWe'll tell you at most twice a day, and never at night.");
+        public static readonly Str NotifyAskYes = new Str("notify.ask_yes", "Yes, tell me");
+        public static readonly Str NotifyAskNo = new Str("notify.ask_no", "Not now");
+        public static readonly Str NotifyOnToast = new Str("notify.on", "Farm alerts are on.");
+        public static readonly Str NotifyLaterToast = new Str("notify.later", "You can turn farm alerts on in a hunt's Settings.");
+        public static readonly Str NotifyDeniedToast = new Str("notify.denied", "Farm alerts are off. You can turn them on in a hunt's Settings.");
+
         // ---------- daily hunt (M4) ----------
         public static readonly Str DailyPin = new Str("daily_hunt.pin", "Daily");
         public static readonly Str DailyReward = new Str("daily_hunt.reward", "Up to {0} coins + {1} gems");
