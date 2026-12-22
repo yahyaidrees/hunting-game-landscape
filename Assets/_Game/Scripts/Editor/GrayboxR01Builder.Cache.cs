@@ -255,6 +255,7 @@ namespace Game.Editor
             h.followBloodDetail = "Find it before dark.";
             h.cleanKillTitle = "Clean kill";
             h.cleanKillText = "One clean shot as it dug in. You let it come to you, and the wind was on your side.";
+            h.stalkTitle = "The jackal is close";   // (the default said "wolf")
             h.killTitle = "The jackal is down";
             h.killText = "The jackal is down and the hens are safe. A shot just behind the shoulder would have been quicker.";
             h.escapedTitle = "It smelt you";
@@ -274,6 +275,7 @@ namespace Game.Editor
                 Event("listening", "It's stopped. It's listening... Wait."),
                 Event("feeding", "It's digging. Now: just behind the shoulder."),
                 Event("scented", "It's smelt you. The wind took your scent right to it."),
+                Event("second_chance", "It's smelt you. It'll circle back once it's calmed down. Puff the checker and pick a better hide."),
                 Event("alert", "It's looking. Stay still.", repeat: true),
             };
             m.firstSign = new List<MentorScript.SignLine>

@@ -12,7 +12,8 @@ namespace Game.UI
     /// top of the screen, an arrow bobbing at the control it is about, and each step done as soon as the player does
     /// it. Walk with the stick, swipe to look, walk into a glowing ring to read a sign, follow the marker, open the
     /// map, crouch, get close, scope in, fire. The ranger's lines tell the story; the coach says what to press.
-    /// Only in a guided hunt; "Skip tips" turns it off for the rest of the hunt.
+    /// Only in a guided hunt; "Skip tips" turns it off for the rest of the hunt. In other hunts it shows a hunt mode's
+    /// one-time tip for a tool that hunt needs (2026-12-22: the wind checker in hunt 8, the call in hunt 9).
     /// </summary>
     public sealed class TutorialCoachView : MonoBehaviour
     {
@@ -34,6 +35,9 @@ namespace Game.UI
         [SerializeField] RectTransform crouchButton;
         [SerializeField] RectTransform scopeButton;
         [SerializeField] RectTransform fireButton;
+        [Tooltip("The workshop tools' buttons, for a hunt mode's tip.")]
+        [SerializeField] RectTransform windCheckerButton;
+        [SerializeField] RectTransform callButton;
         [SerializeField] MapPanelView map;
         [Header("Lesson sizes")]
         [SerializeField] float walkMetres = 2.5f;
@@ -41,7 +45,7 @@ namespace Game.UI
         [Tooltip("Closer than this to the wolf, the coach says to scope in.")]
         [SerializeField] float shootDistance = 32f;
 
-        enum Step { Off, Move, Look, Read, Follow, Map, Crouch, Approach, Again, Scope, Fire, Blood, Finish, Rescue, Medicine, Treat }
+        enum Step { Off, Move, Look, Read, Follow, Map, Crouch, Approach, Again, Scope, Fire, Blood, Finish, Rescue, Medicine, Treat, Tip }
 
         Step step = Step.Off;
         float stepStarted, walked, turned, lastYaw, lookFrom = -1f;
@@ -51,6 +55,9 @@ namespace Game.UI
         WeaponController weapon;
         HuntSession session;
         int signsRead;
+        string tipText;            // a hunt mode's tip (Step.Tip)
+        RectTransform tipTarget;
+        HuntMessageView messages;  // a tip waits while a message is up (the same place on screen)
 
         void Awake()
         {
@@ -83,19 +90,22 @@ namespace Game.UI
         void Update()
         {
             if (!session) session = HuntSession.Active;
+            if (!messages) messages = FindFirstObjectByType<HuntMessageView>();
             if (!hunter) hunter = FindFirstObjectByType<FirstPersonController>();
             if (!weapon && (weapon = FindFirstObjectByType<WeaponController>())) weapon.Fired += OnFired;
             if (!primed && Game.Tracking.TrackingSystem.Active) { Game.Tracking.TrackingSystem.Active.ClueDiscovered += OnClue; primed = true; }
 
-            bool on = !skipped && session && session.Hunt && session.Hunt.guided && hunter && hunter.enabled
+            bool on = !skipped && session && session.Hunt && hunter && hunter.enabled
                       && session.Stage != HuntStage.Briefing && session.Stage != HuntStage.Result;
             Measure();
-            var next = on ? Decide() : Step.Off;
-            if (next != step)
+            string shownTip = tipText;
+            var next = !on ? Step.Off : session.Hunt.guided ? Decide() : ModeTip();
+            if (next != step || (next == Step.Tip && tipText != shownTip))
             {
                 step = next;
                 stepStarted = Time.unscaledTime;
-                if (step != Step.Off) AnalyticsEvents.Log("tutorial_step", ("step", step), ("stage", session ? session.Stage : HuntStage.Briefing));
+                if (step == Step.Tip) AnalyticsEvents.Log("hunt_tip", ("hunt", session.Hunt.huntId), ("tip", tipText), ("stage", session.Stage));
+                else if (step != Step.Off) AnalyticsEvents.Log("tutorial_step", ("step", step), ("stage", session ? session.Stage : HuntStage.Briefing));
             }
             Present();
         }
@@ -154,6 +164,17 @@ namespace Game.UI
             return Step.Off;
         }
 
+        // outside the tutorial: the hunt mode's tip for a tool, if it has one now
+        Step ModeTip()
+        {
+            var mode = session.Mode;
+            HuntTools.Tool? tool = null;
+            tipText = mode ? mode.Tip(out tool) : null;
+            if (string.IsNullOrEmpty(tipText)) { tipText = null; tipTarget = null; return Step.Off; }
+            tipTarget = tool == HuntTools.Tool.WindChecker ? windCheckerButton : tool == HuntTools.Tool.Call ? callButton : null;
+            return Step.Tip;
+        }
+
         float WolfDistance()
         {
             var wolf = session.Target;
@@ -181,6 +202,7 @@ namespace Game.UI
                 Step.Rescue => "The goat is alive. Walk to it to carry it home",
                 Step.Medicine => "Fetch the medicine from the farmhouse porch",
                 Step.Treat => "Take the medicine to the goat in the shelter",
+                Step.Tip => tipText,
                 _ => null,
             };
             RectTransform target = step switch
@@ -190,8 +212,10 @@ namespace Game.UI
                 Step.Crouch => crouchButton,
                 Step.Scope or Step.Finish => scopeButton,
                 Step.Fire => fireButton,
+                Step.Tip => tipTarget,
                 _ => null,
             };
+            if (step == Step.Tip && messages && messages.IsShowing) { text = null; target = null; }
             if (text != null) bannerText.text = text;
             banner.alpha = Mathf.MoveTowards(banner.alpha, text != null ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             banner.blocksRaycasts = banner.interactable = text != null;

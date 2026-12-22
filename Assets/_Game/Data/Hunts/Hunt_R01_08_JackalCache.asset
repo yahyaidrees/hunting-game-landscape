@@ -27,7 +27,7 @@ MonoBehaviour:
     value: 0
   - kind: 1
     value: 0
-  boardPin: {x: 0.5125944, y: 0.57621086}
+  boardPin: {x: 0.43604064, y: 0.55988276}
   guided: 0
   pointFirstSign: 1
   readSignsOnStep: 1
@@ -43,7 +43,7 @@ MonoBehaviour:
   investigateDetail: Signs read {found} of {total}
   trackTitle: Find the cache
   trackDetail: Signs found {found} of {total}
-  stalkTitle: The wolf is close
+  stalkTitle: The jackal is close
   stalkDetail: Approach from downwind. Stay low and quiet.
   followBloodTitle: Follow the blood
   followBloodDetail: Find it before dark.

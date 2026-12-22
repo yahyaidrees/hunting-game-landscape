@@ -42,5 +42,16 @@ namespace Game.Hunt
 
         /// <summary>The tutorial is finished: from now on the game opens on the farm.</summary>
         public bool TutorialDone(SaveData save) => !First.hunt || save.IsHuntDone(First.hunt.huntId);
+
+        /// <summary>For testing (the editor's Game/Save menu, the board in test builds): marks every story hunt before
+        /// <paramref name="index"/> as won, so that one opens on the board. Nothing is paid and no stars are given; hunts
+        /// after it are left as they are. Returns how many hunts were newly marked.</summary>
+        public int OpenUpTo(SaveData save, int index)
+        {
+            int marked = 0;
+            for (int i = 0; i < index && i < story.Length; i++)
+                if (story[i].hunt && save.MarkHuntDone(story[i].hunt.huntId)) marked++;
+            return marked;
+        }
     }
 }

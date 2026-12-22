@@ -85,21 +85,74 @@ namespace Game.Editor
             ti.textureCompression = TextureImporterCompression.Compressed;
             ti.SaveAndReimport();
 
-            foreach (var (hunt, at) in pins)
+            var spots = pins.Select(p => ClampPin(ToMap(p.at))).ToList();
+            // only the board's own pins are spread (hunt 6's first part has a setup but no pin of its own)
+            var story = AssetDatabase.LoadAssetAtPath<HuntCatalog>(HuntCatalogPath);
+            var onBoard = Enumerable.Range(0, pins.Count)
+                .Where(i => !story || story.story.Any(e => e.hunt == pins[i].hunt)).ToList();
+            var shown = onBoard.Select(i => spots[i]).ToList();
+            int nudged = Spread(shown, ToMap(farmCentre));
+            for (int k = 0; k < onBoard.Count; k++) spots[onBoard[k]] = shown[k];
+            for (int i = 0; i < pins.Count; i++)
             {
-                var uv = ToMap(at);
-                hunt.boardPin = new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
-                EditorUtility.SetDirty(hunt);
+                pins[i].hunt.boardPin = spots[i];
+                EditorUtility.SetDirty(pins[i].hunt);
             }
             foreach (var r in routes)
             {
                 var uv = ToMap(Vector3.Lerp(r.points[0], r.points[r.points.Length - 1], 0.6f));
-                r.boardPin = new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
+                r.boardPin = ClampPin(uv);
             }
             if (daily) EditorUtility.SetDirty(daily);
             farmOnMap = ToMap(farmCentre);
             AssetDatabase.SaveAssets();
-            log.Append($"hunt board map {size:0} m wide, {pins.Count} pins, {routes.Count} daily routes; ");
+            log.Append($"hunt board map {size:0} m wide, {pins.Count} pins ({nudged} moved apart), {routes.Count} daily routes; ");
+        }
+
+        static Vector2 ClampPin(Vector2 uv) => new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
+
+        /// <summary>Pushes the story pins apart until none covers another or the farm's marker (hunts 7 to 10 start at the
+        /// farm like the first ones, and their pins sat on 2, 3 and 6). Each moves as little as it can, the farm not at
+        /// all. Returns how many moved.</summary>
+        static int Spread(List<Vector2> spots, Vector2 farm)
+        {
+            var start = new List<Vector2>(spots);
+            Vector2 gap = HuntBoardPanel.PinGap;
+            Vector2 farmGap = gap;   // the farm's disc and its "Your farm" label under it
+            for (int round = 0; round < 400; round++)
+            {
+                bool clear = true;
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    for (int j = i + 1; j < spots.Count; j++)
+                    {
+                        if (!Apart(spots[i], spots[j], gap, i * 31 + j, out var push)) continue;
+                        spots[i] = ClampPin(spots[i] - push * 0.5f);
+                        spots[j] = ClampPin(spots[j] + push * 0.5f);
+                        clear = false;
+                    }
+                    if (Apart(farm, spots[i], farmGap, i, out var off)) { spots[i] = ClampPin(spots[i] + off); clear = false; }
+                }
+                if (clear) break;
+            }
+            int moved = 0;
+            for (int i = 0; i < spots.Count; i++) if ((spots[i] - start[i]).sqrMagnitude > 1e-6f) moved++;
+            return moved;
+        }
+
+        /// <summary>True when b is too close to a (inside the ellipse of <paramref name="gap"/>); <paramref name="push"/>
+        /// then moves b just clear of it (a little more, so the rounds settle).</summary>
+        static bool Apart(Vector2 a, Vector2 b, Vector2 gap, int seed, out Vector2 push)
+        {
+            push = Vector2.zero;
+            Vector2 d = new Vector2((b.x - a.x) / gap.x, (b.y - a.y) / gap.y);
+            float e = d.magnitude;
+            if (e >= 1f) return false;
+            // on top of each other: a fixed direction from the pair, so the build is the same every time
+            if (e < 1e-4f) { float ang = seed * 2.39996f; d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); e = 0f; }
+            Vector2 dir = d.normalized;
+            push = new Vector2(dir.x * gap.x, dir.y * gap.y) * (1f - e + 0.01f);
+            return true;
         }
 
         /// <summary>An orthographic shot straight down, north up, in the day light, the copied scene only.</summary>

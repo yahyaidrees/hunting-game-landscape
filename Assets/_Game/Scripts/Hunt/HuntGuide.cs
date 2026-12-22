@@ -102,7 +102,9 @@ namespace Game.Hunt
                     {
                         HasTarget = true;
                         TargetIsAnimal = true;
-                        TargetLabel = "Wolf";
+                        // the animal's own name (it said "Wolf" for every animal until 2026-12-22)
+                        string named = animal.Settings ? animal.Settings.displayName : null;
+                        TargetLabel = string.IsNullOrWhiteSpace(named) ? (session.Hunt ? session.Hunt.predator : "") : named;
                         TargetPosition = animal.transform.position + Vector3.up * animalMarkerHeight;
                     }
                     break;

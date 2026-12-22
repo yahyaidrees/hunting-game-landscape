@@ -22,6 +22,9 @@ namespace Game.UI
         FirstPersonController hunter;
         float hideAt, flash;
 
+        /// <summary>A message is on screen (the coach's tips wait for it: they share the top of the screen).</summary>
+        public bool IsShowing => Time.time < hideAt;
+
         void OnEnable()
         {
             AnimalHealth.AnyHit += OnAnimalHit;
@@ -80,27 +83,48 @@ namespace Game.UI
 
         void OnEmpty() => Show("Empty. Reload.");
 
+        // the animal's own name, for the middle of a sentence ("the golden jackal"; it was always "the wolf" until
+        // 2026-12-22, whatever ran or was hit)
+        static string Name(AnimalBrain animal)
+        {
+            string n = animal && animal.Settings ? animal.Settings.displayName : null;
+            return string.IsNullOrWhiteSpace(n) ? "animal" : n.Trim().ToLowerInvariant();
+        }
+
+        static string Name(Component animal) => Name(animal ? animal.GetComponent<AnimalBrain>() : null);
+
         void OnAnimalHit(AnimalHealth animal, HitInfo hit, HitOutcome outcome)
         {
+            string name = Name(animal);
             switch (outcome)
             {
                 case HitOutcome.CleanKill: Show($"Clean kill: a heart and lung shot at {hit.distance:0} m. The farm is safe tonight."); break;
-                case HitOutcome.Kill: Show($"The wolf is down ({hit.zone.ToString().ToLowerInvariant()} hit, {hit.distance:0} m)."); break;
-                case HitOutcome.Wounded: Show("Hit, but not a vital shot. The wolf is wounded: follow the blood trail."); break;
-                case HitOutcome.WoundedLeg: Show("Leg hit. The wolf is limping away: follow the blood trail."); break;
+                case HitOutcome.Kill: Show($"The {name} is down ({hit.zone.ToString().ToLowerInvariant()} hit, {hit.distance:0} m)."); break;
+                case HitOutcome.Wounded: Show($"Hit, but not a vital shot. The {name} is wounded: follow the blood trail."); break;
+                case HitOutcome.WoundedLeg: Show($"Leg hit. The {name} is limping away: follow the blood trail."); break;
             }
         }
 
         void OnAnimalState(AnimalBrain animal, AnimalState state)
         {
-            if (state == AnimalState.Charge) Show("The wounded wolf is charging!");
-            else if (state == AnimalState.Gone) Show(animal.Recovered ? "The wolf recovered from its wound and escaped." : "The wolf ran off.");
+            string name = Name(animal);
+            if (state == AnimalState.Charge) Show($"The wounded {name} is charging!");
+            else if (state == AnimalState.Gone) Show(animal.Recovered ? $"The {name} recovered from its wound and escaped." : $"The {name} ran off.");
         }
 
         void OnAttacked(Vector3 from)
         {
             flash = 1f;
-            Show("The wolf knocked you down. It is running again.");
+            // the nearest predator knocked the hunter down (the hunt's own animal, or a pack dog)
+            AnimalBrain by = null;
+            float best = float.MaxValue;
+            foreach (var a in AnimalBrain.All)
+            {
+                if (!a || !a.isActiveAndEnabled) continue;
+                float d = (a.transform.position - from).sqrMagnitude;
+                if (d < best) { best = d; by = a; }
+            }
+            Show($"The {Name(by)} knocked you down. It is running again.");
         }
     }
 }

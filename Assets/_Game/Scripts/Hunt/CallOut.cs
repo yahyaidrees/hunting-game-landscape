@@ -3,6 +3,7 @@ using Game.Core.Wind;
 using Game.Economy;
 using Game.Tracking;
 using Game.Weapons;
+using Game.Save;
 using UnityEngine;
 
 namespace Game.Hunt
@@ -39,6 +40,12 @@ namespace Game.Hunt
         [SerializeField] float windToward = 190f;
         [SerializeField, Range(0f, 1f)] float windWander = 0.5f;
 
+        [Header("The tip (until the call has been blown here once)")]
+        [SerializeField] string tipCall = "Tap the call to bring the fox out";
+
+        /// <summary>Its key in the save's done tips.</summary>
+        public const string TipKey = "predator_call";
+
         enum Fox { Bed, Coming, Looking, Back, Gone }
         Fox fox = Fox.Bed;
         int answers;
@@ -47,6 +54,7 @@ namespace Game.Hunt
         Vector3 calledFrom;
         AnimalBrain target;
         WeaponController weapon;
+        bool tips;   // this hunt teaches the call
 
         public override bool Owns(HuntStage stage) => stage == HuntStage.Call;
         public override string Title => Hunt.callTitle;
@@ -58,6 +66,16 @@ namespace Game.Hunt
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 
+        /// <summary>Up on the high ground with the call in hand and nothing called yet: the coach points at the call.</summary>
+        public override string Tip(out HuntTools.Tool? pointAt)
+        {
+            pointAt = null;
+            if (!tips || answers > 0 || Session.Stage != HuntStage.Call || TaskTarget) return null;
+            if (!HuntTools.Active || !HuntTools.Active.CallShown) return null;
+            pointAt = HuntTools.Tool.Call;
+            return tipCall;
+        }
+
         public override void Bind(HuntSession session, HuntSetup setup)
         {
             base.Bind(session, setup);
@@ -67,6 +85,7 @@ namespace Game.Hunt
             Workshop.Lend(WorkshopConfig.PredatorCall, callsLent);
             weapon = FindFirstObjectByType<WeaponController>();
             if (weapon) weapon.Fired += OnFired;
+            tips = !SaveGame.Data.story.TipDone(TipKey);
         }
 
         void OnDestroy()
@@ -89,6 +108,7 @@ namespace Game.Hunt
             if (fox != Fox.Bed) return true;   // it is already out and looking: the call only tells it where you are
             calledFrom = from;
             answers++;
+            if (SaveGame.Data.story.MarkTipDone(TipKey)) SaveGame.MarkDirty();
             wary = answers > stops.Length;
             var stop = stops[Mathf.Min(answers, stops.Length) - 1];
             if (!target.Command(stop.position, comeSpeed)) return false;

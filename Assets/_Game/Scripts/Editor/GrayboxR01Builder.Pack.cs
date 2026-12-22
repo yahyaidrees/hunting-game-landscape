@@ -348,6 +348,7 @@ namespace Game.Editor
             h.overrunText = "Too many got through to the flock. Keep the lamp moving, and shoot the ones closest to the fence first.";
             h.cleanKillTitle = h.heldTitle; h.cleanKillText = h.heldText;
             h.killTitle = h.heldTitle; h.killText = h.heldText;
+            h.stalkTitle = "The pack is close";   // (the default said "wolf")
             h.escapedTitle = h.overrunTitle; h.escapedText = h.overrunText;
 
             m.opening = Say("Up you go. Keep that lamp moving.", MentorSpeaker.Farmer);

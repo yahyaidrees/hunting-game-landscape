@@ -48,6 +48,10 @@ namespace Game.Hunt
         /// <summary>What the dog showed has been dealt with (the goat it found is following): it comes back.</summary>
         public virtual bool DogFound(Transform shown) => false;
 
+        /// <summary>A one-time tip for a tool this hunt needs (the coach's banner and arrow, in any hunt, not only the
+        /// tutorial): what to do now, and the tool button the arrow points at (null: no arrow). Null: no tip now.</summary>
+        public virtual string Tip(out HuntTools.Tool? pointAt) { pointAt = null; return null; }
+
         /// <summary>Where the HUD marker points in an owned stage, and what it says.</summary>
         public virtual Transform TaskTarget => null;
         public virtual string TaskLabel => "";

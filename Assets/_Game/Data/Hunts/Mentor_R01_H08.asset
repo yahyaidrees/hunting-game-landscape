@@ -186,6 +186,13 @@ MonoBehaviour:
       voice: {fileID: 0}
       speaker: 0
     repeat: 0
+  - key: second_chance
+    line:
+      text: It's smelt you. It'll circle back once it's calmed down. Puff the checker
+        and pick a better hide.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
   - key: alert
     line:
       text: It's looking. Stay still.

@@ -461,7 +461,8 @@ namespace Game.Editor
             SetRefs(view, ("banner", group), ("bannerText", text), ("skipButton", skip), ("area", safe), ("pointer", pointer), ("swipe", swipe),
                 ("moveStick", Ctl("MoveStick")), ("lookArea", Ctl("LookArea")), ("mapButton", Ctl("MapButton")),
                 ("crouchButton", Ctl("CrouchButton")), ("scopeButton", Ctl("ScopeButton")), ("fireButton", Ctl("FireButton")),
-                ("map", safe.GetComponentInChildren<MapPanelView>(true)));
+                ("map", safe.GetComponentInChildren<MapPanelView>(true)),
+                ("windCheckerButton", Ctl("WindChecker/Button")), ("callButton", Ctl("PredatorCall/Button")));
         }
 
         // ---------- briefing and result cards ----------

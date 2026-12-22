@@ -209,6 +209,21 @@ namespace Game.Save
         /// <summary>Hunts whose opening (the attack, owner 2026-12-11: hunts 3 to 5) was watched or skipped, by hunt id.</summary>
         public System.Collections.Generic.List<string> openingsSeen = new System.Collections.Generic.List<string>();
 
+        /// <summary>One-time tips that are done, by key (2026-12-22: "wind_checker" in hunt 8, "predator_call" in hunt 9):
+        /// the player has used that tool where the tip asked, so the coach does not show it again.</summary>
+        public System.Collections.Generic.List<string> tipsDone = new System.Collections.Generic.List<string>();
+
+        public bool TipDone(string key) => tipsDone != null && tipsDone.Contains(key);
+
+        /// <summary>True when it was newly marked.</summary>
+        public bool MarkTipDone(string key)
+        {
+            tipsDone ??= new System.Collections.Generic.List<string>();
+            if (string.IsNullOrEmpty(key) || tipsDone.Contains(key)) return false;
+            tipsDone.Add(key);
+            return true;
+        }
+
         public bool OpeningSeen(string huntId) => openingsSeen != null && openingsSeen.Contains(huntId);
         public void MarkOpeningSeen(string huntId)
         {

@@ -239,6 +239,7 @@ namespace Game.Editor
             h.followBloodDetail = "Find it before it reaches cover.";
             h.cleanKillTitle = "Clean kill";
             h.cleanKillText = "A long shot across the wind, clean. You called it out where you could see it. Now the hen.";
+            h.stalkTitle = "The fox is close";   // (the default said "wolf")
             h.killTitle = "The fox is down";
             h.killText = "The fox is down. A shot just behind the shoulder would have been quicker. Now find the hen.";
             h.escapedTitle = "It got away";

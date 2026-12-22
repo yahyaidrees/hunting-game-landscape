@@ -27,7 +27,7 @@ MonoBehaviour:
     value: 0
   - kind: 11
     value: 3
-  boardPin: {x: 0.6512271, y: 0.42310813}
+  boardPin: {x: 0.6376052, y: 0.28204265}
   guided: 0
   pointFirstSign: 0
   readSignsOnStep: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   investigateDetail: Signs read {found} of {total}
   trackTitle: Follow the trail
   trackDetail: Clues found {found} of {total}
-  stalkTitle: The wolf is close
+  stalkTitle: The pack is close
   stalkDetail: Approach from downwind. Stay low and quiet.
   followBloodTitle: Follow the blood trail
   followBloodDetail: Find it before it recovers.

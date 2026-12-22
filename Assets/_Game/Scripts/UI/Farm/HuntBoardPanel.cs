@@ -51,8 +51,22 @@ namespace Game.UI.Farm
         HuntPin dailyPin;
         HuntDefinition dailyHunt;   // today's, its words filled in (a copy, destroyed with the next)
 
+        /// <summary>How far apart two pins' anchors must be, as a share of the map's width and height (a pin with its
+        /// stars is about 132 by 190 of the map's 788): the board builder spreads the story pins by it, and the daily
+        /// pin steps clear of them.</summary>
+        public static readonly Vector2 PinGap = new Vector2(0.16f, 0.24f);
+
         /// <summary>The daily hunt's pin's index (the story's are 0..n-1).</summary>
         const int DailyIndex = 1000;
+
+        // Test builds (the editor, development builds and the playtest upload, never a store release): a locked hunt's
+        // card has a button that marks the hunts before it as won, so any hunt can be played without the ones before.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || GAME_PLAYTEST
+        const bool TestBuild = true;
+#else
+        const bool TestBuild = false;
+#endif
+        Button testOpenButton;   // made from the Hunt button in Awake, in test builds only
 
         public bool IsOpen => panel && panel.IsOpen;
 
@@ -78,6 +92,7 @@ namespace Game.UI.Farm
             KeepNote();
             huntButton.onClick.AddListener(Go);
             pinTemplate.gameObject.SetActive(false);
+            if (TestBuild) MakeTestOpenButton();
         }
 
         public void Open(HuntCatalog story)
@@ -92,6 +107,16 @@ namespace Game.UI.Farm
                 float s = card.sizeDelta.x > 0f && room > 0f ? Mathf.Min(1f, room / card.sizeDelta.x) : 1f;
                 card.localScale = new Vector3(s, s, 1f);
             }
+            int first = BindPins(out int starsEarned, out bool dailyWaiting);
+            var entries = catalog ? catalog.story : Array.Empty<HuntCatalog.Entry>();
+            Select(first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
+            panel.Open();
+            AnalyticsEvents.Log("board_open", ("stars", starsEarned), ("next", first >= 0 ? entries[first].hunt.huntId : ""));
+        }
+
+        /// <summary>Places and colours the pins and fills the region line; returns the first open story hunt (-1: none).</summary>
+        int BindPins(out int starsEarned, out bool dailyWaiting)
+        {
             var save = SaveGame.Data;
             var entries = catalog ? catalog.story : Array.Empty<HuntCatalog.Entry>();
             while (pins.Count < entries.Length)
@@ -101,7 +126,8 @@ namespace Game.UI.Farm
                 p.Tapped += pin => Select(pin.Index, true);
                 pins.Add(p);
             }
-            int starsEarned = 0, first = -1;
+            starsEarned = 0;
+            int first = -1;
             for (int i = 0; i < pins.Count; i++)
             {
                 bool used = i < entries.Length && entries[i].hunt;
@@ -117,12 +143,10 @@ namespace Game.UI.Farm
                 r.anchoredPosition = Vector2.zero;
                 if (first < 0 && state == HuntPin.State.Open) first = i;
             }
-            bool dailyWaiting = BindDaily();
+            dailyWaiting = BindDaily();
             region.text = UiStrings.BoardRegionMeadow.Text + "   ·   " +
                           UiStrings.BoardStars.Format(starsEarned, entries.Length * HuntGoals.Max) + NextRegionNote();
-            Select(first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
-            panel.Open();
-            AnalyticsEvents.Log("board_open", ("stars", starsEarned), ("next", first >= 0 ? entries[first].hunt.huntId : ""));
+            return first;
         }
 
         public void Close() => panel.Close();
@@ -172,16 +196,44 @@ namespace Game.UI.Farm
             Vector2 at = new Vector2(0.5f, 0.5f);
             if (open) at = DailyHunt.PenOf(plan).routes[plan.route].boardPin;
             else if (c.pens[0].routes.Count > 0) at = c.pens[0].routes[0].boardPin;
+            at = ClearOfStoryPins(at);
             var r = (RectTransform)dailyPin.transform;
             r.anchorMin = r.anchorMax = at;
             r.anchoredPosition = Vector2.zero;
             return state == HuntPin.State.Open;
         }
 
+        // today's route can end under a story pin or the farm's marker (the routes ring the farm, like the story's
+        // trails): step it clear of them
+        Vector2 ClearOfStoryPins(Vector2 at)
+        {
+            var farm = map ? map.Find("Farm") as RectTransform : null;
+            for (int round = 0; round < 30; round++)
+            {
+                bool clear = true;
+                for (int i = -1; i < pins.Count; i++)
+                {
+                    RectTransform r = i < 0 ? farm : (RectTransform)pins[i].transform;
+                    if (!r || !r.gameObject.activeSelf) continue;
+                    Vector2 other = r.anchorMin;
+                    Vector2 d = new Vector2((at.x - other.x) / PinGap.x, (at.y - other.y) / PinGap.y);
+                    float e = d.magnitude;
+                    if (e >= 1f) continue;
+                    clear = false;
+                    Vector2 dir = e < 1e-4f ? Vector2.down : d / e;
+                    at += new Vector2(dir.x * PinGap.x, dir.y * PinGap.y) * (1f - e + 0.01f);
+                    at = new Vector2(Mathf.Clamp(at.x, 0.08f, 0.92f), Mathf.Clamp(at.y, 0.1f, 0.9f));
+                }
+                if (clear) break;
+            }
+            return at;
+        }
+
         void SelectDaily(bool tapped)
         {
             var c = DailyHunt.Config;
             selected = DailyIndex;
+            if (testOpenButton) testOpenButton.gameObject.SetActive(false);
             for (int i = 0; i < pins.Count; i++) pins[i].Select(false);
             dailyPin.Select(true);
             DailyHuntPlan plan = default;
@@ -265,6 +317,8 @@ namespace Game.UI.Farm
             huntLabel.text = state == HuntPin.State.Done ? UiStrings.BoardHuntAgain.Text : UiStrings.BoardHunt.Text;
             lockedNote.gameObject.SetActive(locked);
             if (locked) lockedNote.text = UiStrings.BoardLocked.Format(catalog.story[index - 1].hunt.title);
+            if (testOpenButton) testOpenButton.gameObject.SetActive(locked);
+            if (locked && testOpenButton) NoteBesideButton();
             if (state == HuntPin.State.Open && HuntSurveys.Waiting(h)) ShowWaiting(h, false);
             if (tapped) AnalyticsEvents.Log("board_pin", ("hunt", h.huntId), ("state", state), ("stars", HuntGoals.Count(mask)));
         }
@@ -277,18 +331,23 @@ namespace Game.UI.Farm
             long left = HuntSurveys.SecondsLeft(h);
             huntButton.gameObject.SetActive(true);
             huntLabel.text = UiStrings.SurveyRush.Format(HuntSurveys.RushGems(h));
-            KeepNote();
             lockedNote.gameObject.SetActive(true);
-            // beside the button, in the space left of it: over it, a long note would run into the goals
+            NoteBesideButton();
+            lockedNote.text = (short_ ? UiStrings.SurveyShort : UiStrings.SurveyWaiting).Format(UiStrings.Duration(left).Replace(' ', '\u00A0'));   // the time on one line
+            waitingShown = h;
+            shortShown = short_;
+        }
+
+        // beside the button, in the space left of it: over it, a long note would run into the goals
+        void NoteBesideButton()
+        {
+            KeepNote();
             var button = ((RectTransform)huntButton.transform).sizeDelta;
             var area = ((RectTransform)lockedNote.rectTransform.parent).rect;
             lockedNote.rectTransform.anchoredPosition = new Vector2(-button.x - 24f, 0f);
             lockedNote.rectTransform.sizeDelta = new Vector2(Mathf.Max(200f, area.width - button.x - 24f), button.y);
             lockedNote.fontSize = Mathf.Min(noteFontSize, 27f);
             lockedNote.alignment = TextAlignmentOptions.MidlineLeft;
-            lockedNote.text = (short_ ? UiStrings.SurveyShort : UiStrings.SurveyWaiting).Format(UiStrings.Duration(left).Replace(' ', '\u00A0'));   // the time on one line
-            waitingShown = h;
-            shortShown = short_;
         }
 
         // the locked note back where the builder put it (the waiting note moves and narrows it)
@@ -312,6 +371,35 @@ namespace Game.UI.Farm
             if (selected < 0 || selected >= catalog.story.Length || catalog.story[selected].hunt != waitingShown) { waitingShown = null; return; }
             if (HuntSurveys.Waiting(waitingShown)) ShowWaiting(waitingShown, shortShown);
             else { waitingShown = null; Select(selected, false); }
+        }
+
+        // ---------- test builds: open a locked hunt ----------
+
+        void MakeTestOpenButton()
+        {
+            testOpenButton = Instantiate(huntButton, huntButton.transform.parent);
+            testOpenButton.name = "TestOpenButton";
+            testOpenButton.onClick = new Button.ButtonClickedEvent();
+            testOpenButton.onClick.AddListener(TestOpen);
+            // the Hunt button's twin in the same place (the Hunt button hides on a locked hunt), greyed so it is not
+            // taken for a real button; the text is for testers only, so it is not in the string table
+            var label = testOpenButton.GetComponentInChildren<TMP_Text>(true);
+            if (label) label.text = "Test: open it";
+            foreach (var image in testOpenButton.GetComponentsInChildren<Image>(true))
+                if (image.gameObject == testOpenButton.gameObject) image.color = new Color(0.62f, 0.62f, 0.6f, 1f);
+            testOpenButton.gameObject.SetActive(false);
+        }
+
+        /// <summary>Test builds: marks the hunts before the chosen one as won (nothing paid) and shows it open.</summary>
+        void TestOpen()
+        {
+            if (!catalog || selected < 0 || selected >= catalog.story.Length || !catalog.story[selected].hunt) return;
+            int keep = selected;
+            int marked = catalog.OpenUpTo(SaveGame.Data, keep);
+            SaveGame.Save();
+            AnalyticsEvents.Log("board_test_open", ("hunt", catalog.story[keep].hunt.huntId), ("marked", marked));
+            BindPins(out _, out _);
+            Select(keep, false);
         }
 
         void Go()
