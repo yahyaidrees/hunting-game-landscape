@@ -1,0 +1,10 @@
+{
+ "text": "[worried] They'll be back before morning... Take the lamp up the tower. Don't let them reach the sheep.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-21",
+ "bytes": 99517
+}

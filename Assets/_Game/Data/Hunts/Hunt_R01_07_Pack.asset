@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_07_Pack
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H07
+  title: The pack at the paddock
+  targetName: the pack
+  mentor: {fileID: 11400000, guid: ebf240ec6e5186c44939042e4403cb7f, type: 2}
+  predator: WildDog
+  predatorIcon: {fileID: 21300000, guid: 648a192f3fe09fb42b0b335ec1ee820a, type: 3}
+  summary: A pack of wild dogs is circling the paddock at night. Hold it from the
+    watchtower until they give up.
+  goals:
+  - kind: 9
+    value: 0
+  - kind: 10
+    value: 0
+  - kind: 11
+    value: 3
+  boardPin: {x: 0.6512271, y: 0.42310813}
+  guided: 0
+  pointFirstSign: 0
+  readSignsOnStep: 0
+  briefing: 'Wild dogs. A pack of them has been circling the paddock since dark,
+    and the sheep have crowded into the corner by the house.
+
+
+    Hold the paddock
+    from the watchtower. Sweep the lamp along the dark: their eyes catch it. They
+    stop at the edge of the light, circle, then rush the fence. Drive them off before
+    they reach the flock. The big one with the scar leads them: if you get a shot
+    at him, take it.'
+  investigateTitle: Inspect the broken pen
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Follow the trail
+  trackDetail: Clues found {found} of {total}
+  stalkTitle: The wolf is close
+  stalkDetail: Approach from downwind. Stay low and quiet.
+  followBloodTitle: Follow the blood trail
+  followBloodDetail: Find it before it recovers.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: The paddock held
+  cleanKillText: The pack broke off and ran into the dark. The sheep are safe tonight,
+    but the scarred one got away. He'll be back.
+  killTitle: The paddock held
+  killText: The pack broke off and ran into the dark. The sheep are safe tonight,
+    but the scarred one got away. He'll be back.
+  escapedTitle: The pack broke in
+  escapedText: Too many got through to the flock. Keep the lamp moving, and shoot
+    the ones closest to the fence first.
+  surveyWaitHours: 0
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
+  defendTitle: Hold the paddock
+  defendDetail: Wave {wave} of {waves}   Got through {found} of {total}
+  hideTitle: Choose a hide
+  hideDetail: Downwind of the cache.
+  hideLabel: Hide
+  waitTitle: Wait quietly
+  waitDetail: Stay still. Shoot when it starts to eat.
+  callTitle: Get up high and call
+  callDetail: From the rocks, blow the predator call.
+  callLabel: High point
+  herdTitle: Bring the goats home
+  herdDetail: Goats home {found} of {total}
+  herdLabel: Goat
+  penLabel: Pen
+  heldTitle: The paddock held
+  heldText: The pack broke off and ran into the dark. The sheep are safe tonight,
+    but the scarred one got away. He'll be back.
+  overrunTitle: The pack broke in
+  overrunText: Too many got through to the flock. Keep the lamp moving, and shoot
+    the ones closest to the fence first.
+  windDriftAt100m: 0
+  rewardMaterial: 4
+  stalkDistance: 0
+  resultDelay: 2.5

@@ -135,6 +135,17 @@ namespace Game.Economy
             return true;
         }
 
+        /// <summary>A story hunt that teaches a stock tool lends it: the stock is topped up to at least this many
+        /// (hunt 8: three wind checker puffs; hunt 9: three calls). Saved with the hunt's end.</summary>
+        public static void Lend(string id, int atLeast)
+        {
+            int have = Stock(id);
+            if (have >= atLeast) return;
+            WorkshopRules.AddStock(Data, id, atLeast - have);
+            AnalyticsEvents.Log("tool_lent", ("tool", id), ("count", atLeast - have));
+            Changed?.Invoke();
+        }
+
         public static bool TryRecipe(string id, out Recipe r) => Config.TryFind(id, out r);
     }
 

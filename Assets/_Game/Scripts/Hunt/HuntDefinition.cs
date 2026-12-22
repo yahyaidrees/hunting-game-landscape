@@ -102,6 +102,29 @@ namespace Game.Hunt
         [Tooltip("Part two's briefing: the caption under the camera's photo.")]
         public string photoCaption = "Trail camera, 2:14 a.m.";
 
+        [Header("Mission types (hunts 7 to 10)")]
+        [Tooltip("The objective lines of the mode stages. Detail lines may use {wave}, {waves}, {found}, {total} as each mode fills them.")]
+        public string defendTitle = "Hold the paddock";
+        public string defendDetail = "Wave {wave} of {waves}";
+        public string hideTitle = "Choose a hide";
+        public string hideDetail = "Downwind of the cache.";
+        public string hideLabel = "Hide";
+        public string waitTitle = "Wait quietly";
+        public string waitDetail = "Stay still. Shoot when it starts to eat.";
+        public string callTitle = "Get up high and call";
+        public string callDetail = "From the rocks, blow the predator call.";
+        public string callLabel = "High point";
+        public string herdTitle = "Bring the goats home";
+        public string herdDetail = "Goats home {found} of {total}";
+        public string herdLabel = "Goat";
+        public string penLabel = "Pen";
+        public string heldTitle = "The paddock held";
+        [TextArea(2, 4)] public string heldText = "The pack broke off and ran. The sheep are safe tonight.";
+        public string overrunTitle = "The pack broke in";
+        [TextArea(2, 4)] public string overrunText = "Too many got through to the flock. Watch every side, and shoot the ones closest to the fence first.";
+        [Tooltip("How far a full-strength crosswind pushes the bullet over 100 m (metres). 0: no drift (hunt 9 teaches it).")]
+        public float windDriftAt100m;
+
         [Header("Rewards")]
         [Tooltip("The material a kill pays, besides the coins (the amounts are in the EconomyConfig): a predator's hide gives leather.")]
         public Currency rewardMaterial = Currency.Leather;

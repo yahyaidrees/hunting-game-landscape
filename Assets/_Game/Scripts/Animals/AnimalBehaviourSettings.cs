@@ -100,5 +100,9 @@ namespace Game.Animals
         [Tooltip("Push given to the hunter when the charge connects.")]
         public float chargeKnockback = 7f;
         public float chargeGiveUpSeconds = 6f;
+
+        [Header("Pack (hunts 7 and 10)")]
+        [Tooltip("Wounded, it runs off and is gone for good instead of lying up to recover (a pack dog in a raid).")]
+        public bool woundedLeaves;
     }
 }

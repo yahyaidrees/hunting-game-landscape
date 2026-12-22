@@ -1,0 +1,10 @@
+{
+ "text": "[shouting] Wild dogs! Get away from them! Go on, get!",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-21",
+ "bytes": 59811
+}

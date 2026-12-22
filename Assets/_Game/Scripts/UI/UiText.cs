@@ -154,6 +154,11 @@ namespace Game.UI
         public static readonly Str GoalUnseen = new Str("goal.unseen", "Don't let it see you");
         public static readonly Str GoalNoMiss = new Str("goal.no_miss", "Don't miss a shot");
         public static readonly Str GoalFreshTrail = new Str("goal.fresh_trail", "Take the fresh trail first time");
+        public static readonly Str GoalNoBreach = new Str("goal.no_breach", "No dog reaches the flock");
+        public static readonly Str GoalLeaderHit = new Str("goal.leader_hit", "Hit the pack leader");
+        public static readonly Str GoalFewMisses = new Str("goal.few_misses", "No more than {0} misses");
+        public static readonly Str GoalFewCalls = new Str("goal.few_calls", "Call no more than {0} times");
+        public static readonly Str GoalGoatsSafe = new Str("goal.goats_safe", "No goat reached by the pack");
 
         public static string Goal(Game.Hunt.HuntGoal g) => g.kind switch
         {
@@ -166,6 +171,11 @@ namespace Game.UI
             Game.Hunt.GoalKind.Unseen => GoalUnseen.Text,
             Game.Hunt.GoalKind.NoMiss => GoalNoMiss.Text,
             Game.Hunt.GoalKind.FreshTrail => GoalFreshTrail.Text,
+            Game.Hunt.GoalKind.NoBreach => GoalNoBreach.Text,
+            Game.Hunt.GoalKind.LeaderHit => GoalLeaderHit.Text,
+            Game.Hunt.GoalKind.FewMisses => GoalFewMisses.Format(Mathf.RoundToInt(g.value)),
+            Game.Hunt.GoalKind.FewCalls => GoalFewCalls.Format(Mathf.RoundToInt(g.value)),
+            Game.Hunt.GoalKind.GoatsSafe => GoalGoatsSafe.Text,
             _ => g.kind.ToString(),
         };
 

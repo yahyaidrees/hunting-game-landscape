@@ -37,7 +37,7 @@ namespace Game.Editor
             public SoundCue boltShot;
             public SoundCue shot, bolt, dryFire, reload, scope, hitAnimal, killCameraWhoosh, defaultImpact;
             public SoundCue knockedDown, defaultSteps, wolfHowl, wolfAlarm, wolfCharge, wolfHurt, ambience;
-            public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt;
+            public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt, wildDogCall, wildDogAlarm, wildDogHurt, wildDogSnarl;
             /// <summary>M4: the trail camera strapped to a tree (TL-02).</summary>
             public SoundCue trailCamPlaced;
             public ParticleSystem impactDust, hitPuff, barrelSmoke;
@@ -164,6 +164,11 @@ namespace Game.Editor
             a.jackalCall = Cue("Cue_Jackal_Call", c => { c.clips = Calls("Jackal", "JACKAL_Howl_01", "JACKAL_Howl_02", "JACKAL_Yips_01"); c.output = G("Animals"); c.volume = 0.8f; c.minDistance = 18f; c.maxDistance = 380f; c.priority = 22; c.pitch = new Vector2(0.96f, 1.04f); c.placeholderFor = ""; }, log);
             a.jackalAlarm = Cue("Cue_Jackal_Alarm", c => { c.clips = Calls("Jackal", "JACKAL_Alarm_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 6f; c.maxDistance = 140f; c.priority = 30; c.placeholderFor = ""; }, log);
             a.jackalHurt = Cue("Cue_Jackal_Hurt", c => { c.clips = Calls("Jackal", "JACKAL_Yelp_01"); c.output = G("Animals"); c.volume = 0.75f; c.minDistance = 4f; c.maxDistance = 90f; c.priority = 20; c.placeholderFor = ""; }, log);
+            // the wild dog (hunt 7, ElevenLabs): a dhole pack's whistles and chatter, its alarm, a yelp and a snarl at the fence
+            a.wildDogCall = Cue("Cue_WildDog_Call", c => { c.clips = Calls("WildDog", "WILDDOG_Whistle_01", "WILDDOG_Chatter_01"); c.output = G("Animals"); c.volume = 0.8f; c.minDistance = 14f; c.maxDistance = 300f; c.priority = 22; c.pitch = new Vector2(0.94f, 1.06f); c.placeholderFor = ""; }, log);
+            a.wildDogAlarm = Cue("Cue_WildDog_Alarm", c => { c.clips = Calls("WildDog", "WILDDOG_Alarm_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 6f; c.maxDistance = 140f; c.priority = 30; c.placeholderFor = ""; }, log);
+            a.wildDogHurt = Cue("Cue_WildDog_Hurt", c => { c.clips = Calls("WildDog", "WILDDOG_Yelp_01"); c.output = G("Animals"); c.volume = 0.8f; c.minDistance = 4f; c.maxDistance = 100f; c.priority = 20; c.pitch = new Vector2(0.95f, 1.05f); c.placeholderFor = ""; }, log);
+            a.wildDogSnarl = Cue("Cue_WildDog_Snarl", c => { c.clips = Calls("WildDog", "WILDDOG_Snarl_01"); c.output = G("Animals"); c.volume = 0.85f; c.minDistance = 5f; c.maxDistance = 110f; c.priority = 18; c.pitch = new Vector2(0.92f, 1.06f); c.placeholderFor = ""; }, log);
             a.ambience = Cue("Cue_Ambience_Meadow", c => { c.clips = new[] { meadowClip }; c.output = G("Ambience"); c.spatialBlend = 0f; c.loop = true; c.volume = 0.55f; c.volumeJitter = 0f; c.pitch = Vector2.one; c.priority = 64; c.placeholderFor = "AMB-03 meadow, day (old 7 s loop for now)"; }, log);
 
             // ---- the owner's added sounds take over from the placeholders ----

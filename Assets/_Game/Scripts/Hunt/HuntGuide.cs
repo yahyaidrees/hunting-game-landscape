@@ -46,6 +46,19 @@ namespace Game.Hunt
             // 2026-12-11: "a pointer shows where is water")
             // a trap and survey hunt's first visit (hunt 6) points at where the trap and the camera go
             var stage = session.Stage;
+            var mode = session.Mode;
+            if (mode && mode.Owns(stage))
+            {
+                var t = mode.TaskTarget;
+                if (t && t.gameObject.activeInHierarchy)
+                {
+                    HasTarget = true;
+                    TargetIsAnimal = false;
+                    TargetLabel = mode.TaskLabel;
+                    TargetPosition = t.position + Vector3.up * 0.4f;
+                }
+                return;
+            }
             if (stage == HuntStage.Rescue || stage == HuntStage.Medicine || stage == HuntStage.Treat
                 || stage == HuntStage.SetTrap || stage == HuntStage.SetCamera)
             {

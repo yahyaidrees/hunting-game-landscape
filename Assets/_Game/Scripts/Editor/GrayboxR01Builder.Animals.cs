@@ -28,8 +28,8 @@ namespace Game.Editor
             public AnimalBehaviourSettings wolfHunt2;
             public GameObject wolfPrefab;
             /// <summary>M3 predators (null when their source is not in staging).</summary>
-            public AnimalBehaviourSettings fox, jackal;
-            public GameObject foxPrefab, jackalPrefab;
+            public AnimalBehaviourSettings fox, jackal, wildDog;
+            public GameObject foxPrefab, jackalPrefab, wildDogPrefab;
         }
 
         // The first hunt is the tutorial (plan section 10, first session: "inspect one clue, follow one track, one
@@ -98,6 +98,8 @@ namespace Game.Editor
             a.foxPrefab = EnsurePredator(FoxSpec(), a.fox, blood, log);
             a.jackal = EnsureJackalBehaviour(a.wolf, log);
             a.jackalPrefab = EnsurePredator(JackalSpec(), a.jackal, blood, log);
+            a.wildDog = EnsureWildDogBehaviour(a.wolf, log);
+            a.wildDogPrefab = EnsurePredator(WildDogSpec(), a.wildDog, blood, log);
             return a;
         }
 

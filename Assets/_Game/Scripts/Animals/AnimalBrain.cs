@@ -23,7 +23,10 @@ namespace Game.Animals
         /// <summary>Unhurt, lying down where it settled after running away: watchful (added last: serialized as a number).</summary>
         LieUp,
         /// <summary>Coming out to look at a predator call (M4; added last: serialized as a number).</summary>
-        Answer
+        Answer,
+        /// <summary>Driven by a pack or a story (hunts 7 and 10: wild dogs circling and rushing the livestock): goes
+        /// where it is sent and ignores its senses until released (added last: serialized as a number).</summary>
+        Raid
     }
 
     /// <summary>
@@ -54,10 +57,17 @@ namespace Game.Animals
         bool callFromBed;
         int callsHeard;
         float lastCallTime = -999f;     // lay up after a flight: when an alarm passes it lies down again instead of roaming
+        Vector3 holdLook;
+        bool holding, leaving;            // commanded: stopped and facing; scattered and on its way out
+        float listenDistance, listenSeconds;
+        bool listened = true;             // coming back to a cache: the one stop to listen is still to come
+        bool listening;
+        /// <summary>Stopped on its way back to a cache to listen (hunt 8).</summary>
+        public bool Listening => listening && State == AnimalState.Roam;
 
         public AnimalBehaviourSettings Settings => settings;
         public AnimalSenses Senses => senses;
-        public AnimalHealth Health => health;
+        public AnimalHealth Health => health ? health : health = GetComponent<AnimalHealth>();   // (asked before its Awake: hunt 8 keeps it away)
         public AnimalState State { get; private set; }
         /// <summary>True once it has healed from a wound while resting (the hunter was too slow).</summary>
         public bool Recovered { get; private set; }
@@ -135,6 +145,75 @@ namespace Game.Animals
             return true;
         }
 
+        // ---------- commanded (a pack, a stakeout; hunts 7 to 10) ----------
+
+        /// <summary>Sends it somewhere at a speed, ignoring its senses (the Raid state) until it is released, hit or
+        /// killed. False when it can no longer be sent (dead, wounded, gone).</summary>
+        public bool Command(Vector3 to, float speed)
+        {
+            if (!isActiveAndEnabled || health && (health.IsDead || health.IsWounded) || State == AnimalState.Gone) return false;
+            if (State != AnimalState.Raid) Enter(AnimalState.Raid);
+            holding = false;
+            Go(speed);
+            if (agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(to, out var hit, 6f, NavMesh.AllAreas)) to = hit.position;
+                agent.SetDestination(to);
+            }
+            moving = true;
+            return true;
+        }
+
+        /// <summary>Stops where it is (still commanded), turned toward a point.</summary>
+        public void Hold(Vector3 lookAt)
+        {
+            if (State != AnimalState.Raid) return;
+            Stop();
+            holdLook = lookAt;
+            holding = true;
+        }
+
+        /// <summary>Its commanded walk has reached its end.</summary>
+        public bool CommandDone(float within = 0.8f) => State == AnimalState.Raid && (!moving || Arrived(within));
+
+        /// <summary>A snap or lunge at what it reached (the attack clip).</summary>
+        public void Lunge() => Attacked?.Invoke();
+
+        /// <summary>Lets it go: runs from a point and leaves (the pack breaking off).</summary>
+        public void Scatter(Vector3 from, float distance)
+        {
+            if (health && health.IsDead || State == AnimalState.Gone) return;
+            senses.Calm();
+            Enter(AnimalState.Raid);
+            Go(settings.fleeSpeed);
+            Vector3 away = transform.position - from; away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+            away.Normalize();
+            Vector3 p = transform.position + away * distance;
+            if (NavMesh.SamplePosition(p, out var hit, 15f, NavMesh.AllAreas)) p = hit.position;
+            agent.SetDestination(p);
+            moving = true;
+            leaving = true;
+        }
+
+        /// <summary>
+        /// A predator coming back to its cache or kill (hunt 8's stakeout): walks there from where it is, stops once
+        /// on the way (within <paramref name="listenAt"/> metres) to stand and listen for <paramref name="listenFor"/>
+        /// seconds, then feeds facing <paramref name="facing"/>. Its senses work all the way: scent on the wind, a
+        /// noise or a moving hunter send it off.
+        /// </summary>
+        public void ComeBackTo(Vector3 spot, Quaternion facing, float listenAt, float listenFor)
+        {
+            feedSpot = spot;
+            feedRotation = facing;
+            home = spot;
+            listenDistance = listenAt;
+            listenSeconds = listenFor;
+            listened = listenFor <= 0f;
+            Enter(AnimalState.Roam);
+            waitUntil = 0f;
+        }
+
         public void StartBedded()
         {
             startState = AnimalState.LieUp;
@@ -173,7 +252,17 @@ namespace Game.Animals
                     if (settings.guardsKill)
                     {
                         // back to the kill: walk to the feeding spot, turn to the prey, eat
-                        if (Time.time < waitUntil) break;
+                        if (Time.time < waitUntil) { if (!moving) Face(feedSpot); break; }
+                        if (!listened && (transform.position - feedSpot).sqrMagnitude < listenDistance * listenDistance)
+                        {
+                            // it stops short of the cache, head up, and listens before it goes in to eat
+                            listened = true;
+                            Stop();
+                            listening = true;
+                            waitUntil = Time.time + listenSeconds;
+                            break;
+                        }
+                        listening = false;
                         if (!moving) { agent.SetDestination(feedSpot); moving = true; }
                         if (Arrived(0.4f))
                         {
@@ -241,7 +330,14 @@ namespace Game.Animals
                     break;
 
                 case AnimalState.WoundedFlee:
-                    if (Arrived(1.5f)) Enter(AnimalState.Rest);
+                    // a pack dog hit in a raid runs off for good (it does not lie up near the hunter)
+                    if (Arrived(1.5f)) Enter(settings.woundedLeaves ? AnimalState.Gone : AnimalState.Rest);
+                    break;
+
+                case AnimalState.Raid:
+                    if (leaving) { if (Arrived(2f)) Enter(AnimalState.Gone); break; }
+                    if (holding) Face(holdLook);
+                    else if (moving && Arrived(0.6f)) moving = false;
                     break;
 
                 case AnimalState.Rest:
@@ -294,6 +390,9 @@ namespace Game.Animals
         {
             State = next;
             settling = false;
+            holding = false;
+            leaving = false;
+            listening = false;
             if (next == AnimalState.LieUp) bedded = true;
             else if (next != AnimalState.Alert) bedded = false;
             float speedScale = health && health.LegWound ? settings.legWoundSpeed : 1f;
@@ -329,6 +428,9 @@ namespace Game.Animals
                     break;
                 case AnimalState.Answer:
                     Stop();
+                    break;
+                case AnimalState.Raid:
+                    senses.Calm();
                     break;
                 case AnimalState.Charge:
                     if (!hunter) hunter = FindFirstObjectByType<FirstPersonController>();

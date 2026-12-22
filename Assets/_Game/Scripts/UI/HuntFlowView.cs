@@ -227,7 +227,8 @@ namespace Game.UI
                 resultBody.text = session.ResultText;
                 int minutes = Mathf.FloorToInt(r.seconds / 60f), secs = Mathf.FloorToInt(r.seconds % 60f);
                 string shot = r.shotDistance > 0f ? $"   Shot  {r.shotDistance:0} m" : "";
-                resultStats.text = $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
+                resultStats.text = session.Mode ? session.Mode.ResultStats(r, minutes, secs) ?? $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}"
+                                 : $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
                 if (resultGoals) resultGoals.text = GoalLines(hunt, r.goalsMet, r.goalsNew, true);
                 resultCoins.text = r.coins <= 0 ? UiStrings.ResultNoReward.Text
                                  : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins, r.materials, UiStrings.Currency(r.material).Text)

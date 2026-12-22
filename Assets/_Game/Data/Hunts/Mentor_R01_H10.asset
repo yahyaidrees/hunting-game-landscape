@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H10
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: Take the dog. Bring them home, all three.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: 'All three home. Now him: his tracks go back into the woods.'
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: The den's close. Slowly now. Keep the wind in your face.
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: He's hit. Careful. A wounded leader turns on you.
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign:
+  - kind: 2
+    line:
+      text: Grey at the tips. That's him.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 0
+    line:
+      text: His prints. Bigger than the others'.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 7
+    line:
+      text: Their den. He's in there.
+      voice: {fileID: 0}
+      speaker: 0
+  - kind: 6
+    line:
+      text: 'Blood. Go slow: he''ll be waiting.'
+      voice: {fileID: 0}
+      speaker: 0
+  runningPrint:
+    text: Wide apart. Running.
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: Lost his tracks? Hunter Sense shows the next sign.
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 60
+  firstScope:
+    text: Easy. Breathe out, then squeeze.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: You flushed those birds. He'll have heard.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setTrap:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  defend:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  hide:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wait:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  call:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  herd:
+    text: Send the dog. It'll find them for you.
+    voice: {fileID: 0}
+    speaker: 0
+  events:
+  - key: goat_1
+    line:
+      text: 'There''s one. Walk her home: she''ll follow you.'
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: goat_2
+    line:
+      text: Another one. They'll follow in a line.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: goat_last
+    line:
+      text: That's the last one. Home now.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: home_1
+    line:
+      text: One home. Two to find.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: home_2
+    line:
+      text: Two home. One left out there.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: home_some
+    line:
+      text: 'Keep going: the others are behind you.'
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: shadow_1
+    line:
+      text: Look, in the trees. One of his dogs, keeping pace with us.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: shadow
+    line:
+      text: Another dog. Off to the side, watch it.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: rush
+    line:
+      text: Here it comes, at the goats!
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: bitten
+    line:
+      text: It got to her! She's all right, but keep it off them.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: driven_off
+    line:
+      text: That turned it. Keep them moving.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: dog_down
+    line:
+      text: One less in his pack.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: all_home
+    line:
+      text: All three, safe in the pen.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  minGapSeconds: 1.5

@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_08_JackalCache
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H08
+  title: The jackal's cache
+  targetName: the jackal
+  mentor: {fileID: 11400000, guid: 3ddfaa58a77289740b58cca77310f608, type: 2}
+  predator: Jackal
+  predatorIcon: {fileID: 21300000, guid: c6bc8d0314e16ce49894dffe162435b5, type: 3}
+  summary: A jackal took a hen and buried it to eat later. Find its cache and wait
+    for it in the right hide.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 6
+    value: 0
+  - kind: 1
+    value: 0
+  boardPin: {x: 0.5125944, y: 0.57621086}
+  guided: 0
+  pointFirstSign: 1
+  readSignsOnStep: 1
+  briefing: 'A jackal dug under the hen run last night and carried a hen off whole.
+    It didn''t eat it: jackals bury what they can''t finish, and come back for it
+    at dusk.
+
+
+    Follow its trail to the cache. Three hides stand round it. Puff
+    the wind checker: the wind must blow from the cache to you, or it will smell
+    you before it is in sight. Then keep still, and wait.'
+  investigateTitle: Check the hen run
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Find the cache
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The wolf is close
+  stalkDetail: Approach from downwind. Stay low and quiet.
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find it before dark.
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: Clean kill
+  cleanKillText: One clean shot as it dug in. You let it come to you, and the wind
+    was on your side.
+  killTitle: The jackal is down
+  killText: The jackal is down and the hens are safe. A shot just behind the shoulder
+    would have been quicker.
+  escapedTitle: It smelt you
+  escapedText: The jackal winded you and is gone, and it won't come back to this
+    cache. Check the wind before you choose a hide.
+  surveyWaitHours: 0
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
+  defendTitle: Hold the paddock
+  defendDetail: Wave {wave} of {waves}
+  hideTitle: Choose a hide
+  hideDetail: The wind must blow from the cache to you.
+  hideLabel: Hide
+  waitTitle: Wait for the jackal
+  waitDetail: Keep still. Shoot when it starts to eat.
+  callTitle: Get up high and call
+  callDetail: From the rocks, blow the predator call.
+  callLabel: High point
+  herdTitle: Bring the goats home
+  herdDetail: Goats home {found} of {total}
+  herdLabel: Goat
+  penLabel: Pen
+  heldTitle: The paddock held
+  heldText: The pack broke off and ran. The sheep are safe tonight.
+  overrunTitle: The pack broke in
+  overrunText: Too many got through to the flock. Watch every side, and shoot the
+    ones closest to the fence first.
+  windDriftAt100m: 0
+  rewardMaterial: 4
+  stalkDistance: 0
+  resultDelay: 2.5

@@ -443,6 +443,10 @@ namespace Game.Hunt
             public AudioClip henLift, henHome, bucketFill, lambDrink;                       // the hen and the lamb's water
             public AudioClip calfRope, calfDown, calfInject, calfHome;                       // the calf
             public AudioClip vixenBack, vixenTrap;                                           // hunt 6's two openings
+            public AudioClip packShout, packVow;                                             // hunt 7's opening
+            public AudioClip cacheFind, cacheVow;                                            // hunt 8's opening
+            public AudioClip grassShout, grassVow;                                           // hunt 9's opening
+            public AudioClip goatShout, goatVow;                                             // hunt 10's opening
         }
 
         /// <summary>The day raid's and the lamb's sounds (ElevenLabs sound effects). Any left empty falls back to the goat bleat or silence.</summary>

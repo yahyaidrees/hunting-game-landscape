@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_09_FoxGrass
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H09
+  title: The fox in the long grass
+  targetName: the fox
+  mentor: {fileID: 11400000, guid: 61a35f3336d32dc46920c112cbe264e5, type: 2}
+  predator: Fox
+  predatorIcon: {fileID: 21300000, guid: 10001c6785dc9824889415ba04ec1e55, type: 3}
+  summary: A fox took a hen in broad daylight and lay up in the long grass. Call
+    it out from the high ground.
+  goals:
+  - kind: 5
+    value: 80
+  - kind: 0
+    value: 0
+  - kind: 12
+    value: 2
+  boardPin: {x: 0.6665374, y: 0.7332345}
+  guided: 0
+  pointFirstSign: 1
+  readSignsOnStep: 1
+  briefing: 'The hens were out scratching by the run this morning, and a fox took
+    one in broad daylight, right by the house. It carried her off alive.
+
+
+    Follow
+    its trail. If it goes to ground in cover, don''t walk in after it: get up high
+    and call it out with the predator call. The shot will be long, and the wind is
+    across it: hold a little into the wind.'
+  investigateTitle: Check the hen run
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the fox
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The wolf is close
+  stalkDetail: Approach from downwind. Stay low and quiet.
+  followBloodTitle: Follow the blood
+  followBloodDetail: Find it before it reaches cover.
+  rescueAfterKill: 1
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: Clean kill
+  cleanKillText: A long shot across the wind, clean. You called it out where you
+    could see it. Now the hen.
+  killTitle: The fox is down
+  killText: The fox is down. A shot just behind the shoulder would have been quicker.
+    Now find the hen.
+  escapedTitle: It got away
+  escapedText: The fox slipped away through the grass. Stay out of its cover, and
+    call it from far off.
+  surveyWaitHours: 0
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
+  defendTitle: Hold the paddock
+  defendDetail: Wave {wave} of {waves}
+  hideTitle: Choose a hide
+  hideDetail: Downwind of the cache.
+  hideLabel: Hide
+  waitTitle: Wait quietly
+  waitDetail: Stay still. Shoot when it starts to eat.
+  callTitle: Get up high and call
+  callDetail: From the hill west of the valley, blow the predator call.
+  callLabel: High ground
+  herdTitle: Bring the goats home
+  herdDetail: Goats home {found} of {total}
+  herdLabel: Goat
+  penLabel: Pen
+  heldTitle: The paddock held
+  heldText: The pack broke off and ran. The sheep are safe tonight.
+  overrunTitle: The pack broke in
+  overrunText: Too many got through to the flock. Watch every side, and shoot the
+    ones closest to the fence first.
+  windDriftAt100m: 0.35
+  rewardMaterial: 4
+  stalkDistance: 0
+  resultDelay: 2.5

@@ -53,10 +53,12 @@ namespace Game.Hunt
         public int Puffs => Workshop.Stock(WorkshopConfig.WindChecker);
 
         bool Out => session && (session.Stage == HuntStage.Investigate || session.Stage == HuntStage.Track
-                                || session.Stage == HuntStage.Stalk || session.Stage == HuntStage.FollowBlood);
+                                || session.Stage == HuntStage.Stalk || session.Stage == HuntStage.FollowBlood
+                                || session.Stage == HuntStage.Hide || session.Stage == HuntStage.Wait
+                                || session.Stage == HuntStage.Call || session.Stage == HuntStage.Herd);
 
-        /// <summary>The call is for the daily hunt's prowler (hunt 9 later), until it is shot.</summary>
-        public bool CallShown => Out && session.IsDaily && session.Stage != HuntStage.FollowBlood && Calls > 0;
+        /// <summary>The call is for the daily hunt's prowler and hunt 9's call stage, until it is shot.</summary>
+        public bool CallShown => Out && (session.IsDaily || session.Stage == HuntStage.Call) && session.Stage != HuntStage.FollowBlood && Calls > 0;
         public bool PuffShown => Out && Puffs > 0;
         public bool ConeShowing => Time.time < coneUntil;
         public float ConeFraction => ConeShowing ? (coneUntil - Time.time) / coneSeconds : 0f;
@@ -88,6 +90,11 @@ namespace Game.Hunt
             bool answered = false;
             foreach (var b in AnimalBrain.All.ToArray())
                 if (b && b.HearCall(hunter.position)) answered = true;
+            if (session)
+            {
+                session.Report.calls++;   // the FewCalls goal (hunt 9)
+                if (session.Mode && session.Mode.OnCall(hunter.position)) answered = true;
+            }
             Game.Core.Analytics.AnalyticsEvents.Log("predator_call", ("hunt", HuntId), ("answered", answered), ("left", Calls));
             Used?.Invoke(Tool.Call, answered);
             return answered;

@@ -25,7 +25,7 @@ namespace Game.Hunt
         public static event Action<string, Sprite, MentorLine, float> Said;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Said = null;
+        static void ResetStatics() { Said = null; Active = null; }
 
         // a line waiting to be said: reactions to what the player just did are urgent and may cut in
         // step lines (keep) never go stale: they teach what the new step asks
@@ -41,11 +41,22 @@ namespace Game.Hunt
         WeaponController weapon;
         float nextLineAt, lineStartedAt = -99f, lastProgressAt, nextSenseHintAt;
 
+        /// <summary>The hunt's mentor, while it has a script.</summary>
+        public static MentorDirector Active { get; private set; }
+
+        /// <summary>Says one of the hunt's event lines (a hunt mode's: a wave coming, a breach, a goat found), by key.</summary>
+        public void SayEvent(string key)
+        {
+            var e = script ? script.Event(key) : null;
+            if (e != null) Say(e.line, allowRepeat: e.repeat, urgent: true);
+        }
+
         void Start()
         {
             if (!session) session = GetComponent<HuntSession>();
             script = session && session.Hunt ? session.Hunt.mentor : null;
             if (!script) { enabled = false; return; }
+            Active = this;
             tracking = TrackingSystem.Active ? TrackingSystem.Active : FindFirstObjectByType<TrackingSystem>();
             weapon = FindFirstObjectByType<WeaponController>();
             session.StageChanged += OnStage;
@@ -58,6 +69,7 @@ namespace Game.Hunt
 
         void OnDestroy()
         {
+            if (Active == this) Active = null;
             if (session) session.StageChanged -= OnStage;
             if (tracking) { tracking.ClueDiscovered -= OnClue; tracking.PrintRead -= OnPrint; }
             if (weapon) weapon.Fired -= OnFired;
@@ -144,6 +156,11 @@ namespace Game.Hunt
                 case HuntStage.Treat: Say(script.treat, keep: true); break;
                 case HuntStage.SetTrap: Say(script.setTrap, keep: true); break;
                 case HuntStage.SetCamera: Say(script.setCamera, keep: true); break;
+                case HuntStage.Defend: Say(script.opening, keep: true); Say(script.defend, keep: true); break;
+                case HuntStage.Hide: Say(script.hide, keep: true); break;
+                case HuntStage.Wait: Say(script.wait, keep: true); break;
+                case HuntStage.Call: Say(script.call, keep: true); break;
+                case HuntStage.Herd: Say(script.opening, keep: true); Say(script.herd, keep: true); break;
                 case HuntStage.Result: queue.Clear(); break;
             }
         }

@@ -16,10 +16,15 @@ namespace Game.Hunt
     /// fetch the medicine, treat it.</remarks>
     /// <remarks>SetTrap and SetCamera are a trap and survey hunt's first visit (hunt 6): set the cage trap at her gap,
     /// then strap the trail camera on her path. They come last only to keep the stored numbers of the others.</remarks>
-    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Rescue, Medicine, Treat, Result, SetTrap, SetCamera }
+    /// <remarks>Defend, Hide, Wait, Call and Herd belong to the mission types of hunts 7 to 10 (a <see cref="HuntMode"/>
+    /// runs them): the watch post's waves, the stakeout's choice of hide and its wait, the walk to the calling point,
+    /// the herd escort.</remarks>
+    public enum HuntStage { Briefing, Investigate, Track, Stalk, FollowBlood, Rescue, Medicine, Treat, Result, SetTrap, SetCamera,
+                            Defend, Hide, Wait, Call, Herd }
 
     /// <remarks>Set: a trap and survey hunt's first visit ended with the trap and the camera out (no kill, no pay).</remarks>
-    public enum HuntOutcome { None, CleanKill, Kill, Escaped, Set }
+    /// <remarks>Held and Overrun end a watch post (hunt 7): the paddock held through every wave (a win), or the pack broke in.</remarks>
+    public enum HuntOutcome { None, CleanKill, Kill, Escaped, Set, Held, Overrun }
 
     /// <summary>What happened in one hunt: shown on the result screen and sent to analytics.</summary>
     public sealed class HuntReport
@@ -41,6 +46,10 @@ namespace Game.Hunt
         public int xp, levelBefore, levelAfter;
         /// <summary>Daily missions this hunt finished (M4), for the result card.</summary>
         public System.Collections.Generic.List<MissionDef> dailyDone = new System.Collections.Generic.List<MissionDef>();
+        /// <summary>Hunts 7 to 10: raiders that reached the flock, the pack leader hit, calls blown, goats reached by the pack,
+        /// raiders shot.</summary>
+        public int breaches, calls, goatsHurt, raidersDown;
+        public bool leaderHit;
         /// <summary>The daily hunt (M4): whether this was it, whether this win was the day's paid one, and its streak.</summary>
         public bool daily, dailyPaid;
         public int dailyGems, streakDay, streakPercent;
@@ -75,13 +84,17 @@ namespace Game.Hunt
         HuntSetup setup;
         HuntDefinition surveyHunt;
         DailyHuntLayout daily;
+        HuntMode mode;
+
+        /// <summary>This hunt's mission type (hunts 7 to 10), or null for track and hunt.</summary>
+        public HuntMode Mode => mode;
 
         /// <summary>Today's daily hunt is being played (its layout laid out).</summary>
         public bool IsDaily => daily && daily.Laid;
         public DailyHuntPlan DailyPlan => daily ? daily.Plan : default;
 
         /// <summary>What the hunter is asked to reach in the steps after the kill (the goat, the medicine), or null.</summary>
-        public Transform TaskTarget => Stage switch
+        public Transform TaskTarget => mode && mode.Owns(Stage) ? mode.TaskTarget : Stage switch
         {
             HuntStage.Rescue or HuntStage.Treat => setup ? setup.rescueAnimal : null,
             HuntStage.Medicine => setup ? setup.medicine : null,
@@ -121,6 +134,7 @@ namespace Game.Hunt
         {
             Active = this;
             Game.Core.Wind.WindSystem.BaseDirectionOverride = float.NaN;   // a daily hunt sets its own
+            Game.Core.Wind.WindSystem.WanderScale = 1f;                    // (and the stakeout its own steadiness)
             if (hunts == null || hunts.Length == 0) return;
             int chosen = Choose();
             // a trap and survey hunt (hunt 6) plays its first visit until the trap and the camera are out
@@ -140,6 +154,7 @@ namespace Game.Hunt
             if (use.trapSet) use.trapSet.SetActive(false);       // shown once set
             if (use.cameraSet) use.cameraSet.SetActive(false);
             setup = use;
+            mode = setup.GetComponent<HuntMode>();
             hunt = setup.hunt;
             target = setup.target;
             attackScene = setup.attackScene;
@@ -150,10 +165,13 @@ namespace Game.Hunt
                     if (!IsDailySetup(hunts[i])) NextHunt = hunts[i].hunt;
             // the hunt's light, from the first frame (the environment reads NextMode when it wakes)
             TimeOfDay = setup.timeOfDay;
+            AlarmBirds.Roosting = TimeOfDay == EnvTimeOfDay.Mode.Night;   // no birds to flush in the dark
             EnvTimeOfDay.NextMode = TimeOfDay;
             if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(TimeOfDay);
             var map = FindFirstObjectByType<TrackingSystem>();
             if (map && setup.mapCentre) map.transform.position = setup.mapCentre.position;
+            Game.Weapons.WeaponController.WindDriftAt100m = hunt.windDriftAt100m;
+            if (mode) mode.Bind(this, setup);
         }
 
         int Choose()
@@ -192,7 +210,9 @@ namespace Game.Hunt
         }
 
         /// <summary>The hunt ended with the predator down.</summary>
-        public bool Won => Stage == HuntStage.Result && (Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill);
+        public bool Won => Stage == HuntStage.Result && IsWin(Report.outcome);
+
+        static bool IsWin(HuntOutcome o) => o == HuntOutcome.CleanKill || o == HuntOutcome.Kill || o == HuntOutcome.Held;
 
         void Start()
         {
@@ -232,7 +252,25 @@ namespace Game.Hunt
             if (Stage != HuntStage.Briefing) return;
             startTime = Time.time;
             AnalyticsEvents.Log("hunt_start", ("hunt", hunt.huntId));
-            Enter(attackScene != null && attackScene.Length > 0 ? HuntStage.Investigate : HuntStage.Track);
+            var first = attackScene != null && attackScene.Length > 0 ? HuntStage.Investigate : HuntStage.Track;
+            Enter(mode ? mode.FirstStage(first) : first);
+        }
+
+        // ---------- a mission type's stages (hunts 7 to 10) ----------
+
+        /// <summary>A hunt mode moves the hunt to one of its stages (or back to the usual ones).</summary>
+        public void ModeEnter(HuntStage next)
+        {
+            if (finished || endAt >= 0f) return;
+            Enter(next);
+        }
+
+        /// <summary>A hunt mode ends the hunt with no kill of its own (the watch post held, or overrun).</summary>
+        public void ModeFinish(HuntOutcome outcome)
+        {
+            if (finished || endAt >= 0f) return;
+            Report.outcome = outcome;
+            endAt = Time.time + hunt.resultDelay;
         }
 
         /// <summary>The result screen's "hunt again".</summary>
@@ -262,7 +300,7 @@ namespace Game.Hunt
                 bool cinematic = weapon && weapon.KillCamera && weapon.KillCamera.IsPlaying;
                 if (cinematic || Time.time < endAt) return;
                 endAt = -1f;
-                bool killed = Report.outcome == HuntOutcome.CleanKill || Report.outcome == HuntOutcome.Kill;
+                bool killed = IsWin(Report.outcome);
                 // the hunt goes on: the animal it took is alive (the goat, the lambs, the hen, the calf): save it
                 if (killed && hunt.rescueAfterKill && setup && setup.rescueAnimal) Enter(HuntStage.Rescue);
                 else Finish();
@@ -278,7 +316,13 @@ namespace Game.Hunt
                 UpdateSetting();
                 return;
             }
-            if (!target || !health) return;
+            if (mode && mode.Owns(Stage))
+            {
+                mode.Tick();
+                return;
+            }
+            // (an animal still away, as hunt 8's jackal until dusk, has not set its health up yet)
+            if (!target || !health || !target.gameObject.activeInHierarchy) return;
             if (health.IsWounded && Stage != HuntStage.FollowBlood) Enter(HuntStage.FollowBlood);
             else if (Stage == HuntStage.Track && Vector3.Distance(target.transform.position, PlayerPosition) < hunt.stalkDistance)
                 Enter(HuntStage.Stalk);
@@ -451,6 +495,7 @@ namespace Game.Hunt
         void Enter(HuntStage next)
         {
             Stage = next;
+            if (mode) mode.OnStage(next);
             bool menu = next == HuntStage.Briefing || next == HuntStage.Result;
             Game.Core.Settings.QualityTiers.MeasurementAllowed = !menu;   // Auto measures the phone during real hunting only
             foreach (var b in pauseInMenus) if (b) b.enabled = !menu;
@@ -467,6 +512,7 @@ namespace Game.Hunt
             bool atScene = attackScene != null && attackScene.Contains(clue);
             if (OnWrongTrail(clue)) Report.wrongTrail = true;
             AnalyticsEvents.Log("clue_found", ("hunt", hunt.huntId), ("kind", clue.kind), ("scene", atScene), ("seconds", Mathf.RoundToInt(Elapsed)));
+            if (mode && mode.OnClue(clue)) return;
             // a first visit sets the trap once the gap is read, and goes to the camera at the tree's sign
             if (Stage == HuntStage.Investigate && (!atScene || attackScene.All(c => !c || c.Discovered)))
                 Enter(IsSurveyPart ? HuntStage.SetTrap : HuntStage.Track);
@@ -502,9 +548,11 @@ namespace Game.Hunt
 
         void OnTargetState(AnimalState state)
         {
-            // the Unseen goal: it ran from the hunter before any hit
-            if (Report.hits == 0 && (state == AnimalState.Flee || state == AnimalState.LieUp || state == AnimalState.Charge)) Report.fled = true;
+            // the Unseen goal: it ran from the hunter before any hit (not LieUp: a bedded animal starts in it, and one
+            // that settles after running has already fled)
+            if (Report.hits == 0 && (state == AnimalState.Flee || state == AnimalState.Charge)) Report.fled = true;
             if (state != AnimalState.Gone || endAt >= 0f || health && health.IsDead) return;
+            if (mode && mode.IgnoresTargetEscape) return;
             Report.outcome = HuntOutcome.Escaped;
             endAt = Time.time + hunt.resultDelay * 0.6f;
         }
@@ -515,13 +563,14 @@ namespace Game.Hunt
             var r = Report;
             r.seconds = Elapsed;
             r.cluesTotal = tracking ? tracking.Clues.Count : r.cluesFound;
-            bool killed = r.outcome == HuntOutcome.CleanKill || r.outcome == HuntOutcome.Kill;
-            // a star for each optional goal met (M3); goals count only with the predator down
+            bool killed = IsWin(r.outcome);
+            // a star for each optional goal met (M3); goals count only with the predator down (or the paddock held)
             var facts = new HuntFacts
             {
                 killed = killed, cleanKill = r.outcome == HuntOutcome.CleanKill, fled = r.fled, wrongTrail = r.wrongTrail,
                 shots = r.shots, hits = r.hits, senseUses = r.senseUses,
                 signsRead = r.cluesFound, signsTotal = r.cluesTotal, seconds = r.seconds, shotDistance = r.shotDistance,
+                breaches = r.breaches, leaderHit = r.leaderHit, calls = r.calls, goatsHurt = r.goatsHurt,
             };
             r.goalsMet = HuntGoals.Evaluate(hunt.goals, facts);
             r.stars = HuntGoals.Count(r.goalsMet);
@@ -577,7 +626,7 @@ namespace Game.Hunt
 
         // ---------- what the HUD shows ----------
 
-        public string ObjectiveTitle => Stage switch
+        public string ObjectiveTitle => mode && mode.Owns(Stage) ? mode.Title : Stage switch
         {
             HuntStage.Investigate => hunt.investigateTitle,
             HuntStage.Track => hunt.trackTitle,
@@ -596,6 +645,7 @@ namespace Game.Hunt
         {
             get
             {
+                if (mode && mode.Owns(Stage)) return mode.Detail;
                 switch (Stage)
                 {
                     case HuntStage.Investigate:
@@ -625,6 +675,8 @@ namespace Game.Hunt
             HuntOutcome.CleanKill => hunt.cleanKillTitle,
             HuntOutcome.Kill => hunt.killTitle,
             HuntOutcome.Set => hunt.setResultTitle,
+            HuntOutcome.Held => hunt.heldTitle,
+            HuntOutcome.Overrun => hunt.overrunTitle,
             _ => hunt.escapedTitle,
         };
 
@@ -633,6 +685,8 @@ namespace Game.Hunt
             HuntOutcome.CleanKill => hunt.cleanKillText,
             HuntOutcome.Kill => hunt.killText,
             HuntOutcome.Set => string.Format(hunt.setResultText, Mathf.RoundToInt(HuntSurveys.WaitHours(SurveyHunt))),
+            HuntOutcome.Held => hunt.heldText,
+            HuntOutcome.Overrun => hunt.overrunText,
             _ => hunt.escapedText,
         };
     }

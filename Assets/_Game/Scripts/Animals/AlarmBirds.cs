@@ -52,12 +52,17 @@ namespace Game.Animals
         PlayerNoise hunterNoise;
 
         public Kind Type => kind;
+        /// <summary>Night: the birds are roosting and give nothing away (set by the hunt for its light).</summary>
+        public static bool Roosting { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Roosting = false;
         /// <summary>Flock: in its bush, ready to burst. Sentinel: not resting.</summary>
         public bool Ready => Time.time >= readyAt;
 
         void Update()
         {
-            if (Time.time < nextCheck) return;
+            if (Roosting || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.2f + Random.value * 0.1f;
             if (!hunter)
             {

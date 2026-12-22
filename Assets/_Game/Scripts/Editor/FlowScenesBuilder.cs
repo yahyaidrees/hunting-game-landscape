@@ -33,6 +33,9 @@ namespace Game.Editor
             "Assets/_Game/Data/Hunts/Hunt_R01_04_Jackal.asset",
             "Assets/_Game/Data/Hunts/Hunt_R01_05_GreyWolf.asset",
             "Assets/_Game/Data/Hunts/Hunt_R01_06_Vixen.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_07_Pack.asset", "Assets/_Game/Data/Hunts/Hunt_R01_08_JackalCache.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_09_FoxGrass.asset",
+            "Assets/_Game/Data/Hunts/Hunt_R01_10_PackLeader.asset",
         };
 
         static readonly Color Parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);

@@ -79,6 +79,22 @@ namespace Game.Weapons
         public event Action<HitInfo> HitLanded;
         public KillCamera KillCamera => killCamera;
 
+        /// <summary>How far a crosswind at full strength pushes the bullet aside over 100 m (metres). 0: no drift.
+        /// Set per hunt (hunt 9 teaches it: a long shot in the wind); it grows with the square of the flight time.</summary>
+        public static float WindDriftAt100m;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => WindDriftAt100m = 0f;
+
+        // The sideways push of the wind on the bullet (m/s²), from the drift wanted at 100 m: d = a t² / 2.
+        Vector3 WindPush()
+        {
+            var wind = Game.Core.Wind.WindSystem.Active;
+            if (WindDriftAt100m <= 0f || !wind || weapon.muzzleVelocity <= 1f) return Vector3.zero;
+            float t = 100f / weapon.muzzleVelocity;
+            return wind.Direction * (wind.Strength * 2f * WindDriftAt100m / (t * t));
+        }
+
         /// <summary>Takes up another weapon (from its kit): its handling, where it sits in the hands, a full magazine.</summary>
         public void Equip(WeaponDefinition definition, Vector3 hip, Vector3 aim)
         {
@@ -170,9 +186,12 @@ namespace Game.Weapons
             recoil += weapon.recoilDegrees;
 
             Transform eye = viewCamera.transform;
-            NoiseEvents.Emit(eye.position, weapon.shotHeardRadius, NoiseKind.Gunshot);
+            // the shot is traced and counted before its bang goes out: an animal that bolts at the noise (a clean kill's
+            // hit lands later, when the kill camera's bullet arrives) has then been shot at, not seen the hunter (the
+            // Unseen goal failed on every kill while the noise went out first, 2026-12-21)
             var result = Trace(eye.position, eye.forward);
             Fired?.Invoke(result);
+            NoiseEvents.Emit(eye.position, weapon.shotHeardRadius, NoiseKind.Gunshot);
         }
 
         /// <summary>Flies the bullet in short steps under gravity and returns the first thing it hits.</summary>
@@ -180,13 +199,14 @@ namespace Game.Weapons
         {
             const float step = 0.01f;   // seconds per segment
             Vector3 pos = origin, vel = direction * weapon.muzzleVelocity;
+            Vector3 push = WindPush();
             float travelled = 0f;
             path.Clear();
             path.Add(origin);
             while (travelled < weapon.maxRange)
             {
                 Vector3 next = pos + vel * step;
-                vel += Physics.gravity * step;
+                vel += (Physics.gravity + push) * step;
                 Vector3 seg = next - pos;
                 float len = seg.magnitude;
                 int n = Physics.RaycastNonAlloc(pos, seg / len, hits, len, ~0, QueryTriggerInteraction.Collide);

@@ -27,6 +27,8 @@ namespace Game.Animals
         public bool IsWounded => !IsDead && Health < settings.maxHealth - 0.01f;
         public bool LegWound { get; private set; }
         public HitInfo LastHit { get; private set; }
+        /// <summary>A story keeps it alive (hunt 7's pack leader is only grazed): any hit wounds it, none kills it.</summary>
+        public bool CannotDie { get; set; }
 
         public event Action<HitOutcome> Hit;
         /// <summary>Any animal hit, for the HUD and hunt results.</summary>
@@ -52,13 +54,21 @@ namespace Game.Animals
                     break;
                 case HitZone.Leg:
                     Health -= settings.legDamage * hit.damageMultiplier;
+                    if (CannotDie) Health = Mathf.Max(1f, Health);
                     LegWound = true;
                     outcome = Health <= 0f ? HitOutcome.Kill : HitOutcome.WoundedLeg;
                     break;
                 default:
                     Health -= settings.bodyDamage * hit.damageMultiplier;
+                    if (CannotDie) Health = Mathf.Max(1f, Health);
                     outcome = Health <= 0f ? HitOutcome.Kill : HitOutcome.Wounded;
                     break;
+            }
+            if (CannotDie && (outcome == HitOutcome.CleanKill || outcome == HitOutcome.Kill))
+            {
+                // grazed: a crease along its hide, and it runs
+                Health = Mathf.Max(1f, Mathf.Min(Health, settings.maxHealth * 0.5f));
+                outcome = HitOutcome.Wounded;
             }
             if (outcome == HitOutcome.CleanKill || outcome == HitOutcome.Kill)
             {

@@ -1,0 +1,10 @@
+{
+ "text": "[out of breath, grim] In broad daylight... It's a bold one. It'll lie up somewhere with her. Go after it.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-22",
+ "bytes": 113727
+}

@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99124c2022fc18442b4d7dd8d2ce96eb, type: 3}
+  m_Name: Hunt_R01_10_PackLeader
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.HuntDefinition
+  huntId: R01_H10
+  title: The pack leader
+  targetName: the scarred leader
+  mentor: {fileID: 11400000, guid: 929a6d52a7eba7b46b4caa219ab57a7a, type: 2}
+  predator: WildDog
+  predatorIcon: {fileID: 21300000, guid: 648a192f3fe09fb42b0b335ec1ee820a, type: 3}
+  summary: The scarred leader ran the goats into the woods. Find them with the dog,
+    bring them home past the pack, then end it.
+  goals:
+  - kind: 0
+    value: 0
+  - kind: 13
+    value: 0
+  - kind: 2
+    value: 900
+  boardPin: {x: 0.7931272, y: 0.23882471}
+  guided: 0
+  pointFirstSign: 0
+  readSignsOnStep: 1
+  briefing: 'The scarred one came back, in broad daylight this time, with two of
+    his dogs. They rushed the pen and the goats went over the rail and into the woods,
+    south-east, past the paddock.
+
+
+    Take the dog: send it and it''ll find them,
+    one at a time. Walk up to a goat and it will follow you home. His dogs will be
+    about in the trees: if one comes for the goats, a shot will drive it off. When
+    all three are back in the pen, go after him. And watch yourself: wounded, that
+    one will turn on you.'
+  investigateTitle: Inspect the broken pen
+  investigateDetail: Signs read {found} of {total}
+  trackTitle: Track the leader
+  trackDetail: Signs found {found} of {total}
+  stalkTitle: The leader is close
+  stalkDetail: Wind in your face. Stay low and go slowly.
+  followBloodTitle: Follow the blood
+  followBloodDetail: 'Carefully: a wounded leader turns.'
+  rescueAfterKill: 0
+  rescueTitle: Rescue the goat
+  rescueDetail: Walk to it to carry it home.
+  medicineTitle: Fetch the medicine
+  medicineDetail: The box on the farmhouse porch.
+  treatTitle: Treat the goat
+  treatDetail: Take the medicine to the shelter.
+  reachDistance: 2.3
+  rescueLabel: Goat
+  medicineLabel: Medicine
+  cleanKillTitle: Clean kill
+  cleanKillText: One shot, at his den. The scarred leader is down, and the pack is
+    finished on this farm. The meadow is quiet.
+  killTitle: The leader is down
+  killText: The scarred leader is down and the goats are home. A shot to the heart
+    and lungs would have been quicker.
+  escapedTitle: He got away
+  escapedText: The scarred leader slipped away through the woods. He'll be back.
+    Keep the wind in your face, and go slower near the den.
+  surveyWaitHours: 0
+  setTrapTitle: Set the cage trap
+  setTrapDetail: Just outside her gap in the wire.
+  trapLabel: Trap
+  setCameraTitle: Strap on the trail camera
+  setCameraDetail: On the trunk, facing her path.
+  cameraLabel: Camera
+  setResultTitle: The trap is set
+  setResultText: The cage trap is at her gap and the camera is on her path. Come
+    back in {0} hours.
+  photoCaption: Trail camera, 2:14 a.m.
+  defendTitle: Hold the paddock
+  defendDetail: Wave {wave} of {waves}
+  hideTitle: Choose a hide
+  hideDetail: Downwind of the cache.
+  hideLabel: Hide
+  waitTitle: Wait quietly
+  waitDetail: Stay still. Shoot when it starts to eat.
+  callTitle: Get up high and call
+  callDetail: From the rocks, blow the predator call.
+  callLabel: High point
+  herdTitle: Bring the goats home
+  herdDetail: Goats home {found} of {total}
+  herdLabel: Goat
+  penLabel: Pen
+  heldTitle: The paddock held
+  heldText: The pack broke off and ran. The sheep are safe tonight.
+  overrunTitle: The pack broke in
+  overrunText: Too many got through to the flock. Watch every side, and shoot the
+    ones closest to the fence first.
+  windDriftAt100m: 0
+  rewardMaterial: 4
+  stalkDistance: 30
+  resultDelay: 2.5

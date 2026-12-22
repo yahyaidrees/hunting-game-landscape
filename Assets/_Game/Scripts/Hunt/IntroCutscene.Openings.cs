@@ -44,6 +44,8 @@ namespace Game.Hunt
             public AudioClip calfBawl, herdPanic, cowMoo;
             [Tooltip("The grey wolf's low growl under its breath as it creeps in (owner, 2026-12-14).")]
             public AudioClip wolfGrowl;
+            [Tooltip("Hunt 7: the wild dogs' whistling call from the dark, and a snarl at the fence.")]
+            public AudioClip packCall, packSnarl;
         }
 
         [Header("Openings (hunts 3 to 5)")]
@@ -93,13 +95,15 @@ namespace Game.Hunt
                 if (c.prey) c.prey.gameObject.SetActive(false);
             }
             if (digDirt) digDirt.gameObject.SetActive(false);
+            HidePack();
         }
 
         IEnumerator PlayOpening()
         {
             var kind = opening;
             bool vixen = kind == OpeningKind.Vixen || kind == OpeningKind.VixenMorning;
-            var cast = kind == OpeningKind.Fox || vixen ? foxCast : kind == OpeningKind.Jackal ? jackalCast : wolfCast;
+            bool pack = kind == OpeningKind.PackRaid || kind == OpeningKind.GoatRaid, cache = kind == OpeningKind.JackalCache, grass = kind == OpeningKind.FoxGrass;
+            var cast = kind == OpeningKind.Fox || grass || vixen ? foxCast : kind == OpeningKind.Jackal || cache ? jackalCast : pack ? packCast : wolfCast;
             playing = true;
             openingsPlayedThisRun.Add(HuntId);
             startTime = Time.time;
@@ -109,11 +113,11 @@ namespace Game.Hunt
             farmer.gameObject.SetActive(true);
             // the vixen takes no hen (she is driven off first); in the morning only the farmer is there
             if (kind != OpeningKind.VixenMorning) wolf.gameObject.SetActive(true);
-            if (!vixen) goat.gameObject.SetActive(true);
+            if (!vixen && !pack && !cache) goat.gameObject.SetActive(true);
 
             // the jackal's at first light, as its hunt (owner, 2026-12-15: a night opening before a dawn hunt jarred);
             // the vixen's in her hunt's own light
-            var mode = vixen ? (HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Dawn)
+            var mode = vixen || pack || cache || grass ? (HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Dawn)
                      : kind == OpeningKind.Fox || kind == OpeningKind.Jackal ? EnvTimeOfDay.Mode.Dawn : EnvTimeOfDay.Mode.Day;
             BeginOpening(mode);
             AnalyticsEvents.Log("opening_start", ("hunt", HuntId));
@@ -127,6 +131,10 @@ namespace Game.Hunt
                 OpeningKind.Jackal => JackalOpening(),
                 OpeningKind.Vixen => VixenOpening(),
                 OpeningKind.VixenMorning => VixenMorning(),
+                OpeningKind.PackRaid => PackOpening(),
+                OpeningKind.JackalCache => CacheOpening(),
+                OpeningKind.FoxGrass => FoxGrassOpening(),
+                OpeningKind.GoatRaid => GoatsOpening(),
                 _ => WolfOpening(),
             };
             yield return End(skipped: false);

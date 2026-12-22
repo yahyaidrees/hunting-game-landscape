@@ -282,6 +282,90 @@ namespace Game.Editor
             }
             log.AppendLine($"dressing: wheat field of {wheat} tufts");
 
+            // ---- hunt 9's long grass: a rough, unmown patch in the north valley where the fox lies up ----
+            int[] longKinds = AlpineKinds("TuftGreen", "GrassD", "TuftWheat");   // (the brown tufts made it patchy)
+            int longGrass = 0;
+            if (longKinds.Length > 0)
+                for (float z = -LongGrassHalf.y; z <= LongGrassHalf.y; z += 0.45f)
+                for (float x = -LongGrassHalf.x; x <= LongGrassHalf.x; x += 0.45f)
+                {
+                    // thick in the middle, ragged toward the rim
+                    float rim = Mathf.Max(Mathf.Abs(x) / LongGrassHalf.x, Mathf.Abs(z) / LongGrassHalf.y);
+                    if (rng.NextDouble() < Mathf.Clamp01((rim - 0.72f) / 0.28f) * 0.85f) continue;
+                    Vector2 rel = LongGrassCentre + new Vector2(x + R(-0.25f, 0.25f), z + R(-0.25f, 0.25f));
+                    if (!Ground(spawn + rot * new Vector3(rel.x, 0f, rel.y), out var gp, out float gs) || gs > 30f) continue;
+                    int ki = longKinds[rng.Next(longKinds.Length)];
+                    placed.Add((ki, gp, R(1.05f, 1.4f), Quaternion.Euler(0f, R(0f, 360f), 0f)));
+                    longGrass++;
+                }
+            log.AppendLine($"dressing: long grass of {longGrass} tufts (hunt 9)");
+
+            // ---- hunt 10's woods: a stand of deodars, oaks and firs south-east of the farm, with undergrowth, three
+            // small clearings where the goats stop, and the pack's den in a ring of rocks at the far side ----
+            {
+                var wr = new System.Random(1010);   // its own: the placements above stay as they were
+                float WR(float a, float b) => a + (float)wr.NextDouble() * (b - a);
+                Vector3 WW(Vector2 rel) => spawn + rot * new Vector3(rel.x, 0f, rel.y);
+                bool InWoods(Vector2 rel, float shrink)
+                {
+                    Vector2 d = rel - HerdWoodsCentre;
+                    float ex = d.x / (HerdWoodsHalf.x - shrink), ez = d.y / (HerdWoodsHalf.y - shrink);
+                    // a ragged edge: the ellipse wobbles with the angle
+                    float wobble = 1f + 0.12f * Mathf.Sin(Mathf.Atan2(d.y, d.x) * 5f + 1.3f);
+                    return ex * ex + ez * ez < wobble * wobble;
+                }
+                bool InClearing(Vector2 rel, float extra)
+                {
+                    foreach (var g in HerdLostAt) if ((rel - g).magnitude < HerdClearing + extra) return true;
+                    return (rel - HerdDen).magnitude < HerdDenClear + extra;
+                }
+                int woodsTrees = 0, under = 0;
+                int[] firs = AlpineKinds("FirA", "FirB", "FirC");
+                for (int attempt = 0; attempt < 1600 && woodsTrees < 95; attempt++)
+                {
+                    Vector2 rel = HerdWoodsCentre + new Vector2(WR(-HerdWoodsHalf.x, HerdWoodsHalf.x), WR(-HerdWoodsHalf.y, HerdWoodsHalf.y)) * 1.12f;
+                    if (!InWoods(rel, 0f) || InClearing(rel, 2.5f)) continue;
+                    if (!Ground(WW(rel), out var tp, out float s) || s > 30f || !Free(tp, 1.5f, true) || !Clear(tp, 2.3f)) continue;
+                    double pick = wr.NextDouble();
+                    bool fir = pick >= 0.62 && firs.Length > 0;
+                    int ki = fir ? firs[wr.Next(firs.Length)] : pick < 0.3 ? treeKinds[0].Item2 : treeKinds[1].Item2;
+                    float scale = fir ? WR(0.55f, 0.9f) : WR(0.8f, 1.2f);
+                    placed.Add((ki, tp, scale, Quaternion.Euler(0f, WR(0f, 360f), 0f)));
+                    bigThings.Add((new Vector2(tp.x, tp.z), 2.1f * scale));
+                    woodsTrees++;
+                }
+                // undergrowth: bushes and shrubs between the trunks, tall grass in the clearings' rims
+                for (int attempt = 0; attempt < 900 && under < 140; attempt++)
+                {
+                    Vector2 rel = HerdWoodsCentre + new Vector2(WR(-HerdWoodsHalf.x, HerdWoodsHalf.x), WR(-HerdWoodsHalf.y, HerdWoodsHalf.y));
+                    if (!InWoods(rel, 1f) || InClearing(rel, 0.5f)) continue;
+                    if (!Ground(WW(rel), out var gp, out float s) || s > 32f || !Free(gp, 0f, false)) continue;
+                    double pick = wr.NextDouble();
+                    int ki = pick < 0.45 && bushKinds.Length > 0 ? bushKinds[wr.Next(bushKinds.Length)]
+                           : pick < 0.6 ? shrubKinds[0].Item2
+                           : tuftKinds.Length > 0 ? tuftKinds[wr.Next(tuftKinds.Length)] : shrubKinds[0].Item2;
+                    placed.Add((ki, gp, WR(0.8f, 1.25f), Quaternion.Euler(0f, WR(0f, 360f), 0f)));
+                    under++;
+                }
+                // the den: a horseshoe of rocks open toward the farm (north-west), the leader's bed in its mouth
+                int rockA = AlpineKinds("RockA").FirstOrDefault(), rockC = AlpineKinds("RockC").FirstOrDefault(), rockD = AlpineKinds("RockD").FirstOrDefault();
+                var denRocks = new[]
+                {
+                    (rockA, new Vector2(-4.2f, -0.6f), 0.9f, 0f),     // the left wall (its long side along the den)
+                    (rockC, new Vector2(0.2f, -4.2f), 0.95f, 90f),    // across the back
+                    (rockA, new Vector2(4.4f, -0.8f), 0.8f, 10f),     // the right wall
+                    (rockD, new Vector2(-2.6f, 3.0f), 0.8f, 40f),     // a low one by the mouth
+                };
+                foreach (var (ki, off, sc, yaw) in denRocks)
+                {
+                    // offsets in the den's own frame: +y toward its mouth (the farm)
+                    Vector2 rel = HerdDen + RotateRel(off, HerdDenFacing);
+                    if (!Ground(WW(rel), out var gp, out _)) continue;
+                    placed.Add((ki, gp + Vector3.down * 0.35f * sc, sc, rot * Quaternion.Euler(0f, HerdDenFacing + yaw, 0f)));
+                }
+                log.AppendLine($"dressing: hunt 10's woods of {woodsTrees} trees and {under} bushes, the den's {denRocks.Length} rocks");
+            }
+
             // ---- cells: grouped by kind and by 40 m tiles (the renderer culls per cell) ----
             foreach (var group in placed.GroupBy(p => (p.kind, Mathf.FloorToInt(p.pos.x / 40f), Mathf.FloorToInt(p.pos.z / 40f))))
             {

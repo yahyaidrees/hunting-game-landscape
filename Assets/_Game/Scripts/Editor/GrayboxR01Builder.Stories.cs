@@ -730,6 +730,20 @@ namespace Game.Editor
                  "SHEEP_ Neck1", new[] { "SHEEP_ L Thigh", "SHEEP_ R Thigh", "SHEEP_ L UpperArm", "SHEEP_ R UpperArm" }, "JackalOpening");
             Cast("wolfCast", "Assets/_Game/Prefabs/Animals/Wolf.prefab", "Jaw", 5.625f, 0f, "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f,
                  "COW_ Neck1", new[] { "COW_ L Thigh", "COW_ R Thigh", "COW_ L UpperArm", "COW_ R UpperArm" }, "WolfOpening");
+            // hunt 7: the pack's lead dog (its prey unused: the flock is the paddock's own) and two more of the pack
+            Cast("packCast", "Assets/_Game/Prefabs/Animals/WildDog.prefab", "head", 5.8f, 0.78f, "Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab", 1f,
+                 "SHEEP_ Neck1", new string[0], "PackOpening");
+            var packDogs = new List<Object>();
+            for (int i = 1; i <= 2; i++)
+            {
+                var dog = Puppet(P("Assets/_Game/Prefabs/Animals/WildDog.prefab"), $"PackOpening_Dog{i}", intro);
+                var anim = dog.GetComponentInChildren<Animator>();
+                anim.gameObject.SetActive(false);
+                packDogs.Add(anim);
+            }
+            SetArray(so.FindProperty("packDogs"), packDogs.ToArray());
+            // hunt 10: the lead dog wears the scarred leader's coat (made with hunt 7's leader)
+            so.FindProperty("leaderCoat").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(PredatorArt(WildDogSpec()) + "/Materials/M_WildDog_Leader.mat");
 
             // the jackal's digging: earth thrown up behind its paws
             var dirt = new GameObject("DigDirt");
@@ -834,7 +848,8 @@ namespace Game.Editor
                 ("henPanic", "Livestock/HEN_Panic_01.mp3"), ("henSquawk", "Livestock/HEN_Squawk_01.mp3"), ("henCluck", "Livestock/HEN_Cluck_01.mp3"),
                 ("doorBang", "Farm/SFX_DoorBang_01.mp3"), ("jackalCall", "Animals/Jackal/JACKAL_Yips_01.mp3"), ("dig", "Animals/Jackal/JACKAL_Dig_01.mp3"),
                 ("calfBawl", "Livestock/CALF_Bawl_01.mp3"), ("herdPanic", "Livestock/HERD_Panic_01.mp3"), ("cowMoo", "Livestock/COW_Moo_01.mp3"),
-                ("wolfGrowl", "Animals/Wolf/WOLF_GrowlLow_01.mp3") })
+                ("wolfGrowl", "Animals/Wolf/WOLF_GrowlLow_01.mp3"),
+                ("packCall", "Animals/WildDog/WILDDOG_Whistle_01.mp3"), ("packSnarl", "Animals/WildDog/WILDDOG_Snarl_01.mp3") })
                 so.FindProperty("openingSounds." + field).objectReferenceValue = Clip(p);
             foreach (var (field, p) in new[] {
                 ("bucketDip", "Farm/SFX_BucketDip_01.mp3"), ("bucketDown", "Farm/SFX_BucketDown_01.mp3"),

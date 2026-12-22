@@ -20,9 +20,11 @@ namespace Game.Core.Wind
 
         /// <summary>A hunt's own base direction (degrees, the daily hunt's): NaN uses the settings'.</summary>
         public static float BaseDirectionOverride = float.NaN;
+        /// <summary>How much of the settings' wander a hunt allows (hunt 8's stakeout holds the wind nearly still).</summary>
+        public static float WanderScale = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Active = null; BaseDirectionOverride = float.NaN; }
+        static void ResetStatics() { Active = null; BaseDirectionOverride = float.NaN; WanderScale = 1f; }
 
         void OnEnable()
         {
@@ -41,7 +43,7 @@ namespace Game.Core.Wind
         {
             if (!settings) return;
             float p = settings.wanderPeriodSeconds > 0f ? t / settings.wanderPeriodSeconds : 0f;
-            DirectionDegrees = (float.IsNaN(BaseDirectionOverride) ? settings.baseDirection : BaseDirectionOverride) + (Mathf.PerlinNoise(p, 0.37f) * 2f - 1f) * settings.directionWander;
+            DirectionDegrees = (float.IsNaN(BaseDirectionOverride) ? settings.baseDirection : BaseDirectionOverride) + (Mathf.PerlinNoise(p, 0.37f) * 2f - 1f) * settings.directionWander * WanderScale;
             Strength = Mathf.Clamp01(settings.baseStrength + (Mathf.PerlinNoise(0.71f, p) * 2f - 1f) * settings.strengthWander);
         }
     }

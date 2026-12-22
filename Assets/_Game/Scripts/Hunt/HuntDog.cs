@@ -47,6 +47,8 @@ namespace Game.Hunt
         enum Mode { Off, Heel, Seek, Point }
         Mode mode = Mode.Off;
         Clue pointed;
+        // or what a hunt mode asked it to find (hunt 10: a lost goat)
+        Transform pointedAt;
         // the sign it last showed: read within a minute of the point ending (the hunter walked up to it), it still counts
         Clue shown;
         float shownUntil;
@@ -99,6 +101,7 @@ namespace Game.Hunt
             {
                 case HuntStage.Investigate:
                 case HuntStage.Track:
+                case HuntStage.Herd:
                     if (!joined) Join();
                     break;
                 case HuntStage.Rescue:
@@ -136,6 +139,7 @@ namespace Game.Hunt
             if (mode == Mode.Off) return;
             if (pointed && !pointed.Discovered) pointed.Highlight(0f);
             pointed = null;
+            pointedAt = null;
             shown = null;
             mode = Mode.Off;
             motor.gameObject.SetActive(false);
@@ -148,7 +152,7 @@ namespace Game.Hunt
             if (Quiet) { Answer(Outcome.Quiet); return false; }
 
             var target = session ? session.Target : null;
-            if (target && target.Health && !target.Health.IsDead
+            if (target && target.gameObject.activeInHierarchy && target.Health && !target.Health.IsDead
                 && (target.transform.position - hunter.position).sqrMagnitude < predatorNear * predatorNear)
             {
                 motor.Act("Growl");
@@ -156,6 +160,24 @@ namespace Game.Hunt
                 readyAt = Time.time + 4f;
                 Answer(Outcome.PredatorNear);
                 return false;
+            }
+
+            // a hunt mode's own errand (hunt 10: the nearest lost goat)
+            var huntMode = session ? session.Mode : null;
+            Vector3 errandSpot = default;
+            var errand = huntMode && huntMode.Owns(session.Stage) ? huntMode.DogFind(hunter.position, out errandSpot) : null;
+            if (errand)
+            {
+                pointedAt = errand;
+                float run = Vector3.Distance(motor.transform.position, errandSpot);
+                motor.MoveTo(errandSpot, run > 20f ? 5f : 3.2f);
+                mode = Mode.Seek;
+                holdUntil = Time.time + holdSeconds + run / 3f;
+                readyAt = Time.time + cooldownSeconds;
+                AnalyticsEvents.Log("dog_seek", ("hunt", session.Hunt.huntId), ("kind", "errand"),
+                                    ("metres", Mathf.RoundToInt(Vector3.Distance(hunter.position, errand.position))));
+                Answer(Outcome.Pointing);
+                return true;
             }
 
             var clue = NearestSign(out Vector3 spot);
@@ -207,6 +229,7 @@ namespace Game.Hunt
         {
             if (pointed && mode == Mode.Point) { shown = pointed; shownUntil = Time.time + 60f; }
             pointed = null;
+            pointedAt = null;
             mode = Mode.Heel;
             standingSince = Time.time;
         }
@@ -217,6 +240,7 @@ namespace Game.Hunt
         {
             if (mode == Mode.Off || !hunter) return;
             if (shown && shown.Discovered && Time.time < shownUntil) { Credit(shown); shown = null; if (mode == Mode.Heel) Wag(); }
+            if (pointedAt && (mode == Mode.Seek || mode == Mode.Point)) { Errand(); return; }
             switch (mode)
             {
                 case Mode.Heel: Heel(); break;
@@ -237,6 +261,20 @@ namespace Game.Hunt
                     if (Time.time > holdUntil || (d.x * d.x + d.z * d.z) < 2.5f * 2.5f) Recall();
                     break;
             }
+        }
+
+        // a hunt mode's errand: it runs there, stands pointing at it with a bark, and comes back once it is dealt with
+        void Errand()
+        {
+            var huntMode = session ? session.Mode : null;
+            if (!huntMode || huntMode.DogFound(pointedAt)) { pointedAt = null; Recall(); Wag(); return; }
+            if (Time.time > holdUntil) { Recall(); return; }
+            if (mode != Mode.Seek || motor.Moving) return;
+            motor.Face(pointedAt.position);
+            motor.Act("Point");
+            if (pointCue) AudioService.Play(pointCue, motor.transform.position + Vector3.up * 0.45f);
+            holdUntil = Time.time + holdSeconds;
+            mode = Mode.Point;
         }
 
         // the hunter read the sign it found: a wag, and back to heel

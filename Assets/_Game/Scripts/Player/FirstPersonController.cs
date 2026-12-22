@@ -62,6 +62,8 @@ namespace Game.Player
         public Vector2 AimOffset { get; set; }
         /// <summary>Look speed multiplier from the weapon (lower while zoomed in), on top of the player's sensitivity setting.</summary>
         public float LookScale { get; set; } = 1f;
+        /// <summary>Held in place (a watchtower's platform, a hide): looking, crouching and shooting go on, walking does not.</summary>
+        public bool MoveLocked { get; set; }
         /// <summary>Raised when an animal knocks the hunter down (direction it came from).</summary>
         public event Action<Vector3> Attacked;
 
@@ -72,6 +74,14 @@ namespace Game.Player
             push.y = 0f;
             planarVelocity += push.normalized * force;
             Attacked?.Invoke(from);
+        }
+
+        /// <summary>Crouches or stands at once (a hide puts the hunter down low).</summary>
+        public void SetCrouched(bool value)
+        {
+            if (crouched == value) return;
+            if (!value && !HasHeadroom()) return;
+            crouched = value;
         }
 
         /// <summary>Puts the hunter somewhere else at once (after a cutscene), looking level toward <paramref name="facing"/> degrees.</summary>
@@ -151,7 +161,7 @@ namespace Game.Player
         {
             float speed = crouched ? settings.crouchSpeed : settings.walkSpeed;
             if (CurrentSurface) speed *= CurrentSurface.speedMultiplier;
-            Vector2 stick = input.Move;
+            Vector2 stick = MoveLocked ? Vector2.zero : input.Move;
             Vector3 wish = (transform.forward * stick.y + transform.right * stick.x) * speed;
             planarVelocity = Vector3.MoveTowards(planarVelocity, wish, settings.acceleration * dt);
 

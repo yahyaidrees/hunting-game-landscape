@@ -1,0 +1,10 @@
+{
+  "prompt": "An old kerosene hurricane lantern about thirty centimetres tall: a round dented tin fuel base, a clear glass globe with a wick inside, a wire guard cage around the globe, a vented tin cap on top and a bent wire carrying bail handle. Dark weathered tin with rust spots, realistic, game asset, single object, no flame, no text, no ground plane.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 2500,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

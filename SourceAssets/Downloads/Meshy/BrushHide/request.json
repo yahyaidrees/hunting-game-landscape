@@ -1,0 +1,11 @@
+{
+ "image_url": "<SourceAssets/Generated/Images/Props/BrushHide_ref.png as base64 data URI>",
+ "ai_model": "latest",
+ "should_texture": true,
+ "enable_pbr": true,
+ "should_remesh": true,
+ "topology": "triangle",
+ "target_polycount": 8000,
+ "texture_prompt": "cut branches with grey-brown bark, green leaves and dry brown brush, tan twine lashings",
+ "texture_model": "meshy-7"
+}

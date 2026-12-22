@@ -907,6 +907,26 @@ MonoBehaviour:
     m_Key: notify.denied
     m_Metadata:
       m_Items: []
+  - m_Id: 4054662589771776
+    m_Key: goal.no_breach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297728
+    m_Key: goal.leader_hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297729
+    m_Key: goal.few_misses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297730
+    m_Key: goal.few_calls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297731
+    m_Key: goal.goats_safe
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -43,7 +43,7 @@ namespace Game.Hunt
         static void ResetStatics() => Active = null;
 
         /// <summary>The hunt is won and the camera is not out somewhere else.</summary>
-        public bool CanLeave(HuntSession s) => s && s.Won && !TrailCam.Placed && prefabs != null && prefabs.Any(p => p);
+        public bool CanLeave(HuntSession s) => s && s.Won && s.Report.outcome != HuntOutcome.Held && !TrailCam.Placed && prefabs != null && prefabs.Any(p => p);
 
         /// <summary>Leaves the camera here and takes its photos; false when it cannot.</summary>
         public bool Leave(HuntSession s)

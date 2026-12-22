@@ -156,7 +156,7 @@ namespace Game.Editor
             foreach (var line in new[] { "quiet", "shout", "taken", "vow", "raidShout", "raidVow", "lift", "home", "inject", "recovered", "lambHome",
                                          "foxShout", "foxVow", "jackalShout", "jackalVow", "wolfShout", "wolfVow",
                                          "henLift", "henHome", "bucketFill", "lambDrink", "calfRope", "calfDown", "calfInject", "calfHome",
-                                         "vixenBack", "vixenTrap" })
+                                         "vixenBack", "vixenTrap", "packShout", "packVow", "cacheFind", "cacheVow", "grassShout", "grassVow", "goatShout", "goatVow" })
                 so.FindProperty("farmerVoice." + line).objectReferenceValue = Clip($"Voice/Farmer/VO_Farmer_{char.ToUpperInvariant(line[0])}{line.Substring(1)}.mp3");
             so.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(intro, ("shotCamera", cam), ("playerCamera", playerCam), ("farmer", farmerAnim), ("farmerHand", hand), ("farmerLeftHand", leftHand),

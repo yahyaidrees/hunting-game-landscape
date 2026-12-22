@@ -938,6 +938,26 @@ MonoBehaviour:
     m_Localized: Farm alerts are off. You can turn them on in a hunt's Settings.
     m_Metadata:
       m_Items: []
+  - m_Id: 4054662589771776
+    m_Localized: No dog reaches the flock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297728
+    m_Localized: Hit the pack leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297729
+    m_Localized: No more than {0} misses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297730
+    m_Localized: Call no more than {0} times
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4054662644297731
+    m_Localized: No goat reached by the pack
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

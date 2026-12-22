@@ -25,6 +25,10 @@ namespace Game.Animals
         [Header("Movement")]
         [SerializeField] float walkSpeed = 0.6f;
         [SerializeField] float runSpeed = 3f;
+        [Tooltip("Led (hunt 10): above this pace it trots (its run clip) rather than walks; and its fastest, catching up (m/s).")]
+        [SerializeField] float followTrotFrom = 1.6f, followRunSpeed = 4.6f;
+        [Tooltip("The pace its walk and run clips were made for (m/s): the clips play faster or slower to match.")]
+        [SerializeField] float walkClipSpeed = 0.9f, runClipSpeed = 3f;
         [SerializeField] float turnDegreesPerSecond = 90f;
         [Tooltip("Seconds standing before it may wander.")]
         [SerializeField] Vector2 idleSeconds = new Vector2(6f, 18f);
@@ -36,6 +40,11 @@ namespace Game.Animals
         enum Mode { Idle, Walk, Run }
         Mode mode;
         Vector3 target;
+        // led home (hunt 10's goats): it walks after someone, keeping a gap; free: not held to its area (a run out of
+        // the pen, a walk back into it), until it next stands
+        Transform leader;
+        float leadGap;
+        bool free;
         float modeUntil, nextIdleClip;
         string currentState;
         readonly RaycastHit[] hits = new RaycastHit[8];
@@ -69,13 +78,63 @@ namespace Game.Animals
             Startle(position);
         }
 
+        /// <summary>It is walking after someone (<see cref="Follow"/>).</summary>
+        public bool Following => leader;
+        public Transform Leader => leader;
+
+        /// <summary>Walks after <paramref name="who"/> wherever it goes, keeping about <paramref name="gap"/> metres
+        /// behind, out of its area (hunt 10: a lost goat led home). A startle sends it off a few metres, then it comes on.</summary>
+        public void Follow(Transform who, float gap)
+        {
+            leader = who; leadGap = gap; free = true;
+        }
+
+        /// <summary>Stops following; it stands where it is (its area moved there).</summary>
+        public void StopFollowing()
+        {
+            leader = null;
+            areaCentre = transform.position;
+            Idle(Random.Range(idleSeconds.x, idleSeconds.y));
+        }
+
+        /// <summary>Runs to a point, out of its area, for at most <paramref name="seconds"/> (an opening's goats bolting).</summary>
+        public void RunTo(Vector3 point, float seconds)
+        {
+            leader = null; free = true;
+            target = point;
+            mode = Mode.Run;
+            modeUntil = Time.time + seconds;
+            Play(runState);
+        }
+
+        /// <summary>Puts it somewhere at once, standing, to wander only a little there (hunt 10: a goat lost in the woods).</summary>
+        public void PlaceAt(Vector3 point, float yaw, Vector2 half)
+        {
+            leader = null; free = false;
+            transform.SetPositionAndRotation(Ground(point), Quaternion.Euler(0f, yaw, 0f));
+            SetArea(point, half, yaw);
+            Idle(Random.Range(idleSeconds.x, idleSeconds.y));
+        }
+
+        /// <summary>Walks into a new area from wherever it is (a goat led back into its pen), and stays there.</summary>
+        public void WalkInto(Vector3 centre, Vector2 half, float yaw)
+        {
+            leader = null; free = true;
+            SetArea(centre, half, yaw);
+            target = RandomPointInArea();
+            mode = Mode.Walk;
+            Play(walkState);
+        }
+
         /// <summary>Bolts away from a threat for a few seconds, staying inside its area (a gunshot, the wolf in the intro).</summary>
         public void Startle(Vector3 position)
         {
             Vector3 away = transform.position - position; away.y = 0f;
-            target = Clamp(transform.position + away.normalized * Random.Range(4f, 8f));
+            Vector3 to = transform.position + away.normalized * Random.Range(4f, 8f);
+            target = free || leader ? to : Clamp(to);
             mode = Mode.Run;
             modeUntil = Time.time + Random.Range(2f, 3.5f);
+            SetClipSpeed(1f);
             Play(runState);
         }
 
@@ -83,6 +142,7 @@ namespace Game.Animals
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (leader && mode != Mode.Run) { FollowStep(dt); return; }
             switch (mode)
             {
                 case Mode.Idle:
@@ -109,13 +169,48 @@ namespace Game.Animals
                     // walk forward only once roughly facing the target: no sliding sideways
                     float facing = Mathf.Clamp01(Vector3.Dot(transform.forward, to.normalized));
                     Vector3 next = transform.position + transform.forward * speed * facing * facing * dt;
-                    transform.position = Ground(Clamp(next));
+                    transform.position = Ground(free ? next : Clamp(next));
                     break;
             }
         }
 
+        // after its leader: stands while close enough, walks when it falls behind, trots when it is well behind
+        void FollowStep(float dt)
+        {
+            Vector3 to = leader.position - transform.position; to.y = 0f;
+            float dist = to.magnitude;
+            bool moving = mode == Mode.Walk;
+            if (dist < leadGap || (!moving && dist < leadGap + 1.2f))
+            {
+                if (moving) { mode = Mode.Idle; modeUntil = 0f; nextIdleClip = 0f; SetClipSpeed(1f); Play(idleStates.Length > 0 ? idleStates[0] : walkState); }
+                if (Time.time >= nextIdleClip && idleStates.Length > 1)
+                {
+                    Play(idleStates[Random.Range(0, idleStates.Length)]);
+                    nextIdleClip = Time.time + Random.Range(idleClipSeconds.x, idleClipSeconds.y);
+                }
+                return;
+            }
+            mode = Mode.Walk;
+            // it keeps up: the further behind, the quicker (a walking hunter, 2.8 m/s, has it trotting some 4 m back)
+            float speed = Mathf.Clamp((dist - leadGap) * 1.25f + 0.5f, 0.6f, followRunSpeed);
+            bool trot = speed > followTrotFrom;
+            Play(trot ? runState : walkState);
+            SetClipSpeed(Mathf.Clamp(speed / (trot ? runClipSpeed : walkClipSpeed), 0.7f, 1.5f));
+            var want = Quaternion.LookRotation(to / dist, Vector3.up);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnDegreesPerSecond * 2.5f * dt);
+            float facing = Mathf.Clamp01(Vector3.Dot(transform.forward, to / dist));
+            transform.position = Ground(transform.position + transform.forward * speed * facing * facing * dt);
+        }
+
+        void SetClipSpeed(float s)
+        {
+            if (animator) animator.speed = s;
+        }
+
         void Idle(float seconds)
         {
+            SetClipSpeed(1f);
+            if (!leader) free = false;
             mode = Mode.Idle;
             modeUntil = Time.time + seconds;
             nextIdleClip = 0f;

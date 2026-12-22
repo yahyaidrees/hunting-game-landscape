@@ -144,4 +144,25 @@ MonoBehaviour:
     text: 
     voice: {fileID: 0}
     speaker: 0
+  defend:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  hide:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wait:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  call:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  herd:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  events: []
   minGapSeconds: 2

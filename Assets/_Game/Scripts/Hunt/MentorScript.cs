@@ -119,6 +119,32 @@ namespace Game.Hunt
         [Tooltip("Part two: the last sign on the old trail is read (her cold bed): go back and take the fresh one.")]
         public MentorLine wrongTrail = new MentorLine("");
 
+        [Header("Mission types (hunts 7 to 10)")]
+        [Tooltip("As each mode stage starts: the watch post's defence, the stakeout's hides and the wait, the calling " +
+                 "point, the herd escort.")]
+        public MentorLine defend = new MentorLine("");
+        public MentorLine hide = new MentorLine("");
+        public MentorLine wait = new MentorLine("");
+        public MentorLine call = new MentorLine("");
+        public MentorLine herd = new MentorLine("");
+        [Tooltip("Lines a hunt's mode says when something happens in it (a wave, a breach, a goat found), by key.")]
+        public List<EventLine> events = new List<EventLine>();
+
+        [System.Serializable]
+        public sealed class EventLine
+        {
+            public string key;
+            public MentorLine line;
+            [UnityEngine.Tooltip("Said every time it happens (not just the first).")]
+            public bool repeat;
+        }
+
+        public EventLine Event(string key)
+        {
+            foreach (var e in events) if (e != null && e.key == key) return e;
+            return null;
+        }
+
         [Header("Pacing")]
         [Tooltip("Shortest time between two lines, in seconds.")]
         public float minGapSeconds = 1f;

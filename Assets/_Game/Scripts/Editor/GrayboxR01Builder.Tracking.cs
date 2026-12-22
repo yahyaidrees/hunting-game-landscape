@@ -21,7 +21,7 @@ namespace Game.Editor
         {
             public TrackingSettings settings;
             public ClueCatalog catalog;
-            public SpeciesTrackDefinition wolf, fox, jackal;
+            public SpeciesTrackDefinition wolf, fox, jackal, wildDog;
             public Material glow, killSite, scat, fur, twig, drag;
         }
 
@@ -87,6 +87,10 @@ namespace Game.Editor
             a.jackal = EnsureTracks("jackal", "Golden jackal", new Vector2(0.095f, 0.115f), 0.55f, 0.04f,
                 "A dog-family print about 7 cm long: bigger than a fox's, much smaller than a wolf's, with the two middle " +
                 "toes well ahead of the side toes. A jackal passed here.", fresh, old, log);
+            // hunt 10's pack leader (M4)
+            a.wildDog = EnsureTracks("wildDog", "Wild dog", new Vector2(0.12f, 0.14f), 0.62f, 0.05f,
+                "A big dog-family print, about 9 cm long, the two middle toes joined at the base: bigger than a jackal's, " +
+                "smaller than a wolf's. A wild dog passed here.", fresh, old, log);
 
             string catPath = TrackingDataDir + "/ClueCatalog.asset";
             a.catalog = AssetDatabase.LoadAssetAtPath<ClueCatalog>(catPath);

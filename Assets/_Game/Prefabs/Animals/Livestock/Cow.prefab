@@ -304,6 +304,10 @@ MonoBehaviour:
   areaYaw: 0
   walkSpeed: 0.7
   runSpeed: 3
+  followTrotFrom: 1.6
+  followRunSpeed: 4.6
+  walkClipSpeed: 0.9
+  runClipSpeed: 3
   turnDegreesPerSecond: 90
   idleSeconds: {x: 6, y: 18}
   idleClipSeconds: {x: 4, y: 9}

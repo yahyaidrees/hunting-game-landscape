@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Mathf = UnityEngine.Mathf;
 
 namespace Game.Hunt
 {
@@ -25,6 +26,16 @@ namespace Game.Hunt
         NoMiss,
         /// <summary>Took the fresh trail first time: no sign on the old trail beside it read (hunt 6).</summary>
         FreshTrail,
+        /// <summary>No raider reached the flock (hunt 7's watch post).</summary>
+        NoBreach,
+        /// <summary>The pack leader was hit (hunt 7: grazed, it runs off).</summary>
+        LeaderHit,
+        /// <summary>At most <see cref="HuntGoal.value"/> shots missed.</summary>
+        FewMisses,
+        /// <summary>The predator call blown at most <see cref="HuntGoal.value"/> times (hunt 9).</summary>
+        FewCalls,
+        /// <summary>No goat reached by the pack on the way home (hunt 10's escort).</summary>
+        GoatsSafe,
     }
 
     /// <summary>One optional goal of a hunt.</summary>
@@ -32,7 +43,7 @@ namespace Game.Hunt
     public struct HuntGoal
     {
         public GoalKind kind;
-        [UnityEngine.Tooltip("UnderTime: seconds. LongShot: metres. Unused by the other kinds.")]
+        [UnityEngine.Tooltip("UnderTime: seconds. LongShot: metres. FewMisses: misses allowed. FewCalls: calls allowed. Unused by the other kinds.")]
         public float value;
 
         public HuntGoal(GoalKind kind, float value = 0f) { this.kind = kind; this.value = value; }
@@ -41,8 +52,8 @@ namespace Game.Hunt
     /// <summary>What happened in a hunt, as far as the goals need it.</summary>
     public struct HuntFacts
     {
-        public bool killed, cleanKill, fled, wrongTrail;
-        public int shots, hits, senseUses, signsRead, signsTotal;
+        public bool killed, cleanKill, fled, wrongTrail, leaderHit;
+        public int shots, hits, senseUses, signsRead, signsTotal, breaches, calls, goatsHurt;
         public float seconds, shotDistance;
     }
 
@@ -69,6 +80,11 @@ namespace Game.Hunt
                 GoalKind.Unseen => !f.fled,
                 GoalKind.NoMiss => f.hits >= f.shots,
                 GoalKind.FreshTrail => !f.wrongTrail,
+                GoalKind.NoBreach => f.breaches == 0,
+                GoalKind.LeaderHit => f.leaderHit,
+                GoalKind.FewMisses => f.shots - f.hits <= Mathf.RoundToInt(g.value),
+                GoalKind.FewCalls => f.calls <= Mathf.RoundToInt(g.value),
+                GoalKind.GoatsSafe => f.goatsHurt == 0,
                 _ => false,
             };
         }

@@ -323,6 +323,7 @@ namespace Game.Editor
                 var stick = knobRect.gameObject.AddComponent<OnScreenStick>();
                 stick.movementRange = 105f;
                 stick.controlPath = "<Gamepad>/leftStick";
+                stickBg.gameObject.AddComponent<MoveLockView>();   // put away while the hunter is held in place (hunts 7 and 8)
 
                 // Bottom right: crouch (fire, scope and the rest arrive with shooting).
                 var crouch = NewRect("CrouchButton", safe);

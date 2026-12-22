@@ -56,3 +56,4 @@ MonoBehaviour:
   chargeSpeed: 9.5
   chargeKnockback: 7
   chargeGiveUpSeconds: 6
+  woundedLeaves: 0

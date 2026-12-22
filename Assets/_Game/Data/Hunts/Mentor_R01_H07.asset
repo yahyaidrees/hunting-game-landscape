@@ -1,0 +1,198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5f1d8d10973fa146a36d2a06661a7b9, type: 3}
+  m_Name: Mentor_R01_H07
+  m_EditorClassIdentifier: Game.Hunt::Game.Hunt.MentorScript
+  speakerName: Ranger
+  farmerName: Farmer
+  mentorPortrait: {fileID: 21300000, guid: acc7d57268456be4c832be01a9ae8155, type: 3}
+  farmerPortrait: {fileID: 21300000, guid: 41f883ba739fa5146a75bba4f72f0572, type: 3}
+  opening:
+    text: Up you go. Keep that lamp moving.
+    voice: {fileID: 0}
+    speaker: 1
+  investigate:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  track:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  stalk:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  followBlood:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  firstSign: []
+  runningPrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  livePrint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  mapHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  investigateHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  senseHint:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  senseHintAfterSeconds: 0
+  firstScope:
+    text: They're quick. Lead them a little when they run.
+    voice: {fileID: 0}
+    speaker: 0
+  alarmPredator:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmHunter:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  alarmScold:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  miss:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wounded:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  fled:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  rescue:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  medicine:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  treat:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  predatorFirst:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setTrap:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  setCamera:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wrongTrail:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  defend:
+    text: Sweep the lamp along the dark. Look for eyes.
+    voice: {fileID: 0}
+    speaker: 0
+  hide:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  wait:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  call:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  herd:
+    text: 
+    voice: {fileID: 0}
+    speaker: 0
+  events:
+  - key: wave_1
+    line:
+      text: Whistling. East and south. Two of them.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: wave_2
+    line:
+      text: They're splitting up. Watch both sides!
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: wave_last
+    line:
+      text: There's the scarred one, hanging back. His dogs come first.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: wave_cleared
+    line:
+      text: Quiet... They'll try again. Keep watching.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: breach
+    line:
+      text: One's at the fence! The sheep!
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: breach_last
+    line:
+      text: Another like that and they're in!
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 1
+  - key: leader_hit
+    line:
+      text: You hit the leader! He's running, and the pack's going with him.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: leader_leaves
+    line:
+      text: The leader's pulled back into the dark. He'll be back another night.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: held
+    line:
+      text: They've gone. The paddock held.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  - key: overrun
+    line:
+      text: They're in the paddock. That's enough for tonight.
+      voice: {fileID: 0}
+      speaker: 0
+    repeat: 0
+  minGapSeconds: 1.5

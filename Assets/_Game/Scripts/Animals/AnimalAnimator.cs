@@ -83,6 +83,7 @@ namespace Game.Animals
             {
                 nextCheck = Time.time + 0.25f;
                 string wanted = brain ? StateFor(brain.State) : null;
+                if (brain && brain.Listening) wanted = Alert;   // stopped short of its cache, head up (hunt 8)
                 if (wanted == Eat && pause != null) wanted = pause;   // a look-around pause in its meal
                 if (wanted != null && !animator.IsInTransition(0) && !animator.GetCurrentAnimatorStateInfo(0).IsName(wanted))
                     animator.CrossFadeInFixedTime(wanted, crossFadeSeconds);

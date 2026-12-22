@@ -25,3 +25,11 @@ MonoBehaviour:
     scene: R01_Meadow_Graybox
   - hunt: {fileID: 11400000, guid: 352784f6a25d35843b8b5e83f3b2f098, type: 2}
     scene: R01_Meadow_Graybox
+  - hunt: {fileID: 11400000, guid: d45ff551305cf9e4da23c0b95b2f4263, type: 2}
+    scene: R01_Meadow_Graybox
+  - hunt: {fileID: 11400000, guid: b4488fededd46c54b83337608cda4b4b, type: 2}
+    scene: R01_Meadow_Graybox
+  - hunt: {fileID: 11400000, guid: d32521bae4d5d82459e9b6d289257d0e, type: 2}
+    scene: R01_Meadow_Graybox
+  - hunt: {fileID: 11400000, guid: 33b9aef5f4ecedf4a9646bdc0ecee858, type: 2}
+    scene: R01_Meadow_Graybox

@@ -166,6 +166,9 @@ namespace Game.Editor
             Carcass(root, "Calf_H05", "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f, W(GreyWolfPath[GreyWolfPath.Length - 1]), KillYaw(W, GreyWolfPath) + 80f, gw.transform, log);
 
             BuildVixenTrails(root, spawn, rot, a, log);   // hunt 6 (M4)
+            BuildCacheTrails(root, spawn, rot, a, log);   // hunt 8 (M4): the jackal's cache
+            BuildFoxGrassTrails(root, spawn, rot, a, log);   // hunt 9 (M4): the fox in the long grass
+            BuildEscortTrails(root, spawn, rot, a, log);   // hunt 10 (M4): the pack leader's line to his den
 
             log.AppendLine($"later trails: fox {fox.points.Count} points, jackal {jk.points.Count}, grey wolf {gw.points.Count} " +
                            $"({fox.GetComponentsInChildren<Clue>(true).Length + jk.GetComponentsInChildren<Clue>(true).Length + gw.GetComponentsInChildren<Clue>(true).Length} signs)");
@@ -265,6 +268,10 @@ namespace Game.Editor
             Place(a.jackalPrefab, "Jackal_H04", JackalPath, 0.04f, a.jackal);   // second jackal: its nose reaches straight down, so it stands closer
             Place(a.wolfPrefab, "Wolf_H05", GreyWolfPath, 0.15f, EnsureFifthHuntWolf(a.wolf, log));
             PlaceVixen(root, spawn, rot, a, log);   // hunt 6 (M4)
+            PlacePack(root, spawn, rot, a, log);    // hunt 7 (M4): the watchtower and the wild dogs
+            PlaceCache(root, spawn, rot, a, log);   // hunt 8 (M4): the hides and the jackal
+            PlaceFoxGrass(root, spawn, rot, a, log);   // hunt 9 (M4): the fox, its stops and the call spot
+            PlaceEscort(root, spawn, rot, a, log);     // hunt 10 (M4): the goats' spots, the pack and the leader
         }
 
         // The fifth hunt's wolf: nearly the full wolf. It notices a careless hunter from far off, runs a long way before
@@ -332,7 +339,11 @@ namespace Game.Editor
             Setup("Hunt_R01_H05", FifthHuntPath, HuntsDataDir + "/Mentor_R01_H05.asset", ConfigureGreyWolfHunt, "Wolf_H05", "Trail_Wolf5", "MapCentre_H05",
                 new[] { "H5_Clue_0a_Gate", "H5_Clue_0b_Drag" }, "H5_Clue_5_KillSite", EnvTimeOfDay.Mode.Day);
             list.Add(BuildVixenSetup(root, session, tutorial, log));   // hunt 6 (M4): the vixen, trap and survey
-            log.AppendLine($"later hunts: {list.Count} set up (fox, jackal, grey wolf, vixen)");
+            list.Add(BuildPackSetup(root, session, tutorial, log));    // hunt 7 (M4): the pack at the paddock
+            list.Add(BuildCacheSetup(root, session, tutorial, log));   // hunt 8 (M4): the jackal's cache
+            list.Add(BuildFoxGrassSetup(root, session, tutorial, log));   // hunt 9 (M4): the fox in the long grass
+            list.Add(BuildEscortSetup(root, session, tutorial, log));   // hunt 10 (M4): the pack leader
+            log.AppendLine($"later hunts: {list.Count} set up (fox, jackal, grey wolf, vixen, pack, cache, fox grass, pack leader)");
             return list.ToArray();
         }
 

@@ -26,7 +26,7 @@ MonoBehaviour:
     value: 0
   - kind: 2
     value: 420
-  boardPin: {x: 0.62900853, y: 0.6933389}
+  boardPin: {x: 0.62900853, y: 0.6724602}
   guided: 0
   pointFirstSign: 1
   readSignsOnStep: 1
@@ -75,6 +75,26 @@ MonoBehaviour:
   setResultText: The cage trap is at her gap and the camera is on her path. Come
     back in {0} hours.
   photoCaption: Trail camera, 2:14 a.m.
+  defendTitle: Hold the paddock
+  defendDetail: Wave {wave} of {waves}
+  hideTitle: Choose a hide
+  hideDetail: Downwind of the cache.
+  hideLabel: Hide
+  waitTitle: Wait quietly
+  waitDetail: Stay still. Shoot when it starts to eat.
+  callTitle: Get up high and call
+  callDetail: From the rocks, blow the predator call.
+  callLabel: High point
+  herdTitle: Bring the goats home
+  herdDetail: Goats home {found} of {total}
+  herdLabel: Goat
+  penLabel: Pen
+  heldTitle: The paddock held
+  heldText: The pack broke off and ran. The sheep are safe tonight.
+  overrunTitle: The pack broke in
+  overrunText: Too many got through to the flock. Watch every side, and shoot the
+    ones closest to the fence first.
+  windDriftAt100m: 0
   rewardMaterial: 4
   stalkDistance: 22
   resultDelay: 2.5

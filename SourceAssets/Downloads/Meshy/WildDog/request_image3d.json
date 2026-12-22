@@ -1,0 +1,11 @@
+{
+ "image_url": "<SourceAssets/Generated/Images/Animals/WildDog_Neutral_side_ref.png as base64 data URI>",
+ "ai_model": "latest",
+ "should_texture": true,
+ "enable_pbr": true,
+ "should_remesh": true,
+ "topology": "triangle",
+ "target_polycount": 20000,
+ "texture_prompt": "Indian wild dog (dhole) fur: rich rusty red-brown back and flanks, paler ginger legs, cream-white throat, chest and belly, dark sooty muzzle tip, thick black bushy tail",
+ "texture_model": "meshy-7"
+}

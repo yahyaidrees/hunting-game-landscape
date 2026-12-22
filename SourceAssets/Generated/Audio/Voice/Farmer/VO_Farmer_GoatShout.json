@@ -1,0 +1,10 @@
+{
+ "text": "[shouting, angry] Hey! Get off them! Go on, get away!",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-22",
+ "bytes": 47272
+}
