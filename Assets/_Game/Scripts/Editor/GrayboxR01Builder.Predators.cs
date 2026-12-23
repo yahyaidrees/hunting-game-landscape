@@ -458,9 +458,10 @@ namespace Game.Editor
                 },
                 // a red fox stands about 0.36 m at the shoulder, smaller than a jackal; the pack's is 0.33 m
                 scale = 1.05f,
-                // measured from the pack's root-motion copies: Walk_RM 0.536 m in 1.0 s, Run_RM 1.394 m in 0.533 s
-                walkSpeed = 0.536f, runSpeed = 2.615f, maxPlaybackScale = 2.1f,
-                idle = "Fox_IdleBreathe", walk = "Fox_Walk", run = "Fox_Run", eat = "Fox_Eat",
+                // its own walk (the pack's was a stiff back on moving legs; GrayboxR01Builder.Gaits), and the pack's run,
+                // measured from its root-motion copy: Run_RM 1.394 m in 0.533 s
+                walkSpeed = FoxAmble(null).Speed, runSpeed = 2.615f, maxPlaybackScale = 2.1f,
+                idle = "Fox_IdleBreathe", walk = "Fox_Amble", run = "Fox_Run", eat = "Fox_Eat",
                 alert = "Fox_IdleAggressive", rest = "Fox_IdleBreathe", death = "Fox_Death", attack = "Fox_JumpBite",
                 hit = "Fox_GetHitFront", sniff = "Fox_IdleLookAround", sneak = "Fox_Stalk", trot = "Fox_Trot",
                 agentRadius = 0.18f, agentHeight = 0.45f, halfLength = 0.16f, halfWidth = 0.05f,
@@ -482,9 +483,9 @@ namespace Game.Editor
                     {
                         ("Fox_ Spine1", -10f, 0f), ("Fox_ Neck", -40f, 0f), ("Fox_ Neck1", -25f, 2f), ("Fox_ Neck2", -20f, 4f), ("Fox_ Head", 20f, -7f),
                     }, nods: 3, log);
-                // hunt 9's opening: it comes along the wall at a trot and creeps up on the hen
+                // its walk, and for the openings a stalk and a trot (it comes along the wall and creeps up on the hen)
                 if (clips.TryGetValue("Fox_Walk", out var walk) && clips.TryGetValue("Fox_IdleAggressive", out var crouch))
-                    foreach (var g in new[] { FoxStalk(crouch), FoxTrot(walk) })
+                    foreach (var g in new[] { FoxAmble(walk), FoxStalk(crouch), FoxTrot(walk) })
                         clips[g.name] = GaitClip(g, walk, model, "Fox_ ", $"{PredatorAnimDir(s)}/{g.name}.anim", log);
             };
             s.dress = (model, log) =>

@@ -7,8 +7,9 @@ namespace Game.Hunt
 {
     /// <summary>
     /// Hunt 6's cutscenes (owner, 2026-12-21: "short cutscenes for level 6, like opening scene, cage trap and trail
-    /// camera"). Before part one, at dusk: the vixen slips into the hen run through the old hole, the farmer bangs out
-    /// of the house with his rifle and she is gone before he can aim, leaving red fur on the wire. In part one: he sets
+    /// camera"). Before part one, at dusk: the vixen comes up the lane at a trot, sinks, and slips into the hen run through
+    /// the old hole; the farmer bangs out of the house with his rifle and she is past him and gone before he can aim,
+    /// leaving red fur on the wire (staged anew 2026-12-23 with hunt 3's opening, whose fox she is). In part one: he sets
     /// the cage trap at her gap (door propped, bait in, the catch clicks), and kneels at the oak and straps the camera
     /// on; that night she trots past it, the flash goes, and the frame becomes the photo part two's briefing shows.
     /// Before part two, at first light: he finds the trap sprung and empty, red fur in its door.
@@ -70,11 +71,19 @@ namespace Game.Hunt
             StartCoroutine(StoryRoutine(body));
         }
 
-        // the vixen: the fox's puppet, a little smaller
+        // the vixen: the fox's puppet, a little smaller, and her steps shorter with her (right after UseCast, which gives
+        // the fox's own)
         void UseVixen()
         {
             UseCast(foxCast);
+            VixenSize();
+        }
+
+        void VixenSize()
+        {
             if (!vixenScaled && wolf) { wolf.transform.localScale *= vixenScale; vixenScaled = true; }
+            predatorRunClip *= vixenScale; predatorWalkClip *= vixenScale;
+            predatorSneakClip *= vixenScale; predatorTrotClip *= vixenScale;
         }
 
         Transform PropNamed(string name)
@@ -106,11 +115,14 @@ namespace Game.Hunt
         IEnumerator VixenOpening()
         {
             var setup = Setup;
+            ShowSigns(false);   // no red fur on the wire yet
             Caption?.Invoke(placeVixen, 3.4f);
-            if (!vixenScaled) { wolf.transform.localScale *= vixenScale; vixenScaled = true; }
+            VixenSize();
             var hens = Herd("Chicken");
-            Place(wolf.transform, W(23.8f, 19.65f), W(22.2f, 19.1f));
-            Vector3 door = houseDoor ? houseDoor.position : W(21.8f, 13.6f);
+            Vector3 flock = W(18.2f, 14.5f);
+            FoxInTheLane();
+            var vixen = Bend(wolf);
+            Vector3 door = houseDoor ? houseDoor.position : W(23.6f, 18.8f);
             Vector3 doorOut = houseDoor ? houseDoor.forward : (W(18f, 14f) - door).normalized;
             farmer.gameObject.SetActive(false);   // in the house
 
@@ -119,61 +131,64 @@ namespace Game.Hunt
             PlayAt(openingSounds.henCluck, W(17.5f, 14.5f), 0.8f);
             yield return At(3.4f);
 
-            // B: red along the foot of the field wall, careful, her own walk
-            WolfGait("Locomotion", 0f);
-            Vector3 wallCam = G(23.2f, 0.45f, 17.4f);
-            Shot(wallCam, wallCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.22f, 42f);
-            yield return Move(wolf.transform, FoxProwl, new[] { W(22.2f, 19.1f), W(20.9f, 17.3f), W(20.5f, 16.3f) }, onSpeed: v => wolfSpeedTarget = v);
+            // B: low at the corner of the run: red in the lane, coming on at a trot. She sees them, and sinks
+            Vector3 laneCam = G(20.2f, 0.42f, 17.7f);
+            Shot(laneCam, laneCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.22f, 30f);
+            yield return FoxUpTheLane(vixen, flock);
 
-            // C: she noses the old hole in the wire and slips through; the hens go up in a panic
-            Vector3 runCam = G(17.0f, 0.55f, 15.95f);
-            Shot(runCam, runCam + new Vector3(0.2f, 0f, 0.3f), 3f, W(20.2f, 16.0f) + Vector3.up * 0.25f, W(19.3f, 15.8f) + Vector3.up * 0.25f, fov: 40f);
-            yield return Move(wolf.transform, FoxProwl, new[] { W(20.35f, 15.9f) }, onSpeed: v => wolfSpeedTarget = v);
-            yield return Turn(wolf.transform, W(19f, 15.9f), 0.3f);
-            WolfGait("Sniff", 0f);
-            yield return Wait(0.8f);
-            WolfGait("Locomotion", 0f);
-            yield return Move(wolf.transform, FoxProwl * 1.4f, new[] { W(19.8f, 15.9f), W(19.1f, 15.7f) }, onSpeed: v => wolfSpeedTarget = v);
+            // C: from the side, inside the run: she slides in under the torn wire, a paw at a time, and stops
+            HoldHens(hens, (W(18.3f, 14.7f), 300f), (W(17.9f, 15.35f), 200f), (W(17.2f, 13.9f), 340f), (W(16.8f, 13.1f), 120f));
+            Vector3 runCam = G(18.9f, 0.35f, 12.55f);
+            Shot(runCam, runCam + (W(18.6f, 12.6f) - W(18.9f, 12.55f)), 4.5f, W(19.55f, 15.85f) + Vector3.up * 0.2f, W(19.2f, 15.75f) + Vector3.up * 0.2f, fov: 26f);
+            yield return FoxThroughTheHole();
+            // the hens see her: up they go, and she is after them
+            ReleaseHerd();
             foreach (var h in hens) if (h) h.Startle(wolf.transform.position);
-            PlayAt(openingSounds.henPanic, W(18f, 14.6f), 1f);
-            yield return Wait(0.5f);
+            PlayAt(openingSounds.henPanic, flock, 1f);
+            yield return Wait(0.2f);
+            WolfGait("Locomotion", 0f, 0.14f);
+            PredatorTo(FoxRushing, W(18.6f, 15.3f), W(18.1f, 14.4f));
+            yield return Wait(0.45f);
 
-            // D: the door bangs: the farmer out with his rifle. At the first sound she is gone, back out through the hole
+            // D: the door bangs: the farmer out with his rifle. At the first sound she is round and making for her hole
             farmer.gameObject.SetActive(true);
-            if (rifle) rifle.gameObject.SetActive(true);
             Place(farmer.transform, door, door + doorOut);
-            HoldRifle();
+            farmer.CrossFadeInFixedTime("Idle", 0f);
+            TrailRifle();
             PlayAt(openingSounds.doorBang, door + Vector3.up * 1.2f, 0.9f);
             Vector3 side = Vector3.Cross(Vector3.up, doorOut);
             Vector3 yard = door + doorOut * 3.2f + side * 1.6f + Vector3.up * 1.45f;
             Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
             StartCoroutine(Turn(farmer.transform, W(19.8f, 16.4f), 0.45f));
-            WolfGait("Locomotion", predatorRunClip);
-            PredatorTo(predatorRunClip * 0.7f, W(19.7f, 15.95f), W(20.35f, 16.0f), W(20.9f, 17.0f));
-            yield return Wait(1.6f);
+            if (vixen) vixen.LookAhead();
+            CutTo("Locomotion", 1.8f, W(18.3f, 14.2f), W(18.9f, 13.9f));
+            PredatorTo(3f, W(18.73f, 14.19f), W(19.07f, 14.55f), W(19.31f, 15.57f), W(19.8f, 15.9f), W(20.4f, 16.15f), W(20.95f, 17.2f));
+            yield return Wait(1.7f);
 
-            // E: over his shoulder, the rifle up too late: she streaks away east along the field
-            StopPredator();
-            Place(wolf.transform, W(20.6f, 17.2f), W(20.9f, 18.3f));
-            predatorMove = StartCoroutine(FoxAway());
-            Place(farmer.transform, W(21.4f, 15.6f), W(26.5f, 20.4f));
-            Vector3 aim = Flat(W(26.5f, 20.4f) - farmer.transform.position).normalized;
-            Vector3 shoulder = farmer.transform.position - aim * 2.3f + Vector3.Cross(Vector3.up, aim) * 0.85f + Vector3.up * 1.9f;
-            Shot(shoulder, shoulder, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.3f, 44f);
-            yield return Wait(2.4f);
+            // E: from the far end of the lane: round the house she comes, flat out, between him and the field wall, and
+            // past; he swings round after her, the rifle up too late
+            Vector3 endCam = G(29.4f, 0.55f, 20.1f);
+            Shot(endCam, endCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.3f, 34f);
+            CutTo("Locomotion", 4f, W(20.75f, 16.9f), W(21.1f, 17.8f));
+            PredatorTo(4.6f, FoxAway());
+            HoldRifle(0f);
+            var after = StartCoroutine(RunAfter(wolf.transform, 2.4f));
+            yield return Wait(1.85f);
 
             // F: the old hole in the wire, a tuft of red fur caught on it
+            ShowSigns(true);
             Vector3 fur = SignPoint(setup, "Hair", W(20.1f, 16.45f) + Vector3.up * 0.25f);
             Vector3 furCam = fur + Flat(W(23.4f, 17.2f) - fur).normalized * 0.9f + Vector3.up * 0.12f;
             Shot(furCam, furCam + (fur - furCam) * 0.25f, 2.4f, fur, fur, fov: 34f);
             yield return Wait(2.2f);
 
-            // G: the farmer at the corner of the run, the rifle lowered, looking after her
-            Place(farmer.transform, W(20.9f, 17.6f), W(30f, 20.7f));
-            HoldRifle();
-            yield return LookingAfter(farmer, lineVixenBack, farmerVoice.vixenBack, clear: true);
-            holding = false;
-            if (rifle) rifle.gameObject.SetActive(false);
+            // G: the farmer at the end of the lane, the rifle lowered, looking after her
+            StopCoroutine(after);
+            StopPredator();
+            wolf.gameObject.SetActive(false);
+            Place(farmer.transform, W(31.3f, 20.4f), W(37.8f, 16.8f));
+            HoldRifle(0f);
+            yield return LookingAfter(farmer, lineVixenBack, farmerVoice.vixenBack, clear: true);   // (End() takes the rifle, in the dark)
         }
 
         // ---------- before part two: the trap sprung and empty ----------
@@ -481,18 +496,18 @@ namespace Game.Hunt
             UseVixen();
             Vector3 look = setup.cameraLook.position;
             Vector3 way = Flat(setup.cameraLook.forward).normalized;
-            Vector3 start = Ground(look - way * 5f);
+            Vector3 start = Ground(look - way * 4.3f);
             Place(wolf.transform, start, look);
             wolf.gameObject.SetActive(true);
-            WolfGait("Locomotion", predatorRunClip * vixenScale);
-            speeds[wolf.transform] = predatorRunClip * vixenScale;
+            WolfGait("Trot", 0f, 0f);
+            speeds[wolf.transform] = wolfSpeed = FoxTrotting;
             Caption?.Invoke(placeVixenNight, 2.4f);
             // just beside the trunk, behind the camera's face: it on the bark at the edge of the frame, her coming
             // along her line in front of it
             Vector3 night = cameraHomePos - lens * 0.05f + right * 0.6f + Vector3.up * 0.2f;
             Shot(night, night, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.3f, 26f);
             Fade?.Invoke(0f, 0.6f);
-            predatorMove = StartCoroutine(Move(wolf.transform, predatorRunClip * vixenScale, new[] { Ground(look - way * 0.4f), Ground(look + way * 4f) },
+            predatorMove = StartCoroutine(Move(wolf.transform, FoxTrotting, new[] { Ground(look - way * 0.4f), Ground(look + way * 4f) },
                                                stop: false, onSpeed: v => wolfSpeedTarget = v));
             // as she crosses its frame: the flash
             for (float guard = 0f; guard < 6f; guard += Time.deltaTime)

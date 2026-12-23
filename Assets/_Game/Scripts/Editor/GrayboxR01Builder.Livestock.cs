@@ -175,6 +175,11 @@ namespace Game.Editor
                 var sm = ctrl.layers[0].stateMachine;
                 foreach (var s in sm.states.ToArray()) sm.RemoveState(s.state);
                 foreach (var kv in clipFor) sm.AddState(kv.Key).motion = kv.Value;
+                if (clipFor.TryGetValue(sp.walk, out var walkClip))   // a few steps back
+                {
+                    var back = sm.AddState(Livestock.BackState);
+                    back.motion = walkClip; back.speed = -1f;
+                }
                 if (down) sm.AddState(DownState).motion = down;
                 var first = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == sp.idles[0]);
                 if (first != null) sm.defaultState = first;
@@ -226,6 +231,7 @@ namespace Game.Editor
                         var ls = go.AddComponent<Livestock>();
                         var so = new SerializedObject(ls);
                         so.FindProperty("animator").objectReferenceValue = animator;
+                        so.FindProperty("body").vector3Value = LivestockBody(go, clipFor, sp);
                         var idles = so.FindProperty("idleStates");
                         idles.arraySize = sp.idles.Length;
                         for (int i = 0; i < sp.idles.Length; i++) idles.GetArrayElementAtIndex(i).stringValue = sp.idles[i];
@@ -244,6 +250,53 @@ namespace Game.Editor
             return prefabs.Where(p => p).ToArray();
         }
 
+        // An animal's body on the ground, measured on its mesh as it walks and stands: its nose and its tail ahead of its
+        // middle, and half its width (the bounds of a skinned mesh are far wider: 0.56 m to a side for a goat of 0.19).
+        static Vector3 LivestockBody(GameObject animal, Dictionary<string, AnimationClip> clipFor, Species sp)
+        {
+            float nose = 0.2f, tail = -0.2f, half = 0.05f;
+            var copy = Object.Instantiate(animal);   // (sampling a clip poses it)
+            try
+            {
+                copy.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var near = copy.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => LodIndex(r.name) == 0).ToArray();
+                var mesh = new Mesh();
+                foreach (var state in sp.idles.Prepend(sp.walk))
+                {
+                    if (!clipFor.TryGetValue(state, out var clip) || !clip) continue;
+                    foreach (float at in new[] { 0.1f, 0.35f, 0.6f, 0.85f })
+                    {
+                        clip.SampleAnimation(copy, clip.length * at);
+                        foreach (var r in near)
+                        {
+                            r.BakeMesh(mesh, true);
+                            foreach (var v in mesh.vertices)
+                            {
+                                Vector3 p = r.transform.TransformPoint(v);
+                                nose = Mathf.Max(nose, p.z); tail = Mathf.Min(tail, p.z);
+                                if (state == sp.walk) half = Mathf.Max(half, Mathf.Abs(p.x));   // (standing, a head turned aside or a tail swung is not its width)
+                            }
+                        }
+                    }
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            finally { Object.DestroyImmediate(copy); }
+            return new Vector3(nose, tail, half);
+        }
+
+        /// <summary>How far from the pen's middle the goats' own middles stay; their noses, 0.9 m ahead, stop short of the
+        /// rails (Livestock.Rim), which they stood through with their heads and shoulders (2026-12-23). Any less, and six
+        /// of them have no room to take a step.</summary>
+        static readonly Vector2 GoatPenHalf = new Vector2(PenHalf - 0.7f, PenHalf - 0.7f);
+        /// <summary>Where they stand at first (x and z from the pen's middle, and which way they face): clear of one another
+        /// and of the rails (left to chance, two stood in one place). Three in the Meadow; on the farm up to six.</summary>
+        internal static readonly Vector3[] GoatPlaces =
+        {
+            new Vector3(-1.08f, 0.79f, 37f), new Vector3(-0.65f, -1.3f, 86f), new Vector3(1.3f, 0.65f, 358f),
+            new Vector3(0.9f, -0.77f, 144f), new Vector3(0.15f, 0.98f, 217f), new Vector3(-0.65f, -0.44f, 267f),
+        };
+
         /// <summary>Goats in the pen (too scared to eat, as the briefing says), cows and sheep in the paddock, chickens in the yard.</summary>
         static void PlaceLivestock(Transform farm, Vector3 spawn, Quaternion rot, StringBuilder log)
         {
@@ -255,7 +308,7 @@ namespace Game.Editor
             float yaw = rot.eulerAngles.y;
             var rng = new System.Random(500);
             int count = 0;
-            void Put(string name, Vector2 areaCentre, Vector2 half, int n)
+            void Put(string name, Vector2 areaCentre, Vector2 half, int n, Vector3[] places = null)
             {
                 var prefab = P(name);
                 if (!prefab) return;
@@ -264,13 +317,15 @@ namespace Game.Editor
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, farm.gameObject.scene);
                     go.transform.SetParent(herd, true);
                     Vector2 rel = areaCentre + new Vector2(((float)rng.NextDouble() * 2f - 1f) * half.x * 0.8f, ((float)rng.NextDouble() * 2f - 1f) * half.y * 0.8f);
-                    go.transform.SetPositionAndRotation(W(rel), rot * Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                    float turned = (float)rng.NextDouble() * 360f;
+                    if (places != null) { rel = areaCentre + new Vector2(places[i].x, places[i].y); turned = places[i].z; }
+                    go.transform.SetPositionAndRotation(W(rel), rot * Quaternion.Euler(0f, turned, 0f));
                     go.GetComponent<Livestock>().SetArea(W(areaCentre), half, yaw);
                     EditorUtility.SetDirty(go.GetComponent<Livestock>());
                     count++;
                 }
             }
-            Put("Goat", PenCentre, new Vector2(PenHalf - 0.55f, PenHalf - 0.55f), 3);
+            Put("Goat", PenCentre, GoatPenHalf, 3, GoatPlaces);
             Put("Cow", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 1);
             Put("Cow_B", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 1);
             Put("Sheep", new Vector2(22.4f, -7.8f), new Vector2(7f, 4.8f), 3);

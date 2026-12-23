@@ -41,6 +41,10 @@ namespace Game.Editor
             new Vector2(62f, -62f), new Vector2(69.5f, -64.5f), new Vector2(74f, -65.8f),
         };   // (it ends some 9 m out from the den's mouth: the den sign, and the leader lying just beyond)
         const int HerdShadows = 3;
+        // the goats' ways home through the pen's torn side: between its south-west post and the low end of the hanging
+        // rail, 0.8 m, straight through the middle of it; coming from the south and east, and from the north
+        static readonly Vector2[] PenWaySouth = { new Vector2(3.5f, 2.9f), new Vector2(3.72f, 3.45f), new Vector2(4.92f, 4.45f), new Vector2(6f, 5.12f) };
+        static readonly Vector2[] PenWayNorth = { new Vector2(3.2f, 4.5f), new Vector2(3.45f, 3.6f), new Vector2(4.92f, 4.45f), new Vector2(6f, 5.12f) };
 
         static Vector2 RotateRel(Vector2 v, float degrees)
         {
@@ -115,6 +119,15 @@ namespace Game.Editor
             Vector3 pen = W(PenCentre);
             var penT = Mark(props, "Pen", pen, Vector3.zero);
             penT.rotation = rot;
+            var ways = new GameObject("PenWays").transform;
+            ways.SetParent(props, false);
+            foreach (var (name, points) in new[] { ("South", PenWaySouth), ("North", PenWayNorth) })
+            {
+                var way = new GameObject(name).transform;
+                way.SetParent(ways, false);
+                for (int i = 0; i < points.Length; i++)
+                    Mark(way, "Point_" + i, i == 0 ? OnNav(W(points[i]), 0.5f, "pen way") : W(points[i]), W(points[Mathf.Min(i + 1, points.Length - 1)]) - W(points[i]));
+            }
             var lost = new GameObject("LostAt").transform;
             lost.SetParent(props, false);
             for (int i = 0; i < HerdLostAt.Length; i++)
@@ -189,7 +202,8 @@ namespace Game.Editor
             SetArray(so.FindProperty("goats"), goats.Cast<Object>().ToArray());
             SetArray(so.FindProperty("lostAt"), props.Find("LostAt").Cast<Transform>().Cast<Object>().ToArray());
             so.FindProperty("pen").objectReferenceValue = props.Find("Pen");
-            so.FindProperty("penHalf").vector2Value = new Vector2(PenHalf - 0.55f, PenHalf - 0.55f);
+            so.FindProperty("penHalf").vector2Value = GoatPenHalf;
+            SetArray(so.FindProperty("penWays"), props.Find("PenWays").Cast<Transform>().Cast<Object>().ToArray());
             so.FindProperty("bleat").objectReferenceValue = EnsureGoatBleatCue(log);
             SetArray(so.FindProperty("shadows"), dogs.Cast<Object>().ToArray());
             so.FindProperty("snarl").objectReferenceValue = audioAssets?.wildDogSnarl;

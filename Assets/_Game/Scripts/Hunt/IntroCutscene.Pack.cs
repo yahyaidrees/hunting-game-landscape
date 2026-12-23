@@ -67,13 +67,9 @@ namespace Game.Hunt
             wolfState = "Locomotion";
             Vector3 corner = W(28f, -4.2f);
             farmer.gameObject.SetActive(false);   // in the house
-            // the flock drifts into the corner by the house, as it does when the pack is about
-            foreach (var l in sheep.Concat(cows))
-                if (l)
-                {
-                    l.SetArea(corner, new Vector2(3f, 2.5f), Frame.eulerAngles.y);
-                    l.Startle(l.transform.position + (l.transform.position - corner));
-                }
+            // the flock has crowded into the corner by the house, as it does when the pack is about, and is restless
+            foreach (var l in sheep.Concat(cows)) if (l) l.MoveInto(corner, new Vector2(3f, 2.5f), Frame.eulerAngles.y);
+            foreach (var l in sheep.Concat(cows)) if (l) l.Startle(W(62f, -6f));
 
             // A: the paddock at night from the south-west: the sheep crowded in the far corner, the tower dark beyond
             Shot(G(13.5f, 4.2f, -19f), G(14.5f, 3.8f, -17.5f), 4f, corner + Vector3.up * 0.6f, corner + Vector3.up * 0.5f, fov: 46f);
@@ -138,9 +134,7 @@ namespace Game.Hunt
             // G: the farmer at the foot of the watchtower, looking out where they went
             Place(farmer.transform, W(26.3f, 5.2f), W(45f, -8f));
             HoldRifle();
-            yield return LookingAfter(farmer, linePackVow, farmerVoice.packVow, clear: true);
-            holding = false;
-            if (rifle) rifle.gameObject.SetActive(false);
+            yield return LookingAfter(farmer, linePackVow, farmerVoice.packVow, clear: true);   // (End() takes the rifle, in the dark)
         }
     }
 }

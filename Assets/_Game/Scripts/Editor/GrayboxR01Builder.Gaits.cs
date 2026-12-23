@@ -11,11 +11,12 @@ namespace Game.Editor
     /// <summary>
     /// Gaits the fox's pack does not have, made from its own clips (2026-12-23, owner on hunt 9's opening: the fox's walk
     /// to the hen "is not good and not realistic"; the pack's walk moves the legs under a back that never moves at all):
-    /// a low stalk and a trot. Each paw keeps the path the pack's walk gives it (the reach, the lift, the curl of the
-    /// foot), replayed at its own moment of the step: the stalk as a slow four-beat walk with three paws down, the trot in
-    /// diagonal pairs. The body is another clip's pose (the crouch, or the walk) with a step's small moves on it: the
-    /// weight from side to side, the shoulder blades rising in turn, the head held still. Then the legs are bent to reach
-    /// from that body to the paws. A paw goes straight back at one speed while it is down, so at that speed none slides.
+    /// a walk in place of the pack's own, a low stalk and a trot. Each paw keeps the path the pack's walk gives it (the
+    /// reach, the lift, the curl of the foot), replayed at its own moment of the step: the walk in four even beats, the
+    /// stalk the same but slow, with three paws down, the trot in diagonal pairs. The body is another clip's pose (the
+    /// crouch, or the walk) with a step's small moves on it: the weight from side to side, the shoulder blades rising in
+    /// turn, the head held still. Then the legs are bent to reach from that body to the paws. A paw goes straight back at
+    /// one speed while it is down, so at that speed none slides.
     /// Saved as .anim files, updated in place on rebuilds.
     /// </summary>
     public static partial class GrayboxR01Builder
@@ -33,6 +34,7 @@ namespace Game.Editor
             public float frontAt, hindAt;       // the middle of each paw's time on the ground (m ahead of the root)
             public float drop, bob, bobAt;      // the body lower; its rise and fall twice a cycle (lowest at bobAt)
             public float level;                 // the rump lowered against the shoulders (degrees)
+            public float neckDown;              // the neck carried lower than the pose has it, the head still level (degrees)
             public float sway, roll, hipYaw, chestYaw, swayAt;   // the weight from side to side, once a cycle
             public float blade;                 // the shoulder blade's rise while its leg bears weight (m)
             public float hockLean;              // the hocks bent further back than the walk's (degrees)
@@ -41,6 +43,18 @@ namespace Game.Editor
             /// <summary>The ground speed it is made for, at scale 1 (m/s).</summary>
             public float Speed => stride / (duty * cycle);
         }
+
+        // its walk, wherever it walks: hind paw, front paw, then the other side; the neck low, the weight going from side to
+        // side over the paws, the tail out behind
+        static Gait FoxAmble(AnimationClip walk) => new Gait
+        {
+            name = "Fox_Amble", cycle = 0.6f, duty = 0.62f, stride = 0.3f, lift = 1.05f, narrow = 0.7f,
+            leftHind = 0f, leftFront = 0.25f, rightHind = 0.5f, rightFront = 0.75f,
+            body = walk, frontAt = 0.142f, hindAt = -0.19f, neckDown = 10f,
+            drop = 0.014f, bob = 0.005f, bobAt = 0.1f,
+            sway = 0.004f, roll = 2f, hipYaw = 4f, chestYaw = 1.5f, swayAt = 0.1f,
+            blade = 0.010f, tailRaise = 22f, tailSway = 5f, tailBob = 1.5f,
+        };
 
         // low behind the grass: three paws down at a time, the belly near the ground, the head level and still
         static Gait FoxStalk(AnimationClip crouch) => new Gait
@@ -152,7 +166,7 @@ namespace Game.Editor
                                       Quaternion.AngleAxis(-g.level, Vector3.right) * pelvis.rotation;
                     chest.rotation = Quaternion.AngleAxis(-(g.hipYaw + g.chestYaw) * wave, Vector3.up) * Quaternion.AngleAxis(2f * g.roll * wave, Vector3.forward) *
                                      Quaternion.AngleAxis(g.level, Vector3.right) * chest.rotation;
-                    neck.rotation = Quaternion.AngleAxis(g.chestYaw * wave, Vector3.up) * neck.rotation;
+                    neck.rotation = Quaternion.AngleAxis(g.neckDown, Vector3.right) * Quaternion.AngleAxis(g.chestYaw * wave, Vector3.up) * neck.rotation;
                     head.rotation = headRot;   // its eyes stay where they are, whatever the body does
                     if (jaw && g.mouthShut) jaw.localRotation = jawRot;
                     for (int k = 0; k < tail.Length; k++)

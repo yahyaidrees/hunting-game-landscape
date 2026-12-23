@@ -1223,6 +1223,7 @@ MonoBehaviour:
   - IdleLookAround
   walkState: walk
   runState: Run
+  body: {x: 0.8829556, y: -0.601776, z: 0.1860991}
   areaCentre: {x: 0, y: 0, z: 0}
   areaHalf: {x: 3, y: 3}
   areaYaw: 0
@@ -1230,6 +1231,8 @@ MonoBehaviour:
   runSpeed: 3.2
   followTrotFrom: 1.6
   followRunSpeed: 4.6
+  homeSpeed: 2.4
+  openingSpeed: 1.1
   walkClipSpeed: 0.9
   runClipSpeed: 3
   turnDegreesPerSecond: 90

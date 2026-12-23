@@ -219,7 +219,7 @@ namespace Game.Editor
             var animals = herd ? herd.Cast<Transform>().Select(t => t.gameObject).ToList() : new List<GameObject>();
             var goats = animals.Where(a => a.name == "Goat").ToList();
             var sheep = animals.Where(a => a.name == "Sheep").ToList();
-            int added = Grow(goats, 6, 1001) + Grow(sheep, 6, 1002);
+            int added = Grow(goats, 6, 1001, GrayboxR01Builder.GoatPlaces) + Grow(sheep, 6, 1002);
 
             var placed = new List<Placed>
             {
@@ -234,8 +234,9 @@ namespace Game.Editor
             return placed;
         }
 
-        /// <summary>Adds copies of a herd's animals (same prefab, same area) until it has <paramref name="count"/>.</summary>
-        static int Grow(List<GameObject> herd, int count, int seed)
+        /// <summary>Adds copies of a herd's animals (same prefab, same area) until it has <paramref name="count"/>, each at
+        /// its own of the <paramref name="places"/> (x and z from the area's middle, and which way it faces) or anywhere.</summary>
+        static int Grow(List<GameObject> herd, int count, int seed, Vector3[] places = null)
         {
             if (herd.Count == 0) return 0;
             var rng = new System.Random(seed);
@@ -257,9 +258,11 @@ namespace Game.Editor
                 Vector2 half = from.FindProperty("areaHalf").vector2Value;
                 float yaw = from.FindProperty("areaYaw").floatValue;
                 var local = new Vector3(((float)rng.NextDouble() * 2f - 1f) * half.x * 0.75f, 0f, ((float)rng.NextDouble() * 2f - 1f) * half.y * 0.75f);
+                float turned = (float)rng.NextDouble() * 360f;
+                if (places != null && herd.Count < places.Length) { var at = places[herd.Count]; local = new Vector3(at.x, 0f, at.y); turned = yaw + at.z; }
                 var p = centre + Quaternion.Euler(0f, yaw, 0f) * local;
                 p.y = GroundAt(p);
-                go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, turned, 0f));
                 herd.Add(go);
                 added++;
             }

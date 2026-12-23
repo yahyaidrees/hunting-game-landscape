@@ -200,16 +200,48 @@ namespace Game.Hunt
 
         // ---------- the fox and the hen (hunt 3) ----------
 
+        const float FoxSlipping = 0.36f;   // m/s: its crawl under the wire, a little quicker than its stalk in the grass
+
+        // How the foxes of hunts 3 and 6 come (staged anew 2026-12-23: they came all the way in the pack's stiff walk, stood
+        // upright at the wire and turned on the spot before the hole). Along the foot of the field wall at a trot; from
+        // the house's corner it sees the hens, its head comes round to them, and it sinks into a crawl.
+        IEnumerator FoxUpTheLane(BodyBend fox, Vector3 hens)
+        {
+            WolfGait("Trot", 0f, 0f);
+            speeds[wolf.transform] = wolfSpeed = FoxTrotting;
+            StartCoroutine(After(1.6f, () => { if (fox) fox.Look(hens); }));
+            yield return Move(wolf.transform, FoxTrotting, new[] { W(25.0f, 20.05f), W(22.7f, 19.35f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
+            WolfGait("Sneak", FoxSlipping, 0.45f);
+            yield return Move(wolf.transform, FoxSlipping, new[] { W(22.2f, 19.0f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
+        }
+
+        void FoxInTheLane() => Place(wolf.transform, W(26.2f, 20.2f), W(25.0f, 20.05f));
+
+        // Then in through the hole torn low in the wire (the builder's FoxHole), straight at it and low enough for it,
+        // until its tail is clear of the fence; there it stops in mid-step.
+        IEnumerator FoxThroughTheHole()
+        {
+            Place(wolf.transform, W(20.75f, 16.33f), W(20.35f, 16.1f));
+            yield return Move(wolf.transform, FoxSlipping, new[] { W(20.35f, 16.1f), W(19.8f, 15.9f), W(19.25f, 15.78f) }, onSpeed: v => wolfSpeedTarget = v);
+        }
+
+        // Out of the hole and off: up the lane past the farmhouse's door on the field wall's side, past the wall's end
+        // (30.6, 20.9), then away east.
+        Vector3[] FoxAway() => new[] { W(20.95f, 17.3f), W(21.6f, 18.8f), W(22.9f, 20.0f), W(24.6f, 20.35f), W(28f, 20.35f), W(31f, 20.4f), W(33.8f, 21.8f), W(36f, 30f), W(37f, 39f) };
+
         IEnumerator FoxOpening()
         {
             boltSpeed = 2.2f;
+            ShowSigns(false);   // no feathers and no prints yet
             Caption?.Invoke(placeFox, 3.4f);
             var hens = Herd("Chicken");
-            // the hen pecks near the run's north-east corner; the fox comes along the field wall from the east
-            Place(goat.transform, W(18.7f, 15.0f), W(17.5f, 15.6f));
+            // the hen pecks out in the run, the nearest to the hole; the fox comes along the field wall from the east
+            Vector3 henAt = W(17.6f, 14.3f);
+            Place(goat.transform, henAt, W(16.9f, 15.2f));
             Anim(goat, 0f, "Idle1");
-            Place(wolf.transform, W(23.8f, 19.65f), W(22.2f, 19.1f));   // nearer: it walks, slowly
-            Vector3 door = houseDoor ? houseDoor.position : W(21.8f, 13.6f);
+            FoxInTheLane();
+            var fox = Bend(wolf);
+            Vector3 door = houseDoor ? houseDoor.position : W(23.6f, 18.8f);
             Vector3 doorOut = houseDoor ? houseDoor.forward : (W(18f, 14f) - door).normalized;
             farmer.gameObject.SetActive(false);   // in the house
 
@@ -218,42 +250,35 @@ namespace Game.Hunt
             PlayAt(openingSounds.henCluck, W(17.5f, 14.5f), 0.8f);
             yield return At(3.4f);
 
-            // B: something red comes along the foot of the field wall, at a careful walk (its walk clip's own pace: a
-            // speed between its walk and its run looked stretched, owner 2026-12-14)
-            WolfGait("Locomotion", 0f);
+            // B: something red comes along the foot of the field wall at a trot. It sees them, and sinks
             Vector3 wallCam = G(23.2f, 0.45f, 17.4f);
             Shot(wallCam, wallCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.25f, 42f);
-            yield return Move(wolf.transform, FoxProwl, new[] { W(22.2f, 19.1f), W(20.9f, 17.3f), W(20.5f, 16.3f) }, onSpeed: v => wolfSpeedTarget = v);
+            yield return FoxUpTheLane(fox, henAt);
 
-            // C: at the wire, it noses the hole it tore and goes through, into the run (owner, 2026-12-14: it walked
-            // through the wire; the run has a hole low in its east side now, the builder's FoxHole)
-            Vector3 runCam = G(17.0f, 0.55f, 15.95f);
-            Shot(runCam, runCam + new Vector3(0.2f, 0f, 0.3f), 3f, W(20.2f, 16.0f) + Vector3.up * 0.25f, W(19.3f, 15.8f) + Vector3.up * 0.25f, fov: 40f);
-            yield return Move(wolf.transform, FoxProwl, new[] { W(20.35f, 15.9f) }, onSpeed: v => wolfSpeedTarget = v);
-            yield return Turn(wolf.transform, W(19f, 15.9f), 0.3f);
-            WolfGait("Sniff", 0f);
-            yield return Wait(0.9f);
-            WolfGait("Locomotion", 0f);
-            yield return Move(wolf.transform, FoxProwl, new[] { W(19.8f, 15.9f), W(19.3f, 15.8f) }, onSpeed: v => wolfSpeedTarget = v);
+            // C: from inside the run, past the hen, who has seen nothing: it slides in under the torn wire behind her
+            HoldHens(hens, (W(16.9f, 15.3f), 60f), (W(18.75f, 13.0f), 200f), (W(17.9f, 12.65f), 340f), (W(16.7f, 12.5f), 120f));
+            Vector3 runCam = G(17.2f, 0.4f, 12.5f), both = Vector3.Lerp(henAt, W(19.3f, 15.8f), 0.5f) + Vector3.up * 0.16f;
+            Shot(runCam, runCam, 0f, both, both, fov: 24f);
+            yield return FoxThroughTheHole();
+            Anim(goat, 0.2f, "Idle2", "IdleLookAround");   // her head comes up
+            yield return Wait(0.5f);
 
-            // D: the hens scatter, the hen bolts for the coop, the fox runs it down and takes it
+            // D: the rush. She bolts along the run, the others beat about it; it has her in a few bounds
+            ReleaseHerd();
             foreach (var h in hens) if (h) h.Startle(wolf.transform.position);
-            PlayAt(openingSounds.henPanic, W(18f, 14.6f), 1f);
-            kidRun = StartCoroutine(Bolt(W(17.9f, 14.6f), W(17.1f, 14.4f)));
-            Vector3 chaseCam = G(16.3f, 0.7f, 12.7f);
-            Shot(chaseCam, chaseCam, 0f, Vector3.zero, Vector3.zero, goat.transform, 0.2f, 42f);
-            yield return Wait(0.2f);
-            WolfGait("Locomotion", 0f);
-            yield return Chase(wolf.transform, goat.transform, 3.4f, 0.6f, 1.6f);
-            Vector3 toHen = Flat(goat.transform.position - wolf.transform.position).normalized;
-            WolfGait("Attack", 0f);
-            StartCoroutine(Leap(wolf.transform, Ground(goat.transform.position - toHen * 0.3f), 0.35f, 0.15f));
-            yield return Wait(0.22f);
+            PlayAt(openingSounds.henPanic, henAt, 1f);
+            kidRun = StartCoroutine(Bolt(W(16.9f, 13.5f), W(16.0f, 12.8f)));
+            if (fox) fox.Look(goat.transform);
+            WolfGait("Locomotion", 0f, 0.14f);
+            Vector3 chaseCam = G(19.35f, 1.0f, 12.45f);
+            StartCoroutine(After(0.22f, () => Shot(chaseCam, chaseCam, 0f, Vector3.zero, Vector3.zero, goat.transform, 0.16f, 40f)));
+            yield return Chase(wolf.transform, goat.transform, FoxRushing, 1.5f, 1.4f);
+            yield return Pounce();
             StartGrab();
             PlayOn(openingSounds.henSquawk, goat.transform, 1f);
-            yield return Wait(0.6f);
+            yield return Wait(0.5f);   // its head comes up with her
 
-            // E: the farmer bursts out of the house and shouts
+            // E: the farmer bursts out of the house and shouts; beyond him it swings round the run with her, to its hole
             farmer.gameObject.SetActive(true);
             Place(farmer.transform, door, door + doorOut);
             farmer.CrossFadeInFixedTime("Idle", 0f);
@@ -261,37 +286,86 @@ namespace Game.Hunt
             Vector3 side = Vector3.Cross(Vector3.up, doorOut);
             Vector3 yard = door + doorOut * 3.2f + side * 1.6f + Vector3.up * 1.45f;
             Shot(yard, yard, 0f, Vector3.zero, Vector3.zero, farmer.transform, 1.45f, 42f);
+            if (fox) fox.LookAhead();
+            CutTo("Trot", 2.2f, W(17.4f, 12.75f), W(18.3f, 12.7f));
+            PredatorTo(2.4f, W(18.3f, 12.75f), W(18.9f, 13.6f), W(18.6f, 15.05f), W(19.05f, 15.75f), W(19.8f, 15.9f), W(20.4f, 16.15f), W(20.95f, 17.2f));
             yield return Turn(farmer.transform, W(19.5f, 15.6f), 0.35f);
             Shout(lineFoxShout, farmerVoice.foxShout);
-            StartCoroutine(YellThenRun(0.8f, W(21.0f, 18.3f), W(20.6f, 15.0f)));
-            StartCoroutine(After(0.8f, () => PlayOn(raidSounds.farmerRun, farmer.transform, 0.7f)));
-            // the fox heads back to the gap with the hen
-            WolfGait("Locomotion", 0f);
-            PredatorTo(2.2f, W(19.35f, 15.9f), W(20.2f, 15.9f));   // back out through its hole
-            yield return Wait(1.9f);
+            yield return Wait(1.65f);
 
-            // F: out under the wire and away east along the field, toward the rocks
+            // F: out, and away up the lane with her, past him on the wall's side; he turns with it and runs after it
+            ShowSigns(true);   // what it has left behind
             Vector3 eastCam = G(18.6f, 0.7f, 19.6f);
             Shot(eastCam, eastCam, 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.25f, 46f);
-            StopPredator();
-            Place(wolf.transform, W(20.1f, 16.5f), W(20.9f, 18.3f));
-            WolfGait("Locomotion", predatorRunClip);
-            predatorMove = StartCoroutine(FoxAway());
+            CutTo("Locomotion", 3.2f, W(20.55f, 16.35f), W(20.95f, 17.3f));
+            PredatorTo(3.9f, FoxAway());
+            var after = StartCoroutine(RunAfter(wolf.transform, 1.6f, W(25.2f, 19.95f), W(27.6f, 20.38f), W(31.3f, 20.4f)));
             yield return Wait(2.9f);
 
-            // G: the farmer at the corner of the run, looking after it
-            Place(farmer.transform, W(20.6f, 17.7f), W(30f, 20.7f));
-            farmer.CrossFadeInFixedTime("Idle", 0f);
-            yield return LookingAfter(farmer, lineFoxVow, farmerVoice.foxVow);
+            // G: he comes to the end of the lane and stops, looking after it
+            StopCoroutine(after);
+            StopPredator();
+            carrying = false;
+            wolf.gameObject.SetActive(false);
+            goat.gameObject.SetActive(false);
+            yield return AtLaneEnd(W(36f, 30f));
+            yield return LookingAfter(farmer, lineFoxVow, farmerVoice.foxVow, clear: true);
         }
 
-        const float FoxProwl = 0.66f;   // m/s: its walk clip a little quickened (the clip's own pace is 0.56)
-
-        IEnumerator FoxAway()
+        // The predator somewhere else after a cut, already going at that pace (what hangs from its jaws does not swing
+        // from the jump).
+        void CutTo(string gait, float speed, Vector3 at, Vector3 toward)
         {
-            yield return Move(wolf.transform, predatorRunClip, new[] { W(20.9f, 18.3f), W(26.5f, 20.4f), W(33.2f, 21.2f), W(36f, 30f), W(37f, 39f) },
-                              stop: false, onSpeed: v => wolfSpeedTarget = v);
-            wolf.gameObject.SetActive(false);
+            StopPredator();
+            RunOn(wolf.transform, at, toward, speed);
+            WolfGait(gait, speed, 0f);
+            wolfSpeed = speed;
+            if (carrying) { lastBite = BitePoint(); lastBiteVel = Vector3.zero; }
+        }
+
+        // The run's own hens where a shot wants them, pecking, until something frightens them (ReleaseHerd). Inside
+        // their area (x 16.6 to 19.4, z 12.4 to 15.4), or they jump into it when let go.
+        void HoldHens(Livestock[] hens, params (Vector3 spot, float yaw)[] at) => Hold(hens, new[] { "Idle1", "Idle2" }, at);
+
+        // farm animals standing where a shot wants them, each at one of these idles, until ReleaseHerd
+        void Hold(Livestock[] herd, string[] idles, params (Vector3 spot, float yaw)[] at)
+        {
+            for (int i = 0; i < herd.Length && i < at.Length; i++)
+            {
+                if (!herd[i]) continue;
+                herd[i].enabled = false;
+                heldStill.Add(herd[i]);
+                herd[i].transform.SetPositionAndRotation(at[i].spot, Quaternion.Euler(0f, at[i].yaw, 0f));
+                var a = herd[i].GetComponentInChildren<Animator>();
+                if (!a) continue;
+                a.speed = 1f;
+                Anim(a, 0f, idles[i % idles.Length]);
+            }
+        }
+
+        // The farmer in the lane: turned with it as it goes by, as fast as he can, then after it at a run.
+        IEnumerator RunAfter(Transform what, float turning, params Vector3[] path)
+        {
+            if (!holding) farmer.CrossFadeInFixedTime("Idle", 0.35f);
+            for (float t = 0f; t < turning; t += Time.deltaTime)
+            {
+                var to = Quaternion.LookRotation(Flat(what.position - farmer.transform.position));
+                farmer.transform.rotation = Quaternion.RotateTowards(farmer.transform.rotation, to, 240f * Time.deltaTime);
+                yield return null;
+            }
+            if (path.Length == 0) yield break;
+            PlayOn(raidSounds.farmerRun, farmer.transform, 0.7f);
+            yield return FarmerTo(FarmerRunClipSpeed, "Run", path);
+        }
+
+        // He comes out of the lane past the house, at a run, and stops, looking where it went.
+        IEnumerator AtLaneEnd(Vector3 where)
+        {
+            Place(farmer.transform, W(29.4f, 20.38f), W(31.3f, 20.4f));
+            speeds[farmer.transform] = FarmerRunClipSpeed;
+            Shot(G(34.2f, 1.6f, 22.6f), G(34.0f, 1.6f, 22.5f), 4f, Vector3.zero, Vector3.zero, farmer.transform, 1.4f, 34f);
+            yield return FarmerTo(FarmerRunClipSpeed, "Run", W(31.3f, 20.4f));
+            yield return Turn(farmer.transform, where, 0.45f);
         }
 
         // the last shot of an opening: from his side, his face turned to where it went, a slow move in (the raid's)

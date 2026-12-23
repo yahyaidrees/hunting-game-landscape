@@ -11,7 +11,8 @@ namespace Game.Hunt
     /// Hunt 10, "The pack leader" (game plan section 16, Region 1's finale; the Herd escort mode, section 7): the
     /// scarred leader from hunt 7 has run the three goats into the south-east woods. The hunter finds each (the dog,
     /// sent, runs to the nearest lost goat and points at it; each bleats now and then), walks up to it, and it follows
-    /// them home in a line. While a goat is following, the pack's dogs come out of the trees one at a time, shadow the
+    /// them home in a line, round fences and trees, and near the pen each goes in by itself through the gap in its torn
+    /// side (owner, 2026-12-23: they went through the rails). While a goat is following, the pack's dogs come out of the trees one at a time, shadow the
     /// walk off to one side, and rush the last goat; a shot drives one off (or drops it). A dog that reaches a goat
     /// bites it (the goat bolts a few metres, then comes on) and runs. With all three back in the pen, the leader is
     /// at its den in the woods: the hunt becomes a usual track and stalk, and it charges when wounded and cornered.
@@ -22,9 +23,13 @@ namespace Game.Hunt
         [SerializeField] Livestock[] goats;
         [Tooltip("Where each goat is lost, in the woods (one per goat).")]
         [SerializeField] Transform[] lostAt;
-        [Tooltip("The pen: its centre and inside half size; a goat led within homeDistance of it walks in.")]
+        [Tooltip("The pen: its centre, and how far from it their middles stay (half sizes); a goat led within homeDistance of " +
+                 "it goes in, and so does one in the line behind a hunter who has come up to its fence.")]
         [SerializeField] Transform pen;
-        [SerializeField] Vector2 penHalf = new Vector2(1.4f, 1.4f);
+        [SerializeField] Vector2 penHalf = new Vector2(1f, 1f);
+        [Tooltip("The ways in through the pen's torn side, one for each side they may come from: a parent, its children the " +
+                 "points in order, from the ground before the gap to inside the pen.")]
+        [SerializeField] Transform[] penWays = new Transform[0];
         [SerializeField] float homeDistance = 6f;
         [Tooltip("Closer than this, a lost goat comes to the hunter and follows.")]
         [SerializeField] float findDistance = 3.5f;
@@ -54,7 +59,7 @@ namespace Game.Hunt
         [Tooltip("Where the leader lies up, once the goats are home (it is the hunt's target).")]
         [SerializeField] Transform den;
 
-        enum Goat { Lost, Following, Home }
+        enum Goat { Lost, Following, GoingIn, Home }
         enum Dog { Waiting, Shadow, Rush, Done }
 
         sealed class Shadow
@@ -67,7 +72,7 @@ namespace Game.Hunt
         }
 
         Goat[] state;
-        float[] nextBleat;
+        float[] nextBleat, wentIn;
         readonly List<Shadow> pack = new List<Shadow>();
         Shadow current;
         int nextShadow, home;
@@ -85,14 +90,14 @@ namespace Game.Hunt
         public override string Title => Hunt.herdTitle;
         public override string Detail => Hunt.herdDetail.Replace("{found}", home.ToString()).Replace("{total}", Total.ToString());
 
-        public override string TaskLabel => AnyFollowing ? Hunt.penLabel : Hunt.herdLabel;
-        /// <summary>The pen while a goat follows. Otherwise the dog finds them; with no dog, the nearest lost goat.</summary>
+        public override string TaskLabel => ToThePen ? Hunt.penLabel : Hunt.herdLabel;
+        /// <summary>The pen while a goat follows (and as the last go in). Otherwise the dog finds them; with no dog, the nearest lost goat.</summary>
         public override Transform TaskTarget
         {
             get
             {
                 if (Session.Stage != HuntStage.Herd) return null;
-                if (AnyFollowing) return pen;
+                if (ToThePen) return pen;
                 var dog = HuntDog.Active;
                 if (dog && dog.Present) return null;
                 int i = NearestLost(Session.HunterPosition);
@@ -103,15 +108,14 @@ namespace Game.Hunt
         public override string ResultStats(HuntReport r, int minutes, int seconds) =>
             $"Time  {minutes}:{seconds:00}   Goats home  {home} of {Total}   Bitten  {r.goatsHurt}   Shots  {r.shots}";
 
-        bool AnyFollowing
+        bool Any(Goat which)
         {
-            get
-            {
-                if (state == null) return false;
-                foreach (var s in state) if (s == Goat.Following) return true;
-                return false;
-            }
+            if (state == null) return false;
+            foreach (var s in state) if (s == which) return true;
+            return false;
         }
+
+        bool ToThePen => Any(Goat.Following) || (Any(Goat.GoingIn) && !Any(Goat.Lost));
 
         public override void Bind(HuntSession session, HuntSetup setup)
         {
@@ -121,6 +125,7 @@ namespace Game.Hunt
             foreach (var d in shadows) if (d) d.gameObject.SetActive(false);
             state = new Goat[goats.Length];
             nextBleat = new float[goats.Length];
+            wentIn = new float[goats.Length];
             weapon = FindFirstObjectByType<WeaponController>();
             if (weapon) weapon.Fired += OnFired;
         }
@@ -175,7 +180,10 @@ namespace Game.Hunt
                         }
                         break;
                     case Goat.Following:
-                        if (pen && Flat(g.transform.position - pen.position) < homeDistance) Pen(i);
+                        if (AtThePen(g, h)) GoIn(i);
+                        break;
+                    case Goat.GoingIn:
+                        if (!g.Homing || Time.time > wentIn[i] + 30f) In(i);   // (or held up for long: near enough)
                         break;
                 }
             }
@@ -195,14 +203,55 @@ namespace Game.Hunt
             if (shadowAt < 0f) shadowAt = Time.time + firstShadowAfter;
         }
 
-        void Pen(int i)
+        // brought home: it is near the pen itself, or the hunter stands at the fence and it is in the line behind him
+        bool AtThePen(Livestock g, Vector3 h) =>
+            pen && (Flat(g.transform.position - pen.position) < homeDistance ||
+                    (Flat(h - pen.position) < homeDistance - 1.5f && Flat(g.transform.position - h) < homeDistance));
+
+        // near its pen: it leaves the line and goes in by itself; the others in there make room for it
+        void GoIn(int i)
+        {
+            state[i] = Goat.GoingIn;
+            wentIn[i] = Time.time;
+            var way = WayIn(goats[i].transform.position);
+            for (int k = 0; k < goats.Length; k++)
+                if (state[k] == Goat.Home && goats[k] && way.Length > 0) goats[k].MakeRoom(way[way.Length - 1]);
+            goats[i].WalkInto(pen.position, penHalf, pen.eulerAngles.y, way, hunter);
+            Relink();
+        }
+
+        // in its pen
+        void In(int i)
         {
             state[i] = Goat.Home;
-            goats[i].WalkInto(pen.position, penHalf, pen.eulerAngles.y);
             home++;
-            Relink();
             if (home >= Total) { Herded(); return; }
-            Say(AnyFollowing ? "home_some" : "home_" + home);
+            if (Any(Goat.Following)) Say("home_some");
+            else if (!Any(Goat.GoingIn)) Say("home_" + home);
+        }
+
+        // the way in that is nearest over the ground it has to cover
+        Vector3[] WayIn(Vector3 from)
+        {
+            Vector3[] best = new Vector3[0];
+            float least = float.MaxValue;
+            var path = new NavMeshPath();
+            foreach (var way in penWays)
+            {
+                if (!way || way.childCount == 0) continue;
+                var points = new Vector3[way.childCount];
+                for (int i = 0; i < points.Length; i++) points[i] = way.GetChild(i).position;
+                float far = 1000f + Flat(points[0] - from);   // (no way over the mesh: the last choice)
+                if (NavMesh.SamplePosition(from, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(points[0], out var b, 1f, NavMesh.AllAreas) &&
+                    NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete)
+                {
+                    var c = path.corners;
+                    far = 0f;
+                    for (int i = 1; i < c.Length; i++) far += Flat(c[i] - c[i - 1]);
+                }
+                if (far < least) { least = far; best = points; }
+            }
+            return best;
         }
 
         // the line: the first follower after the hunter, each next one after the one before

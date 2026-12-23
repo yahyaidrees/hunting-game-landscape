@@ -128,7 +128,7 @@ namespace Game.Hunt
         // "hunt again" reloads the scene: no second intro. One flag each: with a single one, the night intro played
         // earlier blocked the raid when "next hunt" opened the sheep thief (owner, 2026-12-08)
         static bool introPlayedThisRun, raidPlayedThisRun;
-        bool playing, ending, holding;
+        bool playing, ending, holding, trailing;   // (holding, trailing: the rifle in both hands, or in one at his side)
 
         // movement: each actor keeps its speed between moves, so it eases from one gait into the next
         readonly System.Collections.Generic.Dictionary<Transform, float> speeds = new System.Collections.Generic.Dictionary<Transform, float>();
@@ -254,7 +254,15 @@ namespace Game.Hunt
                 Vector3 up = Vector3.ProjectOnPlane(Vector3.up, along);
                 rifle.SetPositionAndRotation(grip, Quaternion.LookRotation(along, up) * Quaternion.Euler(0f, 0f, rifleRoll));
             }
+            else if (trailing && rifle && farmerHand)
+            {
+                // at the end of his arm, in the hand where it balances, the muzzle ahead and a little down
+                Vector3 along = Quaternion.AngleAxis(9f, farmer.transform.right) * farmer.transform.forward;
+                Vector3 palm = farmerHand.position + Vector3.down * 0.085f;
+                rifle.SetPositionAndRotation(palm - along * RifleBalance, Quaternion.LookRotation(along));
+            }
         }
+        const float RifleBalance = 0.2f;   // ahead of its grip (m)
 
         void ShowActors(bool on)
         {
@@ -304,6 +312,7 @@ namespace Game.Hunt
             farmer.CrossFadeInFixedTime("Idle", 0f);
             Place(goat.transform, W(6.7f, 5.6f), W(7.8f, 5.0f));   // grazing, side-on to the torn rails
             goat.CrossFadeInFixedTime("IdleBreathe", 0f);
+            Hold(penGoats, new[] { "IdleLookAround", "IdleBreathe", "IdleBaaa" }, (W(5.94f, 6.99f), 52f), (W(5.86f, 6.16f), 59f), (W(7.83f, 5.7f), 357f));
             Place(wolf.transform, W(-10f, 11.5f), W(-2f, 10.5f));   // out of the trees west of the camp
             wolf.gameObject.SetActive(false);
 
@@ -338,8 +347,10 @@ namespace Game.Hunt
             WolfGait("Attack", 0f);
             StartCoroutine(Leap(wolf.transform, W(5.3f, 5.4f), 0.9f, 0.9f));   // clear of the rails
             yield return Wait(0.25f);
-            // the grown goats scatter to the far corner, leaving the kid alone in the near one, in view
-            foreach (var g in penGoats) if (g) g.Startle(W(5.6f, 3.2f));
+            // the grown goats bolt for the far corner, leaving the kid alone in the near one, in view (left to themselves,
+            // one ran there too and hid it as the wolf caught it)
+            Vector3[] far = { W(6.77f, 7.29f), W(7.27f, 6.83f), W(8.23f, 6.55f) };
+            for (int i = 0; i < penGoats.Length && i < far.Length; i++) if (penGoats[i]) StartCoroutine(GoatBolts(penGoats[i], far[i], 0.08f * i));
             PlayAt(goatBleat, goat.transform.position, 1f);
             kidRun = StartCoroutine(KidBolts());
             yield return Wait(0.65f);
@@ -417,6 +428,17 @@ namespace Game.Hunt
 
         // the kid turns from the wolf and bolts for the far corner
         IEnumerator KidBolts() => Bolt(W(7.3f, 5.0f), W(8.1f, 4.6f));   // the near corner, in view
+
+        // a grown goat bolts from the wolf and stands there
+        IEnumerator GoatBolts(Livestock grown, Vector3 to, float after)
+        {
+            var body = grown.GetComponentInChildren<Animator>();
+            yield return Wait(after);
+            Anim(body, 0.12f, "Run");
+            yield return Move(grown.transform, 2.8f, new[] { to }, onSpeed: v => body.speed = Mathf.Clamp(v / GoatRunClipSpeed, 0.6f, 1.2f));
+            Anim(body, 0.25f, "IdleLookAround");
+            body.speed = 1f;
+        }
 
         // the prey turns from the wolf and runs for a corner
         IEnumerator Bolt(params Vector3[] path)
@@ -1748,7 +1770,7 @@ namespace Game.Hunt
             string after = opening != OpeningKind.None ? openingAfter : raidMode ? null : dawn;
             if (!night && !string.IsNullOrEmpty(after)) Caption?.Invoke(after, skipped ? 0.9f : 1.6f);   // a later time of day is named
             carrying = false;
-            holding = false;
+            holding = trailing = false;
             if (handsIK) handsIK.Clear();   // (hunt 6's morning has his hands on the trap)
             ShowActors(false);
             ReleaseHerd();   // an opening's held animals (skipped or not)
@@ -1915,10 +1937,18 @@ namespace Game.Hunt
             }
         }
 
-        void HoldRifle()
+        void HoldRifle(float fade = 0.2f)
         {
-            holding = true;
-            farmer.CrossFadeInFixedTime("RifleIdle", 0.2f);   // Mixamo "Rifle Idle": both hands on the rifle
+            holding = true; trailing = false;
+            farmer.CrossFadeInFixedTime("RifleIdle", fade);   // Mixamo "Rifle Idle": both hands on the rifle
+        }
+
+        // In one hand at his side, whatever he does with the other. (Seen from his right the two-handed pose has the
+        // stock inside his coat, and he seems to hold nothing: 2026-12-23.)
+        void TrailRifle()
+        {
+            holding = false; trailing = true;
+            if (rifle) rifle.gameObject.SetActive(true);
         }
 
         void Place(Transform t, Vector3 at, Vector3 facing)

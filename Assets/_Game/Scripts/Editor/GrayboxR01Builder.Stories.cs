@@ -724,7 +724,7 @@ namespace Game.Editor
                 pred.GetComponentInChildren<Animator>().gameObject.SetActive(false);
                 prey.GetComponentInChildren<Animator>().gameObject.SetActive(false);
             }
-            Cast("foxCast", "Assets/_Game/Prefabs/Animals/Fox.prefab", "Fox_ Head", 2.615f * 1.05f, 0.536f * 1.05f, "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f,
+            Cast("foxCast", "Assets/_Game/Prefabs/Animals/Fox.prefab", "Fox_ Head", 2.615f * 1.05f, FoxAmble(null).Speed * 1.05f, "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f,
                  "CHICKEN_ Neck", new[] { "CHICKEN_ L Thigh", "CHICKEN_ R Thigh" }, "FoxOpening");
             so.FindProperty("foxCast.sneakClipSpeed").floatValue = FoxStalk(null).Speed * 1.05f;
             so.FindProperty("foxCast.trotClipSpeed").floatValue = FoxTrot(null).Speed * 1.05f;

@@ -167,12 +167,7 @@ namespace Game.Hunt
             EyeShine.Lamp = lamp;   // the dogs' eyes catch it
             // the sheep have crowded into the corner by the house
             if (flockCorner)
-                foreach (var s in flock)
-                    if (s)
-                    {
-                        s.SetArea(flockCorner.position, flockHalf, flockCorner.eulerAngles.y);
-                        s.Startle(s.transform.position + (s.transform.position - flockCorner.position));
-                    }
+                foreach (var s in flock) if (s) s.MoveInto(flockCorner.position, flockHalf, flockCorner.eulerAngles.y);
             nextWaveAt = Time.time + 4f;
         }
 
