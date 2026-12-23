@@ -29,14 +29,16 @@ namespace Game.Editor
         {
             new Vector2(16.6f, 17.2f), new Vector2(14.2f, 21.5f), new Vector2(13.6f, 27.5f), new Vector2(15.2f, 33.5f),
             new Vector2(19.5f, 41f), new Vector2(25f, 50f), new Vector2(31f, 59f), new Vector2(37f, 67.5f),
-            new Vector2(41.2f, 74.5f), new Vector2(44.2f, 79f),
+            new Vector2(41.2f, 74.5f), new Vector2(43.1f, 77.4f),   // (the last sign at the grass's edge: at 44.2, 79 it was inside)
         };
-        /// <summary>Where it lies with the hen, deep in the grass; where each call brings it (the edge, then nearer).</summary>
+        /// <summary>Where it lies with the hen, deep in the grass; where each call brings it: out of the grass onto the open
+        /// valley floor, 50 m from the call spot, then 35 m. Until 2026-12-22 (owner: "i didnt see the fox") it stood at
+        /// the grass's edge, 86 and 76 m off: a few pixels without the scope, and half behind an oak.</summary>
         static readonly Vector2 FoxGrassBed = new Vector2(55f, 80.5f);
-        static readonly Vector2[] FoxGrassStops = { new Vector2(41.6f, 82f), new Vector2(32f, 85f) };
-        /// <summary>The high ground west of the valley the hunter calls from (about 17 m above the grass, clear of the trees: 86 m
-        /// to the first stop, 76 m to the second).</summary>
-        static readonly Vector2 FoxGrassCallSpot = new Vector2(-42f, 92.5f);   // (at -35, 104 a grove of oaks hid the grass)
+        static readonly Vector2[] FoxGrassStops = { new Vector2(22.5f, 84.5f), new Vector2(7.8f, 85.2f) };
+        /// <summary>The high ground west of the valley the hunter calls from, on the brow of the hill (about 13 m above the
+        /// valley floor). From 15 m further back, at (-42, 92.5), the hill's own slope hid the ground 45 to 55 m out.</summary>
+        static readonly Vector2 FoxGrassCallSpot = new Vector2(-27.1f, 90.7f);   // (at -35, 104 a grove of oaks hid the grass)
 
         // ---------- the trail and its signs (called with the other trails) ----------
 
@@ -116,7 +118,7 @@ namespace Game.Editor
             // the long grass hides what is in it (the dressing's tufts carry no cover of their own): soft cover over the patch
             var cover = new GameObject("LongGrassCover");
             cover.transform.SetParent(props, false);
-            cover.transform.position = W(LongGrassCentre);
+            cover.transform.SetPositionAndRotation(W(LongGrassCentre), rot);   // lined up with the patch (the hunt's walking-in test uses it)
             cover.layer = 2;   // as the scatter's soft cover: out of the navigation mesh, still hit by sight rays
             var box = cover.AddComponent<BoxCollider>();
             box.isTrigger = true;
@@ -186,6 +188,7 @@ namespace Game.Editor
             var so = new SerializedObject(mode);
             so.FindProperty("callSpot").objectReferenceValue = props.Find("CallSpot");
             so.FindProperty("bed").objectReferenceValue = props.Find("Bed");
+            so.FindProperty("grass").objectReferenceValue = props.Find("LongGrassCover")?.GetComponent<BoxCollider>();
             SetArray(so.FindProperty("stops"), props.Find("Stops").Cast<Transform>().Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -217,12 +220,12 @@ namespace Game.Editor
             h.predator = "Fox";
             h.predatorIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Icons/I_Fox.png");
             h.summary = "A fox took a hen in broad daylight and lay up in the long grass. Call it out from the high ground.";
-            h.goals = new[] { new HuntGoal(GoalKind.LongShot, 80f), new HuntGoal(GoalKind.CleanKill), new HuntGoal(GoalKind.FewCalls, 2f) };
+            h.goals = new[] { new HuntGoal(GoalKind.LongShot, 45f), new HuntGoal(GoalKind.CleanKill), new HuntGoal(GoalKind.FewCalls, 2f) };
             h.pointFirstSign = true;
             h.guided = false; h.readSignsOnStep = true; h.rescueAfterKill = true;
             h.surveyWaitHours = 0f;
             h.stalkDistance = 0f;
-            h.windDriftAt100m = 0.35f;   // a steady crosswind: aim a little into it at long range
+            h.windDriftAt100m = 1.1f;   // a steady crosswind: about 12 cm at the 50 m stop, so aim a little into it (0.35 when it stood at 86 m)
             h.briefing =
                 "The hens were out scratching by the run this morning, and a fox took one in broad daylight, right by the " +
                 "house. It carried her off alive.\n\n" +
@@ -237,6 +240,9 @@ namespace Game.Editor
             h.callLabel = "High ground";
             h.followBloodTitle = "Follow the blood";
             h.followBloodDetail = "Find it before it reaches cover.";
+            h.rescueTitle = "Save the hen";   // (the default said "goat"; owner, 2026-12-22)
+            h.rescueDetail = "Walk to her to carry her home.";
+            h.rescueLabel = "Hen";
             h.cleanKillTitle = "Clean kill";
             h.cleanKillText = "A long shot across the wind, clean. You called it out where you could see it. Now the hen.";
             h.stalkTitle = "The fox is close";   // (the default said "wolf")
@@ -255,10 +261,10 @@ namespace Game.Editor
             m.rescue = Say("The hen! She's alive, there in the grass. Carry her home to the run.");
             m.events = new List<MentorScript.EventLine>
             {
-                Event("answer_1", "Watch the edge of the grass..."),
+                Event("answer_1", "Watch the grass. It'll come out toward us..."),
                 Event("answer_2", "Again. It's coming out further this time."),
                 Event("answer_wary", "It's heard that too often. It's wary now."),
-                Event("looking", "There! At the edge, looking for the rabbit. Hold into the wind.", repeat: true),
+                Event("looking", "There! Out in the open, looking for the rabbit. Hold into the wind.", repeat: true),
                 Event("back", "Gone back in. Give it a moment, then call again.", repeat: true),
                 Event("missed", "Missed. It's back in the grass. Wait, then call.", repeat: true),
                 Event("flushed", "You walked onto it! It's gone."),

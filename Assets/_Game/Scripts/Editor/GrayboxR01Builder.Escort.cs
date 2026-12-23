@@ -13,8 +13,8 @@ namespace Game.Editor
     /// <summary>
     /// The Meadow's hunt 10, "The pack leader" (M4; game plan section 16, Region 1's finale, the Herd escort mode;
     /// designed 2026-12-22 on the owner's word to make the recommended choices): at midday the scarred leader from hunt
-    /// 7 and two of his dogs rush the goat pen, and the three goats jump the low rail and bolt into the woods south-east
-    /// of the farm (planted for this hunt by the dressing). The dog finds them one by one; each follows the hunter home
+    /// 7 and two of his dogs rush the goat pen, and the three goats break out through its torn west side and bolt into the
+    /// woods south-east of the farm (planted for this hunt by the dressing). The dog finds them one by one; each follows the hunter home
     /// while the pack's dogs shadow the line from the trees and rush it. With the goats penned, the leader's tracks lead
     /// back through the woods to his den in a ring of rocks, and the hunt ends as a stalk (he charges when wounded).
     /// The plan's "stream crossing" became the den: the Meadow has no stream yet (DecisionsLog).
@@ -32,10 +32,11 @@ namespace Game.Editor
         /// <summary>The den: a horseshoe of rocks at the wood's far side, its mouth toward the farm.</summary>
         static readonly Vector2 HerdDen = new Vector2(80f, -72f);
         const float HerdDenFacing = -42f, HerdDenClear = 6.5f;
-        // the leader's line, from the pen's rail between the pond and the paddock and away south-east into the woods
+        // the leader's line, from the pen's torn side round it, between the pond and the paddock, and away south-east
+        // into the woods (as the opening shows it: nobody goes over a rail)
         static readonly Vector2[] LeaderPath =
         {
-            new Vector2(8.6f, 3.6f), new Vector2(10.6f, -1.5f), new Vector2(11f, -9f), new Vector2(13f, -17f),
+            new Vector2(4.1f, 3.1f), new Vector2(8.7f, -2.4f), new Vector2(11f, -9f), new Vector2(13f, -17f),
             new Vector2(21f, -25f), new Vector2(32f, -34f), new Vector2(43f, -43f), new Vector2(53f, -55f),
             new Vector2(62f, -62f), new Vector2(69.5f, -64.5f), new Vector2(74f, -65.8f),
         };   // (it ends some 9 m out from the den's mouth: the den sign, and the leader lying just beyond)
@@ -68,9 +69,9 @@ namespace Game.Editor
             centre.SetParent(go.transform, false);
             centre.position = W(new Vector2(40f, -30f));
 
-            var h0 = AddClue(t, "H10_Clue_0_Hair", ClueKind.FurOrTwig, W(new Vector2(8.9f, 3.9f)), 0f,
-                "Coarse grey-red hair on the pen's rail, where he jumped it. Grey at the tips: the old one, the scarred " +
-                "leader from the paddock.", a, 1.5f);
+            var h0 = AddClue(t, "H10_Clue_0_Hair", ClueKind.FurOrTwig, W(new Vector2(4.75f, 3.75f)), 0f,
+                "Coarse grey-red hair on the post by the torn rail, where he went by after them. Grey at the tips: the " +
+                "old one, the scarred leader from the paddock.", a, 1.5f);
             FurAndTwig(h0.transform, greyHair, a.twig);
             AddClue(t, "H10_Clue_1_Print", ClueKind.Footprint, W(LeaderPath[3]), 0f,
                 "Big prints, far apart, over the goats' little hooves: he ran them, south-east, past the paddock.", a, 1.5f);
@@ -231,8 +232,8 @@ namespace Game.Editor
             h.stalkDistance = 30f;
             h.windDriftAt100m = 0f;
             h.briefing =
-                "The scarred one came back, in broad daylight this time, with two of his dogs. They rushed the pen and the " +
-                "goats went over the rail and into the woods, south-east, past the paddock.\n\n" +
+                "The scarred one came back, in broad daylight this time, with two of his dogs. They rushed the pen, and the " +
+                "goats broke out through its torn side and ran for the woods, south-east, past the paddock.\n\n" +
                 "Take the dog: send it and it'll find them, one at a time. Walk up to a goat and it will follow you home. " +
                 "His dogs will be about in the trees: if one comes for the goats, a shot will drive it off. When all three " +
                 "are back in the pen, go after him. And watch yourself: wounded, that one will turn on you.";

@@ -76,7 +76,7 @@ MonoBehaviour:
     voice: {fileID: 0}
     speaker: 0
   investigateHint:
-    text: The west side of the hen run, under the wire.
+    text: The north side of the hen run, under the wire.
     voice: {fileID: 0}
     speaker: 0
   senseHint:

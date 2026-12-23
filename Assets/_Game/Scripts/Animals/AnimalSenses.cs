@@ -35,6 +35,12 @@ namespace Game.Animals
         public float Smell { get; private set; }
         public float Sight { get; private set; }
         public float DistanceToHunter { get; private set; }
+        /// <summary>
+        /// Scales what it sees (1: as it is). Set by a hunt for an animal lying up in soft cover: a sight ray that starts
+        /// inside a concealing volume does not pass out through it, so without this a fox bedded in long grass saw a
+        /// hunter walking up as if it stood in the open (hunt 9, 2026-12-22).
+        /// </summary>
+        public float SightScale { get; set; } = 1f;
         /// <summary>Raised when a loud noise (a gunshot) reaches it: the source position.</summary>
         public event System.Action<Vector3> HeardLoudNoise;
 
@@ -118,7 +124,7 @@ namespace Game.Animals
             if (cover <= 0f) return 0f;
             float visibility = Mathf.Lerp(settings.stillVisibility, 1f, hunter.SpeedFraction) * cover;
             if (hunter.IsCrouched) visibility *= settings.crouchVisibility;
-            return settings.sightRate * visibility * (1f - dist / settings.sightRange);
+            return settings.sightRate * visibility * SightScale * (1f - dist / settings.sightRange);
         }
 
         /// <summary>

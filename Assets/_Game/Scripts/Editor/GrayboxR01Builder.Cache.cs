@@ -13,7 +13,7 @@ namespace Game.Editor
 {
     /// <summary>
     /// The Meadow's hunt 8, "The jackal's cache" (M4; game plan section 16, the Stakeout mode): a jackal dug under the
-    /// hen run's west side last night and carried a hen off whole. Its trail goes west to the big standing rock north of
+    /// hen run's north side last night and carried a hen off whole. Its trail goes west to the big standing rock north of
     /// the farm, where it buried the hen at the rock's east foot to eat later. Three brush hides stand round the cache;
     /// the wind is held steady toward the south-south-west, so only the one south-west of the cache keeps the hunter's
     /// scent off it. At dusk the jackal comes back from the west-north-west, stops short to listen, and digs in to eat.
@@ -23,12 +23,16 @@ namespace Game.Editor
     {
         const string EighthHuntPath = HuntsDataDir + "/Hunt_R01_08_JackalCache.asset";
 
-        // the hen run's west side (x 15) to the rock (RockA_4, about x -13.8..-10.4, z 23.2..28.6)
+        // the hen run's north side (z 16.4) to the rock (RockA_4, about x -13.8..-10.4, z 23.2..28.6). The dig was under
+        // the west wire until 2026-12-22, beside the hen house (x 15..16.8, z 14..15.2) with the goat shelter just south:
+        // every close shot of it showed the coop. The north side is open grass up to the stone wall
         static readonly Vector2[] CachePath =
         {
-            new Vector2(14.2f, 14.6f), new Vector2(11f, 17.4f), new Vector2(6.5f, 20f), new Vector2(1f, 22.4f),
+            new Vector2(16.6f, 17.3f), new Vector2(11.5f, 18.2f), new Vector2(6.5f, 20f), new Vector2(1f, 22.4f),
             new Vector2(-4.5f, 24.2f), new Vector2(-8.2f, 25.2f),
         };
+        /// <summary>Where it dug in: under the run's north wire, between the hen house and the fox's old scrape.</summary>
+        static readonly Vector2 CacheDig = new Vector2(17.0f, 16.45f);
         /// <summary>The buried hen, in the rock's lee; the jackal eats standing just east of it, facing west.</summary>
         static readonly Vector2 CacheMound = new Vector2(-9.6f, 25.2f);
         static readonly Vector2 CacheFeed = new Vector2(-8.75f, 25.2f);
@@ -49,7 +53,6 @@ namespace Game.Editor
         {
             Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
             var feathers = LitMaterial("GB_Feathers", new Color(0.86f, 0.82f, 0.72f), log);
-            var earth = LitMaterial("GB_CacheEarth", new Color(0.33f, 0.25f, 0.18f), log);
 
             var go = new GameObject("Trail_Cache");
             go.transform.SetParent(root, false);
@@ -65,14 +68,28 @@ namespace Game.Editor
             centre.SetParent(go.transform, false);
             centre.position = W(new Vector2(2f, 21f));
 
-            var dig = AddClue(t, "H8_Clue_0a_Dig", ClueKind.ClawMarks, W(new Vector2(15.15f, 14.2f)), 0f,
-                "Earth scraped out under the wire on the run's west side, narrow claw marks in it. The jackal again: it dug " +
+            var dig = AddClue(t, "H8_Clue_0a_Dig", ClueKind.ClawMarks, W(CacheDig), 0f,
+                "Earth scraped out under the wire on the run's north side, narrow claw marks in it. The jackal again: it dug " +
                 "in last night and took a hen.", a, 1.5f);
-            // the hollow under the wire and the earth thrown out behind it, west (the way it came and went)
-            GroundDecal(dig.transform, "Hollow", a.killSite, new Vector2(0.7f, 0.5f));
-            Primitive(PrimitiveType.Sphere, dig.transform, "Spoil", new Vector3(-0.42f, 0.01f, 0.05f), Quaternion.Euler(0f, 15f, 0f), new Vector3(0.45f, 0.09f, 0.32f), earth);
-            Primitive(PrimitiveType.Sphere, dig.transform, "Spoil2", new Vector3(-0.68f, 0.0f, -0.12f), Quaternion.Euler(0f, -25f, 0f), new Vector3(0.28f, 0.06f, 0.2f), earth);
-            var f0 = AddClue(t, "H8_Clue_0b_Feathers", ClueKind.FurOrTwig, W(new Vector2(13.6f, 15.4f)), 0f,
+            // the hollow under the wire and the earth thrown out behind it, north (the way it came and went). Owner's
+            // review, 2026-12-22: two smooth brown discs, and the farmer kneeling at them seemed to be looking at the hen
+            // house. Now a scrape the size of a jackal's dig, as the fox's in hunt 3: soft-edged dug earth across the wire
+            // line, darkest at the mouth under the wire, the spoil heaped out north where its hind legs threw it
+            {
+                Vector3 mouth = dig.transform.position, outW = W(CacheDig + new Vector2(0f, 1.5f)) - mouth;
+                outW.y = 0f; outW.Normalize();
+                Vector3 side = Vector3.Cross(Vector3.up, outW);
+                float yaw = Quaternion.LookRotation(outW).eulerAngles.y;
+                var scrape = new GameObject("Scrape").transform;
+                scrape.SetParent(dig.transform, true);
+                Vector3 at = GroundPoint(mouth + outW * 0.3f);
+                scrape.SetPositionAndRotation(at, SlopeRotation(at, yaw, 0.4f));
+                DugEarth(scrape, new Vector3(0f, 0.006f, 0f), new Vector2(0.85f, 1.3f), log);
+                DugEarth(scrape, new Vector3(0f, 0.009f, -0.28f), new Vector2(0.5f, 0.5f), log).name = "Mouth";   // dug deepest under the wire
+                SoilHeap(dig.transform, GroundPoint(mouth + outW * 1.0f + side * 0.12f), yaw + 15f, new Vector3(0.44f, 0.15f, 0.3f), log).name = "Spoil";
+                SoilHeap(dig.transform, GroundPoint(mouth + outW * 0.8f - side * 0.38f), yaw - 30f, new Vector3(0.22f, 0.1f, 0.18f), log).name = "SpoilSide";
+            }
+            var f0 = AddClue(t, "H8_Clue_0b_Feathers", ClueKind.FurOrTwig, W(new Vector2(14.4f, 17.75f)), 0f,
                 "Hen feathers outside the run, but no blood and no wings torn off. It carried the hen away whole.", a, 1.4f);
             FurAndTwig(f0.transform, feathers, feathers);
             AddClue(t, "H8_Clue_1_Print", ClueKind.Footprint, W(CachePath[2]), 0f,
@@ -83,13 +100,20 @@ namespace Game.Editor
             var k = AddClue(t, "H8_Clue_3_Cache", ClueKind.KillSite, W(CacheMound), 0f,
                 "Fresh-turned earth at the rock's foot, a wing poking out of it. It buried the hen to eat later: jackals come " +
                 "back to a cache at dusk. Don't wait on top of it. Pick a hide where the wind can't carry your scent here.", a, 2.4f);
-            GroundDecal(k.transform, "Patch", a.killSite, new Vector2(1.6f, 1.3f));
-            // the mound itself: a low heap of dark earth, a wing and a few feathers sticking out
-            Primitive(PrimitiveType.Sphere, k.transform, "Mound", new Vector3(0f, 0.02f, 0f), Quaternion.Euler(0f, 20f, 0f), new Vector3(0.75f, 0.16f, 0.55f), earth);
-            Primitive(PrimitiveType.Sphere, k.transform, "Mound2", new Vector3(0.22f, 0.01f, 0.12f), Quaternion.Euler(0f, -30f, 0f), new Vector3(0.4f, 0.1f, 0.32f), earth);
-            Primitive(PrimitiveType.Cube, k.transform, "Wing", new Vector3(0.12f, 0.09f, -0.06f), Quaternion.Euler(20f, 35f, 60f), new Vector3(0.2f, 0.01f, 0.09f), feathers);
-            Primitive(PrimitiveType.Cube, k.transform, "Feather", new Vector3(-0.2f, 0.06f, 0.15f), Quaternion.Euler(-30f, 70f, 40f), new Vector3(0.08f, 0.005f, 0.025f), feathers);
-            Primitive(PrimitiveType.Cube, k.transform, "Feather2", new Vector3(0.35f, 0.03f, -0.2f), Quaternion.Euler(10f, -40f, 15f), new Vector3(0.07f, 0.005f, 0.02f), feathers);
+            // the mound itself: a low heap of fresh-turned earth on a patch of dug ground, a wing and a few feathers sticking
+            // out (until 2026-12-22 two smooth spheres over a flat disc, which read as a brown plate in the opening's close shot)
+            {
+                var patch = new GameObject("Patch").transform;
+                patch.SetParent(k.transform, false);
+                Vector3 at = k.transform.position;
+                patch.SetPositionAndRotation(at, SlopeRotation(at, 20f, 0.5f));
+                DugEarth(patch, new Vector3(0f, 0.006f, 0f), new Vector2(1.3f, 1.6f), log);
+                SoilHeap(k.transform, GroundPoint(at), 20f, new Vector3(0.36f, 0.1f, 0.28f), log).name = "Mound";
+                SoilHeap(k.transform, GroundPoint(k.transform.TransformPoint(new Vector3(0.25f, 0f, 0.15f))), -30f, new Vector3(0.2f, 0.07f, 0.16f), log).name = "Mound2";
+            }
+            Primitive(PrimitiveType.Cube, k.transform, "Wing", new Vector3(0.14f, 0.1f, -0.1f), Quaternion.Euler(-6f, 35f, 18f), new Vector3(0.16f, 0.008f, 0.07f), feathers);   // lying out of the heap's side (stood up, it read as a card)
+            Primitive(PrimitiveType.Cube, k.transform, "Feather", new Vector3(-0.22f, 0.07f, 0.15f), Quaternion.Euler(-30f, 70f, 40f), new Vector3(0.08f, 0.005f, 0.025f), feathers);
+            Primitive(PrimitiveType.Cube, k.transform, "Feather2", new Vector3(0.38f, 0.04f, -0.2f), Quaternion.Euler(10f, -40f, 15f), new Vector3(0.07f, 0.005f, 0.02f), feathers);
 
             log.AppendLine($"cache trail: {t.points.Count} points ({go.GetComponentsInChildren<Clue>(true).Length} signs)");
         }
@@ -264,7 +288,7 @@ namespace Game.Editor
             // the opening cutscene ends on the farmer's find at the run: the hunt starts on the trail
             m.opening = Say("Its trail goes west. Find where it buried that hen.", MentorSpeaker.Farmer);
             m.investigate = Say("Start at the run. See how it got in.");
-            m.investigateHint = Say("The west side of the hen run, under the wire.");
+            m.investigateHint = Say("The north side of the hen run, under the wire.");
             m.track = Say("It went west with the hen. Follow it, and see where it put it.");
             m.hide = Say("Don't sit on the cache. Puff the wind checker, and pick the hide the wind blows toward.");
             m.wait = Say("Down, and still. It'll come when the light goes.");

@@ -187,16 +187,17 @@ namespace Game.Hunt
             Vector3 mid = trap ? trap.TransformPoint(new Vector3(0f, 0f, trapLength * 0.5f)) : W(19.9f, 15.9f);
             Vector3 side = AwayFromRun(mid, fwd);
             Vector3 kneel = Ground(mid - fwd * 0.15f + side * 0.72f);
-            Vector3 from = Ground(kneel + side * 2.0f - fwd * 2.0f);   // round the house's corner, from the field
-            Place(farmer.transform, from, kneel);
+            // from the field, round the house's corner and clear of it
+            Vector3 from = Ground(kneel + side * 2.5f - fwd * 1.5f), by = Ground(kneel + side * 1.75f - fwd * 0.45f);
+            Place(farmer.transform, from, by);
             farmer.CrossFadeInFixedTime("Idle", 0f);
 
             // A: the trap by the hen run in the grey first light, the farmer walking up to it (the run is west and
             // south of it: the cameras stay out on its open sides)
             Vector3 cam = mid + side * 2.6f + fwd * 1.3f + Vector3.up * 1.2f;   // north-west of it (see the trap's story)
             Shot(cam, cam + fwd * 0.4f, 5f, kneel + Vector3.up * 1.0f, mid + Vector3.up * 0.35f, fov: 42f);
-            yield return Wait(0.6f);
-            yield return FarmerTo(1.1f, "Walk", kneel);
+            yield return Wait(0.4f);
+            yield return FarmerTo(1.1f, "Walk", by, kneel);
             yield return Turn(farmer.transform, mid, 0.3f);
             farmer.CrossFadeInFixedTime("KneelDown", 0.3f);
             StartCoroutine(After(1.3f, () => farmer.CrossFadeInFixedTime("KneelWork", 0.5f)));

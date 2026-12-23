@@ -55,6 +55,8 @@ namespace Game.Hunt
         /// <summary>Where the HUD marker points in an owned stage, and what it says.</summary>
         public virtual Transform TaskTarget => null;
         public virtual string TaskLabel => "";
+        /// <summary>The marker's target is the animal (its colour, and held at its chest).</summary>
+        public virtual bool TaskIsAnimal => false;
 
         /// <summary>The objective line in an owned stage.</summary>
         public virtual string Title => Hunt ? Hunt.title : "";

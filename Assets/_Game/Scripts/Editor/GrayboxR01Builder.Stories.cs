@@ -726,6 +726,8 @@ namespace Game.Editor
             }
             Cast("foxCast", "Assets/_Game/Prefabs/Animals/Fox.prefab", "Fox_ Head", 2.615f * 1.05f, 0.536f * 1.05f, "Assets/_Game/Prefabs/Animals/Livestock/Chicken.prefab", 1f,
                  "CHICKEN_ Neck", new[] { "CHICKEN_ L Thigh", "CHICKEN_ R Thigh" }, "FoxOpening");
+            so.FindProperty("foxCast.sneakClipSpeed").floatValue = FoxStalk(null).Speed * 1.05f;
+            so.FindProperty("foxCast.trotClipSpeed").floatValue = FoxTrot(null).Speed * 1.05f;
             Cast("jackalCast", "Assets/_Game/Prefabs/Animals/Jackal.prefab", "head", 5f * 1.1f, 0.68f * 1.1f, "Assets/_Game/Prefabs/Animals/Livestock/Sheep.prefab", LambScale,
                  "SHEEP_ Neck1", new[] { "SHEEP_ L Thigh", "SHEEP_ R Thigh", "SHEEP_ L UpperArm", "SHEEP_ R UpperArm" }, "JackalOpening");
             Cast("wolfCast", "Assets/_Game/Prefabs/Animals/Wolf.prefab", "Jaw", 5.625f, 0f, "Assets/_Game/Prefabs/Animals/Livestock/Cow.prefab", 0.5f,

@@ -46,15 +46,21 @@ namespace Game.Hunt
             var sheep = Herd("Sheep");
             var cows = Herd("Cow");
             const float trot = 3.0f;
-            // the three come in from the trees to the east, spread out
+            // the three come in from the trees to the east, spread out, round the big rock that stands out there (x 44.5..49,
+            // z -9.5..-4): one past its north end, two past its south end (2026-12-23: two of them ran through it)
             var dogs = new[] { wolf, packDogs.Length > 0 ? packDogs[0] : null, packDogs.Length > 1 ? packDogs[1] : null };
-            Vector3[] from = { W(55f, -8f), W(57f, -4.5f), W(54.5f, -12f) };
-            Vector3[] stop = { W(39.5f, -8f), W(41.5f, -5f), W(39.8f, -11.2f) };
+            Vector3[] from = { W(54.5f, -11f), W(55.5f, -2f), W(55f, -14f) };
+            Vector3[][] way =
+            {
+                new[] { W(48.5f, -11.3f), W(43.5f, -10.3f), W(39.5f, -8f) },
+                new[] { W(49f, -2.2f), W(44f, -2.6f), W(41.5f, -5f) },
+                new[] { W(46.5f, -13.4f), W(39.8f, -11.2f) },
+            };
             for (int i = 0; i < dogs.Length; i++)
             {
                 if (!dogs[i]) continue;
                 dogs[i].gameObject.SetActive(true);
-                Place(dogs[i].transform, from[i], stop[i]);
+                Place(dogs[i].transform, from[i], way[i][0]);
                 dogs[i].CrossFadeInFixedTime("Locomotion", 0f);
                 if (i > 0) DogSpeed(dogs[i], 0f);
             }
@@ -77,8 +83,8 @@ namespace Game.Hunt
 
             // B: low by the east fence: eyes out of the dark, three of them, trotting in
             Shot(G(36.6f, 0.55f, -13.6f), G(36.6f, 0.55f, -13.6f), 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.35f, 38f);
-            PredatorTo(trot, stop[0]);
-            for (int i = 1; i < dogs.Length; i++) if (dogs[i]) DogTo(dogs[i], trot * (0.92f + 0.06f * i), stop[i]);
+            PredatorTo(trot, way[0]);
+            for (int i = 1; i < dogs.Length; i++) if (dogs[i]) DogTo(dogs[i], trot * (0.92f + 0.06f * i), way[i]);
             PlayAt(openingSounds.packCall, W(50f, -4f), 0.8f, 1.08f);
             yield return Wait(5.2f);
 
@@ -116,11 +122,12 @@ namespace Game.Hunt
             StopPredator();
             WolfGait("Locomotion", 0f);
             PredatorTo(packCast.runClipSpeed, W(40f, -15f), W(52f, -14f), W(66f, -10f));
+            Vector3[][] away = { null, new[] { W(44f, -2.6f), W(50f, -2f), W(66f, -2f) }, new[] { W(50f, -13.2f), W(66f, 2f) } };
             for (int i = 1; i < dogs.Length; i++)
                 if (dogs[i])
                 {
                     dogs[i].CrossFadeInFixedTime("Locomotion", 0.15f);
-                    DogTo(dogs[i], packCast.runClipSpeed * (0.95f + 0.04f * i), W(50f, stop[i].z - 2f), W(66f, -6f + 4f * i));
+                    DogTo(dogs[i], packCast.runClipSpeed * (0.95f + 0.04f * i), away[i]);
                 }
 
             // F: over the fence, east: the dogs into the dark

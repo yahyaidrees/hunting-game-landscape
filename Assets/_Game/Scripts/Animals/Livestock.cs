@@ -56,7 +56,13 @@ namespace Game.Animals
             own = GetComponentsInChildren<Collider>();
         }
 
-        void OnEnable() => NoiseEvents.Emitted += OnNoise;
+        void OnEnable()
+        {
+            NoiseEvents.Emitted += OnNoise;
+            // back from an opening that moved it (hunt 10's goats): whatever it plays now is not its own state
+            currentState = null;
+            nextIdleClip = 0f;
+        }
         void OnDisable() => NoiseEvents.Emitted -= OnNoise;
 
         void Start()

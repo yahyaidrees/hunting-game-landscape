@@ -53,9 +53,9 @@ namespace Game.Hunt
                 if (t && t.gameObject.activeInHierarchy)
                 {
                     HasTarget = true;
-                    TargetIsAnimal = false;
+                    TargetIsAnimal = mode.TaskIsAnimal;
                     TargetLabel = mode.TaskLabel;
-                    TargetPosition = t.position + Vector3.up * 0.4f;
+                    TargetPosition = t.position + Vector3.up * (TargetIsAnimal ? animalMarkerHeight : 0.4f);
                 }
                 return;
             }

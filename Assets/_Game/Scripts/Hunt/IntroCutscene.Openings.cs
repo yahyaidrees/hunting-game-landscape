@@ -30,6 +30,8 @@ namespace Game.Hunt
             [Tooltip("The walk clip's ground speed (m/s), for one with only a walk and a run (PureGait); 0: it has a trot, " +
                      "and its gaits blend.")]
             public float walkClipSpeed;
+            [Tooltip("The ground speed its stalk and its trot were made for (m/s), for one that has them (the fox).")]
+            public float sneakClipSpeed, trotClipSpeed;
             public Animator prey;
             public Transform preyNeck;
             [Tooltip("The prey's leg roots (they hang loose while it is carried).")]
@@ -146,6 +148,7 @@ namespace Game.Hunt
             wolf = cast.predator; wolfJaw = cast.bite; biteOffset = Vector3.zero;
             predatorRunClip = Mathf.Max(0.5f, cast.runClipSpeed);
             predatorWalkClip = cast.walkClipSpeed;
+            predatorSneakClip = cast.sneakClipSpeed; predatorTrotClip = cast.trotClipSpeed;
             wolfState = null; wolfSpeed = wolfSpeedTarget = 0f;
             railDip = 0f;
             goat = cast.prey; goatNeck = cast.preyNeck; goatLegs = cast.preyLegs ?? new Transform[0];
@@ -327,7 +330,7 @@ namespace Game.Hunt
             Anim(goat, 0f, "IdleGraze");
             Place(wolf.transform, W(18.4f, -18.9f), W(21.6f, -15.8f));   // near: it walks up (between walk and run it looked stretched)
             farmer.gameObject.SetActive(false);
-            if (digDirt) { digDirt.transform.position = W(22f, -14.6f); digDirt.gameObject.SetActive(false); }
+            if (digDirt) DigDirtAt(W(22f, -14.6f), W(22f, -15f) - W(22f, -13f));
             // the cows sleep in the paddock's north-east corner, out of the chase (one walked into the lens)
             int c = 0;
             foreach (var cow in Herd("Cow"))
@@ -356,13 +359,13 @@ namespace Game.Hunt
             Shot(digCam, digCam + new Vector3(-0.3f, 0f, 0.4f), 4f, W(22f, -14.5f) + Vector3.up * 0.25f, W(22f, -14.3f) + Vector3.up * 0.25f, fov: 40f);
             yield return Turn(wolf.transform, W(22f, -13f), 0.3f);
             WolfGait("Sniff", 0f);
-            yield return Wait(0.8f);
+            yield return Wait(0.6f);
+            WolfGait("Dig", 0f, 0.25f);   // the front paws going in turn (was the sniff played fast)
+            yield return Wait(0.2f);
             if (digDirt) { digDirt.gameObject.SetActive(true); digDirt.Play(); }
             if (digHole) StartCoroutine(Grow(digHole, 2.4f));
             PlayAt(openingSounds.dig, W(22f, -14.6f), 1f);
-            wolf.speed = 1.6f;   // fast paws
             yield return Wait(2.6f);
-            wolf.speed = 1f;
             if (digDirt) digDirt.Stop();
 
             // D: under the fence and in, low through the hollow it dug; the lamb bolts, the flock panics; the jackal
@@ -427,6 +430,15 @@ namespace Game.Hunt
         }
 
         const float JackalWalk = 0.85f;   // m/s: its walk clip a little quickened (the clip's own pace is 0.75)
+
+        /// <summary>Puts the (hidden) dig dirt at the jackal's front paws, throwing the earth up and back toward `back`
+        /// (behind it, past its hind legs: a digging dog's spoil lands behind it).</summary>
+        void DigDirtAt(Vector3 at, Vector3 back)
+        {
+            back.y = 0f;
+            digDirt.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.up * 1.3f + back.normalized));
+            digDirt.gameObject.SetActive(false);
+        }
 
         // the hollow it digs, opening up under the rail as it digs
         IEnumerator Grow(Transform t, float seconds)

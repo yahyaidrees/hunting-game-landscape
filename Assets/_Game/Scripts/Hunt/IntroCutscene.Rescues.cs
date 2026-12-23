@@ -54,11 +54,13 @@ namespace Game.Hunt
         static OpeningKind StoryHunt => HuntSession.Active ? HuntSession.Active.Opening : OpeningKind.None;
         static HuntSetup Setup => HuntSession.Active ? HuntSession.Active.Setup : null;
 
-        // the hen's story borrows the lamb's: its own words and its own kind's calls
-        (string, AudioClip) LiftLine() => StoryHunt == OpeningKind.Fox ? (lineHenLift, farmerVoice.henLift) : (lineLift, farmerVoice.lift);
-        (string, AudioClip) HomeLine() => StoryHunt == OpeningKind.Fox ? (lineHenHome, farmerVoice.henHome) : (lineLambHome, farmerVoice.lambHome);
-        AudioClip MotherCall => StoryHunt == OpeningKind.Fox ? openingSounds.henCluck : raidSounds.eweBleat;
-        AudioClip YoungCall => StoryHunt == OpeningKind.Fox ? openingSounds.henCluck : raidSounds.lambCall;
+        // the hen's story borrows the lamb's: its own words and its own kind's calls. Hunts 3 and 9 both carry a hen
+        // home (owner, 2026-12-22: hunt 9's hen bleated like a goat, as it was taken for the lamb)
+        static bool HenStory => StoryHunt == OpeningKind.Fox || StoryHunt == OpeningKind.FoxGrass;
+        (string, AudioClip) LiftLine() => HenStory ? (lineHenLift, farmerVoice.henLift) : (lineLift, farmerVoice.lift);
+        (string, AudioClip) HomeLine() => HenStory ? (lineHenHome, farmerVoice.henHome) : (lineLambHome, farmerVoice.lambHome);
+        AudioClip MotherCall => HenStory ? openingSounds.henCluck : raidSounds.eweBleat;
+        AudioClip YoungCall => HenStory ? openingSounds.henCluck : raidSounds.lambCall;
 
         // ---------- the bucket ----------
 

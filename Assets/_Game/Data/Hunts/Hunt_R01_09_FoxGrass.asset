@@ -22,12 +22,12 @@ MonoBehaviour:
     it out from the high ground.
   goals:
   - kind: 5
-    value: 80
+    value: 45
   - kind: 0
     value: 0
   - kind: 12
     value: 2
-  boardPin: {x: 0.7123864, y: 0.821274}
+  boardPin: {x: 0.7121765, y: 0.81779814}
   guided: 0
   pointFirstSign: 1
   readSignsOnStep: 1
@@ -48,14 +48,14 @@ MonoBehaviour:
   followBloodTitle: Follow the blood
   followBloodDetail: Find it before it reaches cover.
   rescueAfterKill: 1
-  rescueTitle: Rescue the goat
-  rescueDetail: Walk to it to carry it home.
+  rescueTitle: Save the hen
+  rescueDetail: Walk to her to carry her home.
   medicineTitle: Fetch the medicine
   medicineDetail: The box on the farmhouse porch.
   treatTitle: Treat the goat
   treatDetail: Take the medicine to the shelter.
   reachDistance: 2.3
-  rescueLabel: Goat
+  rescueLabel: Hen
   medicineLabel: Medicine
   cleanKillTitle: Clean kill
   cleanKillText: A long shot across the wind, clean. You called it out where you
@@ -96,7 +96,7 @@ MonoBehaviour:
   overrunTitle: The pack broke in
   overrunText: Too many got through to the flock. Watch every side, and shoot the
     ones closest to the fence first.
-  windDriftAt100m: 0.35
+  windDriftAt100m: 1.1
   rewardMaterial: 4
   stalkDistance: 0
   resultDelay: 2.5

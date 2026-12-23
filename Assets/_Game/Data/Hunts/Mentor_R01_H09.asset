@@ -154,7 +154,7 @@ MonoBehaviour:
   events:
   - key: answer_1
     line:
-      text: Watch the edge of the grass...
+      text: Watch the grass. It'll come out toward us...
       voice: {fileID: 0}
       speaker: 0
     repeat: 0
@@ -172,7 +172,7 @@ MonoBehaviour:
     repeat: 0
   - key: looking
     line:
-      text: There! At the edge, looking for the rabbit. Hold into the wind.
+      text: There! Out in the open, looking for the rabbit. Hold into the wind.
       voice: {fileID: 0}
       speaker: 0
     repeat: 1

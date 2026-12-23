@@ -134,6 +134,7 @@ namespace Game.Hunt
         readonly System.Collections.Generic.Dictionary<Transform, float> speeds = new System.Collections.Generic.Dictionary<Transform, float>();
         float wolfSpeed, wolfSpeedTarget, wolfBlend, wolfPlayback = 1f;
         float predatorWalkClip;   // 0: the grey wolf (and the tutorial's), with a trot
+        float predatorSneakClip, predatorTrotClip;   // the fox's own two gaits (0: it has none)
         Vector3 railAt, railAcross;     // the hole under the fence: where, and across the fence line
         float railDip, railDipApplied;  // how low the body goes there (0: no hole)
         string wolfState;
@@ -181,7 +182,11 @@ namespace Game.Hunt
         void Start()
         {
             if (Pending) StartCoroutine(opening != OpeningKind.None ? PlayOpening() : raidMode ? PlayRaid() : Play());
-            else if (NightHunt) SetUpNightHunt();
+            else
+            {
+                if (NightHunt) SetUpNightHunt();
+                if (StoryHunt == OpeningKind.GoatRaid) HideGoats();
+            }
         }
 
         void Update()
@@ -194,6 +199,9 @@ namespace Game.Hunt
             wolfSpeed = Mathf.MoveTowards(wolfSpeed, wolfSpeedTarget, 9f * Time.deltaTime);
             // (the fox and the jackal: a walk or a run, whole, never the two mixed)
             Game.Animals.PureGait.For(wolfSpeed, predatorWalkClip, predatorRunClip, 2.2f, out float blend, out float playback);
+            // (the fox's stalk and trot are one clip each, played as fast as it goes: a stalk that stops, stops in mid-step)
+            float own = wolfState == "Sneak" ? predatorSneakClip : wolfState == "Trot" ? predatorTrotClip : 0f;
+            if (own > 0f) playback = Mathf.Min(wolfSpeed / own, 1.8f);
             float k = 1f - Mathf.Exp(-10f * Time.deltaTime);
             wolfBlend = Mathf.Lerp(wolfBlend, blend, k);
             wolfPlayback = Mathf.Lerp(wolfPlayback, playback, k);
@@ -313,12 +321,14 @@ namespace Game.Hunt
             yield return At(11.6f);
             wolf.gameObject.SetActive(true);
             WolfGait("Locomotion", 0f);
-            Shot(C(3.5f, 0.7f, 11.5f), C(3.5f, 0.7f, 11.5f), 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 40f);
+            Shot(C(4.4f, 0.7f, 12.2f), C(4.4f, 0.7f, 12.2f), 0f, Vector3.zero, Vector3.zero, wolf.transform, 0.5f, 40f);
             PlayAt(owl, C(-6f, 8f, 25f), 0.8f);
-            yield return Move(wolf.transform, 3.2f, new[] { W(-2f, 10.5f), W(2.6f, 8f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
+            // round the end of the camp's log pile (x 0.5..2.3, z 8.8..9.5)
+            yield return Move(wolf.transform, 3.2f, new[] { W(-2f, 10.8f), W(1.8f, 10.6f), W(3.6f, 9.3f) }, stop: false, onSpeed: v => wolfSpeedTarget = v);
 
             // D: it slows and creeps to the pen
             Shot(C(1.2f, 0.7f, 2.8f), C(1.4f, 0.7f, 3.1f), 3.4f, Vector3.zero, Vector3.zero, wolf.transform, 0.4f, 40f);
+            Place(wolf.transform, W(3.75f, 8.3f), W(3.9f, 5.6f));
             WolfGait("Sneak", 0f, 0.4f);
             yield return Move(wolf.transform, 0.9f, new[] { W(3.9f, 5.6f) }, onSpeed: v => wolf.speed = Mathf.Clamp(v / 0.47f, 1f, 2.2f));
             wolf.speed = 1f;
@@ -766,7 +776,9 @@ namespace Game.Hunt
                 // struggles up onto its feet (the pack's lying clip backward); he steps to its flank, stoops and lifts
                 // it standing, square across his arms
                 var getUp = StartCoroutine(GetUp(storyKid, storyKidAnim, 1.9f));
-                StartCoroutine(After(0.5f, () => PlayAt(goatBleat, kid, 0.7f, 1.2f)));
+                // its own kind's call as it gets up (hunt 9's hen bleated like a goat here; owner, 2026-12-22)
+                if (HenStory && openingSounds.henCluck) StartCoroutine(After(0.5f, () => PlayAt(openingSounds.henCluck, kid, 0.8f)));
+                else StartCoroutine(After(0.5f, () => PlayAt(goatBleat, kid, 0.7f, 1.2f)));
                 yield return FarmerTo(1.0f, "Walk", Ground(kid - to * 1.15f));
                 yield return getUp;
                 Vector3 centre = KidCentre();
@@ -1740,6 +1752,9 @@ namespace Game.Hunt
             if (handsIK) handsIK.Clear();   // (hunt 6's morning has his hands on the trap)
             ShowActors(false);
             ReleaseHerd();   // an opening's held animals (skipped or not)
+            Unbend();
+            ShowSigns(true);
+            if (opening == OpeningKind.GoatRaid) HideGoats();
             if (EnvTimeOfDay.Active) EnvTimeOfDay.Active.SetMode(HuntSession.Active ? HuntSession.Active.TimeOfDay : EnvTimeOfDay.Mode.Day);
             shotCamera.gameObject.SetActive(false);
             if (playerCamera) playerCamera.enabled = true;
@@ -1760,6 +1775,32 @@ namespace Game.Hunt
         }
 
         // ---------- actors ----------
+
+        // the animals whose bodies bend into their turns, for this opening only
+        readonly System.Collections.Generic.List<BodyBend> bends = new System.Collections.Generic.List<BodyBend>();
+        BodyBend Bend(Animator animal)
+        {
+            var b = BodyBend.On(animal);
+            if (b && !bends.Contains(b)) bends.Add(b);
+            return b;
+        }
+        void Unbend()
+        {
+            foreach (var b in bends) if (b) Destroy(b);
+            bends.Clear();
+        }
+
+        // The hunt's signs lie on the ground from the start. An opening that shows the theft itself keeps them out of
+        // sight until it has happened; End() puts them back, skipped or not.
+        bool signsHidden;
+        void ShowSigns(bool on)
+        {
+            if (signsHidden != on) return;
+            signsHidden = !on;
+            if (clues != null) foreach (var c in clues) if (c) c.gameObject.SetActive(on);
+            var prints = TrackingSystem.Active ? TrackingSystem.Active.Pool : null;
+            if (prints) prints.gameObject.SetActive(on);
+        }
 
         /// <summary>Changes the wolf's animation state (blended) and the speed its gait eases toward.</summary>
         void WolfGait(string state, float speed, float blend = 0.2f)
@@ -1920,13 +1961,23 @@ namespace Game.Hunt
                 Vector3 p = Vector3.Lerp(line[seg], line[seg + 1], u);
                 y = Mathf.Lerp(y, Ground(p).y, 1f - Mathf.Exp(-18f * dt));
                 actor.position = new Vector3(p.x, y, p.z);
-                Vector3 heading = Flat(line[seg + 1] - line[seg]);
+                // the way the curve runs there, over a short stretch either side: it turns evenly along it (by the
+                // 25 cm pieces alone it turned in little jerks, one at each joint)
+                Vector3 heading = Flat(PointAt(line, along, s + 0.15f) - PointAt(line, along, s - 0.15f));
                 actor.rotation = Quaternion.RotateTowards(actor.rotation, Quaternion.LookRotation(heading), 240f * dt);
                 onSpeed?.Invoke(v);
                 yield return null;
             }
             speeds[actor] = stop ? 0f : v;
             onSpeed?.Invoke(stop ? 0f : v);
+        }
+
+        // the point a distance along a line (its ends beyond them)
+        static Vector3 PointAt(System.Collections.Generic.List<Vector3> line, float[] along, float s)
+        {
+            int i = Array.BinarySearch(along, s);
+            i = Mathf.Clamp(i < 0 ? ~i - 1 : i, 0, line.Count - 2);
+            return Vector3.Lerp(line[i], line[i + 1], Mathf.InverseLerp(along[i], along[i + 1], s));
         }
 
         // A Hermite curve through the points on the ground plane, leaving along startDir, sampled about every 25 cm.

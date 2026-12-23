@@ -27,20 +27,20 @@ MonoBehaviour:
     value: 0
   - kind: 2
     value: 900
-  boardPin: {x: 0.8329519, y: 0.12389927}
+  boardPin: {x: 0.8334046, y: 0.12166804}
   guided: 0
   pointFirstSign: 0
   readSignsOnStep: 1
   briefing: 'The scarred one came back, in broad daylight this time, with two of
-    his dogs. They rushed the pen and the goats went over the rail and into the woods,
-    south-east, past the paddock.
+    his dogs. They rushed the pen, and the goats broke out through its torn side
+    and ran for the woods, south-east, past the paddock.
 
 
-    Take the dog: send it and it''ll find them,
-    one at a time. Walk up to a goat and it will follow you home. His dogs will be
-    about in the trees: if one comes for the goats, a shot will drive it off. When
-    all three are back in the pen, go after him. And watch yourself: wounded, that
-    one will turn on you.'
+    Take the dog: send
+    it and it''ll find them, one at a time. Walk up to a goat and it will follow
+    you home. His dogs will be about in the trees: if one comes for the goats, a
+    shot will drive it off. When all three are back in the pen, go after him. And
+    watch yourself: wounded, that one will turn on you.'
   investigateTitle: Inspect the broken pen
   investigateDetail: Signs read {found} of {total}
   trackTitle: Track the leader

@@ -1,4 +1,5 @@
 using Game.Animals;
+using Game.Core.Cover;
 using Game.Core.Wind;
 using Game.Economy;
 using Game.Tracking;
@@ -13,7 +14,8 @@ namespace Game.Hunt
     /// long grass and is lost there; it lies in it with the hen. The hunter climbs to the high ground above the valley
     /// and blows the predator call (lent for the hunt). The first call brings the fox to the edge of the grass, far off,
     /// to stand and look; then it goes back. A second brings it nearer; a third finds it wary, and it slinks away. A
-    /// steady crosswind pushes the bullet at that range. Walking onto it in the grass, or a miss, sends it running.
+    /// steady crosswind pushes the bullet at that range. Walking into the grass after it sends it running; a miss sends
+    /// it back into the grass.
     /// </summary>
     public sealed class CallOut : HuntMode
     {
@@ -28,12 +30,18 @@ namespace Game.Hunt
         [Tooltip("Where each answer brings it: [0] the grass's edge, [1] out in the open, nearer.")]
         [SerializeField] Transform[] stops;
         [Tooltip("How long it stands and looks at each, seconds.")]
-        [SerializeField] float[] lookSeconds = { 9f, 12f };
+        [SerializeField] float[] lookSeconds = { 12f, 14f };
         [Tooltip("The third time it comes, wary: it looks this long, then leaves for good.")]
         [SerializeField] float waryLook = 4f;
-        [SerializeField] float comeSpeed = 2.6f, backSpeed = 6f;
-        [Tooltip("Closer than this on foot, it bolts from its bed.")]
-        [SerializeField] float flushDistance = 30f;
+        [SerializeField] float comeSpeed = 4f, backSpeed = 6f;
+        [Tooltip("The answers on which the HUD marker sits on the fox while it comes and looks (not the wary third).")]
+        [SerializeField] int markedAnswers = 2;
+        [Tooltip("The long grass (its cover box): walking into it, it bolts from its bed.")]
+        [SerializeField] BoxCollider grass;
+        [Tooltip("How far inside the cover box's edge walking in counts (m): reading the last sign at the edge does not.")]
+        [SerializeField] float grassInset = 0.75f;
+        [Tooltip("Closer than this on foot, anywhere (in the grass or out at a stop), it bolts (m).")]
+        [SerializeField] float flushDistance = 8f;
 
         [Header("The wind")]
         [Tooltip("The way the wind blows for this hunt (degrees clockwise from north, toward): across the shot.")]
@@ -53,16 +61,25 @@ namespace Game.Hunt
         float lookUntil;
         Vector3 calledFrom;
         AnimalBrain target;
+        AnimalSenses targetSenses;
         WeaponController weapon;
         bool tips;   // this hunt teaches the call
 
         public override bool Owns(HuntStage stage) => stage == HuntStage.Call;
         public override string Title => Hunt.callTitle;
         public override string Detail => Hunt.callDetail;
-        public override string TaskLabel => Hunt.callLabel;
-        /// <summary>The high ground, until the hunter is up there.</summary>
+        public override string TaskLabel => MarkingFox ? FoxName : Hunt.callLabel;
+        public override bool TaskIsAnimal => MarkingFox;
+        /// <summary>The high ground, until the hunter is up there; then the fox while it is out on its first answers.</summary>
         public override Transform TaskTarget =>
-            Session.Stage == HuntStage.Call && callSpot && Flat(callSpot.position - Session.HunterPosition) > 6f ? callSpot : null;
+            MarkingFox ? target.transform
+            : Session.Stage == HuntStage.Call && callSpot && Flat(callSpot.position - Session.HunterPosition) > 6f ? callSpot : null;
+
+        // (owner, 2026-12-22: "when i came up the hill and blew the sound, i didnt see the fox": it stood a few pixels
+        // tall at the grass's edge for 9 s; the marker shows where to look, and hides when scoped, as every marker)
+        bool MarkingFox => Session && Session.Stage == HuntStage.Call && (fox == Fox.Coming || fox == Fox.Looking)
+                           && !wary && answers <= markedAnswers && Usable;
+        string FoxName => target && target.Settings && !string.IsNullOrWhiteSpace(target.Settings.displayName) ? target.Settings.displayName : "Fox";
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 
@@ -80,12 +97,23 @@ namespace Game.Hunt
         {
             base.Bind(session, setup);
             target = setup.target;
+            targetSenses = target ? target.GetComponent<AnimalSenses>() : null;
             WindSystem.BaseDirectionOverride = windToward;
             WindSystem.WanderScale = windWander;
             Workshop.Lend(WorkshopConfig.PredatorCall, callsLent);
             weapon = FindFirstObjectByType<WeaponController>();
             if (weapon) weapon.Fired += OnFired;
             tips = !SaveGame.Data.story.TipDone(TipKey);
+        }
+
+        // lying in its bed, low in the long grass, it sees out of it as little as it can be seen in it (the cover's own
+        // visibility); out at the grass's edge or in the open it sees as usual. Runs from the start of the hunt: the
+        // trail walks the hunter up to the grass's edge, 11 m from the bed, before the call stage begins
+        void Update()
+        {
+            if (!targetSenses) return;
+            Concealment cover = grass ? grass.GetComponent<Concealment>() : null;
+            targetSenses.SightScale = fox == Fox.Bed && cover ? cover.visibility : 1f;
         }
 
         void OnDestroy()
@@ -127,8 +155,10 @@ namespace Game.Hunt
             if (target.Health.IsWounded) { Session.ModeEnter(HuntStage.FollowBlood); return; }
             if (!Usable) return;
 
-            // walked onto it: it is up and away
-            if (Flat(target.transform.position - Session.HunterPosition) < flushDistance)
+            // walked in after it, or up to it: it is up and away. (Until 2026-12-22 anywhere within 30 m of its bed
+            // flushed it, and the last sign, at the grass's edge, is 11 m from the bed: reading it ended the hunt.)
+            Vector3 hunter = Session.HunterPosition;
+            if (InGrass(hunter) || Flat(target.transform.position - hunter) < flushDistance)
             {
                 Leave("flushed");
                 return;
@@ -155,6 +185,15 @@ namespace Game.Hunt
                     fox = Fox.Bed;
                     break;
             }
+        }
+
+        /// <summary>The hunter is in the long grass, past the inset from its edge.</summary>
+        bool InGrass(Vector3 p)
+        {
+            if (!grass) return false;
+            Vector3 local = grass.transform.InverseTransformPoint(p) - grass.center;
+            Vector3 half = grass.size * 0.5f;
+            return Mathf.Abs(local.x) <= half.x - grassInset && Mathf.Abs(local.z) <= half.z - grassInset;
         }
 
         // a shot that misses it while it is out: it bolts back into the grass

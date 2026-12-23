@@ -40,7 +40,8 @@ namespace Game.Editor
             public float scale = 1f;             // on the Model child: brings the animal to real size
             public float walkSpeed, runSpeed;    // clip ground speeds at scale 1 (m/s)
             public float maxPlaybackScale = 1.7f;
-            public string idle, walk, run, eat, alert, rest, death, attack, hit, sniff;
+            public string idle, walk, run, eat, alert, rest, death, attack, hit, sniff, dig;
+            public string sneak, trot;           // the openings' gaits (the hunts' animals have a walk and a run)
             public float eatSpeed = 1f;          // playback rate of the eating state
             public float agentRadius, agentHeight;
             public float halfLength, halfWidth;  // feet layout for AnimalGrounding (m, real size)
@@ -179,6 +180,15 @@ namespace Game.Editor
             State(AnimalAnimator.Attack, s.attack);
             State(AnimalAnimator.Hit, s.hit);
             if (s.sniff != null) State("Sniff", s.sniff);
+            if (s.dig != null) State("Dig", s.dig);
+            // (played as fast as it goes, down to still: a stalk that stops, stops in mid-step)
+            foreach (var (name, clip) in new[] { ("Sneak", s.sneak), ("Trot", s.trot) })
+            {
+                if (clip == null) continue;
+                State(name, clip);
+                var st = sm.states.FirstOrDefault(x => x.state.name == name).state;
+                if (st) { st.speedParameterActive = true; st.speedParameter = AnimalAnimator.MoveScaleParam; }
+            }
             log.AppendLine($"{s.id} controller: walk {walk:0.0} m/s, run {run:0.0} m/s (legs up to {run * s.maxPlaybackScale:0.0} m/s)");
             return ctrl;
         }
@@ -452,7 +462,7 @@ namespace Game.Editor
                 walkSpeed = 0.536f, runSpeed = 2.615f, maxPlaybackScale = 2.1f,
                 idle = "Fox_IdleBreathe", walk = "Fox_Walk", run = "Fox_Run", eat = "Fox_Eat",
                 alert = "Fox_IdleAggressive", rest = "Fox_IdleBreathe", death = "Fox_Death", attack = "Fox_JumpBite",
-                hit = "Fox_GetHitFront", sniff = "Fox_IdleLookAround",
+                hit = "Fox_GetHitFront", sniff = "Fox_IdleLookAround", sneak = "Fox_Stalk", trot = "Fox_Trot",
                 agentRadius = 0.18f, agentHeight = 0.45f, halfLength = 0.16f, halfWidth = 0.05f,
                 blobShadow = new Vector2(0.4f, 0.9f), tracks = "Tracks_Fox.asset", trackRunSpeed = 2.4f,
                 // ElevenLabs calls: a hoarse bark series or a vixen's scream, now and then while it feeds; a fox is
@@ -472,6 +482,10 @@ namespace Game.Editor
                     {
                         ("Fox_ Spine1", -10f, 0f), ("Fox_ Neck", -40f, 0f), ("Fox_ Neck1", -25f, 2f), ("Fox_ Neck2", -20f, 4f), ("Fox_ Head", 20f, -7f),
                     }, nods: 3, log);
+                // hunt 9's opening: it comes along the wall at a trot and creeps up on the hen
+                if (clips.TryGetValue("Fox_Walk", out var walk) && clips.TryGetValue("Fox_IdleAggressive", out var crouch))
+                    foreach (var g in new[] { FoxStalk(crouch), FoxTrot(walk) })
+                        clips[g.name] = GaitClip(g, walk, model, "Fox_ ", $"{PredatorAnimDir(s)}/{g.name}.anim", log);
             };
             s.dress = (model, log) =>
             {
@@ -535,7 +549,7 @@ namespace Game.Editor
                 walkSpeed = 0.68f, runSpeed = 5f, maxPlaybackScale = 1.5f,
                 idle = "Jackal_Idle", walk = "Jackal_Walk", run = "Jackal_Run", eat = "Jackal_Eat",
                 alert = "Jackal_Alert", rest = "Jackal_Rest", death = "Jackal_Death", attack = "Jackal_Attack",
-                hit = "Jackal_Flinch", sniff = "Jackal_Sniff",
+                hit = "Jackal_Flinch", sniff = "Jackal_Sniff", dig = "Jackal_Dig",
                 agentRadius = 0.22f, agentHeight = 0.65f, halfLength = 0.26f, halfWidth = 0.07f,
                 blobShadow = new Vector2(0.45f, 1.0f), tracks = "Tracks_Jackal.asset", trackRunSpeed = 2.8f,
                 // ElevenLabs calls: a wailing howl breaking into yips, the jackal's evening call over farmland
@@ -553,6 +567,7 @@ namespace Game.Editor
                 clips["Jackal_Eat"] = BendClip(eat, model, $"{PredatorAnimDir(s)}/Jackal_Eat.anim", Vector3.right,
                     new (string, float, float)[] { ("chest", 20f, 0f), ("neck_01", 20f, 0f), ("neck2", -30f, 4f), ("head", -15f, -6f) },
                     nods: 6, log);
+                if (clips.TryGetValue("Jackal_Idle", out var idle)) clips["Jackal_Dig"] = JackalDigClip(idle, model, $"{PredatorAnimDir(s)}/Jackal_Dig.anim", log);
             };
             s.dress = (model, log) =>
             {
@@ -583,6 +598,109 @@ namespace Game.Editor
                     bodyRadius: 0.1f, legRadius: 0.03f);
             };
             return s;
+        }
+
+        /// <summary>
+        /// Hunt 8's opening: the jackal digging under the hen run's wire (2026-12-22; Meshy's library has no dig for any
+        /// four-legged animal). Made from the standing idle's first frame: front end down and rear up (hips pitched),
+        /// chest, neck and head low so the nose is at the hole, tail up; the front paws paddle in turn, three strokes a
+        /// second each, half a stroke apart: a slow reach forward with the paw lifted and curled (forearm forward,
+        /// wrist folded back), then a fast scrape back under the chest with the paw flat. Every bone turns about its
+        /// local x (the jackal's right): positive pitches down, or swings a leg back.
+        /// </summary>
+        static AnimationClip JackalDigClip(AnimationClip idle, GameObject model, string path, StringBuilder log)
+        {
+            const float strokes = 3f, reach = 0.6f;   // strokes per loop; the part of a stroke spent reaching
+            float Swing(float u, float ph)   // +1 back (end of the scrape) .. -1 forward (end of the reach)
+            {
+                float st = Mathf.Repeat(u * strokes + ph, 1f);
+                return st < reach ? Mathf.Cos(Mathf.PI * st / reach) : -Mathf.Cos(Mathf.PI * (st - reach) / (1f - reach));
+            }
+            float Lift(float u, float ph)    // 0..1, the paw off the ground and curled while it reaches
+            {
+                float st = Mathf.Repeat(u * strokes + ph, 1f);
+                return st < reach ? Mathf.Sin(Mathf.PI * st / reach) : 0f;
+            }
+            float Wave(float u, float perLoop, float offset = 0f) => Mathf.Sin(2f * Mathf.PI * perLoop * u + offset);
+            var moves = new List<(string, Func<float, float>)>
+            {
+                ("hips", u => 11f), ("rearUpr.L", u => -11f), ("rearUpr.R", u => -11f),   // keeps the hind legs upright
+                ("chest", u => 18f + 2f * Wave(u, 2f * strokes)), ("neck_01", u => 15f), ("neck2", u => -4f),
+                ("head", u => 18f + 4f * Wave(u, strokes, 1f)), ("tail_01", u => -15f),
+            };
+            foreach (var (side, ph) in new[] { ("L", 0f), ("R", 0.5f) })
+            {
+                moves.Add(("frontUpr." + side, u => -4f + 24f * Swing(u, ph) - 14f * Lift(u, ph)));
+                moves.Add(("frontLwr." + side, u => -30f * Lift(u, ph)));
+                moves.Add(("frontHorselink." + side, u => 75f * Lift(u, ph)));
+                moves.Add(("frontFoot." + side, u => 20f * Lift(u, ph)));
+            }
+            return PoseLoop(idle, 0f, model, path, 1f, Vector3.right, moves, log);
+        }
+
+        /// <summary>
+        /// A looping clip of the given length: every bone held where the source has it at srcTime, the listed bones
+        /// turned about one local axis by a function of the loop's phase (0..1, in degrees). Rotations are sampled at
+        /// 30 per second. Saved as an .anim and updated in place on rebuilds (its GUID stays).
+        /// </summary>
+        static AnimationClip PoseLoop(AnimationClip source, float srcTime, GameObject model, string path, float length, Vector3 axis,
+            List<(string bone, Func<float, float> degrees)> moves, StringBuilder log)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            bool created = !clip;
+            if (created) clip = new AnimationClip { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+            clip.ClearCurves();
+            clip.frameRate = 30f;
+            var bindings = AnimationUtility.GetCurveBindings(source);
+            string[] props = { "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+            var moved = new HashSet<string>();
+            int n = Mathf.Max(2, Mathf.RoundToInt(length * 30f));
+            foreach (var group in moves.GroupBy(m => m.bone))
+            {
+                string bone = group.Key;
+                string bonePath = bindings.Select(b => b.path).FirstOrDefault(p => p == bone || p.EndsWith("/" + bone));
+                if (bonePath == null)
+                {
+                    var t = model ? model.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == bone) : null;
+                    if (!t) { log.AppendLine($"WARNING: {clip.name}: no bone {bone}"); continue; }
+                    bonePath = AnimationUtility.CalculateTransformPath(t, model.transform);
+                }
+                var src = props.Select(p => AnimationUtility.GetEditorCurve(source, EditorCurveBinding.FloatCurve(bonePath, typeof(Transform), p))).ToArray();
+                Quaternion rest = src[0] != null
+                    ? new Quaternion(src[0].Evaluate(srcTime), src[1].Evaluate(srcTime), src[2].Evaluate(srcTime), src[3].Evaluate(srcTime))
+                    : (model && model.transform.Find(bonePath) ? model.transform.Find(bonePath).localRotation : Quaternion.identity);
+                var keys = new[] { new Keyframe[n + 1], new Keyframe[n + 1], new Keyframe[n + 1], new Keyframe[n + 1] };
+                Quaternion prev = Quaternion.identity;
+                for (int i = 0; i <= n; i++)
+                {
+                    float u = (float)i / n, time = length * u;
+                    float angle = group.Sum(m => m.degrees(u));
+                    var q = (rest * Quaternion.AngleAxis(angle, axis)).normalized;
+                    if (i > 0 && Quaternion.Dot(prev, q) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
+                    prev = q;
+                    keys[0][i] = new Keyframe(time, q.x); keys[1][i] = new Keyframe(time, q.y); keys[2][i] = new Keyframe(time, q.z); keys[3][i] = new Keyframe(time, q.w);
+                }
+                for (int k = 0; k < 4; k++)
+                {
+                    var curve = new AnimationCurve(keys[k]);
+                    for (int i = 0; i < curve.length; i++) curve.SmoothTangents(i, 0f);
+                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(bonePath, typeof(Transform), props[k]), curve);
+                }
+                moved.Add(bonePath);
+            }
+            foreach (var b in bindings)
+            {
+                if (b.path.Length == 0) continue;
+                if (moved.Contains(b.path) && b.propertyName.StartsWith("m_LocalRotation")) continue;
+                float v = AnimationUtility.GetEditorCurve(source, b).Evaluate(srcTime);
+                AnimationUtility.SetEditorCurve(clip, b, new AnimationCurve(new Keyframe(0f, v), new Keyframe(length, v)));
+            }
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            if (created) AssetDatabase.CreateAsset(clip, path); else EditorUtility.SetDirty(clip);
+            log.AppendLine($"made {path} from {source.name} ({moved.Count} bones moved)");
+            return clip;
         }
 
         // A golden jackal: bolder than a fox and less sharp-eyed, an opportunist that comes back to a kill; runs far
