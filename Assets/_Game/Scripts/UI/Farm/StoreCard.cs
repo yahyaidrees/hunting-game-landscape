@@ -27,6 +27,8 @@ namespace Game.UI.Farm
         public string[] lines;
         /// <summary>On the button: a price in money, or in gems (with the gem beside it).</summary>
         public string price;
+        /// <summary>The price without its money sign, for a sign our font does not have: "INR 85.00".</summary>
+        public string plainPrice;
         public bool priceInGems;
         /// <summary>The second tap is being waited for.</summary>
         public bool confirming;
@@ -102,7 +104,7 @@ namespace Game.UI.Farm
             button.interactable = v.canPress;
             bool amber = v.highlight || v.confirming;
             button.image.color = UiPalette.TintFor(amber ? UiPalette.Amber : UiPalette.Forest);
-            price.text = v.price ?? "";
+            price.text = MoneyLabel.Fit(v.price, v.plainPrice, price.font) ?? "";
             price.color = amber ? UiPalette.Ink : UiPalette.Parchment;
             if (gem) gem.SetActive(v.priceInGems);
             var r = price.rectTransform;

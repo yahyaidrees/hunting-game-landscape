@@ -95,6 +95,13 @@ namespace Game.Store
             Owned = owned;
         }
 
+        public void Refresh() => Later(ConnectSeconds, () =>
+        {
+            if (Next == Answer.NoConnection) return;
+            Deliver();
+            NameOwned();
+        });
+
         public void Restore(Action<bool> done) => Later(ConnectSeconds, () =>
         {
             if (Next == Answer.NoConnection) { done(false); return; }

@@ -113,4 +113,5 @@ The data leaves the reports within 24 hours and is gone for good within 63 days.
 | Google Play Games sign-in and cloud save (M6) | Update the policy's sections "What stays on your phone" and "What the game sends", and check the account question and User IDs again |
 | Purchase checks on a server, planned before the soft launch | Add App functionality and Fraud prevention to Purchase history, and a sentence to the policy |
 | A test version with the questions after each hunt goes to a closed or open track | Add Other user-generated content: collected, not shared, optional, for Analytics |
+| The purchases package (Unity IAP) goes from 5.3.1 to 5.4 or newer | It then sends every purchase to Unity, also before a yes: do not, or ask first and add Unity's part to the policy and to Purchase history |
 | A new ad network or any other library that sends data | Check its own page for this form, and add it to the policy's list |

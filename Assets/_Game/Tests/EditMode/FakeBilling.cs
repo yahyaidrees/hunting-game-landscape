@@ -17,12 +17,13 @@ namespace Game.Tests
 
         public readonly List<string> confirmed = new List<string>();
         public string asked;
-        public int connects;
+        public int connects, refreshes;
         public List<string> owned = new List<string>();
 
         public void Connect(IReadOnlyList<StoreProduct> products) => connects++;
         public void Buy(string productId) => asked = productId;
         public void Confirm(BillingOrder order) => confirmed.Add(order.orderId);
+        public void Refresh() => refreshes++;
         public void Restore(Action<bool> done)
         {
             foreach (var id in owned) Deliver(id, "OLD-" + id, true);

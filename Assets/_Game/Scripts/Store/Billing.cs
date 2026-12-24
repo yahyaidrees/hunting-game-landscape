@@ -62,6 +62,9 @@ namespace Game.Store
         void Buy(string productId);
         /// <summary>Tells the shop the goods are given and saved (it uses up a consumable, so it can be bought again).</summary>
         void Confirm(BillingOrder order);
+        /// <summary>Asks for paid orders that came while nobody looked (a payment that went through at a counter). They
+        /// come as <see cref="Paid"/> and <see cref="Waiting"/>.</summary>
+        void Refresh();
         /// <summary>Asks again for what this account owns; each comes as a restored <see cref="Paid"/>.</summary>
         void Restore(Action<bool> done);
     }

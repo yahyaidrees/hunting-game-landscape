@@ -60,6 +60,9 @@ namespace Game.Store
         [Header("Sold for money (Google Play)")]
         public StoreProduct[] products = DefaultProducts();
 
+        [Tooltip("Play Console > Monetise > Monetisation setup > Licensing: the app's public key, one long line. It is no secret. Receipts are checked with it; empty: they are not checked.")]
+        [TextArea(2, 6)] public string googlePlayKey = "";
+
         [Header("Sold for gems")]
         public GemGood[] gemGoods = DefaultGemGoods();
 

@@ -4,7 +4,8 @@
     "references": [
         "Game.Core",
         "Game.Save",
-        "Game.Economy"
+        "Game.Economy",
+        "Unity.Purchasing"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

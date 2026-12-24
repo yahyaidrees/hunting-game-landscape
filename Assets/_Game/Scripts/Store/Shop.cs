@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Game.Core.Analytics;
 using Game.Economy;
 using Game.Save;
@@ -42,6 +43,8 @@ namespace Game.Store
     {
         /// <summary>A payment sheet that never answered stops blocking the other buttons after this long.</summary>
         const float BuyTimeout = 180f;
+        /// <summary>A connection that never answers counts as lost after this long.</summary>
+        const float ConnectTimeout = 30f;
         static readonly float[] retrySeconds = { 5f, 15f, 60f, 300f };
 
         static StoreConfig config;
@@ -53,7 +56,7 @@ namespace Game.Store
         static readonly HashSet<string> waiting = new HashSet<string>();
         /// <summary>Paid and given, but the player has not been told yet.</summary>
         static readonly Queue<PurchaseReport> untold = new Queue<PurchaseReport>();
-        static float buyingSince, retryAt;
+        static float buyingSince, connectingSince, retryAt;
         static int lostTimes, restoredNow;
         static bool starterWasOpen, restoring;
 
@@ -107,6 +110,7 @@ namespace Game.Store
             if (billing == null) UseBilling(CreateBilling());
             if (billing == null) return;
             if (State == ShopState.Off || State == ShopState.Lost) Connect();
+            else if (State == ShopState.Ready) billing.Refresh();
             Tick();
         }
 
@@ -114,6 +118,9 @@ namespace Game.Store
         {
 #if UNITY_EDITOR
             return new TestBilling();
+#elif UNITY_ANDROID
+            try { return new GoogleBilling(new UnityPlayStore(), Config.googlePlayKey, Application.identifier); }
+            catch (Exception e) { Debug.LogException(e); return null; }   // the game plays on without a shop
 #else
             return null;
 #endif
@@ -127,6 +134,7 @@ namespace Game.Store
                 billing.Priced -= OnPriced; billing.Lost -= OnLost; billing.Paid -= OnPaid; billing.NotPaid -= OnNotPaid; billing.Waiting -= OnWaiting;
             }
             SaveGame.Saved -= OnSaved;
+            Application.focusChanged -= OnFocus;
             billing = b;
             State = ShopState.Off;
             Buying = null;
@@ -136,6 +144,13 @@ namespace Game.Store
             if (b == null) return;
             b.Priced += OnPriced; b.Lost += OnLost; b.Paid += OnPaid; b.NotPaid += OnNotPaid; b.Waiting += OnWaiting;
             SaveGame.Saved += OnSaved;
+            Application.focusChanged += OnFocus;
+        }
+
+        /// <summary>The player comes back to the game, perhaps from paying at a counter.</summary>
+        static void OnFocus(bool focused)
+        {
+            if (focused && State == ShopState.Ready) billing.Refresh();
         }
 
         /// <summary>For analytics and the editor's note: "google", "test" (empty: none).</summary>
@@ -144,6 +159,7 @@ namespace Game.Store
         static void Connect()
         {
             State = ShopState.Connecting;
+            connectingSince = Time.realtimeSinceStartup;
             Changed?.Invoke();
             billing.Connect(Config.products);
         }
@@ -160,6 +176,7 @@ namespace Game.Store
             if (billing == null) return;
             float t = Time.realtimeSinceStartup;
             if (State == ShopState.Lost && t >= retryAt) Connect();
+            if (State == ShopState.Connecting && t - connectingSince > ConnectTimeout) OnLost("no_answer");
             if (Buying != null && t - buyingSince > BuyTimeout) { Buying = null; Changed?.Invoke(); }
             LookAtStarter();
         }
@@ -223,6 +240,11 @@ namespace Game.Store
 
         /// <summary>The price as Google Play writes it for this player (null while it is not known).</summary>
         public static string PriceText(string productId) => prices.TryGetValue(productId, out var p) ? p.text : null;
+
+        /// <summary>The same price without a money sign, "INR 85.00", for a sign our fonts lack (null while it is not known).</summary>
+        public static string PlainPrice(string productId) =>
+            prices.TryGetValue(productId, out var p) && !string.IsNullOrEmpty(p.currency)
+                ? p.currency + " " + p.amount.ToString(p.amount == Math.Floor(p.amount) ? "N0" : "N2", CultureInfo.InvariantCulture) : null;
 
         /// <summary>The player has it: bought here or before, for good; the hunter pass for this season.</summary>
         public static bool Owns(StoreProduct p) => p.goods.pass ? HunterPass.Premium

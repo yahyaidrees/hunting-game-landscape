@@ -170,7 +170,7 @@ namespace Game.UI.Farm
             buy.gameObject.SetActive(!have);
             buy.interactable = Shop.CanBuy(StoreConfig.HunterPass);
             price.text = Shop.Buying == StoreConfig.HunterPass ? UiStrings.StoreBuying.Text : waits ? UiStrings.StoreWaiting.Text
-                       : Shop.PriceText(StoreConfig.HunterPass) ?? UiStrings.StoreNoPrice.Text;
+                       : MoneyLabel.Fit(Shop.PriceText(StoreConfig.HunterPass), Shop.PlainPrice(StoreConfig.HunterPass), price.font) ?? UiStrings.StoreNoPrice.Text;
         }
 
         /// <summary>Puts the first reward that is waiting, or the player's step, a little left of the middle.</summary>

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using Game.Core.Consent;
+using Game.Store;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -95,6 +96,10 @@ namespace Game.Editor
                 var privacy = Resources.Load<PrivacyConfig>(PrivacyConfig.ResourceName);
                 if (forUpload && (!privacy || !PrivacyConfig.IsWebAddress(privacy.policyUrl)))
                     text.AppendLine("WARNING no privacy policy address in " + PrivacyConfig.ResourceName + ".asset: Google Play wants the policy linked inside the app");
+
+                var store = Resources.Load<StoreConfig>(StoreConfig.ResourceName);
+                if (forUpload && (!store || !PlayReceipt.TryKey(store.googlePlayKey, out _)))
+                    text.AppendLine("WARNING no usable Google Play licence key in " + StoreConfig.ResourceName + ".asset: receipts are not checked, so made-up purchases are paid out");
 
                 string output = forUpload ? $"Builds/Android/FarmerOfTheJungle-{code}.aab" : "Builds/Android/FarmerOfTheJungle-localtest.aab";
                 Directory.CreateDirectory(Path.GetDirectoryName(output));

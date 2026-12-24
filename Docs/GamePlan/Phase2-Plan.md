@@ -272,7 +272,14 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 - **On the way:** messages on the farm wait for each other and stay long enough to be read; one that a player left behind is told at the next visit, if it is still true then. The tags over the buildings stand beside the buttons on the left, not behind them. One privacy test no longer depends on what the editor remembers from the last play.
 - **To look at with M6's cloud save:** Google gives a purchase for one season only once, so on a new phone premium comes back with the save, not with "Restore purchases".
 - **Checks:** 19 new edit-mode tests (202 in all, all passing). In play mode, by real taps, on a save of its own: the season's first day; a reward taken, one too early, one of premium's, and all at once; the payment cancelled, failing, waiting and going through, on the panel and in the store, and one kept for the next season; points from the missions, a story hunt and the daily hunt (once a day); the last day; a season's end with rewards waiting and with none, at midnight with the panel open, and with the farm left at once; the phone's date 300 days ahead and back, and in 2015; a restart; the steps dragged without taking anything; the screens at 16:9, 19.5:9 and 4:3. The scripts compile for Android. Nothing has run on a phone.
-- **Next in M5:** Google's payments through Unity IAP (the package needs the owner signed in to Unity Hub); AppLovin MAX with Google's consent form behind `IAdNetwork` and `IConsentForm` (needs the owner's SDK key and the message in AdMob, [Play Console answers](../Store/DataSafety.md), section 7).
+- **Part 5, Google's payments (2026-12-25): built, not yet proven on a phone.**
+  - Unity IAP 5.3.1 behind `IBilling`: `GoogleBilling` holds the logic, `UnityPlayStore` is the thin layer over the package. The editor keeps its test shop.
+  - Each receipt is checked against the app's licence key: Google's signature, this app, this product, this purchase. A bad one gives nothing and is never confirmed, so real money comes back after three days.
+  - An order is asked for again on every connection, each time the farm opens and each time the player comes back to the game, until Google has heard that it was given. The save keeps a short fingerprint of each order, so none is paid out twice.
+  - "Already owned" makes the game look for the unfinished purchase and deliver it. A connection that does not answer within 30 seconds counts as lost and is tried again.
+  - Prices show as Google writes them; a money sign our fonts lack becomes letters ("AED 19.99").
+  - Tests: 14 new ones (`GoogleBillingTests`), 216 in all.
+- **Next in M5:** AppLovin MAX with Google's consent form behind `IAdNetwork` and `IConsentForm` (needs the message in AdMob, [Play Console answers](../Store/DataSafety.md), section 7). For the payments: products, licence testers and the licence key from the owner, then a build on the internal test track.
 
 ### M6. Cloud save and Gate C
 

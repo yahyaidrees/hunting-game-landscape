@@ -224,6 +224,7 @@ namespace Game.UI.Farm
                 amount = p.goods.gems > 0 ? UiStrings.DailyAmountGems.Format(N(p.goods.gems)) : "",
                 tag = p.id == Shop.BestValueId ? UiStrings.StoreBestValueExtra.Format(extra) : extra > 0 ? UiStrings.StoreExtra.Format(extra) : "",
                 price = Shop.Buying == p.id ? UiStrings.StoreBuying.Text : price ?? UiStrings.StoreNoPrice.Text,
+                plainPrice = Shop.PlainPrice(p.id),
                 canPress = Shop.CanBuy(p.id),
                 state = Shop.Owns(p) ? UiStrings.StoreOwned.Text : Shop.Waits(p.id) ? UiStrings.StoreWaiting.Text : "",
             };
