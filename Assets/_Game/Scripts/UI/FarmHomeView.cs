@@ -7,6 +7,7 @@ using Game.Economy;
 using Game.Farm;
 using Game.Hunt;
 using Game.Save;
+using Game.Store;
 using Game.UI.Farm;
 using Game.UI.Kit;
 using TMPro;
@@ -96,6 +97,16 @@ namespace Game.UI
         [SerializeField] Button raidTrapHint;
         [SerializeField] TMP_Text raidTrapHintLabel;
 
+        [Header("The store (M5)")]
+        [SerializeField] StorePanel store;
+        [SerializeField] Button storeButton;
+        [SerializeField] TMP_Text storeLabel;
+        [Tooltip("The starter pack's tag under the store button, for the 48 hours it is on offer.")]
+        [SerializeField] Button starterTag;
+        [SerializeField] TMP_Text starterTitle, starterTime;
+        [Tooltip("Shown until the player has looked at the offer.")]
+        [SerializeField] GameObject starterDot;
+
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
@@ -132,8 +143,10 @@ namespace Game.UI
             if (board) board.Hunt += GoHunting;
             collectButton.onClick.AddListener(Collect);
             settingsButton.onClick.AddListener(() => toast.Show(UiStrings.FarmSettingsSoon.Text));
-            if (coinsPlus) coinsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
-            if (gemsPlus) gemsPlus.onClick.AddListener(() => toast.Show(UiStrings.FarmStoreSoon.Text));
+            if (coinsPlus) coinsPlus.onClick.AddListener(() => OpenStore(StoreTab.Coins, "coins_plus"));
+            if (gemsPlus) gemsPlus.onClick.AddListener(() => OpenStore(StoreTab.Gems, "gems_plus"));
+            if (storeButton) storeButton.onClick.AddListener(() => OpenStore(StoreTab.Offers, "button"));
+            if (starterTag) starterTag.onClick.AddListener(() => OpenStore(StoreTab.Offers, "starter_tag"));
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
             if (notifyYes) notifyYes.onClick.AddListener(() => AnswerNotify(true));
             if (notifyNo) notifyNo.onClick.AddListener(() => AnswerNotify(false));
@@ -157,6 +170,8 @@ namespace Game.UI
             Daily.MissionDone += OnMissionDone;
             Login.Changed += ShowDaily;
             TrailCam.Changed += ShowDaily;
+            Shop.Changed += ShowStarter;
+            Shop.Finished += OnPurchase;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
             if (farmCamera) farmCamera.DogTapped += OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped += OnWorkshopTapped;
@@ -174,6 +189,8 @@ namespace Game.UI
             Daily.MissionDone -= OnMissionDone;
             Login.Changed -= ShowDaily;
             TrailCam.Changed -= ShowDaily;
+            Shop.Changed -= ShowStarter;
+            Shop.Finished -= OnPurchase;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
             if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped -= OnWorkshopTapped;
@@ -208,13 +225,16 @@ namespace Game.UI
             if (dailyLabel) dailyLabel.text = UiStrings.DailyButton.Text;
             if (loginLabel) loginLabel.text = UiStrings.LoginButton.Text;
             if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
+            if (storeLabel) storeLabel.text = UiStrings.StoreTitle.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
+            Shop.Begin();    // M5: connects to Google Play; the starter pack's offer opens the day after too
             Dog.Begin();     // so does the dog
             ShowWorkshopVisit(Workshop.Visit());   // M4: the workshop goes up the day after the first visit
             craftWasReady = Workshop.Ready;
             AddWorldTags();
             ShowFarm();
             ShowDaily();
+            ShowStarter();
 
             var v = save.veteran;
             bool showWelcome = welcome && v.isVeteran && !v.welcomeSeen;
@@ -222,7 +242,8 @@ namespace Game.UI
             {
                 welcomeTitle.text = UiStrings.WelcomeTitle.Text;
                 var body = UiStrings.WelcomeBody.Format(EconomyValues.VeteranGems);
-                if (save.entitlements.noAds) body += "\n\n" + UiStrings.WelcomeAdsKept.Text;
+                if (save.entitlements.unlockAll) body += "\n\n" + UiStrings.WelcomeUnlockKept.Text;
+                else if (save.entitlements.noAds) body += "\n\n" + UiStrings.WelcomeAdsKept.Text;
                 welcomeBody.text = body;
                 welcomeOkLabel.text = UiStrings.WelcomeOk.Text;
                 welcome.Open();
@@ -250,11 +271,15 @@ namespace Game.UI
         /// <summary>The day the login panel last opened by itself (per run: a farm visit after a hunt does not reopen it).</summary>
         static int autoLoginDay;
 
+        /// <summary>The farm has said that the starter pack is on offer (per run).</summary>
+        static bool starterTold;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => autoLoginDay = 0;
+        static void ResetStatics() { autoLoginDay = 0; starterTold = false; }
 
         void Update()
         {
+            ShowPurchase();
             if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading;
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
@@ -262,11 +287,16 @@ namespace Game.UI
             ShowIncome();
             ShowDaily();   // a new day at midnight
             ShowRaid();    // a raid can start, and the trap spring, while the farm is open
+            Shop.Tick();
+            ShowStarter();   // its time left
             WorkshopTick();
             AskNotify();
         }
 
-        bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
+        bool AnyPanelOpen => OtherPanelOpen || (store && store.IsOpen);
+
+        /// <summary>Any panel but the store's.</summary>
+        bool OtherPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
                              || (workshopPanel && workshopPanel.IsOpen) || (notifyAsk && notifyAsk.IsOpen);
 
@@ -296,6 +326,40 @@ namespace Game.UI
         {
             if (!login || SceneFlow.Loading || AnyPanelOpen) return;
             login.Open(automatic);
+        }
+
+        // ---------- the store (M5) ----------
+
+        void OpenStore(StoreTab tab, string from)
+        {
+            if (!store || SceneFlow.Loading || AnyPanelOpen) return;
+            store.Open(tab, from);
+        }
+
+        /// <summary>A purchase that was not paid gets a line at once; paid ones wait for their turn (<see cref="ShowPurchase"/>).</summary>
+        void OnPurchase(PurchaseReport r) { if (store && r.result != BillingResult.Paid) store.Report(r, toast); }
+
+        /// <summary>Thanks for a paid purchase: one after another when several came back at once, and never over
+        /// another panel than the store.</summary>
+        void ShowPurchase()
+        {
+            if (!store || SceneFlow.Loading || store.Thanking || OtherPanelOpen) return;
+            if (Shop.TryTell(out var r)) store.Report(r, toast);
+        }
+
+        /// <summary>The starter pack's tag: there only while it is really on offer, with the time it has left.</summary>
+        void ShowStarter()
+        {
+            if (!starterTag) return;
+            bool on = Shop.StarterOpen && !Shop.Waits(StoreConfig.Starter);
+            if (starterTag.gameObject.activeSelf != on) starterTag.gameObject.SetActive(on);
+            if (!on) return;
+            starterTitle.text = Shop.TryProduct(StoreConfig.Starter, out var p) ? p.title : "";
+            starterTime.text = UiStrings.StoreEnds.Format(UiStrings.Duration(Shop.StarterSecondsLeft));
+            starterDot.SetActive(Shop.StarterNew);
+            if (starterTold || !Shop.StarterNew || !string.IsNullOrEmpty(pendingToast)) return;
+            starterTold = true;
+            pendingToast = UiStrings.StoreStarterToast.Format(Mathf.CeilToInt(Shop.StarterSecondsLeft / 3600f));
         }
 
         // ---------- the dog (M4) ----------

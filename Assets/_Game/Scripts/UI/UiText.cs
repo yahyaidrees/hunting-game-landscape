@@ -103,7 +103,6 @@ namespace Game.UI
         public static readonly Str FarmIncomeTitle = new Str("farm.income_title", "Livestock income");
         public static readonly Str FarmRaidAlert = new Str("farm.raid_alert", "Wolves near the paddock!");
         public static readonly Str FarmRaidLoss = new Str("farm.raid_loss", "Income -{0}% until you hunt");
-        public static readonly Str FarmStoreSoon = new Str("farm.store_soon", "The store opens in a coming update.");
         public static readonly Str FarmSettingsSoon = new Str("farm.settings_soon", "Settings for the farm come in a coming update.");
         public static readonly Str FarmCollected = new Str("farm.collected", "+{0} coins collected");
         public static readonly Str FarmUpgradeDone = new Str("farm.upgrade_done", "{0} reached level {1}!");
@@ -386,11 +385,63 @@ namespace Game.UI
         public static readonly Str CallNothing = new Str("tool.call_nothing", "No answer. Nothing near heard it, or it has heard that call too often.");
         public static readonly Str WindChecked = new Str("tool.wind_checked", "The powder drifts downwind. Inside the shaded cone, the predator can smell you.");
 
+        // ---- the store (M5) ----
+        public static readonly Str StoreTitle = new Str("store.title", "Store");
+        public static readonly Str StoreTabOffers = new Str("store.tab_offers", "Offers");
+        public static readonly Str StoreTabGems = new Str("store.tab_gems", "Gems");
+        public static readonly Str StoreTabCoins = new Str("store.tab_coins", "Coins");
+        public static readonly Str StoreTabGear = new Str("store.tab_gear", "Gear");
+        public static readonly Str StoreTabFarm = new Str("store.tab_farm", "Farm");
+        public static readonly Str StoreBestValueExtra = new Str("store.best_value", "Best value  +{0}%");
+        public static readonly Str StoreExtra = new Str("store.extra", "+{0}% extra");
+        public static readonly Str StoreOnce = new Str("store.once", "One time only");
+        public static readonly Str StoreEnds = new Str("store.ends", "Ends in {0}");
+        public static readonly Str StoreOwned = new Str("store.owned", "Yours");
+        public static readonly Str StoreNoPrice = new Str("store.no_price", "Not available");
+        public static readonly Str StoreBuying = new Str("store.buying", "One moment...");
+        public static readonly Str StoreConfirm = new Str("store.confirm", "Buy for {0}?");
+        public static readonly Str StoreUses = new Str("store.uses", "{0} uses");
+        public static readonly Str StoreOnBench = new Str("store.on_bench", "On your workbench");
+        public static readonly Str StoreNeedWorkshop = new Str("store.need_workshop", "Opens with your workshop");
+        public static readonly Str StoreNoAdsBody = new Str("store.no_ads_body", "Come back from every hunt without an ad, for good. Ads you choose to watch for a reward stay.");
+        public static readonly Str StoreNoAdsLine = new Str("store.no_ads_line", "No ads between hunts");
+        public static readonly Str StoreGemsShort = new Str("store.gems_short", "You need {0} more gems for that.");
+        public static readonly Str StoreConnecting = new Str("store.connecting", "Asking Google Play for the prices...");
+        public static readonly Str StoreLost = new Str("store.lost", "Google Play is not answering. Check your connection.");
+        public static readonly Str StoreNotHere = new Str("store.not_here", "Buying with money is not open in this version. What costs gems works.");
+        public static readonly Str StoreTestShop = new Str("store.test_shop", "Test shop: no real money.");
+        public static readonly Str StoreTryAgain = new Str("store.try_again", "Try again");
+        public static readonly Str StoreRestore = new Str("store.restore", "Restore purchases");
+        public static readonly Str StoreRestoring = new Str("store.restoring", "Asking Google Play what you bought...");
+        public static readonly Str StoreRestored = new Str("store.restored", "Everything you bought is in place.");
+        public static readonly Str StoreRestoredNone = new Str("store.restored_none", "No earlier purchases on this Google account.");
+        public static readonly Str StorePending = new Str("store.pending", "Your payment is on its way. You get your purchase as soon as it goes through.");
+        public static readonly Str StoreWaiting = new Str("store.waiting", "Payment on its way");
+        public static readonly Str StoreFailed = new Str("store.failed", "The payment did not go through. Nothing was bought.");
+        public static readonly Str StoreUnavailable = new Str("store.unavailable", "Google Play could not be reached. Nothing was bought.");
+        public static readonly Str StoreRestoreFailed = new Str("store.restore_failed", "Google Play could not be reached. Try again in a while.");
+        public static readonly Str StoreThanksTitle = new Str("store.thanks_title", "Thank you!");
+        public static readonly Str StoreThanksBody = new Str("store.thanks_body", "This is yours now:");
+        public static readonly Str StoreBackTitle = new Str("store.back_title", "Your purchase is back");
+        public static readonly Str StoreBackBody = new Str("store.back_body", "Bought before on this Google account:");
+        public static readonly Str StoreThanksOk = new Str("store.thanks_ok", "Great!");
+        public static readonly Str StoreStarterToast = new Str("store.starter_toast", "New in the store: a starter pack, for {0} hours.");
+
+        public static string StoreTabName(Game.Store.StoreTab t) => t switch
+        {
+            Game.Store.StoreTab.Offers => StoreTabOffers.Text,
+            Game.Store.StoreTab.Gems => StoreTabGems.Text,
+            Game.Store.StoreTab.Coins => StoreTabCoins.Text,
+            Game.Store.StoreTab.Gear => StoreTabGear.Text,
+            _ => StoreTabFarm.Text,
+        };
+
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +
             "As a thank-you: {0} gems and a veteran rifle skin.");
         public static readonly Str WelcomeAdsKept = new Str("welcome.ads_kept", "Your ad-free purchase is kept.");
+        public static readonly Str WelcomeUnlockKept = new Str("welcome.unlock_kept", "For your \"unlock all\": the bolt-action rifle, the 6x scope and no ads between hunts.");
         public static readonly Str WelcomeOk = new Str("welcome.ok", "Thanks!");
 
         public static Str Currency(Game.Save.Currency c) => c switch

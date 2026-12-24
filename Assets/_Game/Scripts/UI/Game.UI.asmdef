@@ -16,7 +16,8 @@
         "Unity.Localization",
         "Unity.ResourceManager",
         "Unity.TextMeshPro",
-        "Unity.Notifications.Android"
+        "Unity.Notifications.Android",
+        "Game.Store"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

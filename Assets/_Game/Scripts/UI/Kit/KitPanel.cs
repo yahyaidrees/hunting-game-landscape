@@ -6,7 +6,8 @@ namespace Game.UI.Kit
     /// <summary>
     /// A kit panel (parchment with a wooden header): opens with a short slide and fade like a turning page
     /// (plan section 12: about 0.2 s, input never blocked longer than half a second) and closes the same way.
-    /// The dim behind it closes it too.
+    /// The dim behind it closes it too. On a screen narrower than the card (a tablet, an unfolded phone: the screens
+    /// scale by height) the whole card is made smaller, so its sides and its close button stay on the screen.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class KitPanel : MonoBehaviour
@@ -17,6 +18,9 @@ namespace Game.UI.Kit
         [SerializeField] Button backdrop;
         [SerializeField] float seconds = 0.2f;
         [SerializeField] float slide = 60f;
+
+        /// <summary>Left free beside a card that has to shrink; the close button stands 28 over its corner.</summary>
+        const float Edge = 40f;
 
         CanvasGroup group;
         Vector2 rest;
@@ -36,6 +40,7 @@ namespace Game.UI.Kit
         {
             if (!group) Awake();
             gameObject.SetActive(true);
+            Fit();
             dir = 1f; t = 0f;
             Apply();
         }
@@ -45,6 +50,17 @@ namespace Game.UI.Kit
             if (!gameObject.activeSelf) return;
             dir = -1f;
             group.interactable = false;
+        }
+
+        /// <summary>The screen changed while the panel is open (a phone was unfolded).</summary>
+        void OnRectTransformDimensionsChange() => Fit();
+
+        void Fit()
+        {
+            if (!card) return;
+            float room = ((RectTransform)transform).rect.width - 2f * Edge, width = card.rect.width;
+            float s = room > 0f && width > room ? room / width : 1f;
+            card.localScale = new Vector3(s, s, 1f);
         }
 
         void Update()

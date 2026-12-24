@@ -2,7 +2,9 @@
     "name": "Game.Store",
     "rootNamespace": "Game.Store",
     "references": [
-        "Game.Core"
+        "Game.Core",
+        "Game.Save",
+        "Game.Economy"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

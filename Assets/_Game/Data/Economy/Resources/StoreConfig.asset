@@ -1,0 +1,387 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddf8376a8c1822844aeb909fa8a5b5fb, type: 3}
+  m_Name: StoreConfig
+  m_EditorClassIdentifier: Game.Store::Game.Store.StoreConfig
+  starterHours: 48
+  products:
+  - id: starter_pack
+    title: Starter pack
+    tab: 0
+    oneTime: 1
+    restoreOnly: 0
+    plannedUsd: 1.99
+    goods:
+      coins: 1000
+      gems: 250
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: scope_6x
+      itemTitle: 6x scope
+      ownedItemGems: 40
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: no_ads
+    title: No ads between hunts
+    tab: 0
+    oneTime: 1
+    restoreOnly: 0
+    plannedUsd: 2.99
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 1
+  - id: gems_1
+    title: Handful of gems
+    tab: 1
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 0.99
+    goods:
+      coins: 0
+      gems: 80
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: gems_2
+    title: Pouch of gems
+    tab: 1
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 2.99
+    goods:
+      coins: 0
+      gems: 260
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: gems_3
+    title: Sack of gems
+    tab: 1
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 4.99
+    goods:
+      coins: 0
+      gems: 460
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: gems_4
+    title: Strongbox of gems
+    tab: 1
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 9.99
+    goods:
+      coins: 0
+      gems: 1000
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: gems_5
+    title: Chest of gems
+    tab: 1
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 19.99
+    goods:
+      coins: 0
+      gems: 2400
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: removeads
+    title: No ads (old game)
+    tab: 0
+    oneTime: 1
+    restoreOnly: 1
+    plannedUsd: 0
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 1
+  - id: unlockall
+    title: Everything unlocked (old game)
+    tab: 0
+    oneTime: 1
+    restoreOnly: 1
+    plannedUsd: 0
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: weapon_bolt_rifle
+      itemTitle: Bolt-action rifle
+      ownedItemGems: 0
+      moreItems:
+      - scope_6x
+      toolId: 
+      toolUses: 0
+      noAds: 1
+  gemGoods:
+  - id: coins_1
+    title: Pouch of coins
+    tab: 2
+    price: 15
+    recipe: 
+    goods:
+      coins: 300
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: coins_2
+    title: Sack of coins
+    tab: 2
+    price: 45
+    recipe: 
+    goods:
+      coins: 1000
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: coins_3
+    title: Chest of coins
+    tab: 2
+    price: 120
+    recipe: 
+    goods:
+      coins: 3000
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: wind_checker
+    title: Wind checker
+    tab: 3
+    price: 5
+    recipe: wind_checker
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: wind_checker
+      toolUses: 5
+      noAds: 0
+  - id: predator_call
+    title: Predator call
+    tab: 3
+    price: 10
+    recipe: predator_call
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: predator_call
+      toolUses: 3
+      noAds: 0
+  - id: cage_trap
+    title: Cage trap
+    tab: 3
+    price: 25
+    recipe: cage_trap
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: cage_trap
+      itemTitle: Cage trap
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: scope_6x
+    title: 6x scope
+    tab: 3
+    price: 40
+    recipe: scope_6x
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: scope_6x
+      itemTitle: 6x scope
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: wood_5
+    title: Timber
+    tab: 4
+    price: 12
+    recipe: 
+    goods:
+      coins: 0
+      gems: 0
+      wood: 5
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: iron_5
+    title: Iron
+    tab: 4
+    price: 15
+    recipe: 
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 5
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: leather_5
+    title: Leather
+    tab: 4
+    price: 15
+    recipe: 
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 5
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+  - id: builders_load
+    title: Builder's load
+    tab: 4
+    price: 35
+    recipe: 
+    goods:
+      coins: 0
+      gems: 0
+      wood: 5
+      iron: 5
+      leather: 5
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0

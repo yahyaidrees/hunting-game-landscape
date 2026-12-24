@@ -206,6 +206,19 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* a test purchase on a licence-tester account grants its gems once; each rewarded placement pays its reward; no interstitial appears in the first session.
 
+**Status (started 2026-12-24, on the owner's word, before a phone build of M4). Part 1, the store, is built and checked in the editor; the payments in it are a test shop.**
+
+- **The store** (owner's decisions 4 to 6; the agent's choices of packs and prices are in the decisions log, 2026-12-24):
+  - **On the farm:** a Store button at the top right under the materials; under it the starter pack's tag with its real time left, while it is on offer. The pluses on the coin and gem counters open the store on their tab.
+  - **The screen:** tabs Offers, Gems, Coins, Gear and Farm. Offers shows the starter pack (after it, the gem pack with the best value) beside "No ads between hunts". Prices in money are the shop's own; prices in gems ask for a second tap. Locked gear says what opens it. Too few gems leads to the Gems tab with how many are missing. "Restore purchases" and "Try again" sit under the cards.
+  - **Paying out:** an order is given and saved first and confirmed to the shop only then, so a crash in between delivers it again and never loses it; its order id in the save stops a second payout. If the save cannot be written, the shop is not told until it can be. A payment that is still on its way (cash at a shop) says so on its card, cannot be ordered twice, and is given when it goes through, also in the middle of a hunt; the thank-you then waits on the farm. Several purchases that come back at once (a new phone) are thanked for one after another.
+  - **Old players:** `removeads` and `unlockall` come back and are never sold.
+  - **Code:** `Scripts/Store` (`StoreConfig` values, `StoreRules` pure rules, `Shop` the running store, `IBilling` the way to a real shop, `TestBilling` the editor's), `UI/Farm/StorePanel`, `StoreCard`, `StoreThanks`, `FarmSceneBuilder.Store`, menu `Game > Store`; `SaveData.store` (no version bump). Remote Config: `store_<product id>` (a product's gems), `store_price_<good id>`, `store_starter_hours`. Analytics: `store_open`, `store_tab`, `store_buy_tap`, `store_paid`, `store_not_paid`, `store_gems_short`, `store_restore`, `store_lost`, `starter_offer_start`, `starter_offer_seen`, `old_unlock_kept`.
+  - **On a phone** the store opens and gem prices work, but nothing can be bought with money until Google's payments are in: the screen says so.
+  - **On the way:** panels wider than the screen now shrink to fit (`KitPanel`), so the store, the workshop, the daily and login panels keep their close button on 4:3 tablets; the hunt board had this for itself. The daily hunt's streak line no longer touches its third goal.
+  - **Checks:** 18 new edit-mode tests (135 in all, all passing). In play mode, by real taps: every tab, each way a payment can end, restore, a lost connection, the offer running out, a restart, an old player's purchases, payments arriving during a hunt, and the screen at 16:9, 19.5:9 and 4:3. The scripts also compile for Android. Nothing has run on a phone.
+- **Next in M5:** Google's payments through Unity IAP (the package needs the owner signed in to Unity Hub), rewarded ads and interstitials, the consent form with the privacy drafts, the hunter pass.
+
 ### M6. Cloud save and Gate C
 
 - **Google Play Games sign-in** and **cloud save** (Saved Games), merged safely with the phone's save.

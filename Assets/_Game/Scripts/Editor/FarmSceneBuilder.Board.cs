@@ -388,7 +388,7 @@ namespace Game.Editor
             locked.gameObject.SetActive(false);
 
             var comp = p.gameObject.AddComponent<HuntBoardPanel>();
-            Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("card", card), ("title", title), ("region", region), ("map", map),
+            Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title), ("region", region), ("map", map),
                 ("pinTemplate", pin), ("huntTitle", huntTitle), ("suspectIcon", suspectImage), ("suspect", suspect), ("summary", summary),
                 ("reward", reward), ("goalsTitle", goalsTitle), ("huntButton", go.GetComponent<Button>()), ("huntLabel", Child<TMP_Text>(go, "Label")),
                 ("lockedNote", locked), ("farmLabel", farmLabel));

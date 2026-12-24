@@ -54,6 +54,7 @@ namespace Game.Editor
             EnsureTrailCamConfig(log);
             EnsureLoginConfig(log);
             EnsureWorkshopConfig(log);
+            EnsureStoreConfig(log);
             CopyMeadow();
 
             var previous = SceneManager.GetActiveScene();
@@ -418,6 +419,7 @@ namespace Game.Editor
             DailyButton(safe, out var dailyRefs);
             LoginButton(safe, out var loginRefs);
             CameraButton(safe, out var cameraRefs);
+            StoreButtons(safe, out var storeRefs);
             var toast = Toast(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
@@ -427,6 +429,7 @@ namespace Game.Editor
             var trailCam = TrailCamPanelUi(root);
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
+            var store = StorePanelUi(root, log);
             var welcome = Welcome(root, out var welcomeRefs);
             var notifyAsk = NotifyAskUi(root, out var notifyRefs);
             NotificationSettingsSetup(log);
@@ -452,10 +455,12 @@ namespace Game.Editor
                 ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge),
                 ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
                 ("dogPanel", dogPanel), ("farmDog", farmDog),
+                ("store", store), ("storeButton", storeRefs.button), ("storeLabel", storeRefs.label),
+                ("starterTag", storeRefs.starter), ("starterTitle", storeRefs.starterTitle), ("starterTime", storeRefs.starterTime), ("starterDot", storeRefs.starterDot),
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
                 ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, toast, veteran welcome, farm alerts card; ");
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, toast, veteran welcome, farm alerts card; ");
         }
 
         // the tag over a building

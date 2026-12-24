@@ -117,10 +117,14 @@ namespace Game.Save
 
         public static void SaveIfDirty() { if (dirty) Save(); }
 
-        /// <summary>Writes the save now.</summary>
-        public static void Save()
+        /// <summary>False when the file is a newer build's: it is read but never written, so nothing should be sold.</summary>
+        public static bool CanWrite { get { EnsureLoaded(); return !readOnly; } }
+
+        /// <summary>Writes the save now. False when it was not written (a full disk, or a newer build's file): a purchase
+        /// is then not confirmed, so the shop delivers it again.</summary>
+        public static bool Save()
         {
-            if (data == null || readOnly) return;
+            if (data == null || readOnly) return false;
             data.savedUtc = Now;
             data.saveCount++;
             data.appVersion = Application.version;
@@ -128,14 +132,16 @@ namespace Game.Save
             {
                 SaveFile.Write(FilePath, JsonUtility.ToJson(data, Application.isEditor));
                 dirty = false;
-                Saved?.Invoke();
             }
             catch (Exception e)
             {
                 dirty = true;   // tried again at the next save or when the app pauses
                 Debug.LogError("[save] write failed: " + e);
                 AnalyticsEvents.Log("save_write_failed", ("error", e.GetType().Name));
+                return false;
             }
+            Saved?.Invoke();
+            return true;
         }
 
         /// <summary>Editor and tests: forget the save and delete its files (PlayerPrefs are not touched).</summary>

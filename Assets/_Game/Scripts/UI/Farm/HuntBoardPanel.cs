@@ -21,8 +21,6 @@ namespace Game.UI.Farm
     public sealed class HuntBoardPanel : MonoBehaviour
     {
         [SerializeField] KitPanel panel;
-        [Tooltip("Shrunk to fit screens narrower than 16:9 (tablets).")]
-        [SerializeField] RectTransform card;
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text farmLabel;
         [SerializeField] TMP_Text region;
@@ -101,12 +99,6 @@ namespace Game.UI.Farm
             title.text = UiStrings.BoardTitle.Text;
             goalsTitle.text = UiStrings.BoardGoals.Text;
             if (farmLabel) farmLabel.text = UiStrings.BoardFarm.Text;
-            if (card && card.parent is RectTransform screen)
-            {
-                float room = screen.rect.width - 60f;
-                float s = card.sizeDelta.x > 0f && room > 0f ? Mathf.Min(1f, room / card.sizeDelta.x) : 1f;
-                card.localScale = new Vector3(s, s, 1f);
-            }
             int first = BindPins(out int starsEarned, out bool dailyWaiting);
             var entries = catalog ? catalog.story : Array.Empty<HuntCatalog.Entry>();
             Select(first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
@@ -267,7 +259,7 @@ namespace Game.UI.Farm
             lockedNote.gameObject.SetActive(true);
             // over the Hunt button when it shows (the streak), in its place when it does not
             float buttonHeight = ((RectTransform)huntButton.transform).sizeDelta.y;
-            lockedNote.rectTransform.anchoredPosition = open && !won ? new Vector2(notePosition.x, buttonHeight + 8f) : notePosition;
+            lockedNote.rectTransform.anchoredPosition = open && !won ? new Vector2(notePosition.x, buttonHeight - 8f) : notePosition;   // its box is taller than its line: clear of the third goal
             if (!open)
             {
                 string after = c.opensAfterHunt;

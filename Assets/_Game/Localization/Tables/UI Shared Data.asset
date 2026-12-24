@@ -927,6 +927,170 @@ MonoBehaviour:
     m_Key: goal.goats_safe
     m_Metadata:
       m_Items: []
+  - m_Id: 5082687552942080
+    m_Key: store.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439552
+    m_Key: store.tab_offers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439553
+    m_Key: store.tab_gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439554
+    m_Key: store.tab_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439555
+    m_Key: store.tab_gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439556
+    m_Key: store.tab_farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439557
+    m_Key: store.best_value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439558
+    m_Key: store.extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439559
+    m_Key: store.once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439560
+    m_Key: store.ends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439561
+    m_Key: store.owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439562
+    m_Key: store.no_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439563
+    m_Key: store.buying
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439564
+    m_Key: store.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439565
+    m_Key: store.uses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439566
+    m_Key: store.on_bench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439567
+    m_Key: store.need_workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439568
+    m_Key: store.no_ads_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439569
+    m_Key: store.no_ads_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439570
+    m_Key: store.gems_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439571
+    m_Key: store.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439572
+    m_Key: store.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439573
+    m_Key: store.not_here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439574
+    m_Key: store.test_shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439575
+    m_Key: store.try_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439576
+    m_Key: store.restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439577
+    m_Key: store.restoring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439578
+    m_Key: store.restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439579
+    m_Key: store.restored_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439580
+    m_Key: store.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439581
+    m_Key: store.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439582
+    m_Key: store.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439583
+    m_Key: store.restore_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439584
+    m_Key: store.thanks_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439585
+    m_Key: store.thanks_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439586
+    m_Key: store.back_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439587
+    m_Key: store.back_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439588
+    m_Key: store.thanks_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439589
+    m_Key: store.starter_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439590
+    m_Key: welcome.unlock_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5085114540814336
+    m_Key: store.waiting
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

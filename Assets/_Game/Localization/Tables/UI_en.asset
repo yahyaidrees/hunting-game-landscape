@@ -958,6 +958,173 @@ MonoBehaviour:
     m_Localized: No goat reached by the pack
     m_Metadata:
       m_Items: []
+  - m_Id: 5082687552942080
+    m_Localized: Store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439552
+    m_Localized: Offers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439553
+    m_Localized: Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439554
+    m_Localized: Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439555
+    m_Localized: Gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439556
+    m_Localized: Farm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439557
+    m_Localized: Best value  +{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439558
+    m_Localized: +{0}% extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439559
+    m_Localized: One time only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439560
+    m_Localized: Ends in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439561
+    m_Localized: Yours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439562
+    m_Localized: Not available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439563
+    m_Localized: One moment...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439564
+    m_Localized: Buy for {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439565
+    m_Localized: '{0} uses'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439566
+    m_Localized: On your workbench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439567
+    m_Localized: Opens with your workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439568
+    m_Localized: Come back from every hunt without an ad, for good. Ads you choose
+      to watch for a reward stay.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439569
+    m_Localized: No ads between hunts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439570
+    m_Localized: You need {0} more gems for that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439571
+    m_Localized: Asking Google Play for the prices...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439572
+    m_Localized: Google Play is not answering. Check your connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439573
+    m_Localized: Buying with money is not open in this version. What costs gems works.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439574
+    m_Localized: 'Test shop: no real money.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439575
+    m_Localized: Try again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439576
+    m_Localized: Restore purchases
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439577
+    m_Localized: Asking Google Play what you bought...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439578
+    m_Localized: Everything you bought is in place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439579
+    m_Localized: No earlier purchases on this Google account.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439580
+    m_Localized: Your payment is on its way. You get your purchase as soon as it
+      goes through.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439581
+    m_Localized: The payment did not go through. Nothing was bought.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439582
+    m_Localized: Google Play could not be reached. Nothing was bought.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439583
+    m_Localized: Google Play could not be reached. Try again in a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439584
+    m_Localized: Thank you!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439585
+    m_Localized: 'This is yours now:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439586
+    m_Localized: Your purchase is back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439587
+    m_Localized: 'Bought before on this Google account:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439588
+    m_Localized: Great!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439589
+    m_Localized: 'New in the store: a starter pack, for {0} hours.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5082687628439590
+    m_Localized: 'For your "unlock all": the bolt-action rifle, the 6x scope and
+      no ads between hunts.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5085114540814336
+    m_Localized: Payment on its way
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

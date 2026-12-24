@@ -55,6 +55,8 @@ namespace Game.Save
         /// <summary>Phone notifications (M4): the farm card's asks and what was sent. The on/off switch is a device
         /// setting (GameSettings.Notifications), like the phone's own permission.</summary>
         public NotifyData notify = new NotifyData();
+        /// <summary>The store (M5): the starter pack's offer and the purchases already paid out.</summary>
+        public StoreData store = new StoreData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -144,6 +146,9 @@ namespace Game.Save
             notify ??= new NotifyData();
             notify.sentUtc ??= new List<long>();
             notify.plannedUtc ??= new List<long>();
+            store ??= new StoreData();
+            store.bought ??= new List<string>();
+            store.orders ??= new List<string>();
             appVersion ??= "";
         }
     }
@@ -429,6 +434,25 @@ namespace Game.Save
     {
         public string id;
         public int count;
+    }
+
+    /// <summary>
+    /// The store (M5). What was bought is also in the wallet, <see cref="SaveData.owned"/> and
+    /// <see cref="EntitlementData"/>; this keeps the offer's clock and makes sure an order pays out once.
+    /// </summary>
+    [Serializable]
+    public sealed class StoreData
+    {
+        /// <summary>When the starter pack went on offer (Unix seconds, UTC; 0: not yet).</summary>
+        public long starterFromUtc;
+        /// <summary>The player has seen it in the store.</summary>
+        public bool starterSeen;
+        /// <summary>One-time products bought, by product id.</summary>
+        public List<string> bought = new List<string>();
+        /// <summary>Order ids already paid out, oldest first.</summary>
+        public List<string> orders = new List<string>();
+        /// <summary>Purchases paid out.</summary>
+        public int purchases;
     }
 
     /// <summary>Phone notifications (M4; owner, 2026-12-16): the farm card asking for them, and when they were sent.</summary>

@@ -146,6 +146,16 @@ namespace Game.Economy
             Changed?.Invoke();
         }
 
+        /// <summary>The store gives a workshop thing: an owned one, or uses added to the stock. The caller saves.</summary>
+        public static void Give(string id, int uses, string source)
+        {
+            if (uses > 0) WorkshopRules.AddStock(Data, id, uses);
+            else if (!SaveGame.Data.Grant(id)) return;
+            AnalyticsEvents.Log("tool_given", ("tool", id), ("count", Math.Max(1, uses)), ("source", source ?? ""));
+            SaveGame.MarkDirty();
+            Changed?.Invoke();
+        }
+
         public static bool TryRecipe(string id, out Recipe r) => Config.TryFind(id, out r);
     }
 

@@ -23,7 +23,12 @@ namespace Game.Editor.UiKit
         public static readonly string[] Icons = { "Coin", "Gem", "Badge", "Wood", "Iron", "Leather", "Settings", "Timer", "GoatPen", "Income",
                                                      "Paddock", "Fence", "Shield", "Wolf", "Sheep", "Fox", "Jackal",
                                                      "Chest", "ChestOpen", "Missions", "Track", "Scope", "Hammer", "Calendar", "TrailCam", "Dog", "Kennel",
-                                                     "Workshop", "CageTrap", "PredatorCall", "WindChecker", "WildDog" };
+                                                     "Workshop", "CageTrap", "PredatorCall", "WindChecker", "WildDog",
+                                                     "Store", "Gems1", "Gems2", "Gems3", "Gems4", "Gems5", "Coins1", "Coins2", "Coins3",
+                                                     "NoAds", "StarterPack", "BuildersLoad" };
+
+        /// <summary>Icons shown large on a screen are cut out at this size (the rest at 256 px).</summary>
+        static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 } };
 
         /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
         public static readonly string[] RenderedIcons = { "Rifle" };
@@ -319,7 +324,7 @@ namespace Game.Editor.UiKit
             {
                 var raw = $"{RawDir}/Icons/I_{name}_raw.png";
                 if (!File.Exists(raw)) { log.AppendLine($"icon {name}: not generated yet"); continue; }
-                var cut = Keying.CutOutWhite(Img.Load(raw), 256, 6);
+                var cut = Keying.CutOutWhite(Img.Load(raw), largeIcons.TryGetValue(name, out int large) ? large : 256, 6);
                 cut.SavePng($"{IconDir}/I_{name}.png");
                 n++;
             }
