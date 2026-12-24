@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Ads;
 using Game.Core.Analytics;
 using Game.Economy;
 using Game.Save;
@@ -27,6 +28,8 @@ namespace Game.UI.Farm
         [SerializeField] PhotoSlot[] rollSlots;
         [SerializeField] Button collectButton;
         [SerializeField] TMP_Text collectLabel;
+        [Tooltip("In Collect's place while the photos are to come: see them now, for an ad (M5).")]
+        [SerializeField] AdOfferButton nowOffer;
         [SerializeField] Button albumButton;
         [SerializeField] TMP_Text albumLabel;
 
@@ -62,6 +65,8 @@ namespace Game.UI.Farm
             backButton.onClick.AddListener(() => { album = false; Show(); });
             prevButton.onClick.AddListener(() => ShowAlbum(page - 1));
             nextButton.onClick.AddListener(() => ShowAlbum(page + 1));
+            nowOffer.Bind(AdPlacement.PhotosNow, () => TrailCam.Placed && Ads.Ads.WorthCutting(TrailCam.SecondsLeft),
+                          () => UiStrings.AdPhotosNow.Text, () => TrailCam.RevealNow(), toast.Show);
         }
 
         void OnEnable() => TrailCam.Changed += Show;
@@ -105,6 +110,7 @@ namespace Game.UI.Farm
             var roll = TrailCam.Roll;
             for (int i = 0; i < rollSlots.Length; i++) Fill(rollSlots[i], ready && i < roll.Count ? roll[i] : null);
             collectButton.gameObject.SetActive(ready);
+            nowOffer.Look();
             var (coins, xp) = TrailCam.RollReward;
             collectLabel.text = UiStrings.CamCollect.Format(coins, xp);
             albumLabel.text = UiStrings.CamAlbum.Text;
@@ -144,7 +150,7 @@ namespace Game.UI.Farm
             slot.photo.texture = tex;
             slot.photo.color = tex ? Color.white : new Color(0.1f, 0.1f, 0.1f, 1f);   // a lost file shows as a dark frame
             slot.stamp.text = TrailCamRules.Stamp(p.minute);
-            slot.caption.text = p.species;
+            slot.caption.text = UiStrings.Species(p.species);
         }
 
         Texture2D Load(string file)

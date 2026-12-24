@@ -182,6 +182,19 @@ namespace Game.UI
         public static readonly Str BoardTitle = new Str("board.title", "Hunt board");
         public static readonly Str BoardRegionMeadow = new Str("board.region_meadow", "The Meadow");
         public static readonly Str BoardSuspect = new Str("board.suspect", "Suspect: {0}");
+        public static readonly Str SpeciesWolf = new Str("species.wolf", "Wolf");
+        public static readonly Str SpeciesFox = new Str("species.fox", "Fox");
+        public static readonly Str SpeciesJackal = new Str("species.jackal", "Jackal");
+        public static readonly Str SpeciesWildDog = new Str("species.wild_dog", "Wild dog");
+        /// <summary>A predator as the player reads it, from the name hunts and photos keep ("WildDog").</summary>
+        public static string Species(string id) => id switch
+        {
+            "Wolf" => SpeciesWolf.Text,
+            "Fox" => SpeciesFox.Text,
+            "Jackal" => SpeciesJackal.Text,
+            "WildDog" => SpeciesWildDog.Text,
+            _ => id,
+        };
         public static readonly Str BoardReward = new Str("board.reward", "Up to {0} coins");
         public static readonly Str BoardGoals = new Str("board.goals", "Goals");
         public static readonly Str BoardHunt = new Str("board.hunt", "Hunt");
@@ -435,6 +448,29 @@ namespace Game.UI
             Game.Store.StoreTab.Gear => StoreTabGear.Text,
             _ => StoreTabFarm.Text,
         };
+
+        // ---------- ads watched for a reward (M5) ----------
+        public static readonly Str AdDoubleHunt = new Str("ad.double_hunt", "Double it");
+        public static readonly Str AdRetry = new Str("ad.retry", "Retry, trail kept");
+        public static readonly Str AdRetryWave = new Str("ad.retry_wave", "Retry this wave");
+        public static readonly Str AdDoubleIncome = new Str("ad.double_income", "×2");
+        public static readonly Str AdCutTimer = new Str("ad.cut_timer", "{0} faster");
+        public static readonly Str AdFinishTimer = new Str("ad.finish_timer", "Finish now");
+        public static readonly Str AdSecondChest = new Str("ad.second_chest", "One more");
+        public static readonly Str AdPhotosNow = new Str("ad.photos_now", "See the photos now");
+        public static readonly Str AdSenseTitle = new Str("ad.sense_title", "Hunter Sense without the wait?");
+        public static readonly Str AdSenseBody = new Str("ad.sense_body", "Watch an ad, and for the rest of this hunt Sense is ready again as soon as it fades.");
+        public static readonly Str AdWatch = new Str("ad.watch", "Watch");
+        public static readonly Str AdNotNow = new Str("ad.not_now", "Not now");
+        public static readonly Str AdClosedEarly = new Str("ad.closed_early", "Closed early, no reward");
+        public static readonly Str AdNone = new Str("ad.none", "No ad right now");
+        public static readonly Str AdIncomeDoubled = new Str("ad.income_doubled", "Doubled: {0} coins collected");
+        public static readonly Str AdTimerCut = new Str("ad.timer_cut", "{0} taken off");
+        /// <summary>What an ad does for a running timer: takes its share off, or finishes it.</summary>
+        public static string CutTimer(long secondsLeft, int cut) => secondsLeft <= cut ? AdFinishTimer.Text : AdCutTimer.Format(Duration(cut));
+        public static readonly Str ResultDoubled = new Str("result.doubled", "Doubled: {0}");
+        public static readonly Str BriefResumed = new Str("brief.resumed", "You still have the trail. The signs you read are on your map, and you go on from the last one.");
+        public static readonly Str BriefResumedWave = new Str("brief.resumed_wave", "The watch is yours again. You take it up at wave {0} of {1}.");
 
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",

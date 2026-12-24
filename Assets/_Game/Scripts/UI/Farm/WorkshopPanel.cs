@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Game.Ads;
 using Game.Core.Audio;
 using Game.Economy;
 using Game.UI.Kit;
@@ -24,6 +25,8 @@ namespace Game.UI.Farm
         [SerializeField] TMP_Text benchTime;
         [SerializeField] Button finishButton;
         [SerializeField] TMP_Text finishLabel;
+        [Tooltip("Time off the craft, for an ad (M5).")]
+        [SerializeField] AdOfferButton cutOffer;
         [SerializeField] Button collectButton;
         [SerializeField] TMP_Text collectLabel;
         [SerializeField] WorkshopRow[] rows = Array.Empty<WorkshopRow>();
@@ -45,6 +48,9 @@ namespace Game.UI.Farm
             finishButton.onClick.AddListener(FinishNow);
             collectButton.onClick.AddListener(Collect);
             foreach (var r in rows) r.Make += Make;
+            cutOffer.ShownChanged += MakeRoom;
+            cutOffer.Bind(AdPlacement.CutTimer, () => Workshop.Crafting && Ads.Ads.WorthCutting(Workshop.SecondsLeft),
+                          () => UiStrings.CutTimer(Workshop.SecondsLeft, Ads.Ads.CutSeconds), CutTimer, toast.Show);
         }
 
         public void Open()
@@ -94,6 +100,7 @@ namespace Game.UI.Farm
             }
             finishButton.gameObject.SetActive(crafting && !ready);
             collectButton.gameObject.SetActive(ready);
+            cutOffer.Look();
             foreach (var r in rows) if (r.gameObject.activeSelf) r.Refresh();
         }
 
@@ -112,6 +119,26 @@ namespace Game.UI.Farm
             if (!Workshop.TryFinishNow()) toast.Show(UiStrings.FarmNotEnoughGems.Text);
             Refresh();
         }
+
+        // an ad was watched for it
+        void CutTimer()
+        {
+            if (Workshop.CutTimer(Ads.Ads.CutSeconds) && !Workshop.Ready)
+                toast.Show(UiStrings.AdTimerCut.Format(UiStrings.Duration(Ads.Ads.CutSeconds)));
+            Refresh();
+        }
+
+        // what the bench says stands to the left of the offer
+        void MakeRoom()
+        {
+            bool offer = cutOffer.Shown;
+            Wide(benchText.rectTransform, offer ? 500f : 900f);
+            Wide((RectTransform)benchFill.parent, offer ? 300f : 640f);
+            Wide(benchTime.rectTransform, offer ? 180f : 240f);
+            benchTime.rectTransform.anchoredPosition = new Vector2(offer ? 316f : 660f, benchTime.rectTransform.anchoredPosition.y);
+        }
+
+        static void Wide(RectTransform r, float width) => r.sizeDelta = new Vector2(width, r.sizeDelta.y);
 
         void Collect()
         {

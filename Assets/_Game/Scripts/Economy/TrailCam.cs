@@ -96,6 +96,17 @@ namespace Game.Economy
             return true;
         }
 
+        /// <summary>The photos it is taking are ready now (the player watched an ad for it). False when it waits for none.</summary>
+        public static bool RevealNow()
+        {
+            if (!Placed || Ready) return false;
+            AnalyticsEvents.Log("trailcam_reveal", ("photos", Data.roll.Count), ("seconds_left", (int)SecondsLeft));
+            Data.readyUtc = Now;
+            SaveGame.Save();
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Takes the ready photos into the album and pays for them.</summary>
         public static bool Collect(out int coins, out int xp)
         {

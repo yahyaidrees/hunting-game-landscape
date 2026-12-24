@@ -23,7 +23,7 @@ namespace Game.Tracking
         readonly List<Clue> clues = new List<Clue>();
         FootprintPool pool, livePool;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        float senseReadyAt;
+        float senseReadyAt, senseWait;
         // Hunter Sense's glowing marks along the trail ahead (a fixed set, reused)
         UnityEngine.Rendering.Universal.DecalProjector[] senseMarks;
         float senseShownAt = -99f;
@@ -38,7 +38,9 @@ namespace Game.Tracking
         public FootprintPool Pool => pool;
         public int CluesFound { get; private set; }
         public float SenseCooldownRemaining => Mathf.Max(0f, senseReadyAt - Time.time);
-        public float SenseCooldownFraction => settings.senseCooldownSeconds > 0f ? SenseCooldownRemaining / settings.senseCooldownSeconds : 0f;
+        public float SenseCooldownFraction => senseWait > 0f ? Mathf.Clamp01(SenseCooldownRemaining / senseWait) : 0f;
+        /// <summary>Hunter Sense has no long wait for the rest of this hunt.</summary>
+        public bool SenseRefilled { get; private set; }
 
         public event Action<Clue> ClueDiscovered;
         /// <summary>Raised when Hunter Sense is used: the clue it found, or null if none was in range.</summary>
@@ -177,6 +179,44 @@ namespace Game.Tracking
             ClueDiscovered?.Invoke(clue);
         }
 
+        /// <summary>A sign's name, the same each time the scene is loaded: its trail, and its turn along it.</summary>
+        static string IdOf(Trail t, int turn)
+        {
+            string path = t.name;
+            for (var p = t.transform.parent; p; p = p.parent) path = p.name + "/" + path;
+            return path + "#" + turn;
+        }
+
+        /// <summary>The signs found so far, for <see cref="RestoreFound"/> in the same hunt loaded again.</summary>
+        public List<string> FoundSigns()
+        {
+            var found = new List<string>();
+            foreach (var t in trails)
+                for (int i = 0; i < t.Clues.Count; i++)
+                    if (t.Clues[i].Discovered) found.Add(IdOf(t, i));
+            return found;
+        }
+
+        /// <summary>Marks signs as already found (on the map too), without telling anyone: no card, no word from the mentor.</summary>
+        public void RestoreFound(ICollection<string> signs)
+        {
+            foreach (var t in trails)
+                for (int i = 0; i < t.Clues.Count; i++)
+                {
+                    if (t.Clues[i].Discovered || !signs.Contains(IdOf(t, i))) continue;
+                    t.Clues[i].MarkDiscovered();
+                    CluesFound++;
+                }
+        }
+
+        /// <summary>Hunter Sense is ready now, and again as soon as each use has faded, until this hunt ends (the player
+        /// watched an ad for it).</summary>
+        public void RefillSense()
+        {
+            SenseRefilled = true;
+            senseReadyAt = senseWait = 0f;
+        }
+
         /// <summary>Highlights the nearest clue not yet found. Returns false while cooling down.</summary>
         public bool ActivateSense()
         {
@@ -192,7 +232,8 @@ namespace Game.Tracking
             }
             if (best) best.Highlight(settings.senseDurationSeconds);
             ShowSenseTrail(p);
-            senseReadyAt = Time.time + settings.senseCooldownSeconds;
+            senseWait = SenseRefilled ? settings.senseDurationSeconds : settings.senseCooldownSeconds;
+            senseReadyAt = Time.time + senseWait;
             SenseUsed?.Invoke(best);
             return true;
         }

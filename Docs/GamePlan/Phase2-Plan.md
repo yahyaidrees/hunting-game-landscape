@@ -217,7 +217,29 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - **On a phone** the store opens and gem prices work, but nothing can be bought with money until Google's payments are in: the screen says so.
   - **On the way:** panels wider than the screen now shrink to fit (`KitPanel`), so the store, the workshop, the daily and login panels keep their close button on 4:3 tablets; the hunt board had this for itself. The daily hunt's streak line no longer touches its third goal.
   - **Checks:** 18 new edit-mode tests (135 in all, all passing). In play mode, by real taps: every tab, each way a payment can end, restore, a lost connection, the offer running out, a restart, an old player's purchases, payments arriving during a hunt, and the screen at 16:9, 19.5:9 and 4:3. The scripts also compile for Android. Nothing has run on a phone.
-- **Next in M5:** Google's payments through Unity IAP (the package needs the owner signed in to Unity Hub), rewarded ads and interstitials, the consent form with the privacy drafts, the hunter pass.
+
+**Part 2, the ads (2026-12-24), is built and checked in the editor. The ad in it is a stand-in; real ones need AppLovin MAX and the owner's key.**
+
+- **Ads a player chooses, for a reward.** Offered from the first won hunt on, each with its own number a day (the agent's values, decisions log, 2026-12-24). Every offer is the same slate button with a small screen on it. It is there only while an ad can really be watched, and an ad closed early pays nothing and says so.
+
+  | Reward | Where | A day |
+  |---|---|---|
+  | The hunt's coins and materials once more | result card of a won hunt (not the tutorial's first win; the daily hunt's gems are not doubled) | 10 |
+  | The livestock income doubled | beside Collect, from 30 waiting coins | 3 |
+  | 30 minutes off an upgrade or a craft, or finished when less is left | building panel, workbench; with more than 2 minutes to go | 6 |
+  | Sense without its long wait for the rest of the hunt | a badge over the Sense button while it cools down; a card asks first, "Not now" puts it away for that hunt | 3 |
+  | A lost hunt taken up again, the trail kept | result card of a lost hunt, once per hunt | 3 |
+  | One more daily chest | daily panel, once the free one is open | 1 |
+  | The trail camera's photos at once | camera panel while it waits | 2 |
+
+- **A lost hunt taken up again** goes on from the last sign read while the animal knew nothing of the hunter, with the signs read so far on the map. Hunt 7 goes on from its wave, with at most one breach kept; hunt 8 keeps out the hides the jackal has already found; hunt 9 goes on from the hill once the call was used; hunt 10 with the goats home. Sense refilled by an ad in the lost play stays refilled. The daily hunt only on its own day.
+- **Ads between hunts** show only on the way out of a won hunt's result card: from the second visit on, after 10 minutes of play in all, 3 minutes apart, 3 minutes after an ad watched for a reward, at most 4 a day. None after a lost hunt or the tutorial's first win, and none for a player with "No ads between hunts" (or the old `removeads`, `unlockall`). No banners.
+- **Under an ad** the game stands still and silent, and Back and the pause menu do nothing. The pause menu, which opens by itself when the phone sends the game away in a hunt, stays shut under an ad and under the Sense card: the hunt already stands still there, and two owners of the clock could leave it frozen.
+- **Code:** `Scripts/Ads` (`AdsConfig` values, `AdRules` pure rules, `Ads` the running part, `IAdNetwork` the way to a real network, `TestAds` the editor's), `Hunt/HuntCheckpoint` (with `HuntSession.Keep`, `Retry`, and `HuntMode.Keep`, `Resume`), `UI/AdOfferButton`, `UI/SenseOfferView`, `FarmSceneBuilder.Ads`, `GrayboxR01Builder.Ads`, menu `Game > Ads`; `SaveData.ads` (no version bump). Remote Config: `ads_rewarded`, `ads_day_<placement>`, `ads_from_hunts`, `ads_cut_minutes`, `ads_income_from`, `ads_between`, `ads_between_from_session`, `ads_between_after_minutes`, `ads_between_gap`, `ads_between_after_reward`, `ads_between_day`, `ads_between_after_loss`. Analytics: `visit`, `ad_offer`, `ad_watch`, `ad_reward`, `ad_closed_early`, `ad_failed`, `ad_between`, `hunt_retry`, `hunt_doubled`, `farm_timer_cut`, `workshop_timer_cut`, `trailcam_reveal`, `daily_chest_extra`.
+- **On a phone** there is no ad network yet, so nothing is offered and nothing shows between hunts.
+- **On the way:** the building panel has its own message strip ("Not enough coins" went to the farm's, which the panel hides); the wild dogs read "Wild dog" on the board, the briefing and the photos, and the trail camera takes their picture (it showed a wolf); the result card's camera tab is whole on 4:3 tablets.
+- **Checks:** 22 new edit-mode tests (157 in all, all passing). In play mode, by real taps: every reward watched to the end, closed early, failing and with none loaded; hunts 2 to 10 and the daily hunt lost and taken up again, and hunt 5 then won (hunt 10's goats were put in the pen from code, not led); the ad between hunts and each reason for none; the Back button; the phone sending the game away with the Sense card or an ad open; the tutorial; the screens at 16:9, 19.5:9 and 4:3, and the Sense badge left-handed and at both button sizes. The scripts also compile for Android. Nothing has run on a phone.
+- **Next in M5:** Google's payments through Unity IAP (the package needs the owner signed in to Unity Hub), AppLovin MAX behind `IAdNetwork` (needs the owner's SDK key), the consent form with the privacy drafts, the hunter pass.
 
 ### M6. Cloud save and Gate C
 

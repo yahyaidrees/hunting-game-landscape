@@ -2,7 +2,10 @@
     "name": "Game.Ads",
     "rootNamespace": "Game.Ads",
     "references": [
-        "Game.Core"
+        "Game.Core",
+        "Game.Save",
+        "Game.Economy",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

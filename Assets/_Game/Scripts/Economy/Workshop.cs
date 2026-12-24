@@ -112,6 +112,18 @@ namespace Game.Economy
             return true;
         }
 
+        /// <summary>Takes time off the craft on the bench (the player watched an ad for it); with no more than that left
+        /// it is ready. False when none is running.</summary>
+        public static bool CutTimer(int seconds)
+        {
+            if (!Crafting || Ready || seconds <= 0) return false;
+            AnalyticsEvents.Log("workshop_timer_cut", ("item", Data.crafting), ("seconds", seconds), ("seconds_left", (int)SecondsLeft));
+            Data.craftEndsUtc = Math.Max(Now, Data.craftEndsUtc - seconds);
+            SaveGame.Save();
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Takes the finished craft. Returns its recipe (default when nothing was ready).</summary>
         public static Recipe Collect()
         {

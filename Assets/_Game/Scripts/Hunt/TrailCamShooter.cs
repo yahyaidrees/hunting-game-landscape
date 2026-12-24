@@ -17,7 +17,7 @@ namespace Game.Hunt
     public sealed class TrailCamShooter : MonoBehaviour
     {
         [Tooltip("The predators that can come by, as hunts name them (\"Wolf\"), each with its prefab.")]
-        [SerializeField] string[] species = { "Wolf", "Fox", "Jackal" };
+        [SerializeField] string[] species = { "Wolf", "Fox", "Jackal", "WildDog" };
         [SerializeField] GameObject[] prefabs;
         [Tooltip("The strap pulled tight, the buckle, a beep (TL-02).")]
         [SerializeField] SoundCue placedSound;

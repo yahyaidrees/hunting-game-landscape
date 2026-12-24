@@ -156,6 +156,19 @@ namespace Game.Economy
             return true;
         }
 
+        /// <summary>Another chest beside the day's free one (the player watched an ad for it): its own draw.</summary>
+        public static DailyReward OpenExtraChest()
+        {
+            var reward = DailyRules.ChestContents(Today, unchecked(Seed + 7919 * (Data.chestsOpened + 1)), Chest);
+            Data.chestsOpened++;
+            Pay(reward, "ad_second_chest");
+            AnalyticsEvents.Log("daily_chest_extra", ("coins", reward.coins), ("material", EconomyValues.Name(reward.material)),
+                                ("materials", reward.materials), ("gems", reward.gems), ("opened_total", Data.chestsOpened));
+            SaveGame.Save();
+            Changed?.Invoke();
+            return reward;
+        }
+
         /// <summary>Pays the bonus for finishing all three missions.</summary>
         public static bool TakeBonus(out DailyReward reward)
         {

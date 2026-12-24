@@ -241,7 +241,7 @@ namespace Game.UI.Farm
             huntTitle.text = open ? h.title : UiStrings.DailyPin.Text;
             var icon = open ? DailyHunt.SpeciesOf(plan).icon : null;
             if (icon) suspectIcon.sprite = icon;
-            suspect.text = UiStrings.BoardSuspect.Format(open ? h.predator : "?");
+            suspect.text = UiStrings.BoardSuspect.Format(open ? UiStrings.Species(h.predator) : "?");
             summary.text = open ? h.summary : "";
             int best = DailyHuntRules.WithStreak(EconomyValues.HuntReward(true, HuntGoals.Max).coins, DailyHuntRules.StreakPercent(c, day));
             reward.text = UiStrings.DailyReward.Format(best.ToString("N0", CultureInfo.CurrentCulture), DailyHuntRules.Gems(c, day));
@@ -291,7 +291,7 @@ namespace Game.UI.Farm
 
             huntTitle.text = h.title;
             if (h.predatorIcon) suspectIcon.sprite = h.predatorIcon;
-            suspect.text = UiStrings.BoardSuspect.Format(h.predator);
+            suspect.text = UiStrings.BoardSuspect.Format(UiStrings.Species(h.predator));
             summary.text = h.summary;
             int best = EconomyValues.HuntReward(true, HuntGoals.Max).coins;
             reward.text = UiStrings.BoardReward.Format(best.ToString("N0", CultureInfo.CurrentCulture));

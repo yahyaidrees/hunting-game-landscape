@@ -74,6 +74,7 @@ namespace Game.Editor
             Kit.Place((RectTransform)collect.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(620f, 120f), new Vector2(0.5f, 0f));
             var collectLabel = Child<TMP_Text>(collect.transform, "Label");
             collectLabel.enableAutoSizing = true; collectLabel.fontSizeMin = 28f; collectLabel.fontSizeMax = 44f;
+            var now = AdOffer(roll, "NowOffer", 'L', new Vector2(0.5f, 0f), Vector2.zero, new Vector2(620f, 120f));   // M5: in its place while the photos are to come
 
             // ---- the album: six photos a page ----
             var albumView = Kit.Stretch(Kit.Rect("Album", body));
@@ -110,7 +111,7 @@ namespace Game.Editor
             var comp = p.gameObject.AddComponent<TrailCamPanel>();
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title),
                 ("rollView", roll.gameObject), ("status", status), ("waitingArt", waiting.gameObject),
-                ("collectButton", collect), ("collectLabel", collectLabel),
+                ("collectButton", collect), ("collectLabel", collectLabel), ("nowOffer", now),
                 ("albumButton", album), ("albumLabel", Child<TMP_Text>(album.transform, "Label")),
                 ("albumView", albumView.gameObject), ("albumEmpty", empty),
                 ("prevButton", prev), ("nextButton", next), ("backButton", back),

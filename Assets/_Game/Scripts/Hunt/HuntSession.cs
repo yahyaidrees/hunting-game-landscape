@@ -53,6 +53,10 @@ namespace Game.Hunt
         /// <summary>The daily hunt (M4): whether this was it, whether this win was the day's paid one, and its streak.</summary>
         public bool daily, dailyPaid;
         public int dailyGems, streakDay, streakPercent;
+        /// <summary>This story hunt was won for the first time.</summary>
+        public bool firstWin;
+        /// <summary>The coins and materials were paid once more (M5: an ad watched for it).</summary>
+        public bool doubled;
     }
 
     /// <summary>
@@ -85,6 +89,10 @@ namespace Game.Hunt
         HuntDefinition surveyHunt;
         DailyHuntLayout daily;
         HuntMode mode;
+        /// <summary>The place a lost hunt goes on from in the next scene.</summary>
+        static HuntCheckpoint handedOver;
+        HuntCheckpoint kept, resumed;
+        bool disturbed;
 
         /// <summary>This hunt's mission type (hunts 7 to 10), or null for track and hunt.</summary>
         public HuntMode Mode => mode;
@@ -128,11 +136,13 @@ namespace Game.Hunt
         public EnvTimeOfDay.Mode TimeOfDay { get; private set; } = EnvTimeOfDay.Mode.Day;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Active = null; }
+        static void ResetStatics() { Active = null; handedOver = null; }
 
         void Awake()
         {
             Active = this;
+            var from = handedOver;
+            handedOver = null;
             Game.Core.Wind.WindSystem.BaseDirectionOverride = float.NaN;   // a daily hunt sets its own
             Game.Core.Wind.WindSystem.WanderScale = 1f;                    // (and the stakeout its own steadiness)
             if (hunts == null || hunts.Length == 0) return;
@@ -172,6 +182,7 @@ namespace Game.Hunt
             if (map && setup.mapCentre) map.transform.position = setup.mapCentre.position;
             Game.Weapons.WeaponController.WindDriftAt100m = hunt.windDriftAt100m;
             if (mode) mode.Bind(this, setup);
+            if (from != null && from.huntId == hunt.huntId && from.day == Day) resumed = from;
         }
 
         int Choose()
@@ -250,10 +261,62 @@ namespace Game.Hunt
         public void BeginHunt()
         {
             if (Stage != HuntStage.Briefing) return;
-            startTime = Time.time;
-            AnalyticsEvents.Log("hunt_start", ("hunt", hunt.huntId));
+            startTime = Time.time - (resumed != null ? resumed.seconds : 0f);
+            AnalyticsEvents.Log("hunt_start", ("hunt", hunt.huntId), ("resumed", resumed != null));
+            if (resumed != null) { Resume(); return; }
             var first = attackScene != null && attackScene.Length > 0 ? HuntStage.Investigate : HuntStage.Track;
             Enter(mode ? mode.FirstStage(first) : first);
+        }
+
+        // ---------- a lost hunt taken up again (M5) ----------
+
+        int Day => IsDaily ? DailyPlan.day : 0;
+
+        /// <summary>This play goes on from where the last one was still good (null: from the start).</summary>
+        public HuntCheckpoint Resumed => resumed;
+
+        /// <summary>Remembers this moment: were the hunt lost, it could be taken up from here. Called after each sign read
+        /// while the animal knows nothing of the hunter, and by the mission types at theirs.</summary>
+        public void Keep()
+        {
+            if (finished || endAt >= 0f || !tracking || hunt.guided) return;
+            var cp = new HuntCheckpoint { huntId = hunt.huntId, day = Day, stage = Stage, seconds = Elapsed, signs = tracking.FoundSigns() };
+            cp.position = PlayerPosition;
+            cp.yaw = tracking.Player ? tracking.Player.eulerAngles.y : 0f;
+            cp.Read(Report);
+            if (mode) mode.Keep(cp);
+            kept = cp;
+        }
+
+        /// <summary>The place this lost hunt can be taken up from, or null: it was won, there is nothing kept, this play was
+        /// the extra attempt already, or the daily hunt's day is over.</summary>
+        public HuntCheckpoint RetryFrom =>
+            Stage == HuntStage.Result && resumed == null && (Report.outcome == HuntOutcome.Escaped || Report.outcome == HuntOutcome.Overrun)
+            && kept != null && (kept.day == 0 || kept.day == Daily.Today) ? kept : null;
+
+        /// <summary>The same hunt again, on from the kept place.</summary>
+        public void Retry()
+        {
+            var from = RetryFrom;
+            if (from == null) return;
+            AnalyticsEvents.Log("hunt_retry", ("hunt", hunt.huntId), ("outcome", Report.outcome), ("stage", from.stage), ("clues", from.cluesFound));
+            from.senseRefilled = tracking && tracking.SenseRefilled;
+            handedOver = from;
+            Reload(hunt.huntId);
+        }
+
+        void Resume()
+        {
+            resumed.Write(Report);
+            if (tracking)
+            {
+                tracking.RestoreFound(resumed.signs);
+                if (resumed.senseRefilled) tracking.RefillSense();
+            }
+            var hunter = FindFirstObjectByType<Game.Player.FirstPersonController>();
+            if (hunter) hunter.Teleport(resumed.position, resumed.yaw);
+            if (mode) mode.Resume(resumed);
+            Enter(resumed.stage);
         }
 
         // ---------- a mission type's stages (hunts 7 to 10) ----------
@@ -508,6 +571,12 @@ namespace Game.Hunt
 
         void OnClue(Clue clue)
         {
+            ReadSign(clue);
+            if (!disturbed) Keep();
+        }
+
+        void ReadSign(Clue clue)
+        {
             Report.cluesFound++;
             bool atScene = attackScene != null && attackScene.Contains(clue);
             if (OnWrongTrail(clue)) Report.wrongTrail = true;
@@ -540,6 +609,7 @@ namespace Game.Hunt
 
         void OnTargetHit(HitOutcome outcome)
         {
+            disturbed = true;
             if (!health.IsDead || endAt >= 0f) return;
             Report.outcome = outcome == HitOutcome.CleanKill ? HuntOutcome.CleanKill : HuntOutcome.Kill;
             Report.shotDistance = health.LastHit.distance;
@@ -551,6 +621,7 @@ namespace Game.Hunt
             // the Unseen goal: it ran from the hunter before any hit (not LieUp: a bedded animal starts in it, and one
             // that settles after running has already fled)
             if (Report.hits == 0 && (state == AnimalState.Flee || state == AnimalState.Charge)) Report.fled = true;
+            if (state == AnimalState.Flee || state == AnimalState.Charge || state == AnimalState.Gone) disturbed = true;
             if (state != AnimalState.Gone || endAt >= 0f || health && health.IsDead) return;
             if (mode && mode.IgnoresTargetEscape) return;
             Report.outcome = HuntOutcome.Escaped;
@@ -602,7 +673,7 @@ namespace Game.Hunt
             string source = "hunt_" + hunt.huntId;
             if (killed && !r.daily)
             {
-                SaveGame.Data.MarkHuntDone(hunt.huntId);           // the game opens on the next hunt from now on
+                r.firstWin = SaveGame.Data.MarkHuntDone(hunt.huntId);   // the game opens on the next hunt from now on
                 SaveGame.Data.farm.lastHuntWonUtc = SaveGame.Now;  // ends a raid on the farm; the next one comes a day later
             }
             if (r.daily) source = "daily_hunt";
@@ -622,6 +693,23 @@ namespace Game.Hunt
             }
             SaveGame.Save();
             Enter(HuntStage.Result);
+        }
+
+        /// <summary>The coins and materials of a won hunt can be paid once more (M5). Not after the tutorial's own win:
+        /// nothing interrupts a new player's first way home.</summary>
+        public bool CanPayAgain => Won && !Report.doubled && Report.coins + Report.materials > 0 && !(hunt.guided && Report.firstWin);
+
+        /// <summary>Pays them once more (the player watched an ad for it). The daily hunt's gems are not part of it.</summary>
+        public bool PayAgain()
+        {
+            if (!CanPayAgain) return false;
+            var r = Report;
+            r.doubled = true;
+            Wallet.Add(Currency.Coins, r.coins, "ad_double_hunt", false);
+            Wallet.Add(r.material, r.materials, "ad_double_hunt", false);
+            AnalyticsEvents.Log("hunt_doubled", ("hunt", hunt.huntId), ("coins", r.coins), ("materials", r.materials));
+            SaveGame.Save();
+            return true;
         }
 
         // ---------- what the HUD shows ----------

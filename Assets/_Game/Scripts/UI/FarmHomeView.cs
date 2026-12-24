@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using Game.Ads;
 using Game.Core.Analytics;
 using Game.Core.Audio;
 using Game.Core.Flow;
@@ -44,6 +45,8 @@ namespace Game.UI
         [SerializeField] RectTransform storageFill;
         [SerializeField] Button collectButton;
         [SerializeField] TMP_Text collectLabel;
+        [Tooltip("Beside Collect: twice as much, for an ad (M5).")]
+        [SerializeField] AdOfferButton doubleOffer;
 
         [Header("Raid and hunt (right)")]
         [SerializeField] GameObject raidAlert;
@@ -154,10 +157,10 @@ namespace Game.UI
             if (loginButton) loginButton.onClick.AddListener(() => OpenLogin(false));
             if (cameraButton) cameraButton.onClick.AddListener(OpenCamera);
             if (loadingCover) loadingCover.SetActive(false);
-            buildingPanel.Message += toast.Show;
             if (dogPanel) dogPanel.Adopted += OnDogAdopted;
             if (workshopPanel) workshopPanel.Collected += OnCrafted;
             if (raidTrapHint) raidTrapHint.onClick.AddListener(() => { if (farmTrap) OnTrapTapped(farmTrap); });
+            doubleOffer.ShownChanged += MakeRoom;
         }
 
         void OnEnable()
@@ -232,6 +235,8 @@ namespace Game.UI
             ShowWorkshopVisit(Workshop.Visit());   // M4: the workshop goes up the day after the first visit
             craftWasReady = Workshop.Ready;
             AddWorldTags();
+            doubleOffer.Bind(AdPlacement.DoubleIncome, () => Game.Farm.Farm.Waiting >= Ads.Ads.IncomeFrom,
+                             () => UiStrings.AdDoubleIncome.Text, CollectDoubled, toast.Show);
             ShowFarm();
             ShowDaily();
             ShowStarter();
@@ -279,8 +284,9 @@ namespace Game.UI
 
         void Update()
         {
+            if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading && !Ads.Ads.Showing;
+            if (Ads.Ads.Showing) return;   // nothing is told under an ad
             ShowPurchase();
-            if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading;
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
             Game.Farm.Farm.Tick();
@@ -569,6 +575,24 @@ namespace Game.UI
             int n = Game.Farm.Farm.Collect();
             if (n > 0) toast.Show(UiStrings.FarmCollected.Format(n.ToString("N0", CultureInfo.CurrentCulture)));
             ShowIncome();
+            doubleOffer.Look();
+        }
+
+        // an ad was watched for it
+        void CollectDoubled()
+        {
+            int n = Game.Farm.Farm.Collect(true);
+            if (n > 0) toast.Show(UiStrings.AdIncomeDoubled.Format(n.ToString("N0", CultureInfo.CurrentCulture)));
+            ShowIncome();
+        }
+
+        // Collect moves over for the offer beside it
+        void MakeRoom()
+        {
+            bool two = doubleOffer.Shown;
+            var r = (RectTransform)collectButton.transform;
+            r.sizeDelta = new Vector2(two ? 226f : 300f, r.sizeDelta.y);
+            r.anchoredPosition = new Vector2(two ? -93f : 0f, r.anchoredPosition.y);
         }
 
         void OpenBuilding(FarmBuilding b)
@@ -581,10 +605,16 @@ namespace Game.UI
 
         string lastUpgrade;
 
+        // a finished upgrade is told where the player looks: on the building's own panel while it is open
+        void TellUpgrade(string message)
+        {
+            if (buildingPanel.IsOpen) buildingPanel.Tell(message); else toast.Show(message);
+        }
+
         void OnUpgradeFinished(BuildingDefinition def, int level)
         {
             lastUpgrade = UiStrings.FarmUpgradeDone.Format(def.title, level);
-            toast.Show(lastUpgrade);
+            TellUpgrade(lastUpgrade);
             ShowFarm();
         }
 
@@ -594,7 +624,7 @@ namespace Game.UI
             string line = UiStrings.FarmLevelUp.Format(after);
             var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Farm, before, after);
             if (opened.Count > 0) line += "  " + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
-            toast.Show(string.IsNullOrEmpty(lastUpgrade) ? line : lastUpgrade + "\n" + line);
+            TellUpgrade(string.IsNullOrEmpty(lastUpgrade) ? line : lastUpgrade + "\n" + line);
             lastUpgrade = null;
             ShowFarm();
         }

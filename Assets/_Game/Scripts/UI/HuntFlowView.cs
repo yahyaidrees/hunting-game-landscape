@@ -1,3 +1,4 @@
+using Game.Ads;
 using Game.Hunt;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -46,6 +47,8 @@ namespace Game.UI
 
         [Tooltip("After a won hunt: leave the trail camera here (M4). Its label says when the photos come.")]
         [SerializeField] Button cameraButton;
+        [Tooltip("M5, in the same place beside the pay: an ad for the pay once more after a win, or for another go after a loss.")]
+        [SerializeField] AdOfferButton doubleOffer, retryOffer;
 
         [Tooltip("Hunt HUD parts hidden while a card shows (sticks, buttons, panels).")]
         [SerializeField] GameObject[] hideWithCards;
@@ -53,13 +56,21 @@ namespace Game.UI
         HuntSession session;
         float? farmX;
         Texture2D photo;
-        float? bodyRight;
+        float? bodyRight, coinsRight;
+        bool leaving;
 
         void Awake()
         {
             startButton.onClick.AddListener(() => { if (session) session.BeginHunt(); });
-            againButton.onClick.AddListener(() => { if (session) session.Restart(); });
-            if (farmButton) farmButton.onClick.AddListener(() => { if (session) session.ToFarm(); });
+            againButton.onClick.AddListener(() => Leave(() => session.Restart()));
+            if (farmButton) farmButton.onClick.AddListener(() => Leave(() => session.ToFarm()));
+            doubleOffer.Bind(AdPlacement.DoubleHunt, () => session && session.CanPayAgain, () => UiStrings.AdDoubleHunt.Text,
+                             () => { if (session.PayAgain()) ShowPay(); });
+            doubleOffer.ShownChanged += MakeRoom;
+            retryOffer.Bind(AdPlacement.Retry, () => session && session.RetryFrom != null,
+                            () => (session.Mode is WatchPost ? UiStrings.AdRetryWave : UiStrings.AdRetry).Text,
+                            () => { leaving = true; session.Retry(); });
+            retryOffer.ShownChanged += MakeRoom;
             if (gunButton) gunButton.onClick.AddListener(() => { if (WeaponLoadout.Active) WeaponLoadout.Active.Next(); ShowGun(); });
             SetLabel(againButton, UiStrings.ResultHuntAgain);
             SetLabel(farmButton, UiStrings.ResultToFarm);
@@ -76,6 +87,39 @@ namespace Game.UI
             session.StageChanged += Show;
             Show(session.Stage);
         }
+
+        // off the result card, one way or the other: an ad may show first (M5)
+        void Leave(System.Action go)
+        {
+            if (!session || leaving || Ads.Ads.Showing) return;
+            leaving = true;
+            var r = session.Report;
+            Ads.Ads.AtBreak(new HuntBreak { won = session.Won, tutorial = session.Hunt.guided && r.firstWin, rewardWatched = r.doubled }, go);
+        }
+
+        // the pay moves to the left of the offer beside it
+        void MakeRoom()
+        {
+            var pay = resultCoins.rectTransform;
+            coinsRight ??= pay.offsetMax.x;
+            var offer = doubleOffer.Shown ? doubleOffer : retryOffer.Shown ? retryOffer : null;
+            float room = offer ? ((RectTransform)offer.transform).rect.width + 24f : 0f;
+            pay.offsetMax = new Vector2(coinsRight.Value - room, pay.offsetMax.y);
+        }
+
+        void ShowPay()
+        {
+            var r = session.Report;
+            int times = r.doubled ? 2 : 1;
+            string pay = r.coins <= 0 ? UiStrings.ResultNoReward.Text
+                       : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins * times, r.materials * times, UiStrings.Currency(r.material).Text)
+                       : UiStrings.ResultCoins.Format(r.coins * times);
+            resultCoins.text = r.doubled ? UiStrings.ResultDoubled.Format(pay) : pay;
+        }
+
+        // the briefing of a lost hunt taken up again says where it goes on
+        string ResumedText(HuntCheckpoint from) => session.Mode is WatchPost post
+            ? UiStrings.BriefResumedWave.Format(from.wave + 1, post.Waves) : UiStrings.BriefResumed.Text;
 
         static void SetLabel(Button b, Str s)
         {
@@ -102,6 +146,24 @@ namespace Game.UI
             cameraButton.gameObject.SetActive(can);
             cameraButton.interactable = can;
             SetLabel(cameraButton, UiStrings.CamLeave);
+            FitCamera(can);
+        }
+
+        /// <summary>What stays free at each side of the screen beside the result card.</summary>
+        const float EdgeRoom = 20f;
+
+        // The camera's tab hangs off the card's right edge. Where the screen is too narrow for it (4:3) the two move over
+        // to the left together, a little smaller if even that is not enough.
+        void FitCamera(bool shown)
+        {
+            var tab = (RectTransform)cameraButton.transform;
+            var card = (RectTransform)tab.parent;
+            float room = ((RectTransform)card.parent).rect.width - 2f * EdgeRoom;
+            float beside = shown ? tab.anchoredPosition.x + tab.rect.width : 0f;
+            float scale = Mathf.Min(1f, room / (card.rect.width + beside));
+            float toTheRight = (card.rect.width * 0.5f + beside) * scale;   // from the card's middle
+            card.localScale = new Vector3(scale, scale, 1f);
+            card.anchoredPosition = new Vector2(Mathf.Min(0f, room * 0.5f - toTheRight), card.anchoredPosition.y);
         }
 
         void OnDestroy()
@@ -206,11 +268,11 @@ namespace Game.UI
             if (brief)
             {
                 briefingTitle.text = hunt.title;
-                briefingBody.text = hunt.briefing;
+                briefingBody.text = session.Resumed != null ? ResumedText(session.Resumed) : hunt.briefing;
                 if (briefingFacts)
                 {
                     var wind = Game.Core.Wind.WindSystem.Active;
-                    string facts = UiStrings.BriefSuspect.Format(hunt.predator);
+                    string facts = UiStrings.BriefSuspect.Format(UiStrings.Species(hunt.predator));
                     if (wind) facts += "      " + UiStrings.Wind(wind.DirectionDegrees, wind.Strength);
                     briefingFacts.text = facts;
                 }
@@ -230,9 +292,7 @@ namespace Game.UI
                 resultStats.text = session.Mode ? session.Mode.ResultStats(r, minutes, secs) ?? $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}"
                                  : $"Time  {minutes}:{secs:00}   Clues  {r.cluesFound} of {r.cluesTotal}   Shots  {r.shots}{shot}";
                 if (resultGoals) resultGoals.text = GoalLines(hunt, r.goalsMet, r.goalsNew, true);
-                resultCoins.text = r.coins <= 0 ? UiStrings.ResultNoReward.Text
-                                 : r.materials > 0 ? UiStrings.ResultCoinsAndMaterial.Format(r.coins, r.materials, UiStrings.Currency(r.material).Text)
-                                 : UiStrings.ResultCoins.Format(r.coins);
+                ShowPay();
                 if (resultLevel)
                 {
                     // M4: daily missions finished in this hunt, always on one line so the card keeps its room

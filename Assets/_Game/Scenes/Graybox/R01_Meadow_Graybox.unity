@@ -6192,7 +6192,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
       time: 0.15
@@ -6250,7 +6250,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 1
@@ -50932,10 +50932,12 @@ MonoBehaviour:
   - Wolf
   - Fox
   - Jackal
+  - WildDog
   prefabs:
   - {fileID: 4181446368429425081, guid: d78cc4d659e5e43488b9f38793d72965, type: 3}
   - {fileID: 8846330940326025261, guid: df7d2cb00860dcc4d9ca00690e2fa142, type: 3}
   - {fileID: 1156905852325608334, guid: 1b2134a8ac7b4a24face2b4bf17004f5, type: 3}
+  - {fileID: 6578900544045284221, guid: c98eb432f005b314e934d691276dc8b0, type: 3}
   placedSound: {fileID: 11400000, guid: 8eff88aa2806b7945a35ecdaf9749854, type: 2}
   distance: 3.6
   height: 0.8
@@ -117644,7 +117646,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 54
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1

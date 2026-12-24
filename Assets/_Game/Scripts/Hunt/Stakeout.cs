@@ -142,6 +142,10 @@ namespace Game.Hunt
             if (hunter) hunter.MoveLocked = false;
         }
 
+        // a retry (M5) goes on beside the cache, and the hides it was scented in stay out of the choice
+        public override void Keep(HuntCheckpoint cp) => cp.tried = (bool[])tried.Clone();
+        public override void Resume(HuntCheckpoint cp) { if (cp.tried != null && cp.tried.Length == tried.Length) tried = (bool[])cp.tried.Clone(); }
+
         public override void Tick()
         {
             if (Session.Stage == HuntStage.Hide)
@@ -222,6 +226,7 @@ namespace Game.Hunt
                 jackal.gameObject.SetActive(false);
             }
             Session.ModeEnter(HuntStage.Hide);
+            Session.Keep();
         }
 
         void OnJackalState(AnimalState s)

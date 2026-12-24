@@ -17,7 +17,8 @@
         "Unity.ResourceManager",
         "Unity.TextMeshPro",
         "Unity.Notifications.Android",
-        "Game.Store"
+        "Game.Store",
+        "Game.Ads"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

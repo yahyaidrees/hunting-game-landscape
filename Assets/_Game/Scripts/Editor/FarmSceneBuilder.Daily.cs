@@ -71,6 +71,7 @@ namespace Game.Editor
             Kit.Place(note.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -402f), new Vector2(400f, 96f), new Vector2(0.5f, 1f));
             var open = Kit.Button(chest, "Open", "Open", 'M', UiPalette.Amber, Ink);
             Kit.Place((RectTransform)open.transform, new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(340f, 104f), new Vector2(0.5f, 0f));
+            var another = AdOffer(chest, "AnotherOffer", 'M', new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(340f, 104f));   // M5, once it is open
 
             // ---- the missions, on the right ----
             var list = Kit.Rect("Missions", body);
@@ -105,7 +106,7 @@ namespace Game.Editor
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title),
                 ("chestTitle", chestTitle), ("chestNote", note), ("chestPicture", picPivot), ("chestImage", chestImage),
                 ("chestClosed", Kit.Icon("Chest")), ("chestOpen", Kit.Icon("ChestOpen")),
-                ("chestButton", open), ("chestLabel", Child<TMP_Text>(open.transform, "Label")),
+                ("chestButton", open), ("chestLabel", Child<TMP_Text>(open.transform, "Label")), ("anotherOffer", another),
                 ("woodIcon", Kit.Icon("Wood")), ("ironIcon", Kit.Icon("Iron")), ("leatherIcon", Kit.Icon("Leather")),
                 ("bonusText", bonusText), ("bonusButton", bonus), ("bonusLabel", Child<TMP_Text>(bonus.transform, "Label")),
                 ("newIn", newIn), ("toast", toast));

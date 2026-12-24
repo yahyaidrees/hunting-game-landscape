@@ -48,7 +48,7 @@ namespace Game.UI
         void Update()
         {
             var keyboard = Keyboard.current;   // the Android Back button arrives as Escape
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !Ads.Ads.Showing && !SenseOfferView.TakesBack)
             {
                 if (open) Close(); else if (InHunt) Open();
             }
@@ -56,7 +56,8 @@ namespace Game.UI
 
         void OnApplicationPause(bool paused)
         {
-            if (paused && InHunt) Open();
+            // a real ad pauses the game as if the player had left it; under the Sense offer the hunt stands still already
+            if (paused && InHunt && !Ads.Ads.Showing && !SenseOfferView.IsOpen) Open();
             if (paused) GameSettings.Flush();
         }
 

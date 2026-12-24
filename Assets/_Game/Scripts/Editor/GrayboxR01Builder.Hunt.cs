@@ -157,10 +157,14 @@ namespace Game.Editor
 
             // the trail camera (M4): left at the kill site after a won hunt; it photographs the predators the scene has
             var shooter = go.AddComponent<TrailCamShooter>();
-            string[] camSpecies = { "Wolf", "Fox", "Jackal" };
-            var camPrefabs = camSpecies.Select(n => root.Find("Daily_" + n)).Select(t => t ? PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject) : null).ToArray();
+            string[] camSpecies = { "Wolf", "Fox", "Jackal", "WildDog" };
+            string[] camAnimals = { "Daily_Wolf", "Daily_Fox", "Daily_Jackal", "WildDog_H07_0" };
+            var camPrefabs = camAnimals.Select(n => root.Find(n)).Select(t => t ? PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject) : null).ToArray();
             for (int i = 0; i < camPrefabs.Length; i++) if (!camPrefabs[i]) log.AppendLine($"WARNING: trail camera: no {camSpecies[i]} prefab");
             var camSo = new SerializedObject(shooter);
+            var camNames = camSo.FindProperty("species");
+            camNames.arraySize = camSpecies.Length;
+            for (int i = 0; i < camSpecies.Length; i++) camNames.GetArrayElementAtIndex(i).stringValue = camSpecies[i];
             SetArray(camSo.FindProperty("prefabs"), camPrefabs.Cast<Object>().ToArray());
             camSo.FindProperty("placedSound").objectReferenceValue = audioAssets?.trailCamPlaced;
             camSo.ApplyModifiedPropertiesWithoutUndo();
@@ -593,6 +597,9 @@ namespace Game.Editor
             var rStats = Line("Stats", res, 30, new Color(ink.r, ink.g, ink.b, 0.8f), TextAnchor.UpperCenter, 540f, 50f);
             var rCoins = Line("Coins", res, 44, forest, TextAnchor.UpperCenter, 610f, 64f, FontStyle.Bold);
             var rLevel = Line("Level", res, 32, ink, TextAnchor.UpperCenter, 680f, 90f, FontStyle.Bold);   // M3: hunter XP and level
+            // M5: beside the pay, an ad for the same once more; in its place after a lost hunt, one for another go
+            var twice = AdOffer(res, "DoubleOffer", font, Vector2.one, new Vector2(-220f, -640f), new Vector2(360f, 80f));
+            var retry = AdOffer(res, "RetryOffer", font, Vector2.one, new Vector2(-240f, -640f), new Vector2(400f, 80f));
             var again = ButtonAt("AgainButton", res, "Hunt again", new Color(parchment.r * 0.82f, parchment.g * 0.78f, parchment.b * 0.7f));
             var farm = ButtonAt("FarmButton", res, UiStrings.ResultToFarm.english, amber);   // the home screen (Phase 2)
             ((RectTransform)farm.transform).anchoredPosition = new Vector2(210f, 80f);
@@ -631,7 +638,7 @@ namespace Game.Editor
                 ("briefingPhoto", photoImg), ("briefingPhotoCaption", photoCap),
                 ("result", res.parent.gameObject), ("resultTitle", rTitle), ("resultStars", rStars), ("resultBody", rBody),
                 ("resultStats", rStats), ("resultGoals", rGoals), ("resultCoins", rCoins), ("resultLevel", rLevel), ("againButton", again), ("farmButton", farm),
-                ("cameraButton", cam));
+                ("cameraButton", cam), ("doubleOffer", twice), ("retryOffer", retry));
             var so = new SerializedObject(view);
             SetArray(so.FindProperty("hideWithCards"), others.Cast<Object>().ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();

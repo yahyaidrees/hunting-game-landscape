@@ -1091,6 +1091,98 @@ MonoBehaviour:
     m_Key: store.waiting
     m_Metadata:
       m_Items: []
+  - m_Id: 5114258720878592
+    m_Key: ad.double_hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376064
+    m_Key: ad.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376065
+    m_Key: ad.retry_wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376066
+    m_Key: ad.double_income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376067
+    m_Key: ad.cut_timer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376068
+    m_Key: ad.finish_timer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376069
+    m_Key: ad.second_chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376070
+    m_Key: ad.photos_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376071
+    m_Key: ad.sense_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376072
+    m_Key: ad.sense_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376073
+    m_Key: ad.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376074
+    m_Key: ad.not_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376075
+    m_Key: ad.closed_early
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376076
+    m_Key: ad.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376077
+    m_Key: ad.income_doubled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376078
+    m_Key: ad.timer_cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376079
+    m_Key: result.doubled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376080
+    m_Key: brief.resumed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376081
+    m_Key: brief.resumed_wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967084736512
+    m_Key: species.wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897280
+    m_Key: species.fox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897281
+    m_Key: species.jackal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897282
+    m_Key: species.wild_dog
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -142,6 +142,7 @@ namespace Game.Hunt
             if (!target.Command(stop.position, comeSpeed)) return false;
             fox = Fox.Coming;
             Say(wary ? "answer_wary" : answers == 1 ? "answer_1" : "answer_2");
+            if (answers == 1) Session.Keep();   // a retry (M5) goes on from up here, the fox back in its bed
             return true;
         }
 

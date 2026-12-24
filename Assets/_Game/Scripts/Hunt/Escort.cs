@@ -436,19 +436,38 @@ namespace Game.Hunt
             herded = true;
             if (current != null) DriveOff(current, false);
             Say("all_home");
-            if (leader && den)
-            {
-                leader.transform.SetPositionAndRotation(den.position, den.rotation);
-                leader.StartBedded();
-                leader.gameObject.SetActive(true);
-            }
+            LeaderToDen();
             Session.ModeEnter(HuntStage.Track);
+            Session.Keep();
+        }
+
+        void LeaderToDen()
+        {
+            if (!leader || !den) return;
+            leader.transform.SetPositionAndRotation(den.position, den.rotation);
+            leader.StartBedded();
+            leader.gameObject.SetActive(true);
+        }
+
+        // a retry (M5): only the leader can be lost, so the goats are home and it is at its den again
+        public override void Resume(HuntCheckpoint cp)
+        {
+            begun = herded = true;
+            home = Total;
+            foreach (var g in goats) if (g) { g.enabled = true; g.gameObject.SetActive(true); }
+            PutInPen();
+            LeaderToDen();
         }
 
         // the end: any goat still out is put back in its pen (the farm never loses animals, plan section 8)
         void Tidy()
         {
             if (current != null && current.brain && current.phase != Dog.Done) DriveOff(current, false);
+            PutInPen();
+        }
+
+        void PutInPen()
+        {
             if (state == null || !pen) return;
             for (int i = 0; i < goats.Length; i++)
             {

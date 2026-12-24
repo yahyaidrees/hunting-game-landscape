@@ -246,6 +246,7 @@ namespace Game.Editor
             finishLabel.fontSize = 38f;
             FitOneLine(finishLabel, 26f);
             finish.gameObject.SetActive(false);
+            var cut = AdOffer(bench, "CutOffer", 'M', new Vector2(1f, 0.5f), new Vector2(-492f, 0f), new Vector2(330f, 104f));   // M5: time off for an ad
             var collect = Instance("Kit_ButtonMain", bench, "Collect");
             Kit.Place(collect, new Vector2(1f, 0.5f), new Vector2(-20f, 0f), new Vector2(460f, 120f), new Vector2(1f, 0.5f));
             collect.gameObject.SetActive(false);
@@ -270,7 +271,7 @@ namespace Game.Editor
             var comp = p.gameObject.AddComponent<WorkshopPanel>();
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title),
                 ("benchIcon", benchIcon), ("benchText", benchText), ("benchProgress", prog.gameObject), ("benchFill", bar.Find("Fill")),
-                ("benchTime", benchTime), ("finishButton", finish), ("finishLabel", finishLabel),
+                ("benchTime", benchTime), ("finishButton", finish), ("finishLabel", finishLabel), ("cutOffer", cut),
                 ("collectButton", collect.GetComponent<Button>()), ("collectLabel", Child<TMP_Text>(collect, "Label")),
                 ("benchEmpty", Kit.Icon("Workshop")), ("toast", toast), ("craftCue", sounds.craft));
             var so = new SerializedObject(comp);

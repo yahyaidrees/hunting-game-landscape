@@ -57,6 +57,8 @@ namespace Game.Save
         public NotifyData notify = new NotifyData();
         /// <summary>The store (M5): the starter pack's offer and the purchases already paid out.</summary>
         public StoreData store = new StoreData();
+        /// <summary>Ads (M5): the visits and play time that decide when they may show, and the day's counts.</summary>
+        public AdsData ads = new AdsData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -149,6 +151,9 @@ namespace Game.Save
             store ??= new StoreData();
             store.bought ??= new List<string>();
             store.orders ??= new List<string>();
+            ads ??= new AdsData();
+            ads.watched ??= new List<AdCountData>();
+            ads.watched.RemoveAll(x => x == null || string.IsNullOrEmpty(x.key));
             appVersion ??= "";
         }
     }
@@ -453,6 +458,38 @@ namespace Game.Save
         public List<string> orders = new List<string>();
         /// <summary>Purchases paid out.</summary>
         public int purchases;
+    }
+
+    /// <summary>
+    /// Ads (M5): what decides when one may show. Days are yyyymmdd, as in <see cref="DailyData"/>; times are Unix
+    /// seconds (UTC).
+    /// </summary>
+    [Serializable]
+    public sealed class AdsData
+    {
+        /// <summary>Visits so far: coming back after a while away begins a new one.</summary>
+        public int sessions;
+        /// <summary>The game was last on screen.</summary>
+        public long lastSeenUtc;
+        /// <summary>Time played, over all visits.</summary>
+        public double playSeconds;
+        /// <summary>The day the counts below belong to (0: none yet).</summary>
+        public int day;
+        /// <summary>Ads watched to the end for a reward that day, by placement.</summary>
+        public List<AdCountData> watched = new List<AdCountData>();
+        /// <summary>Ads shown between hunts that day.</summary>
+        public int betweenToday;
+        /// <summary>When an ad for a reward, and one between hunts, last ended (0: never).</summary>
+        public long lastRewardedUtc, lastBetweenUtc;
+        /// <summary>Totals, for analytics.</summary>
+        public int watchedTotal, betweenTotal;
+    }
+
+    [Serializable]
+    public sealed class AdCountData
+    {
+        public string key;
+        public int count;
     }
 
     /// <summary>Phone notifications (M4; owner, 2026-12-16): the farm card asking for them, and when they were sent.</summary>

@@ -204,8 +204,14 @@ namespace Game.Hunt
             }
         }
 
+        // a post that is overrun can be taken again from the wave it was in, with no more than one breach on it (M5; the
+        // first wave has nothing to keep: that is the hunt from its start)
+        public override void Keep(HuntCheckpoint cp) { cp.wave = wave + 1; cp.nextDog = nextDog; cp.breaches = Mathf.Min(cp.breaches, 1); }
+        public override void Resume(HuntCheckpoint cp) { wave = cp.wave - 1; nextDog = cp.nextDog; }
+
         void StartWave()
         {
+            if (wave >= 0) Session.Keep();
             nextWaveAt = -1f;
             wave++;
             active.Clear();

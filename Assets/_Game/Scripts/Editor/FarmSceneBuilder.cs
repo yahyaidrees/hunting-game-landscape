@@ -55,6 +55,7 @@ namespace Game.Editor
             EnsureLoginConfig(log);
             EnsureWorkshopConfig(log);
             EnsureStoreConfig(log);
+            EnsureAdsConfig(log);
             CopyMeadow();
 
             var previous = SceneManager.GetActiveScene();
@@ -441,7 +442,7 @@ namespace Game.Editor
                 ("farmLevel", refs.level), ("farmName", refs.name), ("hunterLevel", refs.hunter), ("levelFill", refs.fill), ("settingsButton", refs.settings),
                 ("coinsPlus", refs.coinsPlus), ("gemsPlus", refs.gemsPlus),
                 ("incomeTitle", incomeRefs.title), ("incomeAmount", incomeRefs.amount), ("incomeRate", incomeRefs.rate),
-                ("storageFill", incomeRefs.fill), ("collectButton", incomeRefs.button), ("collectLabel", incomeRefs.label),
+                ("storageFill", incomeRefs.fill), ("collectButton", incomeRefs.button), ("collectLabel", incomeRefs.label), ("doubleOffer", incomeRefs.doubled),
                 ("raidAlert", rightRefs.raid), ("raidButton", rightRefs.raidButton), ("raidTitle", rightRefs.raidTitle), ("raidLoss", rightRefs.raidLoss),
                 ("huntButton", rightRefs.hunt), ("huntLabel", rightRefs.huntLabel), ("huntNext", rightRefs.huntNext),
                 ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("markerLayer", markers), ("toast", toast), ("board", board),
@@ -533,7 +534,7 @@ namespace Game.Editor
             return bar;
         }
 
-        struct IncomeRefs { public TMP_Text title, amount, rate, label; public RectTransform fill; public Button button; }
+        struct IncomeRefs { public TMP_Text title, amount, rate, label; public RectTransform fill; public Button button; public AdOfferButton doubled; }
 
         static RectTransform IncomeCard(RectTransform safe, out IncomeRefs refs)
         {
@@ -555,6 +556,8 @@ namespace Game.Editor
             {
                 title = title, amount = amount, rate = rate, fill = (RectTransform)bar.Find("Fill"), button = button,
                 label = Child<TMP_Text>(br, "Label"),
+                // M5: twice as much for an ad; Collect makes room for it (FarmHomeView)
+                doubled = AdOffer(card, "DoubleOffer", 'S', new Vector2(0.5f, 0f), new Vector2(119f, 18f), new Vector2(174f, 84f)),
             };
             return card;
         }
@@ -685,12 +688,24 @@ namespace Game.Editor
             finishLabel.font = Kit.FontAsset(Kit.Font.BodyBold);
             finishLabel.fontSharedMaterial = Kit.OutlinedMaterial(Kit.Font.BodyBold);
             finishLabel.fontSize = 46f;
+            // M5: time off for an ad, where the third line of figures is while nothing is being built
+            var cut = AdOffer(prog, "CutOffer", 'M', new Vector2(0f, 1f), new Vector2(360f, -206f), new Vector2(420f, 92f));
             prog.gameObject.SetActive(false);
 
             var max = Kit.TextChild(body, "MaxLevel", "Highest level reached", Kit.Font.TitleSemi, 38f, UiPalette.Forest, TextAlignmentOptions.Center);
             max.rectTransform.anchorMin = Vector2.zero; max.rectTransform.anchorMax = new Vector2(1f, 0f); max.rectTransform.pivot = new Vector2(0.5f, 0f);
             max.rectTransform.offsetMin = new Vector2(0f, 30f); max.rectTransform.offsetMax = new Vector2(0f, 110f);
             max.gameObject.SetActive(false);
+
+            // the panel's own message strip, just under the card (two lines: an upgrade and a farm level)
+            var tr = Kit.Place(Kit.Rect("Toast", card), new Vector2(0.5f, 0f), new Vector2(0f, -14f), new Vector2(900f, 72f), new Vector2(0.5f, 1f));
+            Kit.Image(tr, Kit.Sprite("S_Pill"), Color.white, Image.Type.Sliced);
+            tr.gameObject.AddComponent<CanvasGroup>();
+            var tt = Kit.TextChild(tr, "Text", "", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.Center);
+            Kit.Stretch(tt.rectTransform, 30f, 0f, 30f, 0f);
+            tt.enableAutoSizing = true; tt.fontSizeMin = 20f; tt.fontSizeMax = 32f;
+            var toast = tr.gameObject.AddComponent<FarmToast>();
+            Kit.SetRefs(toast, ("text", tt));
 
             comp = p.gameObject.AddComponent<BuildingPanel>();
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title), ("picture", picture), ("level", level), ("note", note),
@@ -700,7 +715,7 @@ namespace Game.Editor
                 ("coinAmount", coinAmount), ("leatherAmount", leatherAmount), ("woodAmount", woodAmount), ("ironAmount", ironAmount),
                 ("upgradeButton", up.GetComponent<Button>()), ("upgradeLabel", Child<TMP_Text>(up, "Label")),
                 ("progressGroup", prog.gameObject), ("progressTitle", progTitle), ("progressFill", bar.Find("Fill")),
-                ("timeLeft", left), ("finishButton", finish), ("finishAmount", finishLabel), ("maxNote", max));
+                ("timeLeft", left), ("finishButton", finish), ("finishAmount", finishLabel), ("cutOffer", cut), ("maxNote", max), ("toast", toast));
             var so = new SerializedObject(comp);
             var list = so.FindProperty("stats");
             list.arraySize = stats.Length;

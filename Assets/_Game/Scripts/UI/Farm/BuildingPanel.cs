@@ -1,4 +1,5 @@
 using System.Globalization;
+using Game.Ads;
 using Game.Economy;
 using Game.Farm;
 using Game.Save;
@@ -39,17 +40,20 @@ namespace Game.UI.Farm
         [SerializeField] TMP_Text timeLeft;
         [SerializeField] Button finishButton;
         [SerializeField] TMP_Text finishAmount;
+        [Tooltip("Time off the upgrade, for an ad (M5).")]
+        [SerializeField] AdOfferButton cutOffer;
 
         [Header("Top level")]
         [SerializeField] TMP_Text maxNote;
+
+        [Tooltip("What happens to the building, told on the panel itself (the farm's toast is behind it).")]
+        [SerializeField] FarmToast toast;
 
         static readonly Color Short = new Color32(0xC8, 0x45, 0x2F, 0xFF);
 
         BuildingDefinition def;
         float nextRefresh;
 
-        /// <summary>Raised with a message for the toast (not enough coins, builder busy, upgrade started).</summary>
-        public event System.Action<string> Message;
         /// <summary>Raised when an upgrade starts or finishes from the panel.</summary>
         public event System.Action<BuildingDefinition> Upgraded;
 
@@ -60,7 +64,11 @@ namespace Game.UI.Farm
         {
             upgradeButton.onClick.AddListener(Upgrade);
             finishButton.onClick.AddListener(FinishNow);
+            cutOffer.Bind(AdPlacement.CutTimer, () => Upgrading && Ads.Ads.WorthCutting(Game.Farm.Farm.SecondsLeft(def)),
+                          () => UiStrings.CutTimer(Game.Farm.Farm.SecondsLeft(def), Ads.Ads.CutSeconds), CutTimer, Tell);
         }
+
+        bool Upgrading => def && (Game.Farm.Farm.State(def)?.Upgrading ?? false);
 
         void OnEnable()
         {
@@ -84,6 +92,9 @@ namespace Game.UI.Farm
         }
 
         public void Close() => panel.Close();
+
+        /// <summary>A message on the panel's own strip.</summary>
+        public void Tell(string message) => toast.Show(message);
 
         void Update()
         {
@@ -152,7 +163,8 @@ namespace Game.UI.Farm
                 timeLeft.text = UiStrings.BuildingTimeLeft.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def)));
                 int gems = Game.Farm.Farm.FinishNowGems(def);
                 finishAmount.text = $"{UiStrings.BuildingFinishNow.Text}  {N(gems)}";
-                            }
+            }
+            cutOffer.Look();
         }
 
         void SetRow(int i, Sprite icon, string label, string value, string next)
@@ -178,15 +190,15 @@ namespace Game.UI.Farm
             {
                 case UpgradeResult.Started:
                 case UpgradeResult.Free:
-                    Message?.Invoke(UiStrings.FarmUpgradeStarted.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def))));
+                    Tell(UiStrings.FarmUpgradeStarted.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def))));
                     Upgraded?.Invoke(def);
                     break;
                 case UpgradeResult.NotEnough:
                     var c = Game.Farm.Farm.ShortOf(Game.Farm.Farm.Cost(def));
-                    Message?.Invoke(UiStrings.FarmNotEnough.Format(UiStrings.Currency(c).Text));
+                    Tell(UiStrings.FarmNotEnough.Format(UiStrings.Currency(c).Text));
                     break;
                 default:
-                    if (Game.Farm.Farm.Block(def) == UpgradeBlock.BuildersBusy) Message?.Invoke(UiStrings.FarmBuilderBusy.Text);
+                    if (Game.Farm.Farm.Block(def) == UpgradeBlock.BuildersBusy) Tell(UiStrings.FarmBuilderBusy.Text);
                     break;
             }
             Refresh();
@@ -196,7 +208,15 @@ namespace Game.UI.Farm
         {
             if (!def) return;
             if (Game.Farm.Farm.TryFinishNow(def)) Upgraded?.Invoke(def);
-            else Message?.Invoke(UiStrings.FarmNotEnoughGems.Text);
+            else Tell(UiStrings.FarmNotEnoughGems.Text);
+            Refresh();
+        }
+
+        // an ad was watched for it (an upgrade it finishes is told by the farm)
+        void CutTimer()
+        {
+            if (Game.Farm.Farm.CutTimer(def, Ads.Ads.CutSeconds) && Upgrading)
+                Tell(UiStrings.AdTimerCut.Format(UiStrings.Duration(Ads.Ads.CutSeconds)));
             Refresh();
         }
     }

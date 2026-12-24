@@ -1,3 +1,4 @@
+using Game.Ads;
 using Game.Core.Analytics;
 using Game.Economy;
 using Game.Save;
@@ -26,6 +27,8 @@ namespace Game.UI.Farm
         [SerializeField] Sprite chestClosed, chestOpen;
         [SerializeField] Button chestButton;
         [SerializeField] TMP_Text chestLabel;
+        [Tooltip("In the button's place once the chest is open: another one, for an ad (M5).")]
+        [SerializeField] AdOfferButton anotherOffer;
 
         [Header("The missions")]
         [SerializeField] MissionRow[] rows;
@@ -50,6 +53,8 @@ namespace Game.UI.Farm
             chestButton.onClick.AddListener(OpenChest);
             bonusButton.onClick.AddListener(TakeBonus);
             foreach (var r in rows) r.Claim += ClaimRow;
+            anotherOffer.Bind(AdPlacement.SecondChest, () => !Daily.ChestReady, () => UiStrings.AdSecondChest.Text,
+                              () => Got(Daily.OpenExtraChest()), toast.Show);
         }
 
         void OnEnable() => Daily.Changed += Show;
@@ -89,6 +94,7 @@ namespace Game.UI.Farm
             chestNote.text = chest ? UiStrings.DailyChestReady.Text : UiStrings.DailyChestNext.Format(UiStrings.Duration(Daily.SecondsToNewDay));
             chestButton.gameObject.SetActive(chest);
             chestLabel.text = UiStrings.DailyChestOpen.Text;
+            anotherOffer.Look();
 
             var missions = Daily.Missions;
             for (int i = 0; i < rows.Length; i++)
@@ -115,7 +121,11 @@ namespace Game.UI.Farm
 
         void OpenChest()
         {
-            if (!Daily.OpenChest(out var reward)) return;
+            if (Daily.OpenChest(out var reward)) Got(reward);
+        }
+
+        void Got(DailyReward reward)
+        {
             punch = 1f;
             toast.Show(UiStrings.DailyGot.Format(UiStrings.Reward(reward)));
         }

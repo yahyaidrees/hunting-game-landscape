@@ -1125,6 +1125,100 @@ MonoBehaviour:
     m_Localized: Payment on its way
     m_Metadata:
       m_Items: []
+  - m_Id: 5114258720878592
+    m_Localized: Double it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376064
+    m_Localized: Retry, trail kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376065
+    m_Localized: Retry this wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376066
+    m_Localized: "\xD72"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376067
+    m_Localized: '{0} faster'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376068
+    m_Localized: Finish now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376069
+    m_Localized: One more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376070
+    m_Localized: See the photos now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376071
+    m_Localized: Hunter Sense without the wait?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376072
+    m_Localized: Watch an ad, and for the rest of this hunt Sense is ready again
+      as soon as it fades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376073
+    m_Localized: Watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376074
+    m_Localized: Not now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376075
+    m_Localized: Closed early, no reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376076
+    m_Localized: No ad right now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376077
+    m_Localized: 'Doubled: {0} coins collected'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376078
+    m_Localized: '{0} taken off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376079
+    m_Localized: 'Doubled: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376080
+    m_Localized: You still have the trail. The signs you read are on your map, and
+      you go on from the last one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5114258796376081
+    m_Localized: The watch is yours again. You take it up at wave {0} of {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967084736512
+    m_Localized: Wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897280
+    m_Localized: Fox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897281
+    m_Localized: Jackal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5119967260897282
+    m_Localized: Wild dog
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

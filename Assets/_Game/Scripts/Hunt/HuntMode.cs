@@ -38,6 +38,12 @@ namespace Game.Hunt
         /// <summary>The target's escape does not end the hunt (the watch post: its leader only runs off).</summary>
         public virtual bool IgnoresTargetEscape => false;
 
+        /// <summary>The session keeps this moment for a retry (M5): adds what this mode needs to go on from it.</summary>
+        public virtual void Keep(HuntCheckpoint cp) { }
+
+        /// <summary>The hunt goes on from a kept moment: put back what <see cref="Keep"/> added. Its stage is entered next.</summary>
+        public virtual void Resume(HuntCheckpoint cp) { }
+
         /// <summary>The predator call was blown from here (hunt 9). True when this hunt's animal answers it.</summary>
         public virtual bool OnCall(Vector3 from) => false;
 

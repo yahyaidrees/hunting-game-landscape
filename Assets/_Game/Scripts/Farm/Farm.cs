@@ -214,14 +214,17 @@ namespace Game.Farm
 
         // ---------- what the player does ----------
 
-        /// <summary>Puts the waiting income in the wallet. Returns the coins collected.</summary>
-        public static int Collect()
+        /// <summary>Puts the waiting income in the wallet, twice over when <paramref name="doubled"/> (the player watched
+        /// an ad for it). Returns the coins it came to.</summary>
+        public static int Collect(bool doubled = false)
         {
             Tick();
             int n = FarmRules.TakeStored(Data);
             if (n <= 0) return 0;
             Wallet.Add(Currency.Coins, n, "farm_income", false);
-            AnalyticsEvents.Log("farm_collect", ("coins", n), ("raid", RaidActive));
+            if (doubled) Wallet.Add(Currency.Coins, n, "ad_double_income", false);
+            AnalyticsEvents.Log("farm_collect", ("coins", n), ("raid", RaidActive), ("doubled", doubled));
+            if (doubled) n *= 2;
             Daily.Count(MissionKind.CollectIncome, n);
             SaveGame.Save();
             Changed?.Invoke();
@@ -263,6 +266,22 @@ namespace Game.Farm
             b.upgradeEndsUtc = Now;
             Tick();
             SaveGame.Save();
+            return true;
+        }
+
+        /// <summary>Takes time off the running upgrade (the player watched an ad for it); with no more than that left it
+        /// is finished. False when none is running.</summary>
+        public static bool CutTimer(BuildingDefinition def, int seconds)
+        {
+            Tick();
+            var b = State(def);
+            if (b == null || !b.Upgrading || seconds <= 0) return false;
+            AnalyticsEvents.Log("farm_timer_cut", ("building", def.id), ("to_level", b.level + 1), ("seconds", seconds),
+                                ("seconds_left", (int)FarmRules.SecondsLeft(b, Now)));
+            b.upgradeEndsUtc = Math.Max(Now, b.upgradeEndsUtc - seconds);
+            Tick();
+            SaveGame.Save();
+            Changed?.Invoke();
             return true;
         }
     }
