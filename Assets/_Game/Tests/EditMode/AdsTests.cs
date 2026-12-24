@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Game.Ads;
 using Game.Core.Analytics;
+using Game.Core.Consent;
 using Game.Economy;
 using Game.Farm;
 using Game.Hunt;
@@ -32,6 +33,7 @@ namespace Game.Tests
             Action<AdResult> ended;
 
             public void Start() => started++;
+            public void SetPersonal(bool allowed) { }
             public void ShowRewarded(string placement, Action<AdResult> e) { rewarded++; ended = e; }
             public void ShowBetween(string placement, Action<AdResult> e) { between++; ended = e; }
             public void End(AdResult r) => ended(r);
@@ -70,6 +72,8 @@ namespace Game.Tests
             Ads.Ads.ClockOverride = () => now;
             remoteWas = RemoteTuning.Provider;
             RemoteTuning.Provider = remote = new FakeRemote();
+            Privacy.UseMemory(true);
+            Privacy.RegionOverride = () => false;   // where nobody has to be asked (PrivacyTests has the rest)
             Ads.Ads.UseNetwork(net = new FakeAds());
         }
 
@@ -77,6 +81,7 @@ namespace Game.Tests
         public void TearDown()
         {
             Ads.Ads.UseNetwork(null);
+            Privacy.UseMemory(false);
             Ads.Ads.ClockOverride = null;
             RemoteTuning.Provider = remoteWas;
             Daily.ClockOverride = null;

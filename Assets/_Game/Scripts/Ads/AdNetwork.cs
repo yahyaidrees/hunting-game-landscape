@@ -22,8 +22,12 @@ namespace Game.Ads
         /// <summary>For analytics: "max", "test".</summary>
         string Name { get; }
 
-        /// <summary>Starts it and loads the first ad of each kind; it keeps one of each ready from then on.</summary>
+        /// <summary>Starts it and loads the first ad of each kind; it keeps one of each ready from then on. Called once,
+        /// and only when the player may be shown ads at all (<see cref="Game.Core.Consent.Privacy.AdsAllowed"/>).</summary>
         void Start();
+
+        /// <summary>Whether ads may be picked for this player. Said before <see cref="Start"/> and whenever it changes.</summary>
+        void SetPersonal(bool allowed);
 
         /// <summary>An ad for a reward is loaded.</summary>
         bool RewardedReady { get; }

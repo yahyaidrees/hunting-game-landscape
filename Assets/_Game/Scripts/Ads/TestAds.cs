@@ -18,6 +18,7 @@ namespace Game.Ads
         const float RewardSeconds = 3f;
 
         static TestAds active;
+        static bool personal;
         bool started;
 
         /// <summary>What the next test ad does.</summary>
@@ -35,6 +36,7 @@ namespace Game.Ads
         public event Action ReadyChanged;
 
         public void Start() => started = true;
+        public void SetPersonal(bool allowed) => personal = allowed;
 
         public void ShowRewarded(string placement, Action<AdResult> ended) => Show(placement, RewardSeconds, ended);
         public void ShowBetween(string placement, Action<AdResult> ended) => Show(placement, 0f, ended);
@@ -56,9 +58,7 @@ namespace Game.Ads
 
             public static void Open(string placement, float seconds, Action<AdResult> ended)
             {
-                var root = new GameObject("TestAd", typeof(RectTransform));
-                DontDestroyOnLoad(root);
-                var s = root.AddComponent<AdScreen>();
+                var s = TestScreen.Open("TestAd").AddComponent<AdScreen>();
                 s.ended = ended;
                 s.forReward = seconds > 0f;
                 s.endsAt = Time.unscaledTime + seconds;
@@ -67,26 +67,14 @@ namespace Game.Ads
 
             void Build(string placement)
             {
-                var canvas = gameObject.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 30000;
-                var scaler = gameObject.AddComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920, 1080);
-                scaler.matchWidthOrHeight = 1f;
-                gameObject.AddComponent<GraphicRaycaster>();
+                TestScreen.Write("Title", transform, "TEST AD", 110, 190f, 140f);
+                TestScreen.Write("Note", transform, "A stand-in for a real ad, in the editor only. It earns nothing.", 38, 60f, 60f);
+                TestScreen.Write("Placement", transform, placement + (personal ? "  (picked for this player)" : "  (not picked for this player)"), 38, -20f, 60f);
+                line = TestScreen.Write("Line", transform, "", 54, -150f, 90f);
 
-                Box("Back", transform, new Color(0.09f, 0.11f, 0.14f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-                Write("Title", "TEST AD", 110, 190f, 140f);
-                Write("Note", "A stand-in for a real ad, in the editor only. It earns nothing.", 38, 60f, 60f);
-                Write("Placement", placement, 38, -20f, 60f);
-                line = Write("Line", "", 54, -150f, 90f);
-
-                var close = Box("Close", transform, new Color(0.85f, 0.87f, 0.9f), Vector2.one, Vector2.one, new Vector2(-100f, -100f), new Vector2(120f, 120f));
+                var close = TestScreen.Box("Close", transform, TestScreen.Light, Vector2.one, Vector2.one, new Vector2(-100f, -100f), new Vector2(120f, 120f));
                 close.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-                var x = Write("X", "X", 64, 0f, 120f);
-                x.color = Color.black;
-                x.rectTransform.SetParent(close.transform, false);
+                TestScreen.Write("X", close.transform, "X", 64, 0f, 120f).color = Color.black;
                 Update();
             }
 
@@ -101,30 +89,6 @@ namespace Game.Ads
                 bool early = forReward && Time.unscaledTime < endsAt;
                 Destroy(gameObject);
                 ended(early ? AdResult.ClosedEarly : AdResult.Finished);
-            }
-
-            static Image Box(string name, Transform parent, Color color, Vector2 min, Vector2 max, Vector2 pos, Vector2 size)
-            {
-                var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-                r.SetParent(parent, false);
-                r.anchorMin = min; r.anchorMax = max;
-                r.anchoredPosition = pos; r.sizeDelta = size;
-                var image = r.gameObject.AddComponent<Image>();
-                image.color = color;
-                return image;
-            }
-
-            Text Write(string name, string text, int size, float y, float height)
-            {
-                var r = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-                r.SetParent(transform, false);
-                r.anchorMin = new Vector2(0f, 0.5f); r.anchorMax = new Vector2(1f, 0.5f);
-                r.anchoredPosition = new Vector2(0f, y); r.sizeDelta = new Vector2(0f, height);
-                var t = r.gameObject.AddComponent<Text>();
-                t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                t.fontSize = size; t.text = text; t.alignment = TextAnchor.MiddleCenter; t.color = Color.white;
-                t.raycastTarget = false;
-                return t;
             }
         }
     }

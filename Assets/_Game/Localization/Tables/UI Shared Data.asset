@@ -131,14 +131,6 @@ MonoBehaviour:
     m_Key: farm.raid_loss
     m_Metadata:
       m_Items: []
-  - m_Id: 286898055286791
-    m_Key: farm.store_soon
-    m_Metadata:
-      m_Items: []
-  - m_Id: 286898055286792
-    m_Key: farm.settings_soon
-    m_Metadata:
-      m_Items: []
   - m_Id: 286898055286793
     m_Key: farm.collected
     m_Metadata:
@@ -1181,6 +1173,206 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5119967260897282
     m_Key: species.wild_dog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296581521408
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296724127744
+    m_Key: settings.tab_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322048
+    m_Key: settings.tab_graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322049
+    m_Key: settings.tab_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322050
+    m_Key: settings.tab_privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322051
+    m_Key: settings.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322052
+    m_Key: settings.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322053
+    m_Key: settings.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322054
+    m_Key: settings.low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322055
+    m_Key: settings.medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322056
+    m_Key: settings.high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322057
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322058
+    m_Key: settings.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322059
+    m_Key: settings.voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322060
+    m_Key: settings.alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322061
+    m_Key: settings.alerts_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322062
+    m_Key: settings.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322063
+    m_Key: settings.quality_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322064
+    m_Key: settings.frame_rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322065
+    m_Key: settings.frame_rate_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322066
+    m_Key: settings.blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322067
+    m_Key: settings.blood_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322068
+    m_Key: settings.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322069
+    m_Key: settings.scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322070
+    m_Key: settings.buttons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322071
+    m_Key: settings.invert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322072
+    m_Key: settings.invert_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322073
+    m_Key: settings.left_handed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322074
+    m_Key: settings.left_handed_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322075
+    m_Key: settings.reset_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322076
+    m_Key: settings.in_use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322077
+    m_Key: settings.auto_measured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322078
+    m_Key: settings.auto_guess
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322079
+    m_Key: privacy.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322080
+    m_Key: privacy.statistics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322081
+    m_Key: privacy.statistics_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322082
+    m_Key: privacy.statistics_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322083
+    m_Key: privacy.personal_ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322084
+    m_Key: privacy.personal_ads_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322085
+    m_Key: privacy.personal_ads_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322086
+    m_Key: privacy.ad_choices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322087
+    m_Key: privacy.ad_choices_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322088
+    m_Key: privacy.ad_choices_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322089
+    m_Key: privacy.policy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322090
+    m_Key: privacy.policy_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322091
+    m_Key: privacy.policy_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322092
+    m_Key: privacy.support_id
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322093
+    m_Key: privacy.support_id_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322094
+    m_Key: privacy.copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322095
+    m_Key: privacy.copied
     m_Metadata:
       m_Items: []
   m_Metadata:

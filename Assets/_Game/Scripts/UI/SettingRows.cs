@@ -1,17 +1,23 @@
 using System;
+using Game.Core.Consent;
 using Game.Core.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Game.UI
 {
-    /// <summary>The options a settings row can show (each maps to one GameSettings property).</summary>
+    /// <summary>The options a settings row can show (each maps to one property of GameSettings or Privacy). Scenes keep
+    /// the number: new ones go at the end.</summary>
     public enum SettingKey
     {
         LookSensitivity, ScopeSensitivity, ButtonScale, MusicVolume, SoundVolume, VoiceVolume,
         InvertLook, LeftHanded, Blood, QualityTier, FrameRate,
         /// <summary>Farm alerts (M4): turning it on asks the phone's permission.</summary>
-        Notifications
+        Notifications,
+        /// <summary>Statistics and crash reports (M5).</summary>
+        Statistics,
+        /// <summary>Ads picked for the player, where no consent form asks about it (M5).</summary>
+        PersonalAds
     }
 
     static class SettingAccess
@@ -61,6 +67,8 @@ namespace Game.UI
             SettingKey.LeftHanded => GameSettings.LeftHanded,
             SettingKey.Blood => GameSettings.Blood,
             SettingKey.Notifications => PhoneNotifications.On,
+            SettingKey.Statistics => Privacy.Statistics,
+            SettingKey.PersonalAds => Privacy.PersonalAds,
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, "not an on/off option")
         };
 
@@ -75,6 +83,8 @@ namespace Game.UI
                     if (v) PhoneNotifications.TurnOn("settings", true);
                     else PhoneNotifications.TurnOff("settings");
                     break;
+                case SettingKey.Statistics: Privacy.Statistics = v; break;
+                case SettingKey.PersonalAds: Privacy.PersonalAds = v; break;
                 default: throw new ArgumentOutOfRangeException(nameof(key), key, "not an on/off option");
             }
         }

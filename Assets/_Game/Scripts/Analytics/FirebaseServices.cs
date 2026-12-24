@@ -8,6 +8,7 @@ using Firebase.Crashlytics;
 using Firebase.Extensions;
 using Firebase.RemoteConfig;
 using Game.Core.Analytics;
+using Game.Core.Consent;
 using Game.Core.Settings;
 using UnityEngine;
 
@@ -19,12 +20,15 @@ namespace Game.Analytics
     /// AnalyticsEvents goes to Firebase Analytics, uncaught exceptions to Crashlytics, and RemoteTuning reads
     /// Remote Config. Events logged while Firebase starts up are queued and sent once it is ready. If Firebase can
     /// not start (Google Play services missing or out of date), the game runs on without it.
+    /// Statistics and crash reports obey the player (<see cref="Privacy"/>): both libraries come switched off
+    /// (Assets/Plugins/Android/GamePrivacy.androidlib) and collect only after <see cref="ApplyConsent"/> has said yes.
     /// </summary>
     public static class FirebaseServices
     {
         const int MaxQueued = 200;
         static readonly List<(string name, (string key, object value)[] parameters)> queue = new List<(string, (string, object)[])>();
         static bool ready, failed;
+        static bool? collecting;   // what Firebase was last told
 
         public static bool Ready => ready;
 
@@ -32,6 +36,7 @@ namespace Game.Analytics
         static void Start()
         {
             ready = failed = false;
+            collecting = null;
             queue.Clear();
             AnalyticsEvents.Sink = new QueueSink();
 #if UNITY_EDITOR && !GAME_FIREBASE_IN_EDITOR
@@ -74,21 +79,60 @@ namespace Game.Analytics
         {
             ready = true;
             Crashlytics.ReportUncaughtExceptionsAsFatal = true;
-            FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+            ApplyConsent();
+            Privacy.Changed += ApplyConsent;
 
             var sink = new FirebaseSink();
             AnalyticsEvents.Sink = sink;
-            foreach (var (name, parameters) in queue) sink.Send(name, parameters);
+            if (Privacy.Statistics)
+                foreach (var (name, parameters) in queue) sink.Send(name, parameters);
             queue.Clear();
 
-            SetTierProperty(QualityTiers.Current);
             QualityTiers.Applied += SetTierProperty;
             StartRemoteConfig();
         }
 
-        static void SetTierProperty(QualityTier tier)
+        // ---------- what the player allows ----------
+
+        /// <summary>Tells Firebase what the player allows, at the start and whenever it changes. Both switches and the
+        /// four purposes stay on the phone until they are set again.</summary>
+        static void ApplyConsent()
         {
             if (!ready) return;
+            var may = Privacy.Effective;
+            bool on = may.statistics == ConsentAnswer.Granted;
+            FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
+            {
+                { ConsentType.AnalyticsStorage, Say(may.statistics) },
+                { ConsentType.AdStorage, Say(may.adStorage) },
+                { ConsentType.AdUserData, Say(may.adUserData) },
+                { ConsentType.AdPersonalization, Say(may.personalAds) },
+            });
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(on);
+            Crashlytics.IsCrashlyticsCollectionEnabled = on;
+            bool was = collecting == true;
+            collecting = on;
+            if (on && !was)
+            {
+                SetTierProperty(QualityTiers.Current);
+                ReadSupportId();
+            }
+            else if (!on && was) FirebaseAnalytics.ResetAnalyticsData();   // the number that stood for this phone goes too
+        }
+
+        static ConsentStatus Say(ConsentAnswer a) => a == ConsentAnswer.Granted ? ConsentStatus.Granted : ConsentStatus.Denied;
+
+        /// <summary>The number Analytics knows this phone by, for the Privacy page: with it the player can ask for the data to be deleted.</summary>
+        static void ReadSupportId() =>
+            FirebaseAnalytics.GetAnalyticsInstanceIdAsync().ContinueWithOnMainThread(t =>
+            {
+                if (t.IsFaulted || t.IsCanceled || !Privacy.Statistics) return;
+                Privacy.SupportId = t.Result;
+            });
+
+        static void SetTierProperty(QualityTier tier)
+        {
+            if (!ready || collecting != true) return;
             FirebaseAnalytics.SetUserProperty("graphics_tier", tier.ToString().ToLowerInvariant());
             FirebaseAnalytics.SetUserProperty("graphics_auto", GameSettings.QualityTierChoice == GameSettings.AutoTier ? "true" : "false");
         }

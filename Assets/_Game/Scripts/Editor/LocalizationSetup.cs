@@ -17,8 +17,8 @@ namespace Game.Editor
     /// <summary>
     /// Sets up the Localization package (Phase 2 plan, M1: text in string tables from here on): the settings
     /// asset, English as the project language, and the "UI" string table filled from <see cref="UiStrings"/>.
-    /// The English in the code is the source: running this again updates the English entries; other languages
-    /// are added in the table and are never overwritten here.
+    /// The English in the code is the source: running this again updates the English entries and takes out the ones
+    /// the code no longer has; other languages are added in the table and are never overwritten here.
     /// </summary>
     public static class LocalizationSetup
     {
@@ -74,6 +74,11 @@ namespace Game.Editor
                 if (entry == null) { table.AddEntry(s.key, s.english); added++; }
                 else if (entry.Value != s.english) { entry.Value = s.english; changed++; }
             }
+            // nobody should translate a text that is no longer in the game
+            var keys = UiStrings.All().Select(s => s.key).ToHashSet();
+            var unused = collection.SharedData.Entries.Where(e => !keys.Contains(e.Key)).Select(e => (e.Id, e.Key)).ToList();
+            foreach (var (id, _) in unused) collection.RemoveEntry(id);
+            if (unused.Count > 0) log.Append("no longer used, taken out: " + string.Join(", ", unused.Select(u => u.Key)) + "; ");
             EditorUtility.SetDirty(table);
             EditorUtility.SetDirty(collection.SharedData);
             EditorUtility.SetDirty(settings);

@@ -56,6 +56,7 @@ namespace Game.Editor
             EnsureWorkshopConfig(log);
             EnsureStoreConfig(log);
             EnsureAdsConfig(log);
+            EnsurePrivacyConfig(log);
             CopyMeadow();
 
             var previous = SceneManager.GetActiveScene();
@@ -431,6 +432,7 @@ namespace Game.Editor
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
             var store = StorePanelUi(root, log);
+            var settings = SettingsPanelUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var notifyAsk = NotifyAskUi(root, out var notifyRefs);
             NotificationSettingsSetup(log);
@@ -439,7 +441,7 @@ namespace Game.Editor
             var view = new GameObject("FarmScreen").AddComponent<FarmHomeView>();
             Kit.SetRefs(view,
                 ("catalog", AssetDatabase.LoadAssetAtPath<HuntCatalog>(HuntCatalogPath)), ("farmCatalog", catalog), ("farmCamera", farmCamera),
-                ("farmLevel", refs.level), ("farmName", refs.name), ("hunterLevel", refs.hunter), ("levelFill", refs.fill), ("settingsButton", refs.settings),
+                ("farmLevel", refs.level), ("farmName", refs.name), ("hunterLevel", refs.hunter), ("levelFill", refs.fill), ("settingsButton", refs.settings), ("settings", settings),
                 ("coinsPlus", refs.coinsPlus), ("gemsPlus", refs.gemsPlus),
                 ("incomeTitle", incomeRefs.title), ("incomeAmount", incomeRefs.amount), ("incomeRate", incomeRefs.rate),
                 ("storageFill", incomeRefs.fill), ("collectButton", incomeRefs.button), ("collectLabel", incomeRefs.label), ("doubleOffer", incomeRefs.doubled),
@@ -461,7 +463,7 @@ namespace Game.Editor
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
                 ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, toast, veteran welcome, farm alerts card; ");
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, settings, toast, veteran welcome, farm alerts card; ");
         }
 
         // the tag over a building

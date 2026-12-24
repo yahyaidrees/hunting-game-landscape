@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using Game.Core.Consent;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -91,10 +92,14 @@ namespace Game.Editor
                 SetSymbolSetting("format", 1 | 2);   // Zip (kept for the Crashlytics upload) + IncludeInBundle (for Play)
                 PlayerSettings.Android.bundleVersionCode = code;
                 text.AppendLine(ContentDeliverySetup.SetUp().Trim());
+                var privacy = Resources.Load<PrivacyConfig>(PrivacyConfig.ResourceName);
+                if (forUpload && (!privacy || !PrivacyConfig.IsWebAddress(privacy.policyUrl)))
+                    text.AppendLine("WARNING no privacy policy address in " + PrivacyConfig.ResourceName + ".asset: Google Play wants the policy linked inside the app");
 
                 string output = forUpload ? $"Builds/Android/FarmerOfTheJungle-{code}.aab" : "Builds/Android/FarmerOfTheJungle-localtest.aab";
                 Directory.CreateDirectory(Path.GetDirectoryName(output));
                 McpBuildExclusion.BuildingWithDefine = true;
+                using var quiet = new EngineDiagnosticsOff();
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = GameScenes.Paths,

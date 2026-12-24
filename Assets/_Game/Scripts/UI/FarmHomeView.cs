@@ -3,6 +3,7 @@ using System.Globalization;
 using Game.Ads;
 using Game.Core.Analytics;
 using Game.Core.Audio;
+using Game.Core.Consent;
 using Game.Core.Flow;
 using Game.Economy;
 using Game.Farm;
@@ -36,6 +37,8 @@ namespace Game.UI
         [Tooltip("The hunter level under the farm's level bar (M3).")]
         [SerializeField] TMP_Text hunterLevel;
         [SerializeField] Button settingsButton;
+        [Tooltip("Sound, graphics, controls and privacy (M5).")]
+        [SerializeField] SettingsPanel settings;
         [SerializeField] Button coinsPlus, gemsPlus;
 
         [Header("Income (left)")]
@@ -145,7 +148,7 @@ namespace Game.UI
             raidButton.onClick.AddListener(OpenBoard);
             if (board) board.Hunt += GoHunting;
             collectButton.onClick.AddListener(Collect);
-            settingsButton.onClick.AddListener(() => toast.Show(UiStrings.FarmSettingsSoon.Text));
+            settingsButton.onClick.AddListener(OpenSettings);
             if (coinsPlus) coinsPlus.onClick.AddListener(() => OpenStore(StoreTab.Coins, "coins_plus"));
             if (gemsPlus) gemsPlus.onClick.AddListener(() => OpenStore(StoreTab.Gems, "gems_plus"));
             if (storeButton) storeButton.onClick.AddListener(() => OpenStore(StoreTab.Offers, "button"));
@@ -231,6 +234,7 @@ namespace Game.UI
             if (storeLabel) storeLabel.text = UiStrings.StoreTitle.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
             Shop.Begin();    // M5: connects to Google Play; the starter pack's offer opens the day after too
+            Ads.Ads.Prepare();   // M5: from the first won hunt on; where players must be asked first, AskConsent does
             Dog.Begin();     // so does the dog
             ShowWorkshopVisit(Workshop.Visit());   // M4: the workshop goes up the day after the first visit
             craftWasReady = Workshop.Ready;
@@ -285,7 +289,7 @@ namespace Game.UI
         void Update()
         {
             if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading && !Ads.Ads.Showing;
-            if (Ads.Ads.Showing) return;   // nothing is told under an ad
+            if (Ads.Ads.Showing || Privacy.Asking) return;   // nothing is told under an ad or the consent form
             ShowPurchase();
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
@@ -296,6 +300,7 @@ namespace Game.UI
             Shop.Tick();
             ShowStarter();   // its time left
             WorkshopTick();
+            AskConsent();
             AskNotify();
         }
 
@@ -304,7 +309,8 @@ namespace Game.UI
         /// <summary>Any panel but the store's.</summary>
         bool OtherPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
-                             || (workshopPanel && workshopPanel.IsOpen) || (notifyAsk && notifyAsk.IsOpen);
+                             || (workshopPanel && workshopPanel.IsOpen) || (notifyAsk && notifyAsk.IsOpen) || (settings && settings.IsOpen)
+                             || Privacy.Asking;
 
         void ShowDaily()
         {
@@ -314,6 +320,12 @@ namespace Game.UI
             int waiting = Daily.Waiting;
             dailyBadge.SetActive(waiting > 0);
             if (dailyBadgeCount) dailyBadgeCount.text = waiting.ToString(CultureInfo.CurrentCulture);
+        }
+
+        void OpenSettings()
+        {
+            if (!settings || SceneFlow.Loading || AnyPanelOpen) return;
+            settings.Open();
         }
 
         void OpenDaily()
@@ -645,16 +657,28 @@ namespace Game.UI
             SceneFlow.ToHunt(e.scene, e.hunt.huntId);
         }
 
+        // ---------- questions to the player ----------
+
+        bool asked;   // one question a visit, and no second one on top of it
+
+        /// <summary>The farm has settled and nothing else is going on.</summary>
+        bool Calm => Time.timeSinceLevelLoad >= 3f && !SceneFlow.Loading && !AnyPanelOpen && string.IsNullOrEmpty(pendingToast);
+
+        /// <summary>After the first win, where the law asks for it: the consent form (M5). Ads wait for the answer.</summary>
+        void AskConsent()
+        {
+            if (asked || !Privacy.FormDue || !Calm) return;
+            asked = true;
+            Privacy.Ask();
+        }
+
         // ---------- farm alerts (M4; owner, 2026-12-16) ----------
 
-        bool notifyAsked;   // this visit
-
-        // after the first win, once the farm has settled and nothing else is open: may we send farm alerts?
+        // after the first win: may we send farm alerts?
         void AskNotify()
         {
-            if (!notifyAsk || notifyAsked || Time.timeSinceLevelLoad < 3f || SceneFlow.Loading || AnyPanelOpen
-                || !string.IsNullOrEmpty(pendingToast) || !PhoneNotifications.ShouldAsk) return;
-            notifyAsked = true;
+            if (!notifyAsk || asked || !Calm || !PhoneNotifications.ShouldAsk) return;
+            asked = true;
             notifyTitle.text = UiStrings.NotifyAskTitle.Text;
             notifyBody.text = UiStrings.NotifyAskBody.Text;
             notifyYesLabel.text = UiStrings.NotifyAskYes.Text;

@@ -103,7 +103,6 @@ namespace Game.UI
         public static readonly Str FarmIncomeTitle = new Str("farm.income_title", "Livestock income");
         public static readonly Str FarmRaidAlert = new Str("farm.raid_alert", "Wolves near the paddock!");
         public static readonly Str FarmRaidLoss = new Str("farm.raid_loss", "Income -{0}% until you hunt");
-        public static readonly Str FarmSettingsSoon = new Str("farm.settings_soon", "Settings for the farm come in a coming update.");
         public static readonly Str FarmCollected = new Str("farm.collected", "+{0} coins collected");
         public static readonly Str FarmUpgradeDone = new Str("farm.upgrade_done", "{0} reached level {1}!");
         public static readonly Str FarmUpgradeStarted = new Str("farm.upgrade_started", "Upgrade started: ready in {0}");
@@ -223,8 +222,8 @@ namespace Game.UI
         public static readonly Str NotifyAskYes = new Str("notify.ask_yes", "Yes, tell me");
         public static readonly Str NotifyAskNo = new Str("notify.ask_no", "Not now");
         public static readonly Str NotifyOnToast = new Str("notify.on", "Farm alerts are on.");
-        public static readonly Str NotifyLaterToast = new Str("notify.later", "You can turn farm alerts on in a hunt's Settings.");
-        public static readonly Str NotifyDeniedToast = new Str("notify.denied", "Farm alerts are off. You can turn them on in a hunt's Settings.");
+        public static readonly Str NotifyLaterToast = new Str("notify.later", "You can turn farm alerts on later, in Settings.");
+        public static readonly Str NotifyDeniedToast = new Str("notify.denied", "Farm alerts are off. You can turn them on in Settings.");
 
         // ---------- daily hunt (M4) ----------
         public static readonly Str DailyPin = new Str("daily_hunt.pin", "Daily");
@@ -448,6 +447,106 @@ namespace Game.UI
             Game.Store.StoreTab.Gear => StoreTabGear.Text,
             _ => StoreTabFarm.Text,
         };
+
+        // ---------- settings, and what may be known about the player (M5) ----------
+
+        public static readonly Str SettingsTitle = new Str("settings.title", "Settings");
+        public static readonly Str SettingsTabSound = new Str("settings.tab_sound", "Sound");
+        public static readonly Str SettingsTabGraphics = new Str("settings.tab_graphics", "Graphics");
+        public static readonly Str SettingsTabControls = new Str("settings.tab_controls", "Controls");
+        public static readonly Str SettingsTabPrivacy = new Str("settings.tab_privacy", "Privacy");
+        public static readonly Str SettingOn = new Str("settings.on", "On");
+        public static readonly Str SettingOff = new Str("settings.off", "Off");
+        public static readonly Str SettingAuto = new Str("settings.auto", "Auto");
+        public static readonly Str SettingLow = new Str("settings.low", "Low");
+        public static readonly Str SettingMedium = new Str("settings.medium", "Medium");
+        public static readonly Str SettingHigh = new Str("settings.high", "High");
+        public static readonly Str SettingMusic = new Str("settings.music", "Music");
+        public static readonly Str SettingSound = new Str("settings.sound", "Sound");
+        public static readonly Str SettingVoice = new Str("settings.voice", "Voices");
+        public static readonly Str SettingAlerts = new Str("settings.alerts", "Farm alerts");
+        public static readonly Str SettingAlertsNote = new Str("settings.alerts_note", "Your phone tells you about raids and a full storage, never at night.");
+        public static readonly Str SettingQuality = new Str("settings.quality", "Quality");
+        public static readonly Str SettingQualityNote = new Str("settings.quality_note", "Lower runs smoother and keeps the phone cooler.");
+        public static readonly Str SettingFrameRate = new Str("settings.frame_rate", "Frames a second");
+        public static readonly Str SettingFrameRateNote = new Str("settings.frame_rate_note", "More looks smoother and uses more battery.");
+        public static readonly Str SettingBlood = new Str("settings.blood", "Blood");
+        public static readonly Str SettingBloodNote = new Str("settings.blood_note", "Off: plain marks instead. The trail stays the same.");
+        public static readonly Str SettingLook = new Str("settings.look", "Look speed");
+        public static readonly Str SettingScope = new Str("settings.scope", "Look speed in the scope");
+        public static readonly Str SettingButtons = new Str("settings.buttons", "Button size");
+        public static readonly Str SettingInvert = new Str("settings.invert", "Invert look");
+        public static readonly Str SettingInvertNote = new Str("settings.invert_note", "Drag up to look down.");
+        public static readonly Str SettingLeftHanded = new Str("settings.left_handed", "Left-handed");
+        public static readonly Str SettingLeftHandedNote = new Str("settings.left_handed_note", "Walk with the right thumb, shoot with the left.");
+        public static readonly Str SettingsResetControls = new Str("settings.reset_controls", "Reset controls");
+        public static readonly Str SettingsInUse = new Str("settings.in_use", "In use: {0}, up to {1} frames a second, now {2}.");
+        public static readonly Str SettingsAutoMeasured = new Str("settings.auto_measured", "Auto picks {0} for this phone (measured).");
+        public static readonly Str SettingsAutoGuess = new Str("settings.auto_guess", "Auto starts on {0} and measures this phone in the first hunt.");
+
+        public static readonly Str PrivacyIntro = new Str("privacy.intro", "Your farm is saved on your phone, not with us. The game has no accounts and never asks for your name.");
+        public static readonly Str PrivacyStatistics = new Str("privacy.statistics", "Statistics and crash reports");
+        public static readonly Str PrivacyStatisticsOn = new Str("privacy.statistics_on", "Which hunts are played and where the game breaks, so that we can make it better.");
+        public static readonly Str PrivacyStatisticsOff = new Str("privacy.statistics_off", "Off. Nothing about how you play is sent to us.");
+        public static readonly Str PrivacyPersonalAds = new Str("privacy.personal_ads", "Personal ads");
+        public static readonly Str PrivacyPersonalAdsOn = new Str("privacy.personal_ads_on", "Ad networks may pick ads that fit you.");
+        public static readonly Str PrivacyPersonalAdsOff = new Str("privacy.personal_ads_off", "Off. You see as many ads, but they are not picked for you.");
+        public static readonly Str PrivacyAdChoices = new Str("privacy.ad_choices", "Your choices about ads");
+        public static readonly Str PrivacyAdChoicesNote = new Str("privacy.ad_choices_note", "See or change what you answered in the consent form.");
+        public static readonly Str PrivacyAdChoicesOpen = new Str("privacy.ad_choices_open", "Change");
+        public static readonly Str PrivacyPolicy = new Str("privacy.policy", "Privacy policy");
+        public static readonly Str PrivacyPolicyNote = new Str("privacy.policy_note", "What is kept, what for and how long. Opens in your browser.");
+        public static readonly Str PrivacyPolicyOpen = new Str("privacy.policy_open", "Read");
+        public static readonly Str PrivacySupportId = new Str("privacy.support_id", "Support number");
+        public static readonly Str PrivacySupportIdNote = new Str("privacy.support_id_note", "{0}\nSend it along when you ask us about your data.");
+        public static readonly Str PrivacyCopy = new Str("privacy.copy", "Copy");
+        public static readonly Str PrivacyCopied = new Str("privacy.copied", "Copied");
+
+        public static string SettingsTabName(Game.UI.Farm.SettingsTab t) => t switch
+        {
+            Game.UI.Farm.SettingsTab.Sound => SettingsTabSound.Text,
+            Game.UI.Farm.SettingsTab.Graphics => SettingsTabGraphics.Text,
+            Game.UI.Farm.SettingsTab.Controls => SettingsTabControls.Text,
+            _ => SettingsTabPrivacy.Text,
+        };
+
+        /// <summary>An option's name on its row.</summary>
+        public static string SettingName(SettingKey k) => k switch
+        {
+            SettingKey.LookSensitivity => SettingLook.Text,
+            SettingKey.ScopeSensitivity => SettingScope.Text,
+            SettingKey.ButtonScale => SettingButtons.Text,
+            SettingKey.MusicVolume => SettingMusic.Text,
+            SettingKey.SoundVolume => SettingSound.Text,
+            SettingKey.VoiceVolume => SettingVoice.Text,
+            SettingKey.InvertLook => SettingInvert.Text,
+            SettingKey.LeftHanded => SettingLeftHanded.Text,
+            SettingKey.Blood => SettingBlood.Text,
+            SettingKey.QualityTier => SettingQuality.Text,
+            SettingKey.FrameRate => SettingFrameRate.Text,
+            SettingKey.Notifications => SettingAlerts.Text,
+            SettingKey.Statistics => PrivacyStatistics.Text,
+            _ => PrivacyPersonalAds.Text,
+        };
+
+        /// <summary>The small line under an option's name ("" when the name says it all).</summary>
+        public static string SettingNote(SettingKey k) => k switch
+        {
+            SettingKey.InvertLook => SettingInvertNote.Text,
+            SettingKey.LeftHanded => SettingLeftHandedNote.Text,
+            SettingKey.Blood => SettingBloodNote.Text,
+            SettingKey.QualityTier => SettingQualityNote.Text,
+            SettingKey.FrameRate => SettingFrameRateNote.Text,
+            SettingKey.Notifications => SettingAlertsNote.Text,
+            SettingKey.Statistics => (Game.Core.Consent.Privacy.Statistics ? PrivacyStatisticsOn : PrivacyStatisticsOff).Text,
+            SettingKey.PersonalAds => (Game.Core.Consent.Privacy.PersonalAds ? PrivacyPersonalAdsOn : PrivacyPersonalAdsOff).Text,
+            _ => "",
+        };
+
+        /// <summary>One of an option's buttons.</summary>
+        public static string SettingOption(SettingKey k, int value) => k != SettingKey.QualityTier
+            ? value == 0 ? SettingAuto.Text : value.ToString(CultureInfo.CurrentCulture)
+            : value switch { 0 => SettingLow.Text, 1 => SettingMedium.Text, 2 => SettingHigh.Text, _ => SettingAuto.Text };
 
         // ---------- ads watched for a reward (M5) ----------
         public static readonly Str AdDoubleHunt = new Str("ad.double_hunt", "Double it");

@@ -1,5 +1,6 @@
 using System;
 using Game.Core.Analytics;
+using Game.Core.Consent;
 using Game.Economy;
 using Game.Save;
 using UnityEngine;
@@ -11,12 +12,14 @@ namespace Game.Ads
     /// <see cref="IAdNetwork"/>. Screens ask <see cref="CanOffer"/>, show a button, and <see cref="Watch"/> gives the
     /// reward only once the ad was seen to its end. A hunt's result card leaves through <see cref="AtBreak"/>. The game
     /// stands still and silent while an ad is up. With no network (a phone build without one, no connection, nothing
-    /// loaded) nothing is offered and nothing shows.
+    /// loaded) nothing is offered and nothing shows. The network itself starts only after the first won hunt and, where
+    /// the law asks for it, after the player has answered the consent form (<see cref="Privacy"/>).
     /// </summary>
     public static class Ads
     {
         static AdsConfig config;
         static IAdNetwork network;
+        static bool started;
         static float timeScaleWas = 1f;
         static bool soundWasPaused;
 
@@ -41,27 +44,60 @@ namespace Game.Ads
         static void Begin()
         {
             Visits.Ensure();
-            if (network == null) UseNetwork(CreateNetwork());
-        }
-
-        static IAdNetwork CreateNetwork()
-        {
+            if (network == null)
+            {
 #if UNITY_EDITOR
-            return new TestAds();
-#else
-            return null;
+                Privacy.UseForm(new TestConsentForm());
+                UseNetwork(new TestAds());
 #endif
+            }
+            Prepare();
         }
 
         /// <summary>Where ads come from (null: nowhere). Tests give their own.</summary>
         public static void UseNetwork(IAdNetwork n)
         {
+            Privacy.Changed -= OnPrivacy;
             if (network != null) network.ReadyChanged -= RaiseChanged;
             network = n;
-            Showing = false;
+            Showing = started = false;
             if (n == null) return;
             n.ReadyChanged += RaiseChanged;
-            n.Start();
+            Privacy.Changed += OnPrivacy;
+            TryStart();
+        }
+
+        // ---------- when they begin ----------
+
+        /// <summary>This version of the game has ads.</summary>
+        public static bool Present => network != null;
+
+        /// <summary>The tutorial is behind the player: from here on ads can be offered.</summary>
+        static bool Unlocked => SaveGame.Data.huntsDone.Count >= RemoteTuning.GetInt("ads_from_hunts", Config.fromHunts);
+
+        /// <summary>At the start of the game and whenever the farm opens. From the first won hunt on it finds out whether
+        /// this player has to be asked first (the farm then shows the form when nothing else is going on), and starts
+        /// the ads as soon as they may.</summary>
+        public static void Prepare()
+        {
+            if (network == null || !Unlocked) return;
+            Privacy.Check();
+            TryStart();
+        }
+
+        static void TryStart()
+        {
+            if (started || network == null || !Unlocked || !Privacy.AdsAllowed) return;
+            started = true;
+            network.SetPersonal(Privacy.PersonalAds);
+            network.Start();
+            RaiseChanged();
+        }
+
+        static void OnPrivacy()
+        {
+            if (started) network.SetPersonal(Privacy.PersonalAds);
+            else TryStart();
         }
 
         static void RaiseChanged() => Changed?.Invoke();
@@ -118,9 +154,9 @@ namespace Game.Ads
         /// <summary>An ad for this reward can be watched now. Never during the tutorial, and not when the reward could
         /// not be kept (a save from a newer build).</summary>
         public static bool CanOffer(AdPlacement p) =>
-            network != null && !Showing && network.RewardedReady && SaveGame.CanWrite
+            started && !Showing && network.RewardedReady && SaveGame.CanWrite
             && RemoteTuning.GetBool("ads_rewarded", Config.rewarded)
-            && SaveGame.Data.huntsDone.Count >= RemoteTuning.GetInt("ads_from_hunts", Config.fromHunts)
+            && Unlocked
             && LeftToday(p) > 0;
 
         /// <summary>A screen shows the offer (for how many players take it).</summary>
@@ -156,7 +192,7 @@ namespace Game.Ads
         {
             AdRules.StartDay(Data, Daily.Today);
             var block = AdRules.Between(Data, at, Between, SaveGame.Data.entitlements.noAds, Now);
-            if (block != BetweenBlock.None || network == null || Showing || !network.BetweenReady)
+            if (block != BetweenBlock.None || !started || Showing || !network.BetweenReady)
             {
                 if (network != null && (Application.isEditor || Debug.isDebugBuild))
                     Debug.Log($"[ads] none between hunts: {(block == BetweenBlock.None ? "nothing loaded" : block.ToString())} (visit {Data.sessions}, {Data.playSeconds / 60:0} min played, {Data.betweenToday} today)");

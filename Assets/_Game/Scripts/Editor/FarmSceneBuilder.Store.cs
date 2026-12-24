@@ -95,30 +95,9 @@ namespace Game.Editor
             Kit.Place(coins, new Vector2(1f, 0.5f), new Vector2(-400f, 0f), new Vector2(290f, 72f), new Vector2(1f, 0.5f));
 
             // ---- the tabs ----
-            const float tabH = 92f, tabGap = 12f, foot = 62f, bodyW = 1624f, bodyH = 736f;
+            const float foot = 62f, bodyW = 1624f, pageH = 550f;
             var tabs = new[] { StoreTab.Offers, StoreTab.Gems, StoreTab.Coins, StoreTab.Gear, StoreTab.Farm };
-            string[] tabIcons = { "StarterPack", "Gem", "Coin", "Scope", "BuildersLoad" };
-            string[] tabNames = { "Offers", "Gems", "Coins", "Gear", "Farm" };
-            float tabW = (bodyW - tabGap * (tabs.Length - 1)) / tabs.Length;
-            float pageH = bodyH - tabH - 32f - foot;
-            var buttons = new Button[tabs.Length];
-            var roots = new RectTransform[tabs.Length];
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                var b = Kit.Button(body, "Tab" + tabNames[i], tabNames[i], 'S', UiPalette.Leather, Parchment, Kit.Style.Plain, tabIcons[i]);
-                var r = (RectTransform)b.transform;
-                Kit.Place(r, new Vector2(0f, 1f), new Vector2(i * (tabW + tabGap), 6f), new Vector2(tabW, tabH), new Vector2(0f, 1f));
-                Kit.Place((RectTransform)r.Find("Icon"), new Vector2(0f, 0.5f), new Vector2(34f, 0f), new Vector2(68f, 68f), new Vector2(0f, 0.5f));
-                var l = Child<TMP_Text>(r, "Label");
-                l.fontSize = 40f;
-                Kit.Stretch(l.rectTransform, 96f, 6f, 34f, 6f);
-                FitOneLine(l, 24f);
-                buttons[i] = b;
-                var page = Kit.Rect("Page" + tabNames[i], body);
-                Kit.Stretch(page, 0f, foot, 0f, tabH + 26f);
-                page.gameObject.SetActive(i == 0);
-                roots[i] = page;
-            }
+            var (buttons, roots) = Tabs(body, bodyW, foot, ("Offers", "StarterPack"), ("Gems", "Gem"), ("Coins", "Coin"), ("Gear", "Scope"), ("Farm", "BuildersLoad"));
 
             // ---- the pages ----
             const float gap = 16f;

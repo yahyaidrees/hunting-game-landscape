@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Game.Core.Consent;
 using UnityEngine;
 
 namespace Game.Core.Analytics
@@ -12,8 +13,9 @@ namespace Game.Core.Analytics
 
     /// <summary>
     /// The game's analytics events (plan section 16: hunt funnel, clue use, shots, results, abandon rate). Code
-    /// calls Log with an event name and a few parameters; a sink sends them on. Editor and development builds also
-    /// write them to the console so the funnel can be checked by hand.
+    /// calls Log with an event name and a few parameters; a sink sends them on. Without the player's yes
+    /// (<see cref="Privacy.Statistics"/>) an event goes nowhere and is not kept for later either. Editor and
+    /// development builds also write them to the console so the funnel can be checked by hand.
     /// </summary>
     public static class AnalyticsEvents
     {
@@ -30,7 +32,8 @@ namespace Game.Core.Analytics
             {
                 sink = value;
                 if (sink == null || early.Count == 0) return;
-                foreach (var (name, parameters) in early) sink.Send(name, parameters);
+                if (Privacy.Statistics)
+                    foreach (var (name, parameters) in early) sink.Send(name, parameters);
                 early.Clear();
             }
         }
@@ -43,11 +46,15 @@ namespace Game.Core.Analytics
 
         public static void Log(string eventName, params (string key, object value)[] parameters)
         {
-            if (sink != null) sink.Send(eventName, parameters);
-            else if (early.Count < MaxEarly) early.Add((eventName, parameters));
+            bool allowed = Privacy.Statistics;
+            if (allowed)
+            {
+                if (sink != null) sink.Send(eventName, parameters);
+                else if (early.Count < MaxEarly) early.Add((eventName, parameters));
+            }
             if (Application.isEditor || Debug.isDebugBuild)   // also with Firebase on: the funnel stays checkable by hand
             {
-                var sb = new StringBuilder("[analytics] ").Append(eventName);
+                var sb = new StringBuilder(allowed ? "[analytics] " : "[analytics, not sent] ").Append(eventName);
                 foreach (var (key, value) in parameters) sb.Append(' ').Append(key).Append('=').Append(value);
                 Debug.Log(sb.ToString());
             }

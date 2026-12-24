@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Consent (Phase 2 plan, M5): Firebase's libraries start switched off, so nothing is collected in the first moments
+     of the game. Game.Analytics.FirebaseServices.ApplyConsent switches on what this player allows, at every start.
+     Remote Config and the library's installation number are not covered: the game needs them to run. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.metaphasegames.privacy"
+          android:versionCode="1"
+          android:versionName="1.0">
+  <application>
+    <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+    <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+    <meta-data android:name="google_analytics_default_allow_analytics_storage" android:value="false" />
+    <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+    <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+    <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+  </application>
+</manifest>

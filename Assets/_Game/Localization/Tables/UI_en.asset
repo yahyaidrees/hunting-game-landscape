@@ -139,14 +139,6 @@ MonoBehaviour:
     m_Localized: Income -{0}% until you hunt
     m_Metadata:
       m_Items: []
-  - m_Id: 286898055286791
-    m_Localized: The store opens in a coming update.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 286898055286792
-    m_Localized: Settings for the farm come in a coming update.
-    m_Metadata:
-      m_Items: []
   - m_Id: 286898055286793
     m_Localized: +{0} coins collected
     m_Metadata:
@@ -931,11 +923,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2202891002318858
-    m_Localized: You can turn farm alerts on in a hunt's Settings.
+    m_Localized: You can turn farm alerts on later, in Settings.
     m_Metadata:
       m_Items: []
   - m_Id: 2202891002318859
-    m_Localized: Farm alerts are off. You can turn them on in a hunt's Settings.
+    m_Localized: Farm alerts are off. You can turn them on in Settings.
     m_Metadata:
       m_Items: []
   - m_Id: 4054662589771776
@@ -1217,6 +1209,210 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5119967260897282
     m_Localized: Wild dog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296581521408
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296724127744
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322048
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322049
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322050
+    m_Localized: Privacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322051
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322052
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322053
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322054
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322055
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322056
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322057
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322058
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322059
+    m_Localized: Voices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322060
+    m_Localized: Farm alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322061
+    m_Localized: Your phone tells you about raids and a full storage, never at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322062
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322063
+    m_Localized: Lower runs smoother and keeps the phone cooler.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322064
+    m_Localized: Frames a second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322065
+    m_Localized: More looks smoother and uses more battery.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322066
+    m_Localized: Blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322067
+    m_Localized: 'Off: plain marks instead. The trail stays the same.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322068
+    m_Localized: Look speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322069
+    m_Localized: Look speed in the scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322070
+    m_Localized: Button size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322071
+    m_Localized: Invert look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322072
+    m_Localized: Drag up to look down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322073
+    m_Localized: Left-handed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322074
+    m_Localized: Walk with the right thumb, shoot with the left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322075
+    m_Localized: Reset controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322076
+    m_Localized: 'In use: {0}, up to {1} frames a second, now {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322077
+    m_Localized: Auto picks {0} for this phone (measured).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322078
+    m_Localized: Auto starts on {0} and measures this phone in the first hunt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322079
+    m_Localized: Your farm is saved on your phone, not with us. The game has no accounts
+      and never asks for your name.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322080
+    m_Localized: Statistics and crash reports
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322081
+    m_Localized: Which hunts are played and where the game breaks, so that we can
+      make it better.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322082
+    m_Localized: Off. Nothing about how you play is sent to us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322083
+    m_Localized: Personal ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322084
+    m_Localized: Ad networks may pick ads that fit you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322085
+    m_Localized: Off. You see as many ads, but they are not picked for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322086
+    m_Localized: Your choices about ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322087
+    m_Localized: See or change what you answered in the consent form.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322088
+    m_Localized: Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322089
+    m_Localized: Privacy policy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322090
+    m_Localized: What is kept, what for and how long. Opens in your browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322091
+    m_Localized: Read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322092
+    m_Localized: Support number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322093
+    m_Localized: '{0}
+
+      Send it along when you ask us about your data.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322094
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5137296728322095
+    m_Localized: Copied
     m_Metadata:
       m_Items: []
   references:

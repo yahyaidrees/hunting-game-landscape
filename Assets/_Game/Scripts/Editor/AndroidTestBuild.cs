@@ -66,7 +66,7 @@ namespace Game.Editor
             {
                 McpBuildExclusion.BuildingWithDefine = true;
                 BuildReport report;
-                try { report = BuildPipeline.BuildPlayer(opts); }
+                try { using (new EngineDiagnosticsOff()) report = BuildPipeline.BuildPlayer(opts); }
                 finally { McpBuildExclusion.BuildingWithDefine = false; }
                 var s = report.summary;
                 text.AppendLine($"result={s.result} seconds={s.totalTime.TotalSeconds:0} path={opts.locationPathName} errors={s.totalErrors} warnings={s.totalWarnings}");
