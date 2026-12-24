@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Game.Save
 {
-    /// <summary>The game's currencies (plan section 9). Hunter marks come with events and the pass.</summary>
+    /// <summary>The game's currencies (plan section 9). Hunter marks come with events.</summary>
     public enum Currency { Coins, Gems, Wood, Iron, Leather }
 
     /// <summary>
@@ -59,6 +59,8 @@ namespace Game.Save
         public StoreData store = new StoreData();
         /// <summary>Ads (M5): the visits and play time that decide when they may show, and the day's counts.</summary>
         public AdsData ads = new AdsData();
+        /// <summary>The hunter pass (M5): the player's season, its points and what was taken.</summary>
+        public PassData pass = new PassData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -154,6 +156,9 @@ namespace Game.Save
             ads ??= new AdsData();
             ads.watched ??= new List<AdCountData>();
             ads.watched.RemoveAll(x => x == null || string.IsNullOrEmpty(x.key));
+            pass ??= new PassData();
+            pass.season ??= new PassSeasonData();
+            pass.before ??= new PassSeasonData();
             appVersion ??= "";
         }
     }
@@ -490,6 +495,34 @@ namespace Game.Save
     {
         public string key;
         public int count;
+    }
+
+    /// <summary>The hunter pass (M5). Every player has seasons of their own, one after the other.</summary>
+    [Serializable]
+    public sealed class PassData
+    {
+        /// <summary>The season that runs (number 0: none yet).</summary>
+        public PassSeasonData season = new PassSeasonData();
+        /// <summary>The one before it (number 0: none), which goes on if a wrong date on the phone cut it short.</summary>
+        public PassSeasonData before = new PassSeasonData();
+        /// <summary>Premium paid for while no season could use it: the next ones begin with it.</summary>
+        public int premiumWaiting;
+    }
+
+    /// <summary>A season of the hunter pass. Days are yyyymmdd, as in <see cref="DailyData"/>.</summary>
+    [Serializable]
+    public sealed class PassSeasonData
+    {
+        /// <summary>1 for the player's first season.</summary>
+        public int number;
+        public int firstDay, lastDay;
+        /// <summary>Points from one step to the next, fixed when the season began.</summary>
+        public int stepPoints;
+        public int points;
+        /// <summary>Premium was bought for it.</summary>
+        public bool premium;
+        /// <summary>The rewards taken (bit i: the step i + 1).</summary>
+        public int freeTaken, premiumTaken;
     }
 
     /// <summary>Phone notifications (M4; owner, 2026-12-16): the farm card asking for them, and when they were sent.</summary>

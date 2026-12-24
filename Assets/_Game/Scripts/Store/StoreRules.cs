@@ -10,8 +10,8 @@ namespace Game.Store
 
     /// <summary>
     /// The store's rules on the player's save, with no billing, clock or wallet in them, so tests can play any case:
-    /// when the starter pack is on offer, that an order pays out once, what a purchase turns into for a player who
-    /// already has the item, and which gem pack is the best value at the prices Google Play gives.
+    /// when the starter pack is on offer, that an order pays out once, what opens for gems, and which gem pack is the
+    /// best value at the prices Google Play gives.
     /// </summary>
     public static class StoreRules
     {
@@ -54,18 +54,6 @@ namespace Game.Store
             if (p.oneTime && !s.bought.Contains(p.id)) s.bought.Add(p.id);
             s.purchases++;
             while (s.orders.Count > KeepOrders) s.orders.RemoveAt(0);
-        }
-
-        /// <summary>What a purchase gives this player: an item they have (or that is on the bench) turns into gems, and
-        /// further items they have are left out.</summary>
-        public static StoreGoods For(StoreGoods g, Func<string, bool> has)
-        {
-            if (g.moreItems != null) g.moreItems = Array.FindAll(g.moreItems, id => !has(id));
-            if (!g.HasItem || !has(g.itemId)) return g;
-            g.gems += g.ownedItemGems;
-            g.itemId = g.itemTitle = "";
-            g.ownedItemGems = 0;
-            return g;
         }
 
         // ---------- sold for gems ----------

@@ -22,6 +22,9 @@ namespace Game.UI.Farm
         [SerializeField] GameObject materialGroup;
         [SerializeField] Image materialIcon;
         [SerializeField] TMP_Text materialAmount;
+        [Tooltip("Points for the hunter pass, while there is one (M5).")]
+        [SerializeField] GameObject pointsGroup;
+        [SerializeField] TMP_Text pointsAmount;
         [SerializeField] Button claimButton;
         [SerializeField] TMP_Text claimLabel;
         [SerializeField] GameObject doneMark;
@@ -33,7 +36,7 @@ namespace Game.UI.Farm
 
         void Awake() => claimButton.onClick.AddListener(() => Claim?.Invoke(this));
 
-        public void Show(int index, MissionDef def, MissionData state, Sprite kindIcon, Sprite matIcon)
+        public void Show(int index, MissionDef def, MissionData state, Sprite kindIcon, Sprite matIcon, int passPoints)
         {
             Index = index;
             gameObject.SetActive(true);
@@ -52,6 +55,8 @@ namespace Game.UI.Farm
                 materialIcon.sprite = matIcon;
                 materialAmount.text = def.materials.ToString(CultureInfo.CurrentCulture);
             }
+            pointsGroup.SetActive(passPoints > 0);
+            pointsAmount.text = passPoints.ToString(CultureInfo.CurrentCulture);
             bool complete = state.progress >= def.target;
             claimButton.gameObject.SetActive(complete && !state.claimed);
             claimLabel.text = UiStrings.DailyClaim.Text;

@@ -204,13 +204,15 @@ namespace Game.UI
             return sb.ToString();
         }
 
-        /// <summary>"+250 hunter XP · Hunter level 2", or on a new level "Hunter level 3!" and what it opens.</summary>
+        /// <summary>"+250 hunter XP · Hunter level 2", or on a new level "Hunter level 3!" and what it opens; with the
+        /// points for the hunter pass once there is one (M5).</summary>
         static string LevelLine(HuntReport r)
         {
             if (r.xp <= 0) return "";
-            string xp = UiStrings.ResultXp.Format(r.xp);
-            if (r.levelAfter <= r.levelBefore) return xp + "   ·   " + UiStrings.HunterLevel.Format(r.levelAfter);
-            string line = xp + "   ·   " + UiStrings.HunterLevelUp.Format(r.levelAfter);
+            string line = UiStrings.ResultXp.Format(r.xp) + "   ·   "
+                        + (r.levelAfter > r.levelBefore ? UiStrings.HunterLevelUp : UiStrings.HunterLevel).Format(r.levelAfter);
+            if (r.passPoints > 0) line += "   ·   " + UiStrings.ResultPass.Format(r.passPoints);
+            if (r.levelAfter <= r.levelBefore) return line;
             var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Hunter, r.levelBefore, r.levelAfter);
             if (opened.Count > 0) line += "\n" + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
             return line;

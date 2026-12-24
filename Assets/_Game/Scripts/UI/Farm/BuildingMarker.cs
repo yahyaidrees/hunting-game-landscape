@@ -18,20 +18,19 @@ namespace Game.UI.Farm
         [SerializeField] RectTransform progressFill;
         [SerializeField] GameObject upgradeReady;
 
-        /// <summary>The top bar's height and a margin (canvas units).</summary>
-        const float TopClearance = 170f;
-
         FarmBuilding building;
         Camera cam;
         RectTransform rect, parent;
+        RectTransform[] beside;
         float nextText;
 
         public FarmBuilding Building => building;
         public event System.Action<FarmBuilding> Tapped;
 
-        public void Bind(FarmBuilding b, Camera camera)
+        /// <param name="leftButtons">The farm's buttons the tag keeps clear of.</param>
+        public void Bind(FarmBuilding b, Camera camera, RectTransform[] leftButtons)
         {
-            building = b; cam = camera;
+            building = b; cam = camera; beside = leftButtons;
             rect = (RectTransform)transform;
             parent = (RectTransform)rect.parent;
             button.onClick.AddListener(() => Tapped?.Invoke(building));
@@ -43,16 +42,7 @@ namespace Game.UI.Farm
             if (!building || !cam) return;
             Vector3 sp = cam.WorldToScreenPoint(building.MarkerPoint);
             bool visible = sp.z > 0f;
-            if (visible)
-            {
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, sp, null, out var local);
-                // kept clear of the top bar and the screen edges (a building near the top keeps its tag in view)
-                var area = parent.rect;
-                float halfW = rect.rect.width * 0.5f;
-                local.x = Mathf.Clamp(local.x, area.xMin + halfW + 16f, area.xMax - halfW - 16f);
-                local.y = Mathf.Clamp(local.y, area.yMin + 24f, area.yMax - TopClearance - rect.rect.height);
-                rect.anchoredPosition = local;
-            }
+            if (visible) TagPlace.Put(rect, parent, sp, beside);
             rect.localScale = visible ? Vector3.one : Vector3.zero;
             if (Time.unscaledTime >= nextText) Refresh();
         }

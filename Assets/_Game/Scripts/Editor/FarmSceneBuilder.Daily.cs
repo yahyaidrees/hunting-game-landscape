@@ -36,15 +36,22 @@ namespace Game.Editor
             var b = Kit.Button(safe, "DailyButton", "Daily", 'M', UiPalette.Forest, Parchment, Kit.Style.Outlined, "Missions");
             var r = (RectTransform)b.transform;
             Kit.Place(r, Vector2.zero, new Vector2(40f, 366f), new Vector2(340f, 104f), Vector2.zero);
-            var badge = Kit.Place(Kit.Rect("Badge", r), Vector2.one, new Vector2(14f, 14f), new Vector2(58f, 58f), Vector2.one);
+            var badge = NumberBadge(r, out var count);
+            refs = new DailyButtonRefs { button = b, label = Child<TMP_Text>(r, "Label"), count = count, badge = badge };
+            return r;
+        }
+
+        /// <summary>A red badge over a button's corner, with a number.</summary>
+        static GameObject NumberBadge(RectTransform button, out TMP_Text count)
+        {
+            var badge = Kit.Place(Kit.Rect("Badge", button), Vector2.one, new Vector2(14f, 14f), new Vector2(58f, 58f), Vector2.one);
             Kit.Image(badge, Kit.Sprite("S_Circle"), UiPalette.Ink);
             var inner = Kit.Place(Kit.Rect("Fill", badge), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(50f, 50f), new Vector2(0.5f, 0.5f));
             Kit.Image(inner, Kit.Sprite("S_Circle"), UiPalette.Alert);
-            var count = Kit.TextChild(badge, "Count", "1", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.Center);
+            count = Kit.TextChild(badge, "Count", "1", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.Center);
             Kit.Stretch(count.rectTransform);
             badge.gameObject.SetActive(false);
-            refs = new DailyButtonRefs { button = b, label = Child<TMP_Text>(r, "Label"), count = count, badge = badge.gameObject };
-            return r;
+            return badge.gameObject;
         }
 
         static DailyPanel DailyPanelUi(RectTransform root)
@@ -123,8 +130,8 @@ namespace Game.Editor
         }
 
         /// <summary>
-        /// A mission: its icon, what it asks, a bar with "3 / 8", the coins and material it pays at the top right,
-        /// and Claim (or a tick once paid) at the bottom right.
+        /// A mission: its icon, what it asks, a bar with "3 / 8", the coins, material and pass points it pays at the top
+        /// right, and Claim (or a tick once paid) at the bottom right.
         /// </summary>
         static MissionRow MissionRowUi(RectTransform list, int i, Color faint)
         {
@@ -145,14 +152,14 @@ namespace Game.Editor
             var progress = Kit.TextChild(r, "Progress", "1 / 3", Kit.Font.BodyBold, 30f, UiPalette.Slate, TextAlignmentOptions.MidlineLeft);
             Kit.Place(progress.rectTransform, new Vector2(0f, 0f), new Vector2(616f, 30f), new Vector2(150f, 50f), new Vector2(0f, 0f));
 
-            // the reward, top right: coins, then a material
+            // the reward, top right: coins, then a material, then points for the hunter pass
             var reward = Kit.Place(Kit.Rect("Reward", r), Vector2.one, new Vector2(-18f, -18f), new Vector2(300f, 60f), Vector2.one);
             var hl = reward.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 8f; hl.childAlignment = TextAnchor.MiddleRight;
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
             TMP_Text Amount(Transform parent, string name)
             {
-                var t = Kit.TextChild(parent, name, "0", Kit.Font.BodyBold, 34f, Ink, TextAlignmentOptions.MidlineLeft);
+                var t = Kit.TextChild(parent, name, "0", Kit.Font.BodyBold, 32f, Ink, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.NoWrap;
                 return t;
             }
@@ -161,17 +168,23 @@ namespace Game.Editor
                 var ic = Kit.Rect(name, parent);
                 var img = Kit.Image(ic, Kit.Icon(sprite), Color.white);
                 var le = ic.gameObject.AddComponent<LayoutElement>();
-                le.preferredWidth = le.preferredHeight = 52f;
+                le.preferredWidth = le.preferredHeight = 46f;
                 return img;
+            }
+            RectTransform Extra(string name, string sprite, out Image extraIcon, out TMP_Text amount)
+            {
+                var g = Kit.Rect(name, reward);
+                var l = g.gameObject.AddComponent<HorizontalLayoutGroup>();
+                l.spacing = 5f; l.childAlignment = TextAnchor.MiddleLeft; l.padding = new RectOffset(8, 0, 0, 0);
+                l.childControlWidth = true; l.childControlHeight = true; l.childForceExpandWidth = false; l.childForceExpandHeight = false;
+                extraIcon = IconIn(g, "Icon", sprite);
+                amount = Amount(g, "Amount");
+                return g;
             }
             IconIn(reward, "CoinIcon", "Coin");
             var coins = Amount(reward, "Coins");
-            var mat = Kit.Rect("Material", reward);
-            var ml = mat.gameObject.AddComponent<HorizontalLayoutGroup>();
-            ml.spacing = 6f; ml.childAlignment = TextAnchor.MiddleLeft; ml.padding = new RectOffset(12, 0, 0, 0);
-            ml.childControlWidth = true; ml.childControlHeight = true; ml.childForceExpandWidth = false; ml.childForceExpandHeight = false;
-            var matIcon = IconIn(mat, "Icon", "Wood");
-            var matAmount = Amount(mat, "Amount");
+            var mat = Extra("Material", "Wood", out var matIcon, out var matAmount);
+            var pts = Extra("PassPoints", "PassPoint", out _, out var ptsAmount);
 
             // Claim, or the tick once paid, bottom right
             var claim = Kit.Button(r, "Claim", "Claim", 'S', UiPalette.Amber, Ink);
@@ -185,6 +198,7 @@ namespace Game.Editor
             var row = r.gameObject.AddComponent<MissionRow>();
             Kit.SetRefs(row, ("icon", iconImage), ("text", text), ("barFill", bar.Find("Fill")), ("progress", progress),
                 ("coins", coins), ("materialGroup", mat.gameObject), ("materialIcon", matIcon), ("materialAmount", matAmount),
+                ("pointsGroup", pts.gameObject), ("pointsAmount", ptsAmount),
                 ("claimButton", claim), ("claimLabel", Child<TMP_Text>(claim.transform, "Label")), ("doneMark", done.gameObject), ("group", group));
             return row;
         }

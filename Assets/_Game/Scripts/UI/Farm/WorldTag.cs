@@ -18,21 +18,20 @@ namespace Game.UI.Farm
         [SerializeField] RectTransform progressFill;
         [SerializeField] GameObject attention;
 
-        /// <summary>The top bar's height and a margin (canvas units), as for the building tags.</summary>
-        const float TopClearance = 170f;
-
         Func<Vector3> point;
         Func<bool> shown;
         Action<WorldTag> refresh;
         Camera cam;
         RectTransform rect, parent;
+        RectTransform[] beside;
         float nextText;
 
         public event Action Tapped;
 
-        public void Bind(Camera camera, Sprite picture, Func<Vector3> where, Func<bool> isShown, Action<WorldTag> fill)
+        /// <param name="leftButtons">The farm's buttons the tag keeps clear of.</param>
+        public void Bind(Camera camera, Sprite picture, Func<Vector3> where, Func<bool> isShown, Action<WorldTag> fill, RectTransform[] leftButtons)
         {
-            cam = camera; point = where; shown = isShown; refresh = fill;
+            cam = camera; point = where; shown = isShown; refresh = fill; beside = leftButtons;
             if (picture) icon.sprite = picture;
             rect = (RectTransform)transform;
             parent = (RectTransform)rect.parent;
@@ -55,15 +54,7 @@ namespace Game.UI.Farm
             bool on = shown == null || shown();
             Vector3 sp = cam.WorldToScreenPoint(point());
             bool visible = on && sp.z > 0f;
-            if (visible)
-            {
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, sp, null, out var local);
-                var area = parent.rect;
-                float halfW = rect.rect.width * 0.5f;
-                local.x = Mathf.Clamp(local.x, area.xMin + halfW + 16f, area.xMax - halfW - 16f);
-                local.y = Mathf.Clamp(local.y, area.yMin + 24f, area.yMax - TopClearance - rect.rect.height);
-                rect.anchoredPosition = local;
-            }
+            if (visible) TagPlace.Put(rect, parent, sp, beside);
             rect.localScale = visible ? Vector3.one : Vector3.zero;
             if (visible && Time.unscaledTime >= nextText)
             {

@@ -26,10 +26,10 @@ namespace Game.Editor.UiKit
                                                      "Workshop", "CageTrap", "PredatorCall", "WindChecker", "WildDog",
                                                      "Store", "Gems1", "Gems2", "Gems3", "Gems4", "Gems5", "Coins1", "Coins2", "Coins3",
                                                      "NoAds", "StarterPack", "BuildersLoad", "Watch",
-                                                     "Sound", "Picture", "Controls", "Privacy" };
+                                                     "Sound", "Picture", "Controls", "Privacy", "Pass", "PassPoint" };
 
         /// <summary>Icons shown large on a screen are cut out at this size (the rest at 256 px).</summary>
-        static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 } };
+        static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 }, { "Pass", 512 } };
 
         /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
         public static readonly string[] RenderedIcons = { "Rifle" };

@@ -1,0 +1,584 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd9f2c522f3eaaa4185e2bfc14bf2512, type: 3}
+  m_Name: PassConfig
+  m_EditorClassIdentifier: Game.Economy::Game.Economy.PassConfig
+  on: 1
+  days: 28
+  stepPoints: 100
+  huntPoints: 10
+  starPoints: 5
+  dailyHuntPoints: 15
+  easyPoints: 15
+  mediumPoints: 25
+  hardPoints: 35
+  steps:
+  - free:
+      coins: 150
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 60
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: wind_checker
+      toolUses: 5
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 300
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 3
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 8
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 200
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 25
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 5
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: cage_trap
+      itemTitle: Cage trap
+      ownedItemGems: 25
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 3
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 500
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 200
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 30
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: predator_call
+      toolUses: 3
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 8
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 3
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: wind_checker
+      toolUses: 10
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 10
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 60
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 250
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 700
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 4
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 8
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: wind_checker
+      toolUses: 5
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 35
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 250
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: predator_call
+      toolUses: 6
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 5
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 900
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 4
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 40
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 300
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 0
+      wood: 10
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: predator_call
+      toolUses: 3
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 1100
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 4
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 0
+      gems: 50
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+  - free:
+      coins: 750
+      gems: 25
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0
+    premium:
+      coins: 1500
+      gems: 200
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 0

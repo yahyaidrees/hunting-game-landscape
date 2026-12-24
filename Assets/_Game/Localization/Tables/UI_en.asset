@@ -1415,6 +1415,137 @@ MonoBehaviour:
     m_Localized: Copied
     m_Metadata:
       m_Items: []
+  - m_Id: 5165376461139968
+    m_Localized: +{0} pass points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277312
+    m_Localized: '{0} days'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277313
+    m_Localized: Pass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277314
+    m_Localized: Hunter pass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277315
+    m_Localized: Hunter pass, season {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277316
+    m_Localized: Step {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277317
+    m_Localized: '{0} of {1} points to the next step'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277318
+    m_Localized: You reached every step. Well hunted!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277319
+    m_Localized: 'Points: {0} for a won hunt and {1} for each star, {2} to {3} for
+      a daily mission, {4} more for the daily hunt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277320
+    m_Localized: '{0} pass points'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277321
+    m_Localized: '{0} more points to this step.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277322
+    m_Localized: For everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277323
+    m_Localized: Premium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376507277324
+    m_Localized: This one comes with premium.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471616
+    m_Localized: Take all ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471617
+    m_Localized: Win hunts and finish daily missions to reach the next step.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471618
+    m_Localized: Everything here is yours. The next season starts when this one ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471619
+    m_Localized: 'Premium: a second reward at every step'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471620
+    m_Localized: Also for the steps you have already reached. One payment for this
+      season, it does not renew by itself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471621
+    m_Localized: Premium is yours this season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471622
+    m_Localized: Both rewards are yours at every step you reach.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471623
+    m_Localized: Premium for this season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471624
+    m_Localized: Premium, kept for your next season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471625
+    m_Localized: Hunts and daily missions bring points. Every step has a reward for
+      everyone, and premium adds a second one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471626
+    m_Localized: See the steps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471627
+    m_Localized: 'New: the hunter pass. Your hunts now bring rewards step by step.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471628
+    m_Localized: Season {0} of the hunter pass begins today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471629
+    m_Localized: Season {0} of the hunter pass is over. You reached step {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471630
+    m_Localized: Season {0} is over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5165376511471631
+    m_Localized: 'You reached step {0}. You also get:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5168359164932096
+    m_Localized: 'Rewards waiting on the pass: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5168359324315648
+    m_Localized: 'Ends in {0}. All {1} steps give:'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

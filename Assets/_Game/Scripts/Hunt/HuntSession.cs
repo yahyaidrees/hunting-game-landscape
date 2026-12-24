@@ -57,6 +57,8 @@ namespace Game.Hunt
         public bool firstWin;
         /// <summary>The coins and materials were paid once more (M5: an ad watched for it).</summary>
         public bool doubled;
+        /// <summary>Points for the hunter pass (M5).</summary>
+        public int passPoints;
     }
 
     /// <summary>
@@ -681,6 +683,8 @@ namespace Game.Hunt
             Wallet.Add(r.material, r.materials, source, false);
             if (r.dailyGems > 0) Wallet.Add(Currency.Gems, r.dailyGems, source, false);
             (r.levelBefore, r.levelAfter) = Progression.AddHunterXp(r.xp, source);
+            // the hunter pass (M5): every won hunt counts, a daily hunt once
+            if (killed && (!r.daily || r.dailyPaid)) r.passPoints = HunterPass.Add(HunterPass.HuntPoints(r.stars, r.daily), source);
             // the daily missions (M4): a hunt that reaches its end with the predator down and a rescue in it has
             // saved its animal (the rescue steps come before Finish)
             r.dailyDone.AddRange(Daily.Count(MissionKind.ReadSigns, r.cluesFound));

@@ -75,6 +75,7 @@ namespace Game.UI
         public static readonly Str ResultCoins = new Str("result.coins", "+{0} coins");
         public static readonly Str ResultCoinsAndMaterial = new Str("result.coins_material", "+{0} coins   +{1} {2}");
         public static readonly Str ResultXp = new Str("result.xp", "+{0} hunter XP");
+        public static readonly Str ResultPass = new Str("result.pass", "+{0} pass points");
         public static readonly Str HunterLevel = new Str("level.hunter", "Hunter level {0}");
         public static readonly Str HunterLevelUp = new Str("level.hunter_up", "Hunter level {0}!");
         public static readonly Str FarmLevelUp = new Str("level.farm_up", "Farm level {0}!");
@@ -131,6 +132,7 @@ namespace Game.UI
         public static readonly Str TimeMinutesSeconds = new Str("time.minutes_seconds", "{0} min {1} s");
         public static readonly Str TimeHours = new Str("time.hours", "{0} h");
         public static readonly Str TimeHoursMinutes = new Str("time.hours_minutes", "{0} h {1} min");
+        public static readonly Str TimeDays = new Str("time.days", "{0} days");
 
         /// <summary>A duration the short way: 45 s, 4 min 30 s, 5 min, 2 h, 7 h 59 min.</summary>
         public static string Duration(long seconds)
@@ -141,6 +143,9 @@ namespace Game.UI
             if (h == 0) return s == 0 || m >= 10 ? TimeMinutes.Format(m + (m >= 10 && s >= 30 ? 1 : 0)) : TimeMinutesSeconds.Format(m, s);
             return m == 0 ? TimeHours.Format(h) : TimeHoursMinutes.Format(h, m);
         }
+
+        /// <summary>The same for something that runs for weeks: whole days down to the last two, then hours and minutes.</summary>
+        public static string LongDuration(long seconds) => seconds >= 2 * 86400 ? TimeDays.Format(seconds / 86400) : Duration(seconds);
 
         // ---------- optional goals (M3: a star each) ----------
         public static readonly Str GoalCleanKill = new Str("goal.clean_kill", "Clean kill: heart and lungs");
@@ -404,6 +409,7 @@ namespace Game.UI
         public static readonly Str StoreTabCoins = new Str("store.tab_coins", "Coins");
         public static readonly Str StoreTabGear = new Str("store.tab_gear", "Gear");
         public static readonly Str StoreTabFarm = new Str("store.tab_farm", "Farm");
+        public static readonly Str StoreTabPass = new Str("store.tab_pass", "Pass");
         public static readonly Str StoreBestValueExtra = new Str("store.best_value", "Best value  +{0}%");
         public static readonly Str StoreExtra = new Str("store.extra", "+{0}% extra");
         public static readonly Str StoreOnce = new Str("store.once", "One time only");
@@ -445,8 +451,40 @@ namespace Game.UI
             Game.Store.StoreTab.Gems => StoreTabGems.Text,
             Game.Store.StoreTab.Coins => StoreTabCoins.Text,
             Game.Store.StoreTab.Gear => StoreTabGear.Text,
+            Game.Store.StoreTab.Pass => StoreTabPass.Text,
             _ => StoreTabFarm.Text,
         };
+
+        // ---- the hunter pass (M5) ----
+        public static readonly Str PassTitle = new Str("pass.title", "Hunter pass");
+        public static readonly Str PassTitleSeason = new Str("pass.title_season", "Hunter pass, season {0}");
+        public static readonly Str PassStep = new Str("pass.step", "Step {0} of {1}");
+        public static readonly Str PassToNext = new Str("pass.to_next", "{0} of {1} points to the next step");
+        public static readonly Str PassAllReached = new Str("pass.all_reached", "You reached every step. Well hunted!");
+        public static readonly Str PassHow = new Str("pass.how", "Points: {0} for a won hunt and {1} for each star, {2} to {3} for a daily mission, {4} more for the daily hunt.");
+        public static readonly Str PassPoints = new Str("pass.points", "{0} pass points");
+        public static readonly Str PassPointsTo = new Str("pass.points_to", "{0} more points to this step.");
+        public static readonly Str PassFree = new Str("pass.free", "For everyone");
+        public static readonly Str PassPremium = new Str("pass.premium", "Premium");
+        public static readonly Str PassNeedsPremium = new Str("pass.needs_premium", "This one comes with premium.");
+        public static readonly Str PassTakeAll = new Str("pass.take_all", "Take all ({0})");
+        public static readonly Str PassNothing = new Str("pass.nothing", "Win hunts and finish daily missions to reach the next step.");
+        public static readonly Str PassAllTaken = new Str("pass.all_taken", "Everything here is yours. The next season starts when this one ends.");
+        public static readonly Str PassOffer = new Str("pass.offer", "Premium: a second reward at every step");
+        public static readonly Str PassOfferNote = new Str("pass.offer_note", "Also for the steps you have already reached. One payment for this season, it does not renew by itself.");
+        public static readonly Str PassHavePremium = new Str("pass.have_premium", "Premium is yours this season");
+        public static readonly Str PassHavePremiumNote = new Str("pass.have_premium_note", "Both rewards are yours at every step you reach.");
+        public static readonly Str PassPremiumLine = new Str("pass.premium_line", "Premium for this season");
+        public static readonly Str PassPremiumNextLine = new Str("pass.premium_next_line", "Premium, kept for your next season");
+        public static readonly Str PassWaiting = new Str("pass.waiting", "Rewards waiting on the pass: {0}");
+        public static readonly Str PassStoreEnds = new Str("pass.store_ends", "Ends in {0}. All {1} steps give:");
+        public static readonly Str PassStoreBody = new Str("pass.store_body", "Hunts and daily missions bring points. Every step has a reward for everyone, and premium adds a second one.");
+        public static readonly Str PassSeeRewards = new Str("pass.see_rewards", "See the steps");
+        public static readonly Str PassNew = new Str("pass.new", "New: the hunter pass. Your hunts now bring rewards step by step.");
+        public static readonly Str PassNextSeason = new Str("pass.next_season", "Season {0} of the hunter pass begins today.");
+        public static readonly Str PassOver = new Str("pass.over", "Season {0} of the hunter pass is over. You reached step {1}.");
+        public static readonly Str PassOverTitle = new Str("pass.over_title", "Season {0} is over");
+        public static readonly Str PassOverBody = new Str("pass.over_body", "You reached step {0}. You also get:");
 
         // ---------- settings, and what may be known about the player (M5) ----------
 

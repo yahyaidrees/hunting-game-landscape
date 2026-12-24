@@ -55,6 +55,7 @@ namespace Game.Editor
             EnsureLoginConfig(log);
             EnsureWorkshopConfig(log);
             EnsureStoreConfig(log);
+            EnsurePassConfig(log);
             EnsureAdsConfig(log);
             EnsurePrivacyConfig(log);
             CopyMeadow();
@@ -422,6 +423,7 @@ namespace Game.Editor
             LoginButton(safe, out var loginRefs);
             CameraButton(safe, out var cameraRefs);
             StoreButtons(safe, out var storeRefs);
+            PassButton(safe, out var passRefs);
             var toast = Toast(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
@@ -431,7 +433,9 @@ namespace Game.Editor
             var trailCam = TrailCamPanelUi(root);
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
-            var store = StorePanelUi(root, log);
+            var pass = PassPanelUi(root, log);
+            var store = StorePanelUi(root, log);   // over the pass, and with it the thank-you card both use
+            Kit.SetRefs(pass, ("overCard", Child<StoreThanks>(root, "StoreThanks")));
             var settings = SettingsPanelUi(root);
             var welcome = Welcome(root, out var welcomeRefs);
             var notifyAsk = NotifyAskUi(root, out var notifyRefs);
@@ -459,11 +463,13 @@ namespace Game.Editor
                 ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
                 ("dogPanel", dogPanel), ("farmDog", farmDog),
                 ("store", store), ("storeButton", storeRefs.button), ("storeLabel", storeRefs.label),
+                ("pass", pass), ("passButton", passRefs.button), ("passTitle", passRefs.title), ("passLine", passRefs.line),
+                ("passBadge", passRefs.badge), ("passBadgeCount", passRefs.count),
                 ("starterTag", storeRefs.starter), ("starterTitle", storeRefs.starterTitle), ("starterTime", storeRefs.starterTime), ("starterDot", storeRefs.starterDot),
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
                 ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, settings, toast, veteran welcome, farm alerts card; ");
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, hunter pass, settings, toast, veteran welcome, farm alerts card; ");
         }
 
         // the tag over a building

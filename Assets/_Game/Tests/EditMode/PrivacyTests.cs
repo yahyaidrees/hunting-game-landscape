@@ -68,11 +68,12 @@ namespace Game.Tests
             dir = Path.Combine(Path.GetTempPath(), "fotj-privacy-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             SaveGame.UsePath(Path.Combine(dir, SaveGame.FileName));
-            SaveGame.Data.huntsDone.Clear();   // the editor's own PlayerPrefs may bring some in
             sinkWas = AnalyticsEvents.Sink;
             remoteWas = RemoteTuning.Provider;
             RemoteTuning.Provider = null;
             Fresh();
+            SaveGame.Data.huntsDone.Clear();   // the editor's own PlayerPrefs may bring some in
+            listener.heard.Clear();            // the new save's event, and those other tests logged while nobody listened
         }
 
         /// <summary>The game has just been installed and started; the answers of an earlier run are gone.</summary>

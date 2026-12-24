@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using Game.Editor.UiKit;
 using Game.Store;
@@ -18,13 +19,24 @@ namespace Game.Editor
     {
         const string StoreConfigPath = "Assets/_Game/Data/Economy/Resources/" + StoreConfig.ResourceName + ".asset";
 
-        /// <summary>Creates the store's values once (tuned values in the asset are kept).</summary>
+        /// <summary>Creates the store's values once. Tuned values in the asset are kept; products the game has got since
+        /// then are added to it.</summary>
         static void EnsureStoreConfig(StringBuilder log)
         {
-            if (AssetDatabase.LoadAssetAtPath<StoreConfig>(StoreConfigPath)) return;
-            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<StoreConfig>(), StoreConfigPath);
+            var c = AssetDatabase.LoadAssetAtPath<StoreConfig>(StoreConfigPath);
+            if (!c)
+            {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<StoreConfig>(), StoreConfigPath);
+                AssetDatabase.SaveAssets();
+                log.Append("store config created; ");
+                return;
+            }
+            var missing = StoreConfig.DefaultProducts().Where(p => !c.TryProduct(p.id, out _)).ToArray();
+            if (missing.Length == 0) return;
+            c.products = c.products.Concat(missing).ToArray();
+            EditorUtility.SetDirty(c);
             AssetDatabase.SaveAssets();
-            log.Append("store config created; ");
+            log.Append("added to the store config: ").Append(string.Join(", ", missing.Select(p => p.id))).Append("; ");
         }
 
         struct StoreButtonRefs { public Button button, starter; public TMP_Text label, starterTitle, starterTime; public GameObject starterDot; }
@@ -64,14 +76,39 @@ namespace Game.Editor
         }
 
         /// <summary>A picture per product, good and item id.</summary>
-        static readonly (string id, string icon)[] storePictures =
+        static readonly (string id, string icon)[] goodsPictures =
         {
             (StoreConfig.Starter, "StarterPack"), (StoreConfig.NoAds, "NoAds"), (StoreConfig.OldRemoveAds, "NoAds"), (StoreConfig.OldUnlockAll, "Rifle"),
+            (StoreConfig.HunterPass, "Pass"), ("pass_steps", "PassPoint"),
             ("gems_1", "Gems1"), ("gems_2", "Gems2"), ("gems_3", "Gems3"), ("gems_4", "Gems4"), ("gems_5", "Gems5"),
             ("coins_1", "Coins1"), ("coins_2", "Coins2"), ("coins_3", "Coins3"),
             ("wind_checker", "WindChecker"), ("predator_call", "PredatorCall"), ("cage_trap", "CageTrap"), ("scope_6x", "Scope"), ("weapon_bolt_rifle", "Rifle"),
             ("wood_5", "Wood"), ("iron_5", "Iron"), ("leather_5", "Leather"), ("builders_load", "BuildersLoad"),
         };
+
+        /// <summary>The pictures the store and the hunter pass show goods with (<see cref="GoodsPictures"/>).</summary>
+        static void FillPictures(SerializedProperty p)
+        {
+            var ids = p.FindPropertyRelative("ids"); ids.arraySize = goodsPictures.Length;
+            for (int i = 0; i < goodsPictures.Length; i++) ids.GetArrayElementAtIndex(i).stringValue = goodsPictures[i].id;
+            SetArray(p.FindPropertyRelative("pictures"), goodsPictures.Select(g => Kit.Icon(g.icon)).ToArray());
+            foreach (var (field, icon) in new[] { ("coin", "Coin"), ("gem", "Gem"), ("wood", "Wood"), ("iron", "Iron"), ("leather", "Leather") })
+                p.FindPropertyRelative(field).objectReferenceValue = Kit.Icon(icon);
+        }
+
+        /// <summary>A panel's own message strip, just under its card (the farm's strip is behind the panel).</summary>
+        static FarmToast PanelToast(RectTransform card, float width)
+        {
+            var r = Kit.Place(Kit.Rect("Toast", card), new Vector2(0.5f, 0f), new Vector2(0f, -14f), new Vector2(width, 68f), new Vector2(0.5f, 1f));
+            Kit.Image(r, Kit.Sprite("S_Pill"), Color.white, Image.Type.Sliced);
+            r.gameObject.AddComponent<CanvasGroup>();
+            var t = Kit.TextChild(r, "Text", "", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.Center);
+            Kit.Stretch(t.rectTransform, 30f, 0f, 30f, 0f);
+            t.enableAutoSizing = true; t.fontSizeMin = 22f; t.fontSizeMax = 32f;
+            var toast = r.gameObject.AddComponent<FarmToast>();
+            Kit.SetRefs(toast, ("text", t));
+            return toast;
+        }
 
         static StorePanel StorePanelUi(RectTransform root, StringBuilder log)
         {
@@ -96,8 +133,8 @@ namespace Game.Editor
 
             // ---- the tabs ----
             const float foot = 62f, bodyW = 1624f, pageH = 550f;
-            var tabs = new[] { StoreTab.Offers, StoreTab.Gems, StoreTab.Coins, StoreTab.Gear, StoreTab.Farm };
-            var (buttons, roots) = Tabs(body, bodyW, foot, ("Offers", "StarterPack"), ("Gems", "Gem"), ("Coins", "Coin"), ("Gear", "Scope"), ("Farm", "BuildersLoad"));
+            var tabs = new[] { StoreTab.Offers, StoreTab.Gems, StoreTab.Coins, StoreTab.Gear, StoreTab.Farm, StoreTab.Pass };
+            var (buttons, roots) = Tabs(body, bodyW, foot, ("Offers", "StarterPack"), ("Gems", "Gem"), ("Coins", "Coin"), ("Gear", "Scope"), ("Farm", "BuildersLoad"), ("Pass", "Pass"));
 
             // ---- the pages ----
             const float gap = 16f;
@@ -110,12 +147,14 @@ namespace Game.Editor
             }
             const float mainW = 1040f;
             var main = StoreOfferUi(roots[0], new Vector2(mainW, pageH));
-            var noAds = StoreCardUi(roots[0], "NoAds", mainW + gap, new Vector2(bodyW - mainW - gap, pageH),
-                                    new CardLook { picture = 240f, description = 130f, titleSize = 40f, descriptionSize = 28f });
+            var besideOffer = new CardLook { picture = 240f, description = 130f, titleSize = 40f, descriptionSize = 28f };
+            var noAds = StoreCardUi(roots[0], "NoAds", mainW + gap, new Vector2(bodyW - mainW - gap, pageH), besideOffer);
             var gemCards = Row(roots[1], 5, new CardLook { picture = 236f, amount = 60f, amountSize = 46f, titleSize = 32f });
             var coinCards = Row(roots[2], 3, new CardLook { picture = 270f, amount = 60f, amountSize = 48f, titleSize = 38f });
             var gearCards = Row(roots[3], 4, new CardLook { picture = 160f, amount = 38f, amountSize = 30f, description = 128f, stock = true, titleSize = 38f, descriptionSize = 25f });
             var farmCards = Row(roots[4], 4, new CardLook { picture = 196f, amount = 144f, amountSize = 38f, titleSize = 38f });
+            var pass = StoreOfferUi(roots[5], new Vector2(mainW, pageH));
+            var passSteps = StoreCardUi(roots[5], "Steps", mainW + gap, new Vector2(bodyW - mainW - gap, pageH), besideOffer);
 
             // ---- under the cards ----
             var note = Kit.TextChild(body, "Note", "", Kit.Font.Body, 28f, UiPalette.Slate, TextAlignmentOptions.MidlineLeft);
@@ -127,26 +166,15 @@ namespace Game.Editor
             noteLabel.fontSize = 28f;
             FitOneLine(noteLabel, 20f);
 
-            // the panel's own message strip, just under the card
-            var tr = Kit.Place(Kit.Rect("Toast", card), new Vector2(0.5f, 0f), new Vector2(0f, -14f), new Vector2(1100f, 68f), new Vector2(0.5f, 1f));
-            Kit.Image(tr, Kit.Sprite("S_Pill"), Color.white, Image.Type.Sliced);
-            tr.gameObject.AddComponent<CanvasGroup>();
-            var tt = Kit.TextChild(tr, "Text", "", Kit.Font.BodyBold, 32f, Parchment, TextAlignmentOptions.Center);
-            Kit.Stretch(tt.rectTransform, 30f, 0f, 30f, 0f);
-            tt.enableAutoSizing = true; tt.fontSizeMin = 22f; tt.fontSizeMax = 32f;
-            var toast = tr.gameObject.AddComponent<FarmToast>();
-            Kit.SetRefs(toast, ("text", tt));
-
             var comp = p.gameObject.AddComponent<StorePanel>();
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title), ("mainOffer", main), ("noAds", noAds),
+                ("passOffer", pass), ("passSteps", passSteps),
                 ("note", note), ("noteButton", noteButton), ("noteButtonLabel", noteLabel),
-                ("coinsPlus", Child<Button>(coins, "Plus")), ("gemsPlus", Child<Button>(gems, "Plus")), ("toast", toast),
-                ("thanks", StoreThanksUi(root)), ("buyCue", sounds.purchase),
-                ("coinIcon", Kit.Icon("Coin")), ("gemIcon", Kit.Icon("Gem")), ("woodIcon", Kit.Icon("Wood")), ("ironIcon", Kit.Icon("Iron")),
-                ("leatherIcon", Kit.Icon("Leather")), ("noAdsIcon", Kit.Icon("NoAds")));
+                ("coinsPlus", Child<Button>(coins, "Plus")), ("gemsPlus", Child<Button>(gems, "Plus")), ("toast", PanelToast(card, 1100f)),
+                ("thanks", StoreThanksUi(root)), ("buyCue", sounds.purchase));
             var so = new SerializedObject(comp);
             var pp = so.FindProperty("pages"); pp.arraySize = tabs.Length;
-            var pageCards = new[] { new[] { main, noAds }, gemCards, coinCards, gearCards, farmCards };
+            var pageCards = new[] { new[] { main, noAds }, gemCards, coinCards, gearCards, farmCards, new[] { pass, passSteps } };
             for (int i = 0; i < tabs.Length; i++)
             {
                 var e = pp.GetArrayElementAtIndex(i);
@@ -157,13 +185,7 @@ namespace Game.Editor
                 e.FindPropertyRelative("root").objectReferenceValue = roots[i].gameObject;
                 SetArray(e.FindPropertyRelative("cards"), pageCards[i]);
             }
-            var ids = so.FindProperty("pictureIds"); ids.arraySize = storePictures.Length;
-            var pics = so.FindProperty("pictures"); pics.arraySize = storePictures.Length;
-            for (int i = 0; i < storePictures.Length; i++)
-            {
-                ids.GetArrayElementAtIndex(i).stringValue = storePictures[i].id;
-                pics.GetArrayElementAtIndex(i).objectReferenceValue = Kit.Icon(storePictures[i].icon);
-            }
+            FillPictures(so.FindProperty("pictures"));
             so.ApplyModifiedPropertiesWithoutUndo();
             p.gameObject.SetActive(false);
             return comp;
@@ -250,9 +272,9 @@ namespace Game.Editor
             Kit.Stretch(timeText.rectTransform, 60f);
             FitOneLine(timeText, 22f);
 
-            var lines = OfferLines(r, new Vector2(left, -170f), right, 4, 62f, 38f);
+            var lines = OfferLines(r, new Vector2(left, -160f), right, 4, 61f, 38f, 4f);
             var (tag, tagBack, tagText) = Tag(r, new Vector2(0f, 1f), new Vector2(120f, 0f), 270f);
-            var (button, price, gem, state) = PriceButton(r, new Vector2(0f, 0f), new Vector2(left, 24f), new Vector2(right, 112f), 52f);
+            var (button, price, gem, state) = PriceButton(r, new Vector2(0f, 0f), new Vector2(left, 22f), new Vector2(right, 104f), 52f);
             var c = r.gameObject.AddComponent<StoreCard>();
             Kit.SetRefs(c, ("title", title), ("picture", picture), ("tagGroup", tag), ("tagBack", tagBack), ("tagText", tagText), ("frame", frame),
                 ("timeGroup", time.gameObject), ("timeLeft", timeText), ("button", button), ("price", price), ("gem", gem), ("state", state));
@@ -265,16 +287,17 @@ namespace Game.Editor
         }
 
         /// <summary>Lines of a picture and a text, one under the other.</summary>
-        static (GameObject[] rows, Image[] icons, TMP_Text[] texts) OfferLines(RectTransform parent, Vector2 at, float width, int n, float height, float fontSize)
+        static (GameObject[] rows, Image[] icons, TMP_Text[] texts) OfferLines(RectTransform parent, Vector2 at, float width, int n, float height, float fontSize, float gap = 6f)
         {
             var rows = new GameObject[n]; var icons = new Image[n]; var texts = new TMP_Text[n];
             for (int i = 0; i < n; i++)
             {
-                var row = Kit.Place(Kit.Rect("Line" + (i + 1), parent), new Vector2(0f, 1f), at + new Vector2(0f, -i * (height + 6f)), new Vector2(width, height), new Vector2(0f, 1f));
+                var row = Kit.Place(Kit.Rect("Line" + (i + 1), parent), new Vector2(0f, 1f), at + new Vector2(0f, -i * (height + gap)), new Vector2(width, height), new Vector2(0f, 1f));
                 icons[i] = Kit.Image(Kit.Place(Kit.Rect("Icon", row), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(height, height), new Vector2(0f, 0.5f)), Kit.Icon("Gem"), Color.white);
                 texts[i] = Kit.TextChild(row, "Text", "250 gems", Kit.Font.BodyBold, fontSize, Ink, TextAlignmentOptions.MidlineLeft);
                 Kit.Stretch(texts[i].rectTransform, height + 18f);
-                FitOneLine(texts[i], 22f);
+                // several things on one line ("8 wood, 3 iron, 5 leather") may take two
+                texts[i].enableAutoSizing = true; texts[i].fontSizeMin = 20f; texts[i].fontSizeMax = fontSize;
                 rows[i] = row.gameObject;
             }
             return (rows, icons, texts);

@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using Game.Core.Analytics;
 using Game.Core.Audio;
 using Game.Economy;
@@ -16,7 +14,7 @@ namespace Game.UI.Farm
     /// <summary>
     /// The store (Phase 2 plan, M5; plan sections 11 and 12): one screen with tabs along the top, opening on Offers.
     /// Prices in money are Google Play's own and pay through <see cref="Shop"/>; prices in gems take a second tap,
-    /// so nothing is spent by accident. Tabs come with their content: the pass and style items join later.
+    /// so nothing is spent by accident. Tabs come with their content: style items join later.
     /// </summary>
     public sealed class StorePanel : MonoBehaviour
     {
@@ -37,6 +35,9 @@ namespace Game.UI.Farm
         [Header("Offers: the starter pack or the best gem pack, and no ads")]
         [SerializeField] StoreCard mainOffer;
         [SerializeField] StoreCard noAds;
+        [Header("The hunter pass: premium for this season, and the way to its steps")]
+        [SerializeField] StoreCard passOffer;
+        [SerializeField] StoreCard passSteps;
         [Header("Under the cards")]
         [SerializeField] TMP_Text note;
         [SerializeField] Button noteButton;
@@ -45,15 +46,13 @@ namespace Game.UI.Farm
         [SerializeField] FarmToast toast;
         [Tooltip("After a purchase with money.")]
         [SerializeField] StoreThanks thanks;
-        [Header("Pictures")]
-        [Tooltip("A picture per product, good or item id, in the same order as pictures.")]
-        [SerializeField] string[] pictureIds = Array.Empty<string>();
-        [SerializeField] Sprite[] pictures = Array.Empty<Sprite>();
-        [SerializeField] Sprite coinIcon, gemIcon, woodIcon, ironIcon, leatherIcon, noAdsIcon;
+        [SerializeField] GoodsPictures pictures;
         [SerializeField] SoundCue buyCue;
 
         /// <summary>The second tap on a price in gems must come within this long.</summary>
         const float ConfirmSeconds = 4f;
+        /// <summary>The card that leads to the pass itself.</summary>
+        const string PassStepsId = "pass_steps";
 
         StoreTab tab;
         string confirmId;
@@ -62,6 +61,8 @@ namespace Game.UI.Farm
         public bool IsOpen => (panel && panel.IsOpen) || Thanking;
         /// <summary>A thank-you is on the screen.</summary>
         public bool Thanking => thanks && thanks.IsOpen;
+        /// <summary>The player wants to see the hunter pass: the farm opens it.</summary>
+        public event Action PassWanted;
 
         void Awake()
         {
@@ -142,6 +143,7 @@ namespace Game.UI.Farm
                 {
                     case StoreTab.Offers: ShowOffers(); break;
                     case StoreTab.Gems: ShowProducts(p); break;
+                    case StoreTab.Pass: ShowPass(); break;
                     default: ShowGoods(p); break;
                 }
             }
@@ -162,7 +164,7 @@ namespace Game.UI.Farm
                 v.highlight = true;
                 v.tag = starter ? UiStrings.StoreOnce.Text : v.tag;
                 v.timeLeft = starter && Shop.StarterOpen ? UiStrings.StoreEnds.Format(UiStrings.Duration(Shop.StarterSecondsLeft)) : "";
-                v.lines = Lines(Shop.GoodsFor(p), out v.linePictures);
+                v.lines = pictures.Lines(Shop.GoodsFor(p), out v.linePictures);
                 mainOffer.Show(v);
             }
             if (Shop.TryProduct(StoreConfig.NoAds, out var n))
@@ -172,6 +174,29 @@ namespace Game.UI.Farm
                 v.amount = "";
                 noAds.Show(v);
             }
+        }
+
+        /// <summary>Premium for this season with all it adds, and a card that leads to the steps.</summary>
+        void ShowPass()
+        {
+            bool open = HunterPass.Open;
+            if (Shop.TryProduct(StoreConfig.HunterPass, out var p))
+            {
+                var v = Product(p);
+                v.highlight = true;
+                // the list under it is the whole season's: it says so
+                v.timeLeft = open ? UiStrings.PassStoreEnds.Format(UiStrings.LongDuration(HunterPass.SecondsLeft), HunterPass.Steps) : "";
+                v.lines = pictures.Sum(HunterPass.PremiumGoods, out v.linePictures);
+                if (HunterPass.Premium) v.state = UiStrings.PassHavePremium.Text;
+                else if (!open) v.state = UiStrings.StoreNeedWorkshop.Text;
+                passOffer.Show(v);
+            }
+            passSteps.Show(new StoreCardView
+            {
+                id = PassStepsId, title = open ? UiStrings.PassStep.Format(HunterPass.Reached, HunterPass.Steps) : UiStrings.PassTitle.Text,
+                picture = pictures.Of(PassStepsId), description = UiStrings.PassStoreBody.Text, price = UiStrings.PassSeeRewards.Text,
+                canPress = open, state = open ? "" : UiStrings.StoreNeedWorkshop.Text,
+            });
         }
 
         void ShowProducts(Page page)
@@ -195,7 +220,7 @@ namespace Game.UI.Farm
             int extra = Shop.ExtraPercent(p);
             return new StoreCardView
             {
-                id = p.id, title = p.title, picture = Picture(p.id),
+                id = p.id, title = p.title, picture = pictures.Of(p.id),
                 amount = p.goods.gems > 0 ? UiStrings.DailyAmountGems.Format(N(p.goods.gems)) : "",
                 tag = p.id == Shop.BestValueId ? UiStrings.StoreBestValueExtra.Format(extra) : extra > 0 ? UiStrings.StoreExtra.Format(extra) : "",
                 price = Shop.Buying == p.id ? UiStrings.StoreBuying.Text : price ?? UiStrings.StoreNoPrice.Text,
@@ -219,8 +244,8 @@ namespace Game.UI.Farm
                 bool confirming = confirmId == g.id;
                 page.cards[i].Show(new StoreCardView
                 {
-                    id = g.id, title = g.title, picture = Picture(g.id),
-                    amount = g.goods.HasTool ? UiStrings.StoreUses.Format(g.goods.toolUses) : gear ? "" : string.Join("\n", Lines(g.goods, out _)),
+                    id = g.id, title = g.title, picture = pictures.Of(g.id),
+                    amount = g.goods.HasTool ? UiStrings.StoreUses.Format(g.goods.toolUses) : gear ? "" : string.Join("\n", pictures.Lines(g.goods, out _)),
                     description = gear ? recipe.description : "",
                     stock = have > 0 ? UiStrings.WorkshopInStock.Format(have) : "",
                     price = confirming ? UiStrings.StoreConfirm.Format(N(g.price)) : N(g.price),
@@ -242,7 +267,7 @@ namespace Game.UI.Farm
         /// <summary>Under the cards: how the shop is doing, and "Try again" or "Restore purchases".</summary>
         void ShowNote()
         {
-            bool money = tab == StoreTab.Offers || tab == StoreTab.Gems;
+            bool money = tab == StoreTab.Offers || tab == StoreTab.Gems || tab == StoreTab.Pass;
             bool lost = Shop.State == ShopState.Lost;
             note.gameObject.SetActive(money);
             noteButton.gameObject.SetActive(money && (lost || Shop.State == ShopState.Ready));
@@ -270,8 +295,9 @@ namespace Game.UI.Farm
 
         void Press(StoreCard card)
         {
-            if (Shop.TryGood(card.Id, out var g)) { PressGood(g); return; }
-            Shop.Buy(card.Id);
+            if (card.Id == PassStepsId) PassWanted?.Invoke();
+            else if (Shop.TryGood(card.Id, out var g)) PressGood(g);
+            else Shop.Buy(card.Id);
         }
 
         void PressGood(GemGood g)
@@ -295,23 +321,29 @@ namespace Game.UI.Farm
             if (Shop.BuyGood(g.id, out var goods) == GoodResult.Bought)
             {
                 if (buyCue) AudioService.Play(buyCue, Vector3.zero);
-                toast.Show(GotText(goods));
+                toast.Show(GoodsPictures.Got(pictures.Lines(goods, out _)));
             }
             Show();
         }
 
         /// <summary>A purchase with money ended: thanks with what it gave, or a line saying why not. The farm calls it,
-        /// also for a payment that came through while the store was closed (then the line is the farm's).
+        /// also for one that ended while the store was closed (then the line goes on the strip it names).
         /// One thank-you at a time: <see cref="Thanking"/>.</summary>
-        public void Report(PurchaseReport r, FarmToast farmToast)
+        public void Report(PurchaseReport r, FarmToast elsewhere)
         {
-            var lineStrip = panel.IsOpen ? toast : farmToast;
+            var lineStrip = panel.IsOpen ? toast : elsewhere;
             switch (r.result)
             {
                 case BillingResult.Paid:
-                    var what = Lines(r.goods, out var icons);
+                    var what = pictures.Lines(r.goods, out var icons);
+                    if (r.forNextSeason) what[0] = UiStrings.PassPremiumNextLine.Text;
+                    else if (r.goods.pass && HunterPass.Waiting > 0)
+                    {
+                        what = new[] { what[0], UiStrings.PassWaiting.Format(HunterPass.Waiting) };
+                        icons = new[] { icons[0], pictures.Of(PassStepsId) };
+                    }
                     thanks.Open((r.restored ? UiStrings.StoreBackTitle : UiStrings.StoreThanksTitle).Text,
-                                (r.restored ? UiStrings.StoreBackBody : UiStrings.StoreThanksBody).Text, Picture(r.productId), what, icons);
+                                (r.restored ? UiStrings.StoreBackBody : UiStrings.StoreThanksBody).Text, pictures.Of(r.productId), what, icons);
                     if (buyCue) AudioService.Play(buyCue, Vector3.zero);
                     break;
                 case BillingResult.Pending: lineStrip.Show(UiStrings.StorePending.Text); break;
@@ -321,37 +353,6 @@ namespace Game.UI.Farm
             }
         }
 
-        // ---------- words and pictures ----------
-
-        static string N(int n) => n.ToString("N0", CultureInfo.CurrentCulture);
-
-        /// <summary>"You got 300 coins", "You got 5 wood, 5 iron, 5 leather".</summary>
-        string GotText(StoreGoods g) => UiStrings.DailyGot.Format(string.Join(", ", Lines(g, out _)));
-
-        /// <summary>What a purchase holds, a line each, the best first.</summary>
-        string[] Lines(StoreGoods g, out Sprite[] icons)
-        {
-            var text = new List<string>();
-            var pics = new List<Sprite>();
-            void Line(string s, Sprite icon) { text.Add(s); pics.Add(icon); }
-            if (g.HasItem) Line(string.IsNullOrEmpty(g.itemTitle) ? g.itemId : g.itemTitle, Picture(g.itemId));
-            if (g.moreItems != null) foreach (var id in g.moreItems) Line(Workshop.TryRecipe(id, out var m) ? m.title : id, Picture(id));
-            if (g.HasTool) Line($"{(Workshop.TryRecipe(g.toolId, out var r) ? r.title : g.toolId)} ×{g.toolUses}", Picture(g.toolId));
-            if (g.gems > 0) Line(UiStrings.DailyAmountGems.Format(N(g.gems)), gemIcon);
-            if (g.coins > 0) Line(UiStrings.DailyAmountCoins.Format(N(g.coins)), coinIcon);
-            void Material(int n, Currency c, Sprite icon) { if (n > 0) Line(UiStrings.DailyAmountMaterial.Format(N(n), UiStrings.Currency(c).Text), icon); }
-            Material(g.wood, Currency.Wood, woodIcon);
-            Material(g.iron, Currency.Iron, ironIcon);
-            Material(g.leather, Currency.Leather, leatherIcon);
-            if (g.noAds) Line(UiStrings.StoreNoAdsLine.Text, noAdsIcon);
-            icons = pics.ToArray();
-            return text.ToArray();
-        }
-
-        Sprite Picture(string id)
-        {
-            int i = Array.IndexOf(pictureIds, id);
-            return i >= 0 && i < pictures.Length ? pictures[i] : null;
-        }
+        static string N(int n) => GoodsPictures.N(n);
     }
 }

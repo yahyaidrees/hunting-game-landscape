@@ -137,6 +137,7 @@ namespace Game.Economy
             string source = "daily_mission_" + def.id;
             Wallet.Add(Currency.Coins, def.coins, source, false);
             if (def.materials > 0) Wallet.Add(def.material, def.materials, source, false);
+            HunterPass.Add(HunterPass.MissionPoints(def.tier), source);
             AnalyticsEvents.Log("daily_mission_claim", ("mission", def.id), ("tier", def.tier.ToString().ToLowerInvariant()),
                                 ("coins", def.coins), ("materials", def.materials), ("claimed_total", Data.missionsClaimed));
             SaveGame.Save();

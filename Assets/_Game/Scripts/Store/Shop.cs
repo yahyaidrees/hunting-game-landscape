@@ -23,9 +23,11 @@ namespace Game.Store
         public string productId;
         public BillingResult result;
         /// <summary>What was given (empty unless paid).</summary>
-        public StoreGoods goods;
+        public Goods goods;
         /// <summary>The account had it already: a new phone, a new install, the old game.</summary>
         public bool restored;
+        /// <summary>The hunter pass, paid for when this season had it already or had ended: the next one begins with it.</summary>
+        public bool forNextSeason;
     }
 
     public enum GoodResult { Bought, NotEnoughGems, Locked, Unknown }
@@ -217,14 +219,14 @@ namespace Game.Store
         }
 
         /// <summary>What a product would give this player now (gems for the scope they already have).</summary>
-        public static StoreGoods GoodsFor(StoreProduct p) => StoreRules.For(p.goods, Has);
+        public static Goods GoodsFor(StoreProduct p) => p.goods.For(Payout.Has);
 
         /// <summary>The price as Google Play writes it for this player (null while it is not known).</summary>
         public static string PriceText(string productId) => prices.TryGetValue(productId, out var p) ? p.text : null;
 
-        /// <summary>The player has it for good: bought here, or before.</summary>
-        public static bool Owns(StoreProduct p) =>
-            p.oneTime && (Data.bought.Contains(p.id) || (p.goods.noAds && !p.goods.HasItem && SaveGame.Data.entitlements.noAds));
+        /// <summary>The player has it: bought here or before, for good; the hunter pass for this season.</summary>
+        public static bool Owns(StoreProduct p) => p.goods.pass ? HunterPass.Premium
+            : p.oneTime && (Data.bought.Contains(p.id) || (p.goods.noAds && !p.goods.HasItem && SaveGame.Data.entitlements.noAds));
 
         /// <summary>Its payment is on its way (cash at a shop, a slow card).</summary>
         public static bool Waits(string productId) => waiting.Contains(productId);
@@ -232,7 +234,7 @@ namespace Game.Store
         public static bool CanBuy(string productId)
         {
             if (State != ShopState.Ready || Buying != null || Waits(productId) || !prices.ContainsKey(productId) || !SaveGame.CanWrite) return false;
-            if (!Config.TryProduct(productId, out var p) || p.restoreOnly || Owns(p)) return false;
+            if (!Config.TryProduct(productId, out var p) || p.restoreOnly || Owns(p) || (p.goods.pass && !HunterPass.OnSale)) return false;
             return productId != StoreConfig.Starter || StarterOpen;
         }
 
@@ -320,12 +322,13 @@ namespace Game.Store
             bool before = StoreRules.AlreadyPaid(Data, p, order.orderId, order.restored);
             // given earlier, but the write failed then: the file does not have it yet
             bool toWrite = !string.IsNullOrEmpty(order.orderId) && unsaved.RemoveAll(o => o.orderId == order.orderId) > 0;
-            StoreGoods goods = default;
-            if (before) toWrite |= KeepForGood(p.goods);
+            Goods goods = default;
+            bool forNextSeason = p.goods.pass && !HunterPass.TakesPremium;
+            if (before) toWrite |= Payout.KeepForGood(p.goods, "store_restore");
             else
             {
-                goods = StoreRules.For(p.goods, Has);
-                Give(goods, "store_" + p.id);
+                goods = GoodsFor(p);
+                Payout.Give(goods, "store_" + p.id);
                 StoreRules.Note(Data, p, order.orderId);
                 toWrite = true;
                 prices.TryGetValue(p.id, out var price);
@@ -337,7 +340,7 @@ namespace Game.Store
             else unsaved.Add(order);
             if (before) { Changed?.Invoke(); return; }
 
-            var report = new PurchaseReport { productId = p.id, result = BillingResult.Paid, goods = goods, restored = order.restored };
+            var report = new PurchaseReport { productId = p.id, result = BillingResult.Paid, goods = goods, restored = order.restored, forNextSeason = forNextSeason };
             untold.Enqueue(report);
             Changed?.Invoke();
             Finished?.Invoke(report);
@@ -391,42 +394,12 @@ namespace Game.Store
             return true;
         }
 
-        /// <summary>The player has this item, or it is on the workshop's bench.</summary>
-        static bool Has(string itemId) => SaveGame.Data.Owns(itemId) || Workshop.CraftingId == itemId;
-
-        static void Give(StoreGoods g, string source)
-        {
-            if (g.coins > 0) Wallet.Add(Currency.Coins, g.coins, source, false);
-            if (g.gems > 0) Wallet.Add(Currency.Gems, g.gems, source, false);
-            if (g.wood > 0) Wallet.Add(Currency.Wood, g.wood, source, false);
-            if (g.iron > 0) Wallet.Add(Currency.Iron, g.iron, source, false);
-            if (g.leather > 0) Wallet.Add(Currency.Leather, g.leather, source, false);
-            if (g.HasTool) Workshop.Give(g.toolId, g.toolUses, source);
-            KeepForGood(g, source);
-        }
-
-        /// <summary>The parts of a purchase that are kept for good. True when any of them was missing.</summary>
-        static bool KeepForGood(StoreGoods g, string source = "store_restore")
-        {
-            bool added = false;
-            void Item(string id)
-            {
-                if (string.IsNullOrEmpty(id) || SaveGame.Data.Owns(id)) return;
-                Workshop.Give(id, 0, source);
-                added = true;
-            }
-            Item(g.itemId);
-            if (g.moreItems != null) foreach (var id in g.moreItems) Item(id);
-            if (g.noAds && !SaveGame.Data.entitlements.noAds) { SaveGame.Data.entitlements.noAds = true; added = true; }
-            return added;
-        }
-
         /// <summary>A player whose old game had "unlock all" (read once from its settings) gets what it stands for here,
         /// whether or not Google Play still lists that purchase.</summary>
         static void KeepOldUnlock()
         {
             if (!SaveGame.Data.entitlements.unlockAll || !Config.TryProduct(StoreConfig.OldUnlockAll, out var p)) return;
-            if (!KeepForGood(p.goods, "old_unlockall")) return;
+            if (!Payout.KeepForGood(p.goods, "old_unlockall")) return;
             AnalyticsEvents.Log("old_unlock_kept");
             SaveGame.Save();
         }
@@ -441,7 +414,7 @@ namespace Game.Store
         }
 
         /// <summary>Pays gems and gives the goods at once.</summary>
-        public static GoodResult BuyGood(string goodId, out StoreGoods goods)
+        public static GoodResult BuyGood(string goodId, out Goods goods)
         {
             goods = default;
             if (!TryGood(goodId, out var g)) return GoodResult.Unknown;
@@ -453,7 +426,7 @@ namespace Game.Store
                 return GoodResult.NotEnoughGems;
             }
             goods = g.goods;
-            Give(goods, item);
+            Payout.Give(goods, item);
             SaveGame.Save();
             Changed?.Invoke();
             return GoodResult.Bought;

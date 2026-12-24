@@ -101,7 +101,8 @@ namespace Game.UI.Farm
             {
                 if (i >= missions.Count || !Daily.TryDef(missions[i], out var def)) { rows[i].Hide(); continue; }
                 int k = (int)def.kind;
-                rows[i].Show(i, def, missions[i], kindIcons != null && k < kindIcons.Length ? kindIcons[k] : null, MaterialIcon(def.material));
+                rows[i].Show(i, def, missions[i], kindIcons != null && k < kindIcons.Length ? kindIcons[k] : null, MaterialIcon(def.material),
+                             HunterPass.MissionPoints(def.tier));
             }
 
             bool ready = Daily.BonusReady;
@@ -133,8 +134,10 @@ namespace Game.UI.Farm
         void ClaimRow(MissionRow row)
         {
             if (!Daily.Claim(row.Index, out var def)) return;
-            var paid = new DailyReward { coins = def.coins, material = def.material, materials = def.materials };
-            toast.Show(UiStrings.DailyGot.Format(UiStrings.Reward(paid)));
+            string paid = UiStrings.Reward(new DailyReward { coins = def.coins, material = def.material, materials = def.materials });
+            int points = HunterPass.MissionPoints(def.tier);
+            if (points > 0) paid += ", " + UiStrings.PassPoints.Format(points);   // the hunter pass (M5)
+            toast.Show(UiStrings.DailyGot.Format(paid));
         }
 
         void TakeBonus()

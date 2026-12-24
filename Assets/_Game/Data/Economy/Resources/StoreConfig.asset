@@ -33,6 +33,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: no_ads
     title: No ads between hunts
     tab: 0
@@ -52,6 +53,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 1
+      pass: 0
   - id: gems_1
     title: Handful of gems
     tab: 1
@@ -71,6 +73,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: gems_2
     title: Pouch of gems
     tab: 1
@@ -90,6 +93,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: gems_3
     title: Sack of gems
     tab: 1
@@ -109,6 +113,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: gems_4
     title: Strongbox of gems
     tab: 1
@@ -128,6 +133,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: gems_5
     title: Chest of gems
     tab: 1
@@ -147,6 +153,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: removeads
     title: No ads (old game)
     tab: 0
@@ -166,6 +173,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 1
+      pass: 0
   - id: unlockall
     title: Everything unlocked (old game)
     tab: 0
@@ -186,6 +194,27 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 1
+      pass: 0
+  - id: hunter_pass
+    title: Hunter pass, premium
+    tab: 5
+    oneTime: 0
+    restoreOnly: 0
+    plannedUsd: 4.99
+    goods:
+      coins: 0
+      gems: 0
+      wood: 0
+      iron: 0
+      leather: 0
+      itemId: 
+      itemTitle: 
+      ownedItemGems: 0
+      moreItems: []
+      toolId: 
+      toolUses: 0
+      noAds: 0
+      pass: 1
   gemGoods:
   - id: coins_1
     title: Pouch of coins
@@ -205,6 +234,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: coins_2
     title: Sack of coins
     tab: 2
@@ -223,6 +253,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: coins_3
     title: Chest of coins
     tab: 2
@@ -241,6 +272,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: wind_checker
     title: Wind checker
     tab: 3
@@ -259,6 +291,7 @@ MonoBehaviour:
       toolId: wind_checker
       toolUses: 5
       noAds: 0
+      pass: 0
   - id: predator_call
     title: Predator call
     tab: 3
@@ -277,6 +310,7 @@ MonoBehaviour:
       toolId: predator_call
       toolUses: 3
       noAds: 0
+      pass: 0
   - id: cage_trap
     title: Cage trap
     tab: 3
@@ -295,6 +329,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: scope_6x
     title: 6x scope
     tab: 3
@@ -313,6 +348,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: wood_5
     title: Timber
     tab: 4
@@ -331,6 +367,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: iron_5
     title: Iron
     tab: 4
@@ -349,6 +386,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: leather_5
     title: Leather
     tab: 4
@@ -367,6 +405,7 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
   - id: builders_load
     title: Builder's load
     tab: 4
@@ -385,3 +424,4 @@ MonoBehaviour:
       toolId: 
       toolUses: 0
       noAds: 0
+      pass: 0
