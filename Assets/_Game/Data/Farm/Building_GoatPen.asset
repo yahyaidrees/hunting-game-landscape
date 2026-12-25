@@ -27,6 +27,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 14
     animals: 4
     raidLossPercent: 0
@@ -34,6 +35,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: New rails close the side the wolf tore open.
   - incomePerHour: 19
     animals: 4
     raidLossPercent: 0
@@ -41,6 +43,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: The goats get a hay rack with a roof of its own.
   - incomePerHour: 25
     animals: 5
     raidLossPercent: 0
@@ -48,6 +51,7 @@ MonoBehaviour:
     leather: 2
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 32
     animals: 6
     raidLossPercent: 0
@@ -55,6 +59,7 @@ MonoBehaviour:
     leather: 4
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 40
     animals: 6
     raidLossPercent: 0
@@ -62,3 +67,4 @@ MonoBehaviour:
     leather: 6
     wood: 0
     iron: 0
+    brings: A thatched roof keeps the rain off the goats.

@@ -203,7 +203,11 @@ namespace Game.Editor
             saved.name = n;
             Object.DestroyImmediate(mesh);
             EditorUtility.SetDirty(saved);
-            return saved;
+            AssetDatabase.SaveAssetIfDirty(saved);
+            // and read back from its file: the copy above does not reach the graphics card, which would go on drawing the
+            // old shape until the editor restarts
+            Resources.UnloadAsset(saved);
+            return AssetDatabase.LoadAssetAtPath<Mesh>(path);
         }
 
         // ---------- sleeves ----------

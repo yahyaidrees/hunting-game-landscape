@@ -67,6 +67,7 @@ namespace Game.Editor
             alarmAssets = EnsureAlarmAssets(log);
             rifleKit = EnsureRifleKit(weapons.rifle, log);
             boltRifleKit = EnsureBoltRifleKit(log);   // M4: day 7 of the login ladder
+            veteranRifleKit = EnsureVeteranRifleKit(log);   // the thank-you for players of the old game
             var animals = EnsureAnimalAssets(weapons.blood, log);
             AssetDatabase.SaveAssets();
 

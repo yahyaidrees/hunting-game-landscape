@@ -49,6 +49,8 @@ namespace Game.Save
             j.story.raidSeen |= c.story.raidSeen;
             Union(j.story.openingsSeen, c.story.openingsSeen);
             Union(j.story.tipsDone, c.story.tipsDone);
+            Union(j.story.legendClues, c.story.legendClues);
+            Union(j.story.legendRead, c.story.legendRead);
             Union(j.huntsDone, c.huntsDone);
             foreach (var s in c.huntStars) j.AddStars(s.id, s.mask);
             Union(j.owned, c.owned);
@@ -455,7 +457,7 @@ namespace Game.Save
             c.farm.stored = 0; c.farm.countedToUtc = 0; c.farm.raidLoggedUtc = 0;
             c.trailCam.album.Clear();
             c.ads.sessions = 0; c.ads.playSeconds = 0; c.ads.lastSeenUtc = 0;
-            foreach (var list in new[] { c.huntsDone, c.owned, c.story.openingsSeen, c.story.tipsDone, c.store.bought, c.store.orders }) list.Sort(string.CompareOrdinal);
+            foreach (var list in new[] { c.huntsDone, c.owned, c.story.openingsSeen, c.story.tipsDone, c.story.legendClues, c.story.legendRead, c.store.bought, c.store.orders }) list.Sort(string.CompareOrdinal);
             c.huntStars.Sort((x, y) => string.CompareOrdinal(x.id, y.id));
             c.farm.buildings.Sort((x, y) => string.CompareOrdinal(x.id, y.id));
             c.daily.missions.Sort((x, y) => string.CompareOrdinal(x.id, y.id));

@@ -27,6 +27,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 16
     animals: 4
     raidLossPercent: 0
@@ -34,6 +35,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: A water trough by the gate, and one more sheep.
   - incomePerHour: 21
     animals: 4
     raidLossPercent: 0
@@ -41,6 +43,7 @@ MonoBehaviour:
     leather: 1
     wood: 0
     iron: 0
+    brings: Two more rails go all the way round the fence.
   - incomePerHour: 27
     animals: 5
     raidLossPercent: 0
@@ -48,6 +51,7 @@ MonoBehaviour:
     leather: 2
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 34
     animals: 6
     raidLossPercent: 0
@@ -55,6 +59,7 @@ MonoBehaviour:
     leather: 4
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 42
     animals: 6
     raidLossPercent: 0
@@ -62,3 +67,4 @@ MonoBehaviour:
     leather: 6
     wood: 0
     iron: 0
+    brings: The sheep get a thatched barn.

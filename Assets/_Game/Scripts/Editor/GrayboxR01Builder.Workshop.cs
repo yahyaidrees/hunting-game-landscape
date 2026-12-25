@@ -18,7 +18,7 @@ namespace Game.Editor
     /// </summary>
     public static partial class GrayboxR01Builder
     {
-        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft, wood, purchase; }
+        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft, wood, purchase, collect, build, built, raid; }
 
         /// <summary>The tools' sounds: the call and the puff on hunts, the trap and the bench on the farm.</summary>
         internal static ToolSounds EnsureToolSounds(StringBuilder log)
@@ -57,6 +57,12 @@ namespace Game.Editor
                 trapSet = Cue("Cue_TrapSet", c => { c.clips = Clips("Tools", "SFX_TrapSet_01", "SFX_TrapSet_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.9f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
                 // the woodpile on the farm: logs picked up (ElevenLabs, two takes trimmed and levelled)
                 wood = Cue("Cue_WoodCollect", c => { c.clips = Clips("Farm", "SFX_WoodCollect_01", "SFX_WoodCollect_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.96f, 1.04f); c.priority = 40; c.placeholderFor = ""; }, log),
+                // the farm (M2's last): coins into the pouch, a hammer, the bell (ElevenLabs, two takes each, trimmed and levelled)
+                collect = Cue("Cue_Collect", c => { c.clips = Clips("Farm", "SFX_Collect_01", "SFX_Collect_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.8f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.04f); c.priority = 40; c.placeholderFor = ""; }, log),
+                build = Cue("Cue_Build", c => { c.clips = Clips("Farm", "SFX_Build_01", "SFX_Build_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.8f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.96f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
+                built = Cue("Cue_BuildDone", c => { c.clips = Clips("Farm", "SFX_BuildDone_01", "SFX_BuildDone_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.7f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.98f, 1.02f); c.priority = 40; c.placeholderFor = ""; }, log),
+                // a raid on the farm: the pack's howl, from beyond the fences
+                raid = AssetDatabase.LoadAssetAtPath<SoundCue>(CueDir + "/Cue_Wolf_Howl.asset"),
                 // the store: coins on a wooden counter (ElevenLabs, two takes trimmed and levelled)
                 purchase = Cue("Cue_Purchase", c => { c.clips = Clips("Farm", "SFX_Purchase_01", "SFX_Purchase_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
                 craft = Cue("Cue_Craft", c => { c.clips = Clips("Farm", "SFX_Craft_01", "SFX_Craft_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),

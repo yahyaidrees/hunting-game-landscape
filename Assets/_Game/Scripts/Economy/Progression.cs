@@ -102,19 +102,15 @@ namespace Game.Economy
             return (before, after);
         }
 
-        /// <summary>The unlocks a level opened on its track (none for level 1).</summary>
-        public static List<LevelUnlock> UnlocksAt(UnlockTrack track, int level)
-        {
-            var list = new List<LevelUnlock>();
-            foreach (var u in Config.unlocks) if (u.track == track && u.level == level) list.Add(u);
-            return list;
-        }
+        /// <summary>The unlocks opened when going from <paramref name="before"/> to <paramref name="after"/>, for the level-up
+        /// line. What is not in the game yet (<see cref="LevelUnlock.later"/>) is left out, here and in <see cref="NextUnlock"/>.</summary>
+        public static List<LevelUnlock> UnlocksBetween(UnlockTrack track, int before, int after) =>
+            UnlocksBetween(Config.unlocks, track, before, after);
 
-        /// <summary>The unlocks opened when going from <paramref name="before"/> to <paramref name="after"/>.</summary>
-        public static List<LevelUnlock> UnlocksBetween(UnlockTrack track, int before, int after)
+        public static List<LevelUnlock> UnlocksBetween(LevelUnlock[] unlocks, UnlockTrack track, int before, int after)
         {
             var list = new List<LevelUnlock>();
-            foreach (var u in Config.unlocks) if (u.track == track && u.level > before && u.level <= after) list.Add(u);
+            foreach (var u in unlocks) if (!u.later && u.track == track && u.level > before && u.level <= after) list.Add(u);
             return list;
         }
 
@@ -128,12 +124,14 @@ namespace Game.Economy
         }
 
         /// <summary>The next unlock on a track after a level, if any.</summary>
-        public static bool NextUnlock(UnlockTrack track, int level, out LevelUnlock next)
+        public static bool NextUnlock(UnlockTrack track, int level, out LevelUnlock next) => NextUnlock(Config.unlocks, track, level, out next);
+
+        public static bool NextUnlock(LevelUnlock[] unlocks, UnlockTrack track, int level, out LevelUnlock next)
         {
             next = default;
             bool found = false;
-            foreach (var u in Config.unlocks)
-                if (u.track == track && u.level > level && (!found || u.level < next.level)) { next = u; found = true; }
+            foreach (var u in unlocks)
+                if (!u.later && u.track == track && u.level > level && (!found || u.level < next.level)) { next = u; found = true; }
             return found;
         }
     }

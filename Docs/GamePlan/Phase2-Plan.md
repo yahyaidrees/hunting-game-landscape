@@ -63,7 +63,7 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* the farm runs at 30 fps on the A30s; collecting income, starting an upgrade and seeing it finish after closing the app all work.
 
-**Status (2026-12-10): built and checked in the editor, waiting for a phone build.** The owner approved the UI style. Farm scene (`Game/Farm/Build Farm Scene`: the Meadow's farm without the hunt), the farm rules and their tests (`Scripts/Farm`, 12 edit-mode tests), buildings in `Data/Farm` (goat pen, paddock, fences), the farm screen (`Scripts/UI/FarmHomeView`, `Scripts/UI/Farm`), the UI kit (`Game/UI/Build UI Kit`). Checked in the editor: Boot to the farm, a free first upgrade finishing, income and a raid over three hours away, collecting, the Hunt button to the Meadow and a won hunt back to the farm. Still open in M2: the 30 fps check on the A30s (needs a phone build); sounds for collecting, building and raids (ElevenLabs); the buildings' three upgrade looks (Meshy). The left-side missions and events come with M4, the store behind the plus buttons with M5, the farm's settings screen later; the farm level is a stand-in until M3.
+**Status (2026-12-10): built and checked in the editor, waiting for a phone build.** The owner approved the UI style. Farm scene (`Game/Farm/Build Farm Scene`: the Meadow's farm without the hunt), the farm rules and their tests (`Scripts/Farm`, 12 edit-mode tests), buildings in `Data/Farm` (goat pen, paddock, fences), the farm screen (`Scripts/UI/FarmHomeView`, `Scripts/UI/Farm`), the UI kit (`Game/UI/Build UI Kit`). Checked in the editor: Boot to the farm, a free first upgrade finishing, income and a raid over three hours away, collecting, the Hunt button to the Meadow and a won hunt back to the farm. Done on 2026-12-25: the sounds for collecting, building and raids, and the buildings' looks (one for every level; made in code, not in Meshy). Still open in M2: the 30 fps check on the A30s (needs a phone build). The left-side missions and events come with M4, the store behind the plus buttons with M5, the farm's settings screen later; the farm level is a stand-in until M3.
 
 ### M3. Hunts, stars and progression
 
@@ -304,13 +304,31 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 - **Settings > Account:** who is connected, when the farm was last saved, "Connect" or "Save now", and the way out. The Privacy page's first sentence names the cloud save too.
 - **What stays on each phone:** the trail camera's pictures. Photos of a camera that the other phone put up are paid for, but not shown or kept.
 - **Code:** `Save/SaveJoin` (the rules for two farms, no clock and no files), `Save/CloudText` (the saved text), `Scripts/Cloud` (`CloudSync` one phone's side, `CloudSave` the running part, `ICloudGames` the way to a service, `PlayGamesCloud` Google's, `TestCloud` the editor's, `CloudConfig` values), `Plugins/Android/CloudGames.java` (Google's library 22.1.0), `Editor/CloudBuild`, `UI/Farm/AccountPage`, `UI/Farm/FarmPicture`, `FarmHomeView.Cloud`, menu `Game > Cloud`; `SaveData.cloud` (no version bump). Remote Config: `cloud_on`, `cloud_ask_from_hunts`. Analytics: `cloud_account`, `cloud_joined`, `cloud_ask`, `cloud_off`, `cloud_moved`, `cloud_problem`, `cloud_newer_game`, `cloud_damaged`; `boot` has `cloud_ms` and `restored`.
-- **Checks:** 95 new edit-mode tests (326 in all, all passing), one of them with three phones that play, spend, save and lose their connection at random. In play mode, on a save of its own: a new phone that gets everything back and nothing twice, two phones at once, another account, a newer game's farm, no connection at the start and later, the question and its answers, turning it off, and the pages at 16:9 and 4:3. The Java part ran on this PC against Google's own library, with a pretend phone and a pretend Google service, in eleven cases. That found a fault no editor test could show: started after the app, Google's library would never have signed anyone in. The scripts compile for Android, and Google's manifest merger takes the new parts. Not checked, because only a phone can: the real sign-in, Google's window over the game, and how fast a saved farm arrives.
+- **Checks:** 96 new edit-mode tests (326 in all, all passing), one of them with three phones that play, spend, save and lose their connection at random. In play mode, on a save of its own: a new phone that gets everything back and nothing twice, two phones at once, another account, a newer game's farm, no connection at the start and later, the question and its answers, turning it off, and the pages at 16:9 and 4:3. The Java part ran on this PC against Google's own library, with a pretend phone and a pretend Google service, in eleven cases. That found a fault no editor test could show: started after the app, Google's library would never have signed anyone in. The scripts compile for Android, and Google's manifest merger takes the new parts. Not checked, because only a phone can: the real sign-in, Google's window over the game, and how fast a saved farm arrives.
 
 - **Gate C test run:**
   - a new player plays days 0 to 3;
   - the test purchase and every rewarded placement are checked;
   - an update is installed over an existing save;
   - the save is moved to a second phone.
+
+**Status of Gate C (2026-12-25): what the editor can show is done. The rest needs a phone build, and the owner's settings for payments, ads and the cloud save.**
+
+- **Days 0 to 3 as a new player,** in the editor, from the title card to the first sign of the pine forest, with the app closed between the days: works from start to finish. Copies of three older saves, all from 16 December, opened without losing anything: one from before the dog came, and two with the dog and the workshop's tools, saved while the PC's date was ten days ahead.
+- **Faults this turned up, all fixed:**
+  - a won daily hunt did not end a raid on the farm;
+  - the first farm visit did not say what to do: now the ranger speaks twice, with an arrow at the free upgrade;
+  - pins on the hunt board and tags over the farm lay over one another;
+  - the login reward opened over the dog's message;
+  - a building's panel could still show another building's message.
+- **A phone's date that had been ahead** froze the income, upgrades, missions, the chest and the login reward until that date came. Now the save goes back with the date (`Save/SaveClock`; analytics `clock_set_right`).
+- **The veteran's rifle** (decision 7): the starting rifle in walnut, silver and brass with a wolf's head on the stock, in the hunter's hands at once and on the welcome card (`GrayboxR01Builder.VeteranRifle`, `Tools/Textures/veteran_rifle.py`). On the way the rifle in the cutscenes got the butt it lacked.
+- **Day 3** (decision 2): the board shows the pine forest as "coming next" from the start. The first sign of Three-Toes is found with a won hunt from the fourth day on and goes into the farmer's journal; its drawing then hangs on the forest's page too (`Economy/LegendClues`, `UI/Farm/LegendPanel`; Remote Config `legend_first_day`; analytics `legend_clue`, `legend_page`). Things that are not built yet are no longer announced.
+- **Sounds on the farm:** coins, a hammer, the farm's bell, and a howl during a raid (`FarmHomeView.Sounds`).
+- **Signs on the trails:** fur on a broken twig, feathers and droppings in place of balls and sticks, in every hunt (`GrayboxR01Builder.Signs`).
+- **The buildings' looks:** every level brings a part or an animal; the panel names it before the player pays, and when it is done the view goes to it (`GrayboxR01Builder.FarmLooks`, `FarmBuilding`).
+- **Checks:** 30 new edit-mode tests (356 in all, all passing). The scripts compile for Android, for the store build and the test build. Nothing has run on a phone.
+- **Only a phone can show:** a real test purchase, every rewarded placement with a real ad, Google's consent form, an update over an existing install, the move to a second phone, and 30 fps on the A30s.
 
 *You check:* progress made on the A30s appears on the A06 after signing in.
 

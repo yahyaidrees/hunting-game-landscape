@@ -45,7 +45,7 @@ namespace Game.Editor
             return r;
         }
 
-        static LoginPanel LoginPanelUi(RectTransform root)
+        static LoginPanel LoginPanelUi(RectTransform root, StringBuilder log)
         {
             var p = Instance("Kit_Panel", root, "LoginPanel");
             Kit.Stretch(p);
@@ -82,7 +82,7 @@ namespace Game.Editor
 
             var comp = p.gameObject.AddComponent<LoginPanel>();
             Kit.SetRefs(comp, ("panel", p.GetComponent<KitPanel>()), ("title", title), ("intro", intro), ("bigTitle", bigTitle),
-                ("takeButton", take), ("takeLabel", Child<TMP_Text>(take.transform, "Label")), ("next", next), ("toast", toast),
+                ("takeButton", take), ("takeLabel", Child<TMP_Text>(take.transform, "Label")), ("next", next), ("toast", toast), ("takeCue", GrayboxR01Builder.EnsureToolSounds(log).collect),
                 ("coinIcon", Kit.Icon("Coin")), ("gemIcon", Kit.Icon("Gem")),
                 ("woodIcon", Kit.Icon("Wood")), ("ironIcon", Kit.Icon("Iron")), ("leatherIcon", Kit.Icon("Leather")));
             var so = new SerializedObject(comp);

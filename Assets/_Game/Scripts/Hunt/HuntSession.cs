@@ -59,6 +59,8 @@ namespace Game.Hunt
         public bool doubled;
         /// <summary>Points for the hunter pass (M5).</summary>
         public int passPoints;
+        /// <summary>A sign of the pine forest's legend was found after this hunt (Gate C).</summary>
+        public bool legendClue;
     }
 
     /// <summary>
@@ -673,10 +675,10 @@ namespace Game.Hunt
                                 ("sense", r.senseUses), ("distance", Mathf.RoundToInt(r.shotDistance)), ("coins", r.coins), ("stars", r.stars),
                                 ("goals", r.goalsMet), ("new_stars", HuntGoals.Count(r.goalsNew)), ("total_stars", SaveGame.Data.TotalStars));
             string source = "hunt_" + hunt.huntId;
-            if (killed && !r.daily)
+            if (killed)
             {
-                r.firstWin = SaveGame.Data.MarkHuntDone(hunt.huntId);   // the game opens on the next hunt from now on
-                SaveGame.Data.farm.lastHuntWonUtc = SaveGame.Now;  // ends a raid on the farm; the next one comes a day later
+                if (!r.daily) r.firstWin = SaveGame.Data.MarkHuntDone(hunt.huntId);   // the game opens on the next hunt from now on
+                SaveGame.Data.farm.lastHuntWonUtc = SaveGame.Now;  // any won hunt ends a raid on the farm, the daily one too; the next comes a day later
             }
             if (r.daily) source = "daily_hunt";
             Wallet.Add(Currency.Coins, r.coins, source, false);
@@ -694,6 +696,7 @@ namespace Game.Hunt
                 r.dailyDone.AddRange(Daily.Count(MissionKind.EarnStars, r.stars));
                 if (r.outcome == HuntOutcome.CleanKill) r.dailyDone.AddRange(Daily.Count(MissionKind.CleanKills, 1));
                 if (hunt.rescueAfterKill && setup && setup.rescueAnimal) r.dailyDone.AddRange(Daily.Count(MissionKind.RescueAnimals, 1));
+                r.legendClue = LegendClues.AfterWin(hunt.huntId);
             }
             SaveGame.Save();
             Enter(HuntStage.Result);

@@ -54,7 +54,7 @@ namespace Game.Editor
             return badge.gameObject;
         }
 
-        static DailyPanel DailyPanelUi(RectTransform root)
+        static DailyPanel DailyPanelUi(RectTransform root, StringBuilder log)
         {
             var p = Instance("Kit_Panel", root, "DailyPanel");
             Kit.Stretch(p);
@@ -116,7 +116,7 @@ namespace Game.Editor
                 ("chestButton", open), ("chestLabel", Child<TMP_Text>(open.transform, "Label")), ("anotherOffer", another),
                 ("woodIcon", Kit.Icon("Wood")), ("ironIcon", Kit.Icon("Iron")), ("leatherIcon", Kit.Icon("Leather")),
                 ("bonusText", bonusText), ("bonusButton", bonus), ("bonusLabel", Child<TMP_Text>(bonus.transform, "Label")),
-                ("newIn", newIn), ("toast", toast));
+                ("newIn", newIn), ("toast", toast), ("takeCue", GrayboxR01Builder.EnsureToolSounds(log).collect));
             var so = new SerializedObject(comp);
             var rp = so.FindProperty("rows"); rp.arraySize = rows.Length;
             for (int i = 0; i < rows.Length; i++) rp.GetArrayElementAtIndex(i).objectReferenceValue = rows[i];

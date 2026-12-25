@@ -32,7 +32,7 @@ namespace Game.Editor.UiKit
         static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 }, { "Pass", 512 } };
 
         /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
-        public static readonly string[] RenderedIcons = { "Rifle" };
+        public static readonly string[] RenderedIcons = { "Rifle", "VeteranRifle" };
 
         static readonly Color Ink = UiPalette.Ink;
 

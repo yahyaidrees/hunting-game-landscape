@@ -28,7 +28,7 @@ namespace Game.Economy
 
         [Header("Old game players (decision 7)")]
         [Tooltip("eco_veteran_gems")] public int veteranGems = 100;
-        [Tooltip("The rifle skin every veteran gets (an item id).")]
+        [Tooltip("The veteran's rifle, the starting rifle in a finer finish (an item id). Never change it once shipped.")]
         public string veteranSkin = "skin_rifle_veteran";
 
         [Header("Farm (used from M2)")]

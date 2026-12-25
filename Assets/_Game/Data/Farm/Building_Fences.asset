@@ -28,6 +28,7 @@ MonoBehaviour:
     leather: 0
     wood: 0
     iron: 0
+    brings: 
   - incomePerHour: 0
     animals: 0
     raidLossPercent: 44
@@ -35,6 +36,7 @@ MonoBehaviour:
     leather: 1
     wood: 0
     iron: 0
+    brings: Red flags on a line round the paddock. Wolves do not like to pass them.
   - incomePerHour: 0
     animals: 0
     raidLossPercent: 38
@@ -42,6 +44,7 @@ MonoBehaviour:
     leather: 1
     wood: 0
     iron: 0
+    brings: A new stone wall along the west side of the field.
   - incomePerHour: 0
     animals: 0
     raidLossPercent: 32
@@ -49,6 +52,7 @@ MonoBehaviour:
     leather: 3
     wood: 0
     iron: 0
+    brings: Lantern posts by the pens, the gate and the yard.
   - incomePerHour: 0
     animals: 0
     raidLossPercent: 26
@@ -56,6 +60,7 @@ MonoBehaviour:
     leather: 5
     wood: 0
     iron: 0
+    brings: The last wall round the field, and red flags for both pens.
   - incomePerHour: 0
     animals: 0
     raidLossPercent: 20
@@ -63,3 +68,4 @@ MonoBehaviour:
     leather: 8
     wood: 0
     iron: 0
+    brings: A watchtower that looks out over the whole farm.

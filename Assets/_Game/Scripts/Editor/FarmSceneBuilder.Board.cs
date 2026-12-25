@@ -91,7 +91,8 @@ namespace Game.Editor
             var onBoard = Enumerable.Range(0, pins.Count)
                 .Where(i => !story || story.story.Any(e => e.hunt == pins[i].hunt)).ToList();
             var shown = onBoard.Select(i => spots[i]).ToList();
-            int nudged = Spread(shown, ToMap(farmCentre));
+            farmOnMap = ToMap(farmCentre);
+            int nudged = Spread(shown, (farmOnMap + HuntBoardPanel.FarmCentre, HuntBoardPanel.FarmGap), (HuntBoardPanel.RegionAt, HuntBoardPanel.PinGap));
             for (int k = 0; k < onBoard.Count; k++) spots[onBoard[k]] = shown[k];
             for (int i = 0; i < pins.Count; i++)
             {
@@ -104,21 +105,21 @@ namespace Game.Editor
                 r.boardPin = ClampPin(uv);
             }
             if (daily) EditorUtility.SetDirty(daily);
-            farmOnMap = ToMap(farmCentre);
+            if (story) { story.farmPin = farmOnMap; EditorUtility.SetDirty(story); }
             AssetDatabase.SaveAssets();
             log.Append($"hunt board map {size:0} m wide, {pins.Count} pins ({nudged} moved apart), {routes.Count} daily routes; ");
         }
 
-        static Vector2 ClampPin(Vector2 uv) => new Vector2(Mathf.Clamp(uv.x, 0.08f, 0.92f), Mathf.Clamp(uv.y, 0.1f, 0.9f));
+        static Vector2 ClampPin(Vector2 uv) => new Vector2(Mathf.Clamp(uv.x, HuntBoardPanel.PinArea.xMin, HuntBoardPanel.PinArea.xMax),
+                                                           Mathf.Clamp(uv.y, HuntBoardPanel.PinArea.yMin, HuntBoardPanel.PinArea.yMax));
 
-        /// <summary>Pushes the story pins apart until none covers another or the farm's marker (hunts 7 to 10 start at the
-        /// farm like the first ones, and their pins sat on 2, 3 and 6). Each moves as little as it can, the farm not at
-        /// all. Returns how many moved.</summary>
-        static int Spread(List<Vector2> spots, Vector2 farm)
+        /// <summary>Pushes the story pins apart until none covers another, the farm's marker or the next region's (hunts 7 to
+        /// 10 start at the farm like the first ones, and their pins sat on 2, 3 and 6). Each moves as little as it can, the
+        /// markers not at all. Returns how many moved.</summary>
+        static int Spread(List<Vector2> spots, params (Vector2 at, Vector2 gap)[] markers)
         {
             var start = new List<Vector2>(spots);
             Vector2 gap = HuntBoardPanel.PinGap;
-            Vector2 farmGap = gap;   // the farm's disc and its "Your farm" label under it
             for (int round = 0; round < 400; round++)
             {
                 bool clear = true;
@@ -126,12 +127,13 @@ namespace Game.Editor
                 {
                     for (int j = i + 1; j < spots.Count; j++)
                     {
-                        if (!Apart(spots[i], spots[j], gap, i * 31 + j, out var push)) continue;
+                        if (!TooClose(spots[i], spots[j], gap, i * 31 + j, out var push)) continue;
                         spots[i] = ClampPin(spots[i] - push * 0.5f);
                         spots[j] = ClampPin(spots[j] + push * 0.5f);
                         clear = false;
                     }
-                    if (Apart(farm, spots[i], farmGap, i, out var off)) { spots[i] = ClampPin(spots[i] + off); clear = false; }
+                    foreach (var marker in markers)   // a disc with its name under it
+                        if (TooClose(marker.at, spots[i], marker.gap, i, out var off)) { spots[i] = ClampPin(spots[i] + off); clear = false; }
                 }
                 if (clear) break;
             }
@@ -140,18 +142,17 @@ namespace Game.Editor
             return moved;
         }
 
-        /// <summary>True when b is too close to a (inside the ellipse of <paramref name="gap"/>); <paramref name="push"/>
-        /// then moves b just clear of it (a little more, so the rounds settle).</summary>
-        static bool Apart(Vector2 a, Vector2 b, Vector2 gap, int seed, out Vector2 push)
+        /// <summary>True when b is closer to a than <paramref name="gap"/> allows; <paramref name="push"/> then moves b just
+        /// clear of it (a little more, so the rounds settle).</summary>
+        static bool TooClose(Vector2 a, Vector2 b, Vector2 gap, int seed, out Vector2 push)
         {
             push = Vector2.zero;
-            Vector2 d = new Vector2((b.x - a.x) / gap.x, (b.y - a.y) / gap.y);
-            float e = d.magnitude;
+            float e = HuntBoardPanel.Apart(a, b, gap);
             if (e >= 1f) return false;
+            if (e > 1e-4f) { push = (b - a) * (1.01f / e - 1f); return true; }
             // on top of each other: a fixed direction from the pair, so the build is the same every time
-            if (e < 1e-4f) { float ang = seed * 2.39996f; d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); e = 0f; }
-            Vector2 dir = d.normalized;
-            push = new Vector2(dir.x * gap.x, dir.y * gap.y) * (1f - e + 0.01f);
+            float ang = seed * 2.39996f;
+            push = new Vector2(Mathf.Cos(ang) * gap.x, Mathf.Sin(ang) * gap.y) * 1.01f;
             return true;
         }
 
@@ -355,7 +356,7 @@ namespace Game.Editor
                 return t;
             }
             var region = Line("Region", "The Meadow   ★ 0 of 6", Kit.Font.BodyBold, 32f, UiPalette.Slate, 0f, 44f);
-            FitOneLine(region, 22f);   // M3: it also names the next region and the farm level that opens it
+            FitOneLine(region, 22f);
             var divider = Kit.Rect("Divider", info);
             divider.anchorMin = new Vector2(0f, 1f); divider.anchorMax = Vector2.one; divider.pivot = new Vector2(0.5f, 1f);
             divider.offsetMin = new Vector2(0f, -60f); divider.offsetMax = new Vector2(0f, -52f);
@@ -401,6 +402,7 @@ namespace Game.Editor
                 gp.GetArrayElementAtIndex(i).objectReferenceValue = goals[i];
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+            NextRegionPage(comp, info);   // Gate C: the pine forest, coming next
             p.gameObject.SetActive(false);
             return comp;
         }

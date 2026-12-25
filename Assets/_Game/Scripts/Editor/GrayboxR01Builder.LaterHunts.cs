@@ -70,7 +70,6 @@ namespace Game.Editor
         static void BuildLaterTrails(Transform root, Vector3 spawn, Quaternion rot, TrackingAssets a, StringBuilder log)
         {
             Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
-            var feathers = LitMaterial("GB_Feathers", new Color(0.86f, 0.82f, 0.72f), log);
             var redHair = LitMaterial("GB_FoxHair", new Color(0.62f, 0.32f, 0.14f), log);
             var tanHair = LitMaterial("GB_JackalHair", new Color(0.66f, 0.52f, 0.32f), log);
 
@@ -97,7 +96,7 @@ namespace Game.Editor
             var f0 = AddClue(fox, "H3_Clue_0a_Feathers", ClueKind.FurOrTwig, W(new Vector2(19.6f, 15.8f)), 0f,
                 "A burst of hen feathers by the hen house, and a hole torn low in the wire, the loose piece bent outward. " +
                 "Something small and quick got in here, and went out the same way.", a, 1.4f);
-            FurAndTwig(f0.transform, feathers, feathers);
+            Feathers(f0.transform);
             var f1 = AddClue(fox, "H3_Clue_0b_Hair", ClueKind.FurOrTwig, W(new Vector2(20.6f, 17f)), 0f,
                 "Russet hairs with white tips caught on the wire where it pushed back out. Red and fine: a fox, carrying the hen east.", a, 1.4f);
             FurAndTwig(f1.transform, redHair, a.twig);
@@ -109,7 +108,7 @@ namespace Game.Editor
             Scatter(fs.transform, a.scat);
             var ff = AddClue(fox, "H3_Clue_3_Feathers", ClueKind.FurOrTwig, W(FoxPath[5]), 0f,
                 "More feathers, dropped where it put the hen down to get a better grip. Still heading for the rocks.", a, 1.4f);
-            FurAndTwig(ff.transform, feathers, a.twig);
+            Feathers(ff.transform);
             var fk = AddClue(fox, "H3_Clue_4_KillSite", ClueKind.KillSite, W(FoxPath[FoxPath.Length - 1]), 0f,
                 "Feathers all over the flattened grass by the rocks: its den is close. The fox is right here, and the hen is still alive. Get low.", a, 2.2f);
             GroundDecal(fk.transform, "Patch", a.killSite, new Vector2(1.6f, 1.2f));

@@ -614,20 +614,6 @@ namespace Game.Editor
             return p;
         }
 
-        // Graybox stand-ins until real clue models exist (plan: animal and clue art come later).
-        static void Scatter(Transform parent, Material mat)
-        {
-            var spots = new[] { new Vector3(0f, 0.02f, 0f), new Vector3(0.06f, 0.02f, 0.04f), new Vector3(-0.05f, 0.02f, 0.05f) };
-            for (int i = 0; i < spots.Length; i++)
-                Primitive(PrimitiveType.Capsule, parent, "Scat_" + i, spots[i], Quaternion.Euler(90f, 35f * i, 0f), new Vector3(0.035f, 0.03f, 0.035f), mat);
-        }
-
-        static void FurAndTwig(Transform parent, Material fur, Material twig)
-        {
-            Primitive(PrimitiveType.Sphere, parent, "Fur", new Vector3(0f, 0.03f, 0f), Quaternion.identity, new Vector3(0.13f, 0.045f, 0.09f), fur);
-            Primitive(PrimitiveType.Cylinder, parent, "Twig", new Vector3(0.1f, 0.02f, 0.05f), Quaternion.Euler(0f, 30f, 85f), new Vector3(0.012f, 0.13f, 0.012f), twig);
-        }
-
         static void Primitive(PrimitiveType type, Transform parent, string name, Vector3 localPos, Quaternion localRot, Vector3 scale, Material mat)
         {
             var go = GameObject.CreatePrimitive(type);

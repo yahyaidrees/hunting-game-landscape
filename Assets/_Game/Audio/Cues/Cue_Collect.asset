@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c47ab332cf6a822429b8e78bbcb96d60, type: 3}
+  m_Name: Cue_Collect
+  m_EditorClassIdentifier: Game.Core::Game.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: 1a91a35a4d641b6459cfbd7aac94967b, type: 3}
+  - {fileID: 8300000, guid: 4190038ad7f987949ae479fc4aaf5664, type: 3}
+  output: {fileID: 8076042338831903877, guid: 29e58f7a2caca4a4fa87db884eae60ff, type: 2}
+  category: 0
+  volume: 0.8
+  volumeJitter: 0.05
+  pitch: {x: 0.97, y: 1.04}
+  spatialBlend: 0
+  minDistance: 2
+  maxDistance: 60
+  priority: 40
+  loop: 0
+  placeholderFor: 

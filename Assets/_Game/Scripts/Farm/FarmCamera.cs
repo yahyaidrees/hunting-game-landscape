@@ -48,6 +48,8 @@ namespace Game.Farm
 
         /// <summary>Off while a panel covers the farm.</summary>
         public bool InputEnabled { get; set; } = true;
+        /// <summary>A finger (or the mouse button) is on the farm.</summary>
+        public bool Held => pressed;
 
         Vector3 focus, focusTarget, glide;
         float dist, distTarget;

@@ -1,0 +1,10 @@
+{
+ "text": "[softly, thinking] No claws... that's a cat. [pause] A big one. [darkly] Three toes. I've heard about you.",
+ "voice": "David - Gruff Cowboy (voice library)",
+ "voice_id": "OYWwCdDHouzDwiZJWOOu",
+ "model": "eleven_v3",
+ "stability": 0.0,
+ "tool": "ElevenLabs Text to Speech API",
+ "date": "2026-12-25",
+ "bytes": 167644
+}

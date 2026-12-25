@@ -214,9 +214,7 @@ namespace Game.Editor
                 mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
                 mesh.RecalculateTangents(); mesh.RecalculateBounds();
                 string path = $"{FarmMeshDir}/{assetName}.asset";
-                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = assetName; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
-                else AssetDatabase.CreateAsset(mesh, path);
+                mesh = WeaponKitBuilder.SaveMesh(mesh, path);
                 var go = new GameObject(assetName);
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -324,9 +322,7 @@ namespace Game.Editor
             mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList());
             mesh.RecalculateTangents(); mesh.RecalculateBounds();
             string path = $"{FarmMeshDir}/Farm_Pond.asset";
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = mesh.name; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
-            else AssetDatabase.CreateAsset(mesh, path);
+            mesh = WeaponKitBuilder.SaveMesh(mesh, path);
             var water = new GameObject("Water");
             water.transform.SetParent(pond, false);
             water.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -412,9 +408,7 @@ namespace Game.Editor
             mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList());
             mesh.RecalculateTangents(); mesh.RecalculateBounds();
             string path = $"{FarmMeshDir}/Farm_PondBank.asset";
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = mesh.name; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
-            else AssetDatabase.CreateAsset(mesh, path);
+            mesh = WeaponKitBuilder.SaveMesh(mesh, path);
             var bank = new GameObject("Bank");
             bank.transform.SetParent(pond, false);
             bank.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -689,9 +683,7 @@ namespace Game.Editor
             var mesh = new Mesh { name = "Farm_PondReeds" };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
             string path = $"{FarmMeshDir}/Farm_PondReeds.asset";
-            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = mesh.name; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
-            else AssetDatabase.CreateAsset(mesh, path);
+            mesh = WeaponKitBuilder.SaveMesh(mesh, path);
             var go = new GameObject("Reeds");
             go.transform.SetParent(pond, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

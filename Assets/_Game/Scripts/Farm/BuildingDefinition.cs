@@ -24,6 +24,8 @@ namespace Game.Farm
         [Range(0, 100)] public int raidLossPercent;
         [Tooltip("Coins and materials to reach this level. Hunts pay leather today; wood and iron sources come with M3.")]
         public int coins, leather, wood, iron;
+        [Tooltip("What can be seen on the farm from this level on, in a sentence (empty: only its figures change).")]
+        public string brings;
     }
 
     /// <summary>

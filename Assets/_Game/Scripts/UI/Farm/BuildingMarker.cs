@@ -9,7 +9,7 @@ namespace Game.UI.Farm
     /// The tag floating over a building: its level and name, or the running upgrade's time and progress, and an
     /// amber arrow when an upgrade can start now. Tapping it opens the building, like tapping the building.
     /// </summary>
-    public sealed class BuildingMarker : MonoBehaviour
+    public sealed class BuildingMarker : FarmTag
     {
         [SerializeField] Button button;
         [SerializeField] TMP_Text level;
@@ -19,37 +19,24 @@ namespace Game.UI.Farm
         [SerializeField] GameObject upgradeReady;
 
         FarmBuilding building;
-        Camera cam;
-        RectTransform rect, parent;
-        RectTransform[] beside;
-        float nextText;
 
         public FarmBuilding Building => building;
         public event System.Action<FarmBuilding> Tapped;
 
-        /// <param name="leftButtons">The farm's buttons the tag keeps clear of.</param>
-        public void Bind(FarmBuilding b, Camera camera, RectTransform[] leftButtons)
+        public void Bind(FarmBuilding b)
         {
-            building = b; cam = camera; beside = leftButtons;
-            rect = (RectTransform)transform;
-            parent = (RectTransform)rect.parent;
+            building = b;
             button.onClick.AddListener(() => Tapped?.Invoke(building));
-            nextText = 0f;
         }
 
-        void LateUpdate()
+        public override bool Point(out Vector3 world)
         {
-            if (!building || !cam) return;
-            Vector3 sp = cam.WorldToScreenPoint(building.MarkerPoint);
-            bool visible = sp.z > 0f;
-            if (visible) TagPlace.Put(rect, parent, sp, beside);
-            rect.localScale = visible ? Vector3.one : Vector3.zero;
-            if (Time.unscaledTime >= nextText) Refresh();
+            world = building ? building.MarkerPoint : default;
+            return building;
         }
 
-        void Refresh()
+        public override void Refresh()
         {
-            nextText = Time.unscaledTime + 0.25f;
             var def = building.Definition;
             var state = Game.Farm.Farm.State(def);
             if (state == null) return;

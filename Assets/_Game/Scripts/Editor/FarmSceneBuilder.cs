@@ -107,6 +107,14 @@ namespace Game.Editor
             var fences = EnsureBuilding("fences", "Fences", BuildingKind.Defence, "Fence", "", "",
                 "Stronger fences and walls keep raiders off the animals: a raid takes less of the income.",
                 new[] { L(0, 0, 50, 0, 0), L(0, 0, 44, 50, 1), L(0, 0, 38, 110, 1), L(0, 0, 32, 220, 3), L(0, 0, 26, 450, 5), L(0, 0, 20, 800, 8) }, log);
+            // what can be seen from each level on (the parts: GrayboxR01Builder.FarmLooks); a level without one brings an animal
+            Brings(pen, "New rails close the side the wolf tore open.", "The goats get a hay rack with a roof of its own.", "", "",
+                        "A thatched roof keeps the rain off the goats.");
+            Brings(paddock, "A water trough by the gate, and one more sheep.", "Two more rails go all the way round the fence.", "", "",
+                            "The sheep get a thatched barn.");
+            Brings(fences, "Red flags on a line round the paddock. Wolves do not like to pass them.", "A new stone wall along the west side of the field.",
+                           "Lantern posts by the pens, the gate and the yard.", "The last wall round the field, and red flags for both pens.",
+                           "A watchtower that looks out over the whole farm.");
 
             var catalog = AssetDatabase.LoadAssetAtPath<FarmCatalog>(CatalogPath);
             if (!catalog)
@@ -138,6 +146,14 @@ namespace Game.Editor
             if (!d.animalsIcon && animalsIcon != "") d.animalsIcon = Icon(animalsIcon);
             EditorUtility.SetDirty(d);
             return d;
+        }
+
+        /// <summary>Fills in what each level from 2 on brings, where nothing is written yet.</summary>
+        static void Brings(BuildingDefinition d, params string[] from2)
+        {
+            for (int i = 0; i < from2.Length && i + 1 < d.levels.Length; i++)
+                if (string.IsNullOrEmpty(d.levels[i + 1].brings)) d.levels[i + 1].brings = from2[i];
+            EditorUtility.SetDirty(d);
         }
 
         // ---------- the scene: the Meadow, without the hunt ----------
@@ -229,14 +245,38 @@ namespace Game.Editor
             var placed = new List<Placed>
             {
                 Building(root, catalog.Find("goat_pen"), RendererBounds(Find<Transform>(scene, "[Graybox]/GoatPen/Farm_GoatPen").transform),
-                         goats, new Vector3(-1.2f, 0f, -3.2f), 3.4f),
+                         goats, new Vector3(-1.2f, 0f, -3.2f), 5.4f),   // its tag clears the thatched roof of level 6
                 Building(root, catalog.Find("paddock"), RendererBounds(Find<Transform>(scene, "[Graybox]/Farm/Farm_Paddock").transform),
                          sheep, new Vector3(-10.4f, 0f, 3.6f), 4.2f),
                 Building(root, catalog.Find("fences"), RendererBounds(Find<Transform>(scene, "[Graybox]/Farm/StoneWalls").transform),
                          new List<GameObject>(), new Vector3(-4f, 0f, -5.4f), 3.0f),
             };
-            log.Append($"buildings: goat pen, paddock, fences; {added} animals added for higher levels; ");
+            int parts = 0;
+            foreach (var p in placed) parts += AddLooks(scene, p.building, log);
+            log.Append($"buildings: goat pen, paddock, fences; {added} animals and {parts} parts added for higher levels; ");
             return placed;
+        }
+
+        /// <summary>What the building's levels bring (GrayboxR01Builder.FarmLooks), each hidden until its level.</summary>
+        static int AddLooks(Scene scene, FarmBuilding building, StringBuilder log)
+        {
+            var looks = GrayboxR01Builder.FarmLooks(building.Definition.id, building.transform, Find<Transform>(scene, "[Graybox]/GoatPen"),
+                                                    Find<Transform>(scene, "[Graybox]/Farm"), log);
+            var so = new SerializedObject(building);
+            var list = so.FindProperty("looks");
+            list.arraySize = looks.Count;
+            for (int i = 0; i < looks.Count; i++)
+            {
+                var (part, from, to, still) = looks[i];
+                var e = list.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("part").objectReferenceValue = part;
+                e.FindPropertyRelative("from").intValue = from;
+                e.FindPropertyRelative("to").intValue = to;
+                e.FindPropertyRelative("still").boolValue = still;
+                part.SetActive(from <= 1);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return looks.Count;
         }
 
         /// <summary>Adds copies of a herd's animals (same prefab, same area) until it has <paramref name="count"/>, each at
@@ -410,6 +450,7 @@ namespace Game.Editor
             var root = (RectTransform)canvasGo.transform;
 
             var markers = Kit.Stretch(Kit.Rect("Markers", root));
+            var tags = markers.gameObject.AddComponent<FarmTags>();
             var markerTemplate = Marker(markers);
             var tagTemplate = WorldTagTemplate(markers);
 
@@ -426,14 +467,16 @@ namespace Game.Editor
             StoreButtons(safe, out var storeRefs);
             PassButton(safe, out var passRefs);
             var toast = Toast(safe);
+            var guide = GuideUi(safe);
 
             var panel = BuildingPanelUi(root, out var panelComp);
             var board = BoardUi(root);
-            var daily = DailyPanelUi(root);
-            var login = LoginPanelUi(root);
+            var daily = DailyPanelUi(root, log);
+            var login = LoginPanelUi(root, log);
             var trailCam = TrailCamPanelUi(root);
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
+            var legend = LegendPanelUi(root, log);
             var pass = PassPanelUi(root, log);
             var store = StorePanelUi(root, log);   // over the pass, and with it the thank-you card both use
             Kit.SetRefs(pass, ("overCard", Child<StoreThanks>(root, "StoreThanks")));
@@ -443,6 +486,7 @@ namespace Game.Editor
             NotificationSettingsSetup(log);
             var loading = Loading(root, out var loadingText);
 
+            var sounds = GrayboxR01Builder.EnsureToolSounds(log);
             var view = new GameObject("FarmScreen").AddComponent<FarmHomeView>();
             Kit.SetRefs(view,
                 ("catalog", AssetDatabase.LoadAssetAtPath<HuntCatalog>(HuntCatalogPath)), ("farmCatalog", catalog), ("farmCamera", farmCamera),
@@ -452,13 +496,13 @@ namespace Game.Editor
                 ("storageFill", incomeRefs.fill), ("collectButton", incomeRefs.button), ("collectLabel", incomeRefs.label), ("doubleOffer", incomeRefs.doubled),
                 ("raidAlert", rightRefs.raid), ("raidButton", rightRefs.raidButton), ("raidTitle", rightRefs.raidTitle), ("raidLoss", rightRefs.raidLoss),
                 ("huntButton", rightRefs.hunt), ("huntLabel", rightRefs.huntLabel), ("huntNext", rightRefs.huntNext),
-                ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("markerLayer", markers), ("toast", toast), ("board", board),
+                ("buildingPanel", panelComp), ("markerPrefab", markerTemplate), ("tags", tags), ("toast", toast), ("board", board), ("legend", legend),
                 ("welcome", welcome), ("welcomeTitle", welcomeRefs.title), ("welcomeBody", welcomeRefs.body),
                 ("welcomeOk", welcomeRefs.ok), ("welcomeOkLabel", welcomeRefs.okLabel),
                 ("ask", notifyAsk), ("askTitle", notifyRefs.title), ("askBody", notifyRefs.body), ("askIcon", notifyRefs.icon),
                 ("askYes", notifyRefs.yes), ("askYesLabel", notifyRefs.yesLabel), ("askNo", notifyRefs.no), ("askNoLabel", notifyRefs.noLabel),
                 ("alertsIcon", Kit.Icon("Wolf")), ("cloudIcon", Kit.Icon("Cloud")),
-                ("loadingCover", loading), ("loadingText", loadingText),
+                ("loadingCover", loading), ("loadingText", loadingText), ("guide", guide),
                 ("daily", daily), ("dailyButton", dailyRefs.button), ("dailyLabel", dailyRefs.label),
                 ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
                 ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge),
@@ -470,8 +514,8 @@ namespace Game.Editor
                 ("starterTag", storeRefs.starter), ("starterTitle", storeRefs.starterTitle), ("starterTime", storeRefs.starterTime), ("starterDot", storeRefs.starterDot),
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
-                ("woodCue", GrayboxR01Builder.EnsureToolSounds(log).wood), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, hunter pass, settings, toast, veteran welcome, question card; ");
+                ("woodCue", sounds.wood), ("collectCue", sounds.collect), ("buildCue", sounds.build), ("builtCue", sounds.built), ("raidCue", sounds.raid), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board with the pine forest's page, the journal's page about the legend, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, hunter pass, settings, toast, veteran welcome, question card; ");
         }
 
         // the tag over a building
@@ -742,10 +786,15 @@ namespace Game.Editor
             var p = Instance("Kit_Panel", root, "Welcome");
             Kit.Stretch(p);
             var card = (RectTransform)p.Find("Card");
-            card.sizeDelta = new Vector2(1100f, 660f);
+            card.sizeDelta = new Vector2(1180f, 870f);
             var body = card.Find("Body");
-            var text = Kit.TextChild(body, "Text", "", Kit.Font.Body, 34f, Ink, TextAlignmentOptions.Top);
-            Kit.Stretch(text.rectTransform, 20f, 150f, 20f, 10f);
+            // the present itself on top: the veteran's rifle
+            var gun = Kit.Image(Kit.Rect("Rifle", body), Kit.Icon("VeteranRifle"), Color.white, Image.Type.Simple);
+            gun.preserveAspect = true;
+            Kit.Place(gun.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(1010f, 224f), new Vector2(0.5f, 1f));
+            var text = Kit.TextChild(body, "Text", "", Kit.Font.Body, 32f, Ink, TextAlignmentOptions.Center);
+            text.enableAutoSizing = true; text.fontSizeMin = 24f; text.fontSizeMax = 32f;
+            Kit.Stretch(text.rectTransform, 20f, 144f, 20f, 240f);
             var ok = Instance("Kit_ButtonMain", body, "Ok");
             Kit.Place(ok, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(460f, 120f), new Vector2(0.5f, 0f));
             refs = new WelcomeRefs { title = Child<TMP_Text>(card, "Header/Title"), body = text, ok = ok.GetComponent<Button>(), okLabel = Child<TMP_Text>(ok, "Label") };

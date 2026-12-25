@@ -26,31 +26,39 @@ MonoBehaviour:
     level: 2
     id: gear_binoculars
     title: Binoculars
+    later: 1
   - track: 0
     level: 3
     id: scope_6x
     title: 6x scope (workshop)
+    later: 0
   - track: 0
     level: 4
     id: gear_scent_jacket
     title: Scent-cover jacket
+    later: 1
   - track: 0
     level: 5
     id: gear_quiet_boots
     title: Quiet boots
+    later: 1
   - track: 1
     level: 3
     id: region_r02
     title: Pine forest
+    later: 1
   - track: 1
     level: 6
     id: region_r03
     title: Dense jungle
+    later: 1
   - track: 1
     level: 9
     id: region_r04
     title: Rocky highlands
+    later: 1
   - track: 1
     level: 12
     id: region_r05
     title: Dry grassland border
+    later: 1

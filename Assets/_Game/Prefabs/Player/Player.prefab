@@ -975,6 +975,7 @@ MonoBehaviour:
   viewModel: {fileID: 1593565103237279884}
   kits:
   - {fileID: 11400000, guid: 5b9d2922dfe10c44792fe259b65b2d0d, type: 2}
+  - {fileID: 11400000, guid: 3fa2d1567fdaa5e4399033f660b15adf, type: 2}
   - {fileID: 11400000, guid: fd123496e548bad4583c58ad071148ea, type: 2}
 --- !u!1 &7132637159347849779
 GameObject:

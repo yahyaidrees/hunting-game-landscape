@@ -323,6 +323,21 @@ namespace Game.Editor
             return cue;
         }
 
+        /// <summary>The farmer over the track of Three-Toes (Gate C), on the farm: the journal's page plays it once.</summary>
+        internal static SoundCue EnsureLegendVoice(StringBuilder log)
+        {
+            EnsureFolder(CueDir);
+            var groups = EnsureMixer(log, out _);
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDir + "/Voice/Farmer/VO_Farmer_LegendTrack.mp3");
+            if (!clip) log.AppendLine("WARNING: the farmer's line about the track is missing");
+            return Cue("Cue_LegendTrack", c =>
+            {
+                c.clips = clip ? new[] { clip } : new AudioClip[0];
+                c.output = groups.TryGetValue("Voice", out var g) ? g : null;
+                c.category = SoundCategory.Voice; c.spatialBlend = 0f; c.volume = 1f; c.volumeJitter = 0f; c.pitch = Vector2.one; c.priority = 10; c.placeholderFor = "";
+            }, log);
+        }
+
         // ---------- mixer ----------
 
         // Unity has no public API to build a mixer, so its editor classes are used by reflection (created once).

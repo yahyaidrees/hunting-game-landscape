@@ -33,7 +33,7 @@ namespace Game.Tests
             var c = Copy(d);
             c.saveCount = 0; c.savedUtc = 0;
             c.cloud = new CloudData();
-            foreach (var list in new[] { c.huntsDone, c.owned, c.story.openingsSeen, c.story.tipsDone, c.store.bought, c.store.orders }) list.Sort(string.CompareOrdinal);
+            foreach (var list in new[] { c.huntsDone, c.owned, c.story.openingsSeen, c.story.tipsDone, c.story.legendClues, c.story.legendRead, c.store.bought, c.store.orders }) list.Sort(string.CompareOrdinal);
             c.huntStars.Sort((x, y) => string.CompareOrdinal(x.id, y.id));
             return JsonUtility.ToJson(c, true);
         }
@@ -153,6 +153,8 @@ namespace Game.Tests
             d.hunterXp += 900;
             d.story.MarkOpeningSeen("R01_H03");
             d.story.MarkTipDone("wind_checker");
+            d.story.legendClues.Add("threetoes_1");
+            d.story.legendRead.Add("threetoes_1");
             d.MarkHuntDone("R01_H03");
             d.AddStars("R01_H01", 4);
             d.AddStars("R01_H03", 5);

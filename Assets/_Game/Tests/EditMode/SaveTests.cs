@@ -180,6 +180,42 @@ namespace Game.Tests
             Assert.AreEqual(EconomyValues.VeteranGems, Wallet.Get(Currency.Gems), "not again after a restart");
         }
 
+        /// <summary>The veteran's rifle comes straight into the hands; the starting rifle chosen afterwards stays chosen.</summary>
+        [Test]
+        public void VeteransRifle_IsCarriedFromTheFirstHunt()
+        {
+            SaveGame.Load(new FakePrefs().Set("Coins", 50));
+            Wallet.GiveOnceGrants();
+            Assert.AreEqual(EconomyValues.VeteranSkin, SaveGame.Data.huntWeapon);
+
+            SaveGame.Data.huntWeapon = "";   // the briefing's gun button: back to the starting rifle
+            SaveGame.Save();
+            SaveGame.UsePath(path);
+            SaveGame.Load(new FakePrefs().Set("Coins", 50));
+            Wallet.GiveOnceGrants();
+            Assert.AreEqual("", SaveGame.Data.huntWeapon);
+        }
+
+        [Test]
+        public void VeteransRifle_DoesNotReplaceAChosenGun()
+        {
+            SaveGame.Load(new FakePrefs().Set("Coins", 50));
+            SaveGame.Data.Grant("weapon_bolt_rifle");
+            SaveGame.Data.huntWeapon = "weapon_bolt_rifle";
+            Wallet.GiveOnceGrants();
+            Assert.IsTrue(SaveGame.Data.Owns(EconomyValues.VeteranSkin));
+            Assert.AreEqual("weapon_bolt_rifle", SaveGame.Data.huntWeapon);
+        }
+
+        [Test]
+        public void NewPlayer_GetsNoVeteransRifle()
+        {
+            SaveGame.Load(new FakePrefs());
+            Wallet.GiveOnceGrants();
+            Assert.IsFalse(SaveGame.Data.Owns(EconomyValues.VeteranSkin));
+            Assert.IsTrue(string.IsNullOrEmpty(SaveGame.Data.huntWeapon));
+        }
+
         [Test]
         public void Wallet_SpendsOnlyWhatIsThere()
         {

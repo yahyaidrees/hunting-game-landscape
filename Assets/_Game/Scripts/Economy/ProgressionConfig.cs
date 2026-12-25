@@ -24,6 +24,8 @@ namespace Game.Economy
         public string id;
         [Tooltip("Shown on the level-up line (English; moves to the string table with the other content text).")]
         public string title;
+        [Tooltip("Not in the game yet: no level-up promises it. Take the tick away in the update that brings it.")]
+        public bool later;
     }
 
     /// <summary>
@@ -52,14 +54,14 @@ namespace Game.Economy
         [Header("What the levels open")]
         public LevelUnlock[] unlocks =
         {
-            new LevelUnlock { track = UnlockTrack.Hunter, level = 2, id = "gear_binoculars", title = "Binoculars" },
+            new LevelUnlock { track = UnlockTrack.Hunter, level = 2, id = "gear_binoculars", title = "Binoculars", later = true },
             new LevelUnlock { track = UnlockTrack.Hunter, level = 3, id = "scope_6x", title = "6x scope (workshop)" },
-            new LevelUnlock { track = UnlockTrack.Hunter, level = 4, id = "gear_scent_jacket", title = "Scent-cover jacket" },
-            new LevelUnlock { track = UnlockTrack.Hunter, level = 5, id = "gear_quiet_boots", title = "Quiet boots" },
-            new LevelUnlock { track = UnlockTrack.Farm, level = 3, id = "region_r02", title = "Pine forest" },
-            new LevelUnlock { track = UnlockTrack.Farm, level = 6, id = "region_r03", title = "Dense jungle" },
-            new LevelUnlock { track = UnlockTrack.Farm, level = 9, id = "region_r04", title = "Rocky highlands" },
-            new LevelUnlock { track = UnlockTrack.Farm, level = 12, id = "region_r05", title = "Dry grassland border" },
+            new LevelUnlock { track = UnlockTrack.Hunter, level = 4, id = "gear_scent_jacket", title = "Scent-cover jacket", later = true },
+            new LevelUnlock { track = UnlockTrack.Hunter, level = 5, id = "gear_quiet_boots", title = "Quiet boots", later = true },
+            new LevelUnlock { track = UnlockTrack.Farm, level = 3, id = "region_r02", title = "Pine forest", later = true },
+            new LevelUnlock { track = UnlockTrack.Farm, level = 6, id = "region_r03", title = "Dense jungle", later = true },
+            new LevelUnlock { track = UnlockTrack.Farm, level = 9, id = "region_r04", title = "Rocky highlands", later = true },
+            new LevelUnlock { track = UnlockTrack.Farm, level = 12, id = "region_r05", title = "Dry grassland border", later = true },
         };
     }
 }

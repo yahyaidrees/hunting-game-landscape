@@ -395,14 +395,6 @@ MonoBehaviour:
     m_Key: level.unlocked
     m_Metadata:
       m_Items: []
-  - m_Id: 349255515246596
-    m_Key: level.region_locked
-    m_Metadata:
-      m_Items: []
-  - m_Id: 349255515246597
-    m_Key: level.region_soon
-    m_Metadata:
-      m_Items: []
   - m_Id: 1796226447634432
     m_Key: daily.button
     m_Metadata:
@@ -1653,6 +1645,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5211730218643492
     m_Key: cloud.page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966750146560
+    m_Key: level.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283904
+    m_Key: legend.result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283905
+    m_Key: legend.journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283906
+    m_Key: legend.track_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283907
+    m_Key: legend.track_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283908
+    m_Key: legend.three_toes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283909
+    m_Key: legend.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283910
+    m_Key: legend.pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283911
+    m_Key: legend.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283912
+    m_Key: board.forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283913
+    m_Key: board.forest_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283914
+    m_Key: board.forest_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283915
+    m_Key: board.forest_text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283916
+    m_Key: board.forest_clue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283917
+    m_Key: board.forest_no_clue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283918
+    m_Key: board.forest_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362056510894080
+    m_Key: guide.ranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362057114873856
+    m_Key: guide.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362057114873857
+    m_Key: guide.dog
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -119,7 +119,7 @@ namespace Game.Editor
         // ---------- mesh building ----------
 
         /// <summary>Collects geometry for one farm object: submesh 0 bark, 1 sawn wood, 2 end grain, 3 roof, 4 hay, 5 water.</summary>
-        sealed class FarmMesh
+        sealed partial class FarmMesh
         {
             public const int Bark = 0, Wood = 1, End = 2, Roof = 3, Hay = 4, Water = 5, Count = 6;
             readonly List<Vector3> v = new List<Vector3>();
@@ -184,7 +184,7 @@ namespace Game.Editor
             }
 
             /// <summary>A box (plank, beam) with sawn-wood UVs in metres; its two smallest faces get end grain.</summary>
-            public void Box(Vector3 centre, Quaternion rot, Vector3 size, float tile = 1.2f, int sub = Wood, bool endGrain = true)
+            public void Box(Vector3 centre, Quaternion rot, Vector3 size, float tile = 1.2f, int sub = Wood, bool endGrain = true, Vector2 shift = default)
             {
                 Vector3 h = size * 0.5f;
                 int longest = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
@@ -201,7 +201,7 @@ namespace Game.Editor
                         float du = (k == 1 || k == 2) ? 1f : -1f, dv = k >= 2 ? 1f : -1f;
                         Vector3 p = Vector3.zero; p[axis] = sgn * h[axis]; p[ua] = du * h[ua]; p[va] = dv * h[va];
                         Vector2 t = s == End ? new Vector2(0.5f + du * 0.5f, 0.5f + dv * 0.5f)
-                                             : new Vector2(p[ua] / tile, p[va] / tile);
+                                             : new Vector2(p[ua] / tile, p[va] / tile) + shift;
                         Vert(centre + rot * p, rot * nrm, t);
                     }
                     bool outward = Vector3.Dot(Vector3.Cross(v[i0 + 1] - v[i0], v[i0 + 3] - v[i0]), rot * nrm) > 0f;
@@ -211,7 +211,7 @@ namespace Game.Editor
             }
 
             /// <summary>A split rail: an uneven five-sided timber from a to b, sawn-wood texture, end grain ends.</summary>
-            public void Rail(Vector3 a, Vector3 b, float thick, System.Random rng)
+            public void Rail(Vector3 a, Vector3 b, float thick, System.Random rng, int sub = Wood)
             {
                 Vector3 axis = (b - a).normalized;
                 Vector3 x = Vector3.Cross(axis, Vector3.up).normalized;
@@ -243,7 +243,7 @@ namespace Game.Editor
                 for (int i = 0; i < 5; i++)
                 {
                     int i0 = start + sgi * 6 + i, i1 = i0 + 1, j0 = i0 + 6, j1 = j0 + 1;
-                    Tri(Wood, i0, j0, i1); Tri(Wood, i1, j0, j1);
+                    Tri(sub, i0, j0, i1); Tri(sub, i1, j0, j1);
                 }
                 foreach (int end in new[] { 0, segs })
                 {
@@ -311,9 +311,7 @@ namespace Game.Editor
                 mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
                 string path = $"{FarmMeshDir}/{assetName}.asset";
-                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (saved) { EditorUtility.CopySerialized(mesh, saved); saved.name = assetName; Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(saved); }
-                else AssetDatabase.CreateAsset(mesh, path);
+                mesh = WeaponKitBuilder.SaveMesh(mesh, path);
 
                 var go = new GameObject(assetName);
                 go.transform.SetParent(parent, false);
@@ -346,9 +344,9 @@ namespace Game.Editor
 
         /// <summary>
         /// A split-rail fence along local points (posts are bark logs, rails split timber). Spans listed in
-        /// <paramref name="openSpans"/> get no rails. Adds one box collider per railed span.
+        /// <paramref name="openSpans"/> get no rails. Adds one box collider per railed span. Returns the posts' tops.
         /// </summary>
-        static void RailFence(FarmMesh m, Transform colliders, Vector3[] points, int rails, float height, int seed, HashSet<int> openSpans = null)
+        static Vector3[] RailFence(FarmMesh m, Transform colliders, Vector3[] points, int rails, float height, int seed, HashSet<int> openSpans = null)
         {
             var rng = new System.Random(seed);
             var tops = new Vector3[points.Length];
@@ -381,6 +379,7 @@ namespace Game.Editor
                     SolidBox(colliders, "FenceSpan", c, Quaternion.LookRotation(d), new Vector3(0.15f, height, d.magnitude));
                 }
             }
+            return tops;
         }
 
         /// <summary>A hay stack built around a pole, as hill farms store hay: lumpy cone, pole sticking out the top.</summary>
@@ -445,12 +444,7 @@ namespace Game.Editor
             var m = new FarmMesh();
             var col = new GameObject("Colliders").transform;
             col.SetParent(pen, false);
-            const float height = 1.15f;
-            // north, east and south sides, then the intact northern half of the west side
-            RailFence(m, col, new[] { new Vector3(-h, 0, h), new Vector3(0, 0, h + 0.04f), new Vector3(h, 0, h) }, 3, height, 101);
-            RailFence(m, col, new[] { new Vector3(h, 0, h), new Vector3(h + 0.05f, 0, 0), new Vector3(h, 0, -h) }, 3, height, 102);
-            RailFence(m, col, new[] { new Vector3(h, 0, -h), new Vector3(0, 0, -h - 0.04f), new Vector3(-h, 0, -h) }, 3, height, 103);
-            RailFence(m, col, new[] { new Vector3(-h, 0, h), new Vector3(-h, 0, 0) }, 3, height, 104);
+            PenSides(m, col);
             // the torn west half: the corner post stands, one rail on the ground, one hanging from the middle post
             var rng = new System.Random(105);
             m.Rail(new Vector3(-h - 0.9f, 0.075f, -1.7f), new Vector3(-h - 0.2f, 0.085f, -0.15f), RailThick, rng);
@@ -465,6 +459,22 @@ namespace Game.Editor
             SolidBox(col, "Trough", new Vector3(h + 0.9f, 0.25f, 0.6f), Quaternion.identity, new Vector3(0.55f, 0.5f, 1.7f));
             SolidBox(col, "Hay", new Vector3(h + 1.6f, 0.6f, -1.4f), Quaternion.identity, new Vector3(1.3f, 1.2f, 1.3f));
             log.AppendLine("farm: goat pen rebuilt in timber (split rails, bark posts, torn west side), trough and hay stack");
+        }
+
+        const float PenHeight = 1.15f;
+
+        /// <summary>The pen's north, east and south sides and the intact northern half of its west side. Returns the two posts
+        /// the torn half was between, each with its top.</summary>
+        static (Vector3 middle, Vector3 middleTop, Vector3 corner, Vector3 cornerTop) PenSides(FarmMesh m, Transform col)
+        {
+            float h = PenHalf;
+            RailFence(m, col, new[] { new Vector3(-h, 0, h), new Vector3(0, 0, h + 0.04f), new Vector3(h, 0, h) }, 3, PenHeight, 101);
+            RailFence(m, col, new[] { new Vector3(h, 0, h), new Vector3(h + 0.05f, 0, 0), new Vector3(h, 0, -h) }, 3, PenHeight, 102);
+            var south = new[] { new Vector3(h, 0, -h), new Vector3(0, 0, -h - 0.04f), new Vector3(-h, 0, -h) };
+            var southTops = RailFence(m, col, south, 3, PenHeight, 103);
+            var west = new[] { new Vector3(-h, 0, h), new Vector3(-h, 0, 0) };
+            var westTops = RailFence(m, col, west, 3, PenHeight, 104);
+            return (west[1], westTops[1], south[2], southTops[2]);
         }
 
         // ---------- the farmstead plan (spawn-relative: x east, z north) ----------
@@ -554,23 +564,7 @@ namespace Game.Editor
             // the paddock: a split-rail fence following the ground, with an open gate toward the camp path
             {
                 var m = new FarmMesh();
-                var pts = new List<Vector3>();
-                foreach (var p in PaddockFence) pts.Add(farm.InverseTransformPoint(W(p)));
-                var posts = new List<Vector3>();
-                var openPosts = new HashSet<int>();
-                for (int i = 0; i < pts.Count - 1; i++)
-                {
-                    int n = Mathf.Max(1, Mathf.RoundToInt(Vector3.Distance(pts[i], pts[i + 1]) / 2.4f));
-                    for (int k = 0; k < n; k++)
-                    {
-                        Vector3 p = Vector3.Lerp(pts[i], pts[i + 1], k / (float)n);
-                        p = farm.InverseTransformPoint(GroundPoint(farm.TransformPoint(p)));
-                        if (i == PaddockGateSpan) openPosts.Add(posts.Count);
-                        posts.Add(p);
-                    }
-                }
-                posts.Add(posts[0]);
-                RailFence(m, col, posts.ToArray(), 2, 1.25f, 201, openPosts);
+                PaddockRails(m, col, PaddockPosts(farm, W, out var openPosts), openPosts);
                 // the gate, swung open
                 Vector3 hinge = farm.InverseTransformPoint(W(PaddockFence[PaddockGateSpan]));
                 var rng = new System.Random(202);
@@ -606,6 +600,32 @@ namespace Game.Editor
             BuildPond(farm, W, rot, log);
             PlaceLivestock(farm, spawn, rot, log);
         }
+
+        /// <summary>Where the paddock's posts stand (in the farm's space), all the way round to the first; no rails go from
+        /// the <paramref name="gate"/> posts to the next.</summary>
+        static Vector3[] PaddockPosts(Transform farm, System.Func<Vector2, Vector3> W, out HashSet<int> gate)
+        {
+            var pts = new List<Vector3>();
+            foreach (var p in PaddockFence) pts.Add(farm.InverseTransformPoint(W(p)));
+            var posts = new List<Vector3>();
+            gate = new HashSet<int>();
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                int n = Mathf.Max(1, Mathf.RoundToInt(Vector3.Distance(pts[i], pts[i + 1]) / 2.4f));
+                for (int k = 0; k < n; k++)
+                {
+                    Vector3 p = Vector3.Lerp(pts[i], pts[i + 1], k / (float)n);
+                    p = farm.InverseTransformPoint(GroundPoint(farm.TransformPoint(p)));
+                    if (i == PaddockGateSpan) gate.Add(posts.Count);
+                    posts.Add(p);
+                }
+            }
+            posts.Add(posts[0]);
+            return posts.ToArray();
+        }
+
+        /// <summary>The paddock's two rails and its posts; returns the posts' tops.</summary>
+        static Vector3[] PaddockRails(FarmMesh m, Transform col, Vector3[] posts, HashSet<int> gate) => RailFence(m, col, posts, 2, 1.25f, 201, gate);
 
         static void BuildShelter(Transform shelter, FarmMats mats)
         {
@@ -744,6 +764,18 @@ namespace Game.Editor
 
         static void BuildStoneWalls(Transform farm, Transform col, System.Func<Vector2, Vector3> W, StringBuilder log)
         {
+            var prefabs = WallPieces();
+            if (prefabs.Count == 0) { log.AppendLine("WARNING: stone wall pieces missing (neither ours nor staged)"); return; }
+            var walls = new GameObject("StoneWalls").transform;
+            walls.SetParent(farm, false);
+            var rng = new System.Random(400);
+            int count = 0;
+            foreach (var (a, b) in StoneWalls) count += WallRun(walls, farm, col, W, a, b, prefabs, rng);
+            log.AppendLine($"farm: {count} dry-stone wall sections");
+        }
+
+        static List<GameObject> WallPieces()
+        {
             string[] pieces = { "wall1_old", "wall3", "wall2_old", "wall4" };
             var prefabs = new List<GameObject>();
             EnsureFolder(FarmPrefabDir);
@@ -768,35 +800,33 @@ namespace Game.Editor
                 }
                 prefabs.Add(go);
             }
-            if (prefabs.Count == 0) { log.AppendLine("WARNING: stone wall pieces missing (neither ours nor staged)"); return; }
-            var walls = new GameObject("StoneWalls").transform;
-            walls.SetParent(farm, false);
-            var rng = new System.Random(400);
-            int count = 0;
-            foreach (var (a, b) in StoneWalls)
+            return prefabs;
+        }
+
+        /// <summary>One straight dry-stone wall from a to b (spawn-relative), end to end out of the wall pieces, following
+        /// the ground; its colliders go under <paramref name="col"/>, in <paramref name="farm"/>'s space. Returns how many pieces.</summary>
+        static int WallRun(Transform walls, Transform farm, Transform col, System.Func<Vector2, Vector3> W, Vector2 a, Vector2 b,
+                           List<GameObject> prefabs, System.Random rng)
+        {
+            const float piece = 4.3f;
+            int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(a, b) / piece));
+            for (int i = 0; i < n; i++)
             {
-                float len = Vector2.Distance(a, b);
-                const float piece = 4.3f;
-                int n = Mathf.Max(1, Mathf.RoundToInt(len / piece));
-                for (int i = 0; i < n; i++)
-                {
-                    Vector3 pa = W(Vector2.Lerp(a, b, i / (float)n)), pb = W(Vector2.Lerp(a, b, (i + 1f) / n));
-                    Vector3 pc = W(Vector2.Lerp(a, b, (i + 0.5f) / n));
-                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[rng.Next(prefabs.Count)]);
-                    PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                    go.transform.SetParent(walls, true);
-                    Vector3 dir = pb - pa;
-                    // the pieces run along their x axis: turn x along the wall, tilt with the slope, sink the foot
-                    var look = Quaternion.LookRotation(Vector3.Cross(dir.normalized, Vector3.up), Vector3.up);
-                    var tilt = Quaternion.FromToRotation(new Vector3(dir.x, 0f, dir.z).normalized, dir.normalized);
-                    go.transform.SetPositionAndRotation(pc - Vector3.up * 0.18f, tilt * look * Quaternion.Euler(0f, ((float)rng.NextDouble() - 0.5f) * 3f, 0f));
-                    go.transform.localScale = new Vector3(Vector3.Distance(pa, pb) / piece * 1.02f, 0.75f + (float)rng.NextDouble() * 0.15f, 1f);
-                    foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterials = StoneMaterials(r.sharedMaterials);
-                    SolidBox(col, "Wall", farm.InverseTransformPoint(pc + Vector3.up * 0.55f), Quaternion.Inverse(farm.rotation) * look, new Vector3(Vector3.Distance(pa, pb), 1.1f, 0.8f));
-                    count++;
-                }
+                Vector3 pa = W(Vector2.Lerp(a, b, i / (float)n)), pb = W(Vector2.Lerp(a, b, (i + 1f) / n));
+                Vector3 pc = W(Vector2.Lerp(a, b, (i + 0.5f) / n));
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[rng.Next(prefabs.Count)]);
+                PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                go.transform.SetParent(walls, true);
+                Vector3 dir = pb - pa;
+                // the pieces run along their x axis: turn x along the wall, tilt with the slope, sink the foot
+                var look = Quaternion.LookRotation(Vector3.Cross(dir.normalized, Vector3.up), Vector3.up);
+                var tilt = Quaternion.FromToRotation(new Vector3(dir.x, 0f, dir.z).normalized, dir.normalized);
+                go.transform.SetPositionAndRotation(pc - Vector3.up * 0.18f, tilt * look * Quaternion.Euler(0f, ((float)rng.NextDouble() - 0.5f) * 3f, 0f));
+                go.transform.localScale = new Vector3(Vector3.Distance(pa, pb) / piece * 1.02f, 0.75f + (float)rng.NextDouble() * 0.15f, 1f);
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterials = StoneMaterials(r.sharedMaterials);
+                SolidBox(col, "Wall", farm.InverseTransformPoint(pc + Vector3.up * 0.55f), Quaternion.Inverse(farm.rotation) * look, new Vector3(Vector3.Distance(pa, pb), 1.1f, 0.8f));
             }
-            log.AppendLine($"farm: {count} dry-stone wall sections");
+            return n;
         }
 
         // copies of the wall materials, toned toward the meadow's mossy grey boulders (the Autumn pack's are warm beige)

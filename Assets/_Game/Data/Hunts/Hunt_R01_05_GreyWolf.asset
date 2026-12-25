@@ -26,7 +26,7 @@ MonoBehaviour:
     value: 0
   - kind: 5
     value: 60
-  boardPin: {x: 0.2798369, y: 0.49988106}
+  boardPin: {x: 0.25661343, y: 0.4709313}
   guided: 0
   pointFirstSign: 0
   readSignsOnStep: 1

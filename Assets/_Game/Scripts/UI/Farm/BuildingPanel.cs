@@ -12,8 +12,8 @@ namespace Game.UI.Farm
 {
     /// <summary>
     /// A building's panel (the approved field-journal design): its picture and level, what the next level
-    /// changes, and either the price with the Upgrade button, or the running upgrade with its time left and a
-    /// gem button to finish it now, or the top level.
+    /// changes and brings, and either the price with the Upgrade button, or the running upgrade with its time left
+    /// and a gem button to finish it now, or the top level.
     /// </summary>
     public sealed class BuildingPanel : MonoBehaviour
     {
@@ -54,8 +54,8 @@ namespace Game.UI.Farm
         BuildingDefinition def;
         float nextRefresh;
 
-        /// <summary>Raised when an upgrade starts or finishes from the panel.</summary>
-        public event System.Action<BuildingDefinition> Upgraded;
+        /// <summary>Raised when an upgrade begins.</summary>
+        public event System.Action<BuildingDefinition> Started;
 
         public bool IsOpen => panel && panel.IsOpen;
         public BuildingDefinition Showing => IsOpen ? def : null;
@@ -87,6 +87,7 @@ namespace Game.UI.Farm
         public void Show(BuildingDefinition building)
         {
             def = building;
+            toast.Clear();   // what it last said was about another building
             panel.Open();
             Refresh();
         }
@@ -136,7 +137,8 @@ namespace Game.UI.Farm
             for (int i = row; i < stats.Length; i++) if (stats[i]) stats[i].gameObject.SetActive(false);
 
             bool free = Game.Farm.Farm.NextIsFree && !top && !state.Upgrading;
-            note.text = free ? UiStrings.BuildingFreeNote.Text : def.description;
+            string brings = top || string.IsNullOrEmpty(nx.brings) ? def.description : nx.brings;
+            note.text = free ? UiStrings.BuildingFreeNote.Text + "\n" + brings : brings;
 
             costGroup.SetActive(!top && !state.Upgrading);
             progressGroup.SetActive(state.Upgrading);
@@ -191,7 +193,7 @@ namespace Game.UI.Farm
                 case UpgradeResult.Started:
                 case UpgradeResult.Free:
                     Tell(UiStrings.FarmUpgradeStarted.Format(UiStrings.Duration(Game.Farm.Farm.SecondsLeft(def))));
-                    Upgraded?.Invoke(def);
+                    Started?.Invoke(def);
                     break;
                 case UpgradeResult.NotEnough:
                     var c = Game.Farm.Farm.ShortOf(Game.Farm.Farm.Cost(def));
@@ -207,8 +209,7 @@ namespace Game.UI.Farm
         void FinishNow()
         {
             if (!def) return;
-            if (Game.Farm.Farm.TryFinishNow(def)) Upgraded?.Invoke(def);
-            else Tell(UiStrings.FarmNotEnoughGems.Text);
+            if (!Game.Farm.Farm.TryFinishNow(def)) Tell(UiStrings.FarmNotEnoughGems.Text);
             Refresh();
         }
 

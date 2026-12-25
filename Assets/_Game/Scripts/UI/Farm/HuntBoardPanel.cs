@@ -16,9 +16,10 @@ namespace Game.UI.Farm
     /// The hunt board (Phase 2 plan, M3; plan section 12): the region's map with a pin for each story hunt, and a
     /// card for the chosen one: the suspect, what happened, the reward, its three optional goals with the stars
     /// already earned, and Hunt. Story hunts open one after the other; a won hunt can be played again for the
-    /// stars still missing. The daily hunt (M4) has its own leather pin, out toward where today's prowler lies.
+    /// stars still missing. The daily hunt (M4) has its own leather pin, out toward where today's prowler lies. The
+    /// region that comes next stands at the map's edge (HuntBoardPanel.NextRegion.cs).
     /// </summary>
-    public sealed class HuntBoardPanel : MonoBehaviour
+    public sealed partial class HuntBoardPanel : MonoBehaviour
     {
         [SerializeField] KitPanel panel;
         [SerializeField] TMP_Text title;
@@ -53,6 +54,25 @@ namespace Game.UI.Farm
         /// stars is about 132 by 190 of the map's 788): the board builder spreads the story pins by it, and the daily
         /// pin steps clear of them.</summary>
         public static readonly Vector2 PinGap = new Vector2(0.16f, 0.24f);
+
+        /// <summary>The same from the farm's marker, whose name is wide; counted from <see cref="FarmCentre"/>.</summary>
+        public static readonly Vector2 FarmGap = new Vector2(0.185f, 0.235f);
+
+        /// <summary>The middle of what the farm's marker covers, from the farm's own place: its name hangs under it, and a
+        /// pin reaches higher above its place than below it.</summary>
+        public static readonly Vector2 FarmCentre = new Vector2(0f, -0.05f);
+
+        /// <summary>The part of the map pins may stand on (0..1), so that none hangs over its edge.</summary>
+        public static readonly Rect PinArea = Rect.MinMaxRect(0.095f, 0.1f, 0.905f, 0.85f);
+
+        /// <summary>How far two things on the map are from each other, as a share of the gap they want: from 1 on they do not
+        /// touch. The gap is a rounded box, as a round tag over its strip of stars is.</summary>
+        public static float Apart(Vector2 a, Vector2 b, Vector2 gap)
+        {
+            float x = (a.x - b.x) / gap.x, y = (a.y - b.y) / gap.y;
+            x *= x; y *= y;
+            return Mathf.Sqrt(Mathf.Sqrt(x * x + y * y));
+        }
 
         /// <summary>The daily hunt's pin's index (the story's are 0..n-1).</summary>
         const int DailyIndex = 1000;
@@ -89,11 +109,13 @@ namespace Game.UI.Farm
         {
             KeepNote();
             huntButton.onClick.AddListener(Go);
+            if (clueButton) clueButton.onClick.AddListener(() => ReadClue?.Invoke());
             pinTemplate.gameObject.SetActive(false);
             if (TestBuild) MakeTestOpenButton();
         }
 
-        public void Open(HuntCatalog story)
+        /// <param name="nextRegion">Opens on the page about the pine forest instead of the next hunt.</param>
+        public void Open(HuntCatalog story, bool nextRegion = false)
         {
             catalog = story;
             title.text = UiStrings.BoardTitle.Text;
@@ -101,7 +123,7 @@ namespace Game.UI.Farm
             if (farmLabel) farmLabel.text = UiStrings.BoardFarm.Text;
             int first = BindPins(out int starsEarned, out bool dailyWaiting);
             var entries = catalog ? catalog.story : Array.Empty<HuntCatalog.Entry>();
-            Select(first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
+            Select(nextRegion && regionPage ? RegionIndex : first >= 0 ? first : dailyWaiting ? DailyIndex : Mathf.Max(0, entries.Length - 1), false);
             panel.Open();
             AnalyticsEvents.Log("board_open", ("stars", starsEarned), ("next", first >= 0 ? entries[first].hunt.huntId : ""));
         }
@@ -135,24 +157,15 @@ namespace Game.UI.Farm
                 r.anchoredPosition = Vector2.zero;
                 if (first < 0 && state == HuntPin.State.Open) first = i;
             }
+            BindRegion();   // before the daily pin, which steps clear of it
             dailyWaiting = BindDaily();
-            region.text = UiStrings.BoardRegionMeadow.Text + "   ·   " +
-                          UiStrings.BoardStars.Format(starsEarned, entries.Length * HuntGoals.Max) + NextRegionNote();
+            region.text = UiStrings.BoardRegionMeadow.Text + "   ·   " + UiStrings.BoardStars.Format(starsEarned, entries.Length * HuntGoals.Max);
             return first;
         }
 
         public void Close() => panel.Close();
 
         void OnDestroy() { if (dailyHunt) Destroy(dailyHunt); }
-
-        /// <summary>The next region and the farm level that opens it (M3: Region 2 is shown as coming next, decision 2).</summary>
-        static string NextRegionNote()
-        {
-            int farmLevel = Game.Farm.Farm.FarmLevel;
-            if (!Game.Economy.Progression.NextUnlock(Game.Economy.UnlockTrack.Farm, 1, out var next)) return "";
-            string note = farmLevel >= next.level ? UiStrings.RegionComingSoon.Format(next.title) : UiStrings.RegionLocked.Format(next.title, next.level);
-            return "   ·   " + note;
-        }
 
         static HuntPin.State StateOf(HuntCatalog.Entry[] entries, int i, SaveData save)
         {
@@ -188,37 +201,47 @@ namespace Game.UI.Farm
             Vector2 at = new Vector2(0.5f, 0.5f);
             if (open) at = DailyHunt.PenOf(plan).routes[plan.route].boardPin;
             else if (c.pens[0].routes.Count > 0) at = c.pens[0].routes[0].boardPin;
-            at = ClearOfStoryPins(at);
+            // it can end under a story pin, the farm's marker or the next region's (the routes ring the farm, like the
+            // story's trails): beside them then
+            taken.Clear();
+            foreach (var p in pins) if (p.gameObject.activeSelf) taken.Add((((RectTransform)p.transform).anchorMin, PinGap));
+            if (regionPin) taken.Add((RegionAt, PinGap));
+            if (catalog) taken.Add((catalog.farmPin + FarmCentre, FarmGap));
+            at = FreePlace(at, taken);
             var r = (RectTransform)dailyPin.transform;
             r.anchorMin = r.anchorMax = at;
             r.anchoredPosition = Vector2.zero;
             return state == HuntPin.State.Open;
         }
 
-        // today's route can end under a story pin or the farm's marker (the routes ring the farm, like the story's
-        // trails): step it clear of them
-        Vector2 ClearOfStoryPins(Vector2 at)
+        readonly List<(Vector2 at, Vector2 gap)> taken = new List<(Vector2 at, Vector2 gap)>();
+
+        /// <summary>The place nearest to <paramref name="at"/> where a pin covers none of the others, each of which wants a
+        /// gap of its own. On a map without such a place, the one with the most room.</summary>
+        public static Vector2 FreePlace(Vector2 at, IReadOnlyList<(Vector2 at, Vector2 gap)> taken)
         {
-            var farm = map ? map.Find("Farm") as RectTransform : null;
-            for (int round = 0; round < 30; round++)
+            // how far the closest of them is, as a share of the gap it wants
+            float Room(Vector2 p)
             {
-                bool clear = true;
-                for (int i = -1; i < pins.Count; i++)
-                {
-                    RectTransform r = i < 0 ? farm : (RectTransform)pins[i].transform;
-                    if (!r || !r.gameObject.activeSelf) continue;
-                    Vector2 other = r.anchorMin;
-                    Vector2 d = new Vector2((at.x - other.x) / PinGap.x, (at.y - other.y) / PinGap.y);
-                    float e = d.magnitude;
-                    if (e >= 1f) continue;
-                    clear = false;
-                    Vector2 dir = e < 1e-4f ? Vector2.down : d / e;
-                    at += new Vector2(dir.x * PinGap.x, dir.y * PinGap.y) * (1f - e + 0.01f);
-                    at = new Vector2(Mathf.Clamp(at.x, 0.08f, 0.92f), Mathf.Clamp(at.y, 0.1f, 0.9f));
-                }
-                if (clear) break;
+                float room = float.MaxValue;
+                foreach (var t in taken) room = Mathf.Min(room, Apart(p, t.at, t.gap));
+                return room;
             }
-            return at;
+            float most = Room(at);
+            if (most >= 1f) return at;
+            const float Step = 0.02f;
+            Vector2 roomiest = at, nearest = at;
+            float least = float.MaxValue;
+            for (int iy = 0; PinArea.yMin + iy * Step <= PinArea.yMax + 1e-4f; iy++)
+            for (int ix = 0; PinArea.xMin + ix * Step <= PinArea.xMax + 1e-4f; ix++)
+            {
+                var p = new Vector2(PinArea.xMin + ix * Step, PinArea.yMin + iy * Step);
+                float room = Room(p);
+                if (room > most) { most = room; roomiest = p; }
+                float far = (p - at).sqrMagnitude;
+                if (room >= 1f && far < least) { least = far; nearest = p; }
+            }
+            return least < float.MaxValue ? nearest : roomiest;
         }
 
         void SelectDaily(bool tapped)
@@ -228,6 +251,7 @@ namespace Game.UI.Farm
             if (testOpenButton) testOpenButton.gameObject.SetActive(false);
             for (int i = 0; i < pins.Count; i++) pins[i].Select(false);
             dailyPin.Select(true);
+            ShowPage(false);
             DailyHuntPlan plan = default;
             bool open = DailyHunt.Opens && DailyHunt.Today(out plan);
             if (dailyHunt) Destroy(dailyHunt);
@@ -278,11 +302,13 @@ namespace Game.UI.Farm
         void Select(int index, bool tapped)
         {
             if (index == DailyIndex) { if (dailyPin) SelectDaily(tapped); return; }
+            if (index == RegionIndex) { SelectRegion(tapped); return; }
             if (dailyPin) dailyPin.Select(false);
             NoteInPlace();
             waitingShown = null;
             if (!catalog || index < 0 || index >= catalog.story.Length || !catalog.story[index].hunt) return;
             selected = index;
+            ShowPage(false);
             for (int i = 0; i < pins.Count; i++) pins[i].Select(i == index);
             var save = SaveGame.Data;
             var h = catalog.story[index].hunt;
@@ -403,7 +429,7 @@ namespace Game.UI.Farm
                 Hunt?.Invoke(new HuntCatalog.Entry { hunt = c.hunt, scene = c.scene });
                 return;
             }
-            if (!catalog || selected < 0) return;
+            if (!catalog || selected < 0 || selected >= catalog.story.Length) return;
             var e = catalog.story[selected];
             if (!e.hunt || StateOf(catalog.story, selected, SaveGame.Data) == HuntPin.State.Locked) return;
             // the trap and the camera still out: open it now for gems, or say the gems are short

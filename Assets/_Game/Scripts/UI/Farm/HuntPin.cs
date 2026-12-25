@@ -42,8 +42,8 @@ namespace Game.UI.Farm
             number.transform.parent.gameObject.SetActive(label == null);
             if (labelPill) labelPill.SetActive(label != null);
             if (labelText) labelText.text = label ?? "";
-            if (stars.Length > 0 && stars[0]) stars[0].transform.parent.gameObject.SetActive(label == null);
             bool locked = state == State.Locked;
+            if (stars.Length > 0 && stars[0]) stars[0].transform.parent.gameObject.SetActive(label == null && !locked);   // (with the strip they lie on)
             var open = label != null ? UiPalette.Leather : UiPalette.Amber;
             disc.color = locked ? UiPalette.Slate : state == State.Done ? UiPalette.Forest : open;
             icon.color = locked ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
@@ -51,8 +51,16 @@ namespace Game.UI.Farm
             {
                 bool on = (starsMask & (1 << i)) != 0;
                 stars[i].color = on ? UiPalette.Amber : new Color(UiPalette.Parchment.r, UiPalette.Parchment.g, UiPalette.Parchment.b, 0.3f);
-                stars[i].gameObject.SetActive(!locked && label == null);
             }
+        }
+
+        /// <summary>Shows a place instead of a hunt (the region that comes next): its picture fills the tag, its name is under it.</summary>
+        public void BindPlace(int index, Sprite picture, string name)
+        {
+            Bind(index, picture, State.Done, 0, name);
+            disc.color = UiPalette.Parchment;
+            ((RectTransform)icon.transform).sizeDelta = new Vector2(112f, 112f);
+            if (labelPill) ((RectTransform)labelPill.transform).sizeDelta = new Vector2(180f, 46f);
         }
 
         public void Select(bool on)

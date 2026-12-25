@@ -77,18 +77,10 @@ namespace Game.Editor
                 tower.transform.SetParent(props, true);
                 tower.transform.SetPositionAndRotation(W(PackTowerAt), rot);
                 platform = tower.transform.Find("Platform");
-                // its lantern, hung from the deck's front rail, lighting the ground below
-                var lanternPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MeshyPropBuilder.LanternPrefab);
-                if (!lanternPrefab) lanternPrefab = MeshyPropBuilder.Lantern();
-                if (lanternPrefab && platform)
+                // its lantern, hung from the deck's front rail (the paddock side), lighting the ground below
+                var lantern = TowerLantern(tower.transform, platform);
+                if (lantern)
                 {
-                    var lantern = (GameObject)PrefabUtility.InstantiatePrefab(lanternPrefab, root.gameObject.scene);
-                    lantern.name = "Lantern";
-                    lantern.transform.SetParent(tower.transform, false);
-                    var hook = lantern.transform.Find("Hook");
-                    float hookY = hook ? hook.localPosition.y : MeshyPropBuilder.LanternHeight;
-                    // under the deck's front edge (-Z: the paddock side), a hand's width in from the corner post
-                    lantern.transform.localPosition = new Vector3(1.2f, platform.localPosition.y - 0.12f - hookY, platform.localPosition.z - 1.55f);
                     var flame = lantern.transform.Find("Flame");
                     var lightGo = new GameObject("LanternLight");
                     lightGo.transform.SetParent(flame ? flame : lantern.transform, false);

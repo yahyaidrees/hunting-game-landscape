@@ -14,6 +14,7 @@
         "Game.Store",
         "Game.Ads",
         "Game.Cloud",
+        "Game.UI",
         "Game.Editor"
     ],
     "includePlatforms": [

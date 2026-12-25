@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Game.Core.Analytics;
+using Game.Core.Audio;
 using Game.Economy;
 using Game.Save;
 using Game.UI.Kit;
@@ -27,6 +28,7 @@ namespace Game.UI.Farm
         [SerializeField] TMP_Text takeLabel;
         [SerializeField] TMP_Text next;
         [SerializeField] FarmToast toast;
+        [SerializeField] SoundCue takeCue;
 
         [Header("Pictures")]
         [SerializeField] Sprite coinIcon, gemIcon, woodIcon, ironIcon, leatherIcon;
@@ -114,6 +116,7 @@ namespace Game.UI.Farm
         void Take()
         {
             if (!Login.Claim(out var reward, out int step)) return;
+            if (takeCue) AudioService.Play(takeCue, Vector3.zero);
             var parts = new List<string>();
             if (reward.HasItem) parts.Add(reward.itemTitle);
             string amounts = Amounts(reward, true);

@@ -52,7 +52,6 @@ namespace Game.Editor
         static void BuildCacheTrails(Transform root, Vector3 spawn, Quaternion rot, TrackingAssets a, StringBuilder log)
         {
             Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
-            var feathers = LitMaterial("GB_Feathers", new Color(0.86f, 0.82f, 0.72f), log);
 
             var go = new GameObject("Trail_Cache");
             go.transform.SetParent(root, false);
@@ -91,12 +90,12 @@ namespace Game.Editor
             }
             var f0 = AddClue(t, "H8_Clue_0b_Feathers", ClueKind.FurOrTwig, W(new Vector2(14.4f, 17.75f)), 0f,
                 "Hen feathers outside the run, but no blood and no wings torn off. It carried the hen away whole.", a, 1.4f);
-            FurAndTwig(f0.transform, feathers, feathers);
+            Feathers(f0.transform);
             AddClue(t, "H8_Clue_1_Print", ClueKind.Footprint, W(CachePath[2]), 0f,
                 "Jackal prints, pressed deeper at the front: it was carrying something heavy. West, toward the big rock.", a, 1.4f);
             var f2 = AddClue(t, "H8_Clue_2_Feathers", ClueKind.FurOrTwig, W(CachePath[4]), 0f,
                 "A few more feathers where it shifted its grip. Still not eating: it is taking the hen somewhere.", a, 1.4f);
-            FurAndTwig(f2.transform, feathers, a.twig);
+            Feathers(f2.transform);
             var k = AddClue(t, "H8_Clue_3_Cache", ClueKind.KillSite, W(CacheMound), 0f,
                 "Fresh-turned earth at the rock's foot, a wing poking out of it. It buried the hen to eat later: jackals come " +
                 "back to a cache at dusk. Don't wait on top of it. Pick a hide where the wind can't carry your scent here.", a, 2.4f);
@@ -111,9 +110,9 @@ namespace Game.Editor
                 SoilHeap(k.transform, GroundPoint(at), 20f, new Vector3(0.36f, 0.1f, 0.28f), log).name = "Mound";
                 SoilHeap(k.transform, GroundPoint(k.transform.TransformPoint(new Vector3(0.25f, 0f, 0.15f))), -30f, new Vector3(0.2f, 0.07f, 0.16f), log).name = "Mound2";
             }
-            Primitive(PrimitiveType.Cube, k.transform, "Wing", new Vector3(0.14f, 0.1f, -0.1f), Quaternion.Euler(-6f, 35f, 18f), new Vector3(0.16f, 0.008f, 0.07f), feathers);   // lying out of the heap's side (stood up, it read as a card)
-            Primitive(PrimitiveType.Cube, k.transform, "Feather", new Vector3(-0.22f, 0.07f, 0.15f), Quaternion.Euler(-30f, 70f, 40f), new Vector3(0.08f, 0.005f, 0.025f), feathers);
-            Primitive(PrimitiveType.Cube, k.transform, "Feather2", new Vector3(0.38f, 0.04f, -0.2f), Quaternion.Euler(10f, -40f, 15f), new Vector3(0.07f, 0.005f, 0.02f), feathers);
+            Wing(k.transform, new Vector3(0.08f, 0.1f, -0.06f), Quaternion.Euler(8f, 125f, 0f));   // lying out of the heap's side
+            Feather(k.transform, new Vector3(-0.24f, 0.05f, 0.14f), Quaternion.Euler(-22f, -70f, 12f));
+            Feather(k.transform, new Vector3(0.34f, 0.03f, -0.26f), Quaternion.Euler(-4f, 150f, 0f));
 
             log.AppendLine($"cache trail: {t.points.Count} points ({go.GetComponentsInChildren<Clue>(true).Length} signs)");
         }

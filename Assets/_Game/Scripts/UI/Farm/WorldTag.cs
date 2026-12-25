@@ -9,7 +9,7 @@ namespace Game.UI.Farm
     /// A tag floating over something in the farm that is not a building (the workshop, the cage trap): an icon, a
     /// line of text, a bar while something runs and an amber dot when it wants a tap. The farm screen feeds it.
     /// </summary>
-    public sealed class WorldTag : MonoBehaviour
+    public sealed class WorldTag : FarmTag
     {
         [SerializeField] Button button;
         [SerializeField] Image icon;
@@ -21,22 +21,14 @@ namespace Game.UI.Farm
         Func<Vector3> point;
         Func<bool> shown;
         Action<WorldTag> refresh;
-        Camera cam;
-        RectTransform rect, parent;
-        RectTransform[] beside;
-        float nextText;
 
         public event Action Tapped;
 
-        /// <param name="leftButtons">The farm's buttons the tag keeps clear of.</param>
-        public void Bind(Camera camera, Sprite picture, Func<Vector3> where, Func<bool> isShown, Action<WorldTag> fill, RectTransform[] leftButtons)
+        public void Bind(Sprite picture, Func<Vector3> where, Func<bool> isShown, Action<WorldTag> fill)
         {
-            cam = camera; point = where; shown = isShown; refresh = fill; beside = leftButtons;
+            point = where; shown = isShown; refresh = fill;
             if (picture) icon.sprite = picture;
-            rect = (RectTransform)transform;
-            parent = (RectTransform)rect.parent;
             button.onClick.AddListener(() => Tapped?.Invoke());
-            nextText = 0f;
         }
 
         public void Set(string text, float progress01, bool wantsTap)
@@ -48,19 +40,13 @@ namespace Game.UI.Farm
             if (attention.activeSelf != wantsTap) attention.SetActive(wantsTap);
         }
 
-        void LateUpdate()
+        public override bool Point(out Vector3 world)
         {
-            if (!cam || point == null) return;
-            bool on = shown == null || shown();
-            Vector3 sp = cam.WorldToScreenPoint(point());
-            bool visible = on && sp.z > 0f;
-            if (visible) TagPlace.Put(rect, parent, sp, beside);
-            rect.localScale = visible ? Vector3.one : Vector3.zero;
-            if (visible && Time.unscaledTime >= nextText)
-            {
-                nextText = Time.unscaledTime + 0.25f;
-                refresh?.Invoke(this);
-            }
+            bool on = point != null && (shown == null || shown());
+            world = on ? point() : default;
+            return on;
         }
+
+        public override void Refresh() => refresh?.Invoke(this);
     }
 }

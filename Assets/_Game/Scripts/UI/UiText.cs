@@ -80,8 +80,20 @@ namespace Game.UI
         public static readonly Str HunterLevelUp = new Str("level.hunter_up", "Hunter level {0}!");
         public static readonly Str FarmLevelUp = new Str("level.farm_up", "Farm level {0}!");
         public static readonly Str LevelUnlocked = new Str("level.unlocked", "New: {0}");
-        public static readonly Str RegionLocked = new Str("level.region_locked", "{0}: opens at farm level {1}");
-        public static readonly Str RegionComingSoon = new Str("level.region_soon", "{0}: coming soon");
+        public static readonly Str LevelNext = new Str("level.next", "Next: {0} at hunter level {1}");
+
+        // the legend of the pine forest (Gate C): the tab on the result card and the journal's page
+        public static readonly Str LegendResult = new Str("legend.result", "A strange track in the mud. It is in your journal now.");
+        public static readonly Str LegendJournal = new Str("legend.journal", "Field journal");
+        public static readonly Str LegendTrackTitle = new Str("legend.track_title", "A track with three toes");
+        public static readonly Str LegendTrackNote = new Str("legend.track_note",
+            "In the mud, a few steps from the last hunt. Wider than my hand. No claw marks, so it is a cat. A cat shows four toes. This one shows three.\n\n" +
+            "No cat that size lives in the meadow. The trail goes up the hill, toward the snow and the pine forest.\n\n" +
+            "My father told of a cat like that. He called it Three-Toes.");
+        public static readonly Str LegendThreeToes = new Str("legend.three_toes", "Three-Toes");
+        public static readonly Str LegendCount = new Str("legend.count", "{0}: sign {1} of {2}");
+        public static readonly Str LegendPin = new Str("legend.pin", "Pin it to the hunt board");
+        public static readonly Str LegendBack = new Str("legend.back", "Back to the hunt board");
 
         public static readonly Str Coins = new Str("currency.coins", "coins");
         public static readonly Str Gems = new Str("currency.gems", "gems");
@@ -208,6 +220,14 @@ namespace Game.UI
         public static readonly Str BoardDone = new Str("board.done", "Done");
         public static readonly Str BoardNew = new Str("board.new", "New");
         public static readonly Str BoardFarm = new Str("board.farm", "Your farm");
+        // the region that comes next (Gate C)
+        public static readonly Str BoardForest = new Str("board.forest", "Pine forest");
+        public static readonly Str BoardForestSoon = new Str("board.forest_soon", "Coming next");
+        public static readonly Str BoardForestTitle = new Str("board.forest_title", "The pine forest");
+        public static readonly Str BoardForestText = new Str("board.forest_text", "Higher up the mountain the snow never quite melts. Wolves hunt there in packs, and the wind carries your scent a long way.");
+        public static readonly Str BoardForestClue = new Str("board.forest_clue", "Three-Toes went up there.\nSign {0} of {1}");
+        public static readonly Str BoardForestNoClue = new Str("board.forest_no_clue", "They say something old lives up there. Watch the ground after your hunts.");
+        public static readonly Str BoardForestRead = new Str("board.forest_read", "Read");
         // a trap and survey hunt (M4, hunt 6): the wait between setting the trap and the hunt
         public static readonly Str SurveyBack = new Str("survey.back", "The hunt opens in {0}");
         public static readonly Str SurveyWaiting = new Str("survey.waiting", "The trap and the camera are out. Back in {0}.");
@@ -347,6 +367,11 @@ namespace Game.UI
             if (r.gems > 0) parts.Add(DailyAmountGems.Format(r.gems));
             return string.Join(", ", parts);
         }
+
+        // ---- the ranger on the first farm visit (Gate C, day 0) ----
+        public static readonly Str GuideRanger = new Str("guide.ranger", "Ranger");
+        public static readonly Str GuideUpgrade = new Str("guide.upgrade", "The goats are safe, thanks to you. Now build up their pen. The first upgrade is on the house.");
+        public static readonly Str GuideDog = new Str("guide.dog", "Word from the valley: a farm dog is on its way up to you. It will be here tomorrow, and it needs a name.");
 
         // ---- the hunting dog (M4, decision 3) ----
         public static readonly Str DogArrivalTitle = new Str("dog.arrival_title", "A dog for the farm");
@@ -658,7 +683,7 @@ namespace Game.UI
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +
-            "As a thank-you: {0} gems and a veteran rifle skin.");
+            "As a thank-you: {0} gems and the veteran's rifle. You carry it from your first hunt.");
         public static readonly Str WelcomeAdsKept = new Str("welcome.ads_kept", "Your ad-free purchase is kept.");
         public static readonly Str WelcomeUnlockKept = new Str("welcome.unlock_kept", "For your \"unlock all\": the bolt-action rifle, the 6x scope and no ads between hunts.");
         public static readonly Str WelcomeOk = new Str("welcome.ok", "Thanks!");

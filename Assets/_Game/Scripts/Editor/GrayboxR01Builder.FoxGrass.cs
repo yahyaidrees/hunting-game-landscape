@@ -45,7 +45,6 @@ namespace Game.Editor
         static void BuildFoxGrassTrails(Transform root, Vector3 spawn, Quaternion rot, TrackingAssets a, StringBuilder log)
         {
             Vector3 W(Vector2 rel) => GroundPoint(spawn + rot * new Vector3(rel.x, 0f, rel.y));
-            var feathers = LitMaterial("GB_Feathers", new Color(0.86f, 0.82f, 0.72f), log);
             var redHair = LitMaterial("GB_FoxHair", new Color(0.62f, 0.32f, 0.14f), log);
 
             var go = new GameObject("Trail_FoxGrass");
@@ -65,13 +64,13 @@ namespace Game.Editor
             var f0 = AddClue(t, "H9_Clue_0a_Feathers", ClueKind.FurOrTwig, W(new Vector2(16.9f, 17.6f)), 0f,
                 "A burst of feathers on the grass outside the run, where the hens were scratching. It took one in broad " +
                 "daylight, right by the house.", a, 1.5f);
-            FurAndTwig(f0.transform, feathers, feathers);
+            Feathers(f0.transform);
             AddClue(t, "H9_Clue_0b_Print", ClueKind.Footprint, W(new Vector2(15.4f, 19.6f)), 0f,
                 "Small, neat prints in a line, one foot in front of the other: a fox. It went north with the hen, round " +
                 "the field.", a, 1.4f);
             var f2 = AddClue(t, "H9_Clue_1_Feathers", ClueKind.FurOrTwig, W(FoxGrassPath[3]), 0f,
                 "Feathers by the road where it crossed. It's carrying the hen alive: it keeps shifting its grip.", a, 1.4f);
-            FurAndTwig(f2.transform, feathers, a.twig);
+            Feathers(f2.transform);
             AddClue(t, "H9_Clue_2_Print", ClueKind.Footprint, W(FoxGrassPath[5]), 0f,
                 "Its prints, crisp, an hour or two old. Down into the valley.", a, 1.4f);
             var f4 = AddClue(t, "H9_Clue_3_Hair", ClueKind.FurOrTwig, W(FoxGrassPath[7]), 0f,

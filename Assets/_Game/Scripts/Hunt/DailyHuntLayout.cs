@@ -157,12 +157,16 @@ namespace Game.Hunt
         }
 
         // the lowest solid hit under the point: the ground, not a trunk or a rock's top
-        static Vector3 Ground(Vector3 p)
+        static Vector3 Ground(Vector3 p) => Ground(p, out _);
+
+        static Vector3 Ground(Vector3 p, out Vector3 up)
         {
+            up = Vector3.up;
             var found = Physics.RaycastAll(p + Vector3.up * 40f, Vector3.down, 120f, ~0, QueryTriggerInteraction.Ignore);
             if (found.Length == 0) return p;
             var lowest = found[0];
             foreach (var h in found) if (h.point.y < lowest.point.y) lowest = h;
+            if (lowest.normal.y > 0.6f) up = lowest.normal;
             return lowest.point;
         }
 
@@ -172,7 +176,8 @@ namespace Game.Hunt
             clue.name = name;
             clue.kind = kind;
             clue.hintOverride = words;
-            clue.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, rng.Range(0f, 360f), 0f));
+            Ground(at, out var up);   // the sign lies along the slope
+            clue.transform.SetPositionAndRotation(at, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, rng.Range(0f, 360f), 0f));
             clue.gameObject.SetActive(true);
             return clue;
         }

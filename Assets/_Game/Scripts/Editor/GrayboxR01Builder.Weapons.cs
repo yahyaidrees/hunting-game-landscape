@@ -235,7 +235,7 @@ namespace Game.Editor
                 var loadout = root.AddComponent<Game.Hunt.WeaponLoadout>();
                 SetRefs(loadout, ("viewModel", viewModel));
                 var lso = new SerializedObject(loadout);
-                SetArray(lso.FindProperty("kits"), new Object[] { rifleKit, boltRifleKit }.Where(k => k).ToArray());
+                SetArray(lso.FindProperty("kits"), new Object[] { rifleKit, veteranRifleKit, boltRifleKit }.Where(k => k).ToArray());
                 lso.ApplyModifiedPropertiesWithoutUndo();
                 return;
             }

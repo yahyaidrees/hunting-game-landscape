@@ -231,16 +231,42 @@ namespace Game.Editor
             return ctrl;
         }
 
-        // The hunter's own rifle (the view model's rifle, scope and clip) baked into one mesh, barrel along +z, pivot
-        // at the grip, so it can lean on a log and sit in the farmer's hand.
+        // The hunter's own rifle, scope and all, baked into one mesh, barrel along +z, pivot at the grip, so it can lean
+        // on a log and sit in the farmer's hand.
         static GameObject BuildRifleProp(GameObject player, Transform parent, out float buttDistance, StringBuilder log)
         {
-            // the rifle as modelled (its bind pose: the view model's pose moves the bolt and magazine about)
-            var smr = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "HuntingRifle");
-            var scope = player.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.name == "Scope");
-            var src = smr.sharedMesh;
+            var mesh = WholeRifle(player, "Prop_HuntingRifle", out var mats, out buttDistance);
+
+            // a fresh asset each build (copying over the old one left its old vertices on the GPU)
+            AssetDatabase.DeleteAsset(RiflePropMesh);
+            AssetDatabase.CreateAsset(mesh, RiflePropMesh);
+
+            var go = new GameObject("IntroRifle");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            log.AppendLine($"rifle prop: {mesh.bounds.size.z:0.00} m long, {mats.Length} materials");
+            return go;
+        }
+
+        /// <summary>
+        /// The rifle of a view model as one plain mesh in the pose it was modelled in, with what is fitted to it (scope,
+        /// medallion): z toward the muzzle, y up toward the scope, origin at the trigger. The gun itself comes whole from
+        /// its source file: the view model's copy is cut down to what the hunter sees, which is a rifle without a butt.
+        /// Left out are the spare cartridges and the clip of the reload, which hang in the air under it.
+        /// </summary>
+        static Mesh WholeRifle(GameObject viewModel, string name, out Material[] materials, out float buttDistance)
+        {
+            var smr = viewModel.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "HuntingRifle");
+            var bones = smr.bones;
+            int Bone(string n) => System.Array.FindIndex(bones, b => b && b.name == n);
+            var fitted = bones[Bone("Weapon")].GetComponentsInChildren<MeshRenderer>(true).Where(r => r.transform.parent.name == "Weapon").ToArray();
+            var scope = fitted.FirstOrDefault(r => r.name == "Scope");
+            var full = AssetDatabase.LoadAllAssetsAtPath(RifleArt + "/Model/FP_HuntingRifle.fbx").OfType<Mesh>().First(m => m.name == smr.name);
+            string[] loose = { "Bullet1", "Bullet2", "Magazine" };
+            var src = WeaponKitBuilder.TrimHidden(full, full.boneWeights.Select(w => !loose.Contains(bones[w.boneIndex0].name)).ToArray(), smr.name);
             var bind = src.bindposes;
-            int Bone(string n) => System.Array.FindIndex(smr.bones, b => b && b.name == n);
             Vector3 BonePoint(string n) { int i = Bone(n); return i < 0 ? src.bounds.center : bind[i].inverse.MultiplyPoint3x4(Vector3.zero); }
 
             // the frame: z along the barrel toward the muzzle (the far end from the trigger), y up toward the scope,
@@ -252,48 +278,38 @@ namespace Game.Editor
             bool muzzleHigh = hi - g > g - lo;
             Vector3 fwd = muzzleHigh ? axis : -axis;
             buttDistance = muzzleHigh ? g - lo : hi - g;
-            Matrix4x4 scopeM = Matrix4x4.identity;
+            var weapon = bind[Bone("Weapon")].inverse;
+            Matrix4x4 OnTheGun(Transform t) => weapon * Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale);
             Vector3 up = Vector3.Cross(fwd, Vector3.right).sqrMagnitude > 0.1f ? Vector3.ProjectOnPlane(Vector3.forward, fwd) : Vector3.up;
-            if (scope && Bone("Weapon") >= 0)
+            if (scope)
             {
-                scopeM = bind[Bone("Weapon")].inverse * Matrix4x4.TRS(scope.transform.localPosition, scope.transform.localRotation, scope.transform.localScale);
-                Vector3 toScope = Vector3.ProjectOnPlane(scopeM.MultiplyPoint3x4(scope.GetComponent<MeshFilter>().sharedMesh.bounds.center) - grip, fwd);
+                Vector3 toScope = Vector3.ProjectOnPlane(OnTheGun(scope.transform).MultiplyPoint3x4(scope.GetComponent<MeshFilter>().sharedMesh.bounds.center) - grip, fwd);
                 if (toScope.sqrMagnitude > 1e-4f) up = toScope.normalized;
             }
             var frame = Matrix4x4.TRS(grip, Quaternion.LookRotation(fwd, up), Vector3.one).inverse;
 
             var parts = new System.Collections.Generic.List<CombineInstance>();
             var mats = new System.Collections.Generic.List<Material>();
-            void Add(Mesh m, Matrix4x4 world, Material[] materials)
+            void Add(Mesh m, Matrix4x4 world, Material[] of)
             {
                 for (int i = 0; i < m.subMeshCount; i++)
                 {
+                    if (m.GetIndexCount(i) == 0) continue;   // (the clip's part, left out)
                     parts.Add(new CombineInstance { mesh = m, subMeshIndex = i, transform = frame * world });
-                    mats.Add(materials[Mathf.Min(i, materials.Length - 1)]);
+                    mats.Add(of[Mathf.Min(i, of.Length - 1)]);
                 }
             }
-            // the bind-pose mesh without its skin (a plain mesh draws it as modelled)
-            var plain = Object.Instantiate(src);
-            plain.boneWeights = null;
-            plain.bindposes = new Matrix4x4[0];
-            Add(plain, Matrix4x4.identity, smr.sharedMaterials);
-            if (scope) Add(scope.GetComponent<MeshFilter>().sharedMesh, scopeM, scope.sharedMaterials);
-            var mesh = new Mesh { name = "Prop_HuntingRifle" };
+            // without its skin: a plain mesh draws it as modelled
+            src.boneWeights = null;
+            src.bindposes = new Matrix4x4[0];
+            Add(src, Matrix4x4.identity, smr.sharedMaterials);
+            foreach (var part in fitted) Add(part.GetComponent<MeshFilter>().sharedMesh, OnTheGun(part.transform), part.sharedMaterials);
+            var mesh = new Mesh { name = name };
             mesh.CombineMeshes(parts.ToArray(), false, true);
             mesh.RecalculateBounds();
-            Object.DestroyImmediate(plain);
-
-            // a fresh asset each build (copying over the old one left its old vertices on the GPU)
-            AssetDatabase.DeleteAsset(RiflePropMesh);
-            AssetDatabase.CreateAsset(mesh, RiflePropMesh);
-
-            var go = new GameObject("IntroRifle");
-            go.transform.SetParent(parent, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterials = mats.ToArray();
-            log.AppendLine($"rifle prop: {mesh.bounds.size.z:0.00} m long, {mats.Count} materials");
-            return go;
+            Object.DestroyImmediate(src);
+            materials = mats.ToArray();
+            return mesh;
         }
 
         // The camp fire for the night: flames and sparks, and a warm light that wavers.

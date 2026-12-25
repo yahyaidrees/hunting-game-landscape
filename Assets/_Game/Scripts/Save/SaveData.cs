@@ -165,6 +165,8 @@ namespace Game.Save
             pass.before ??= new PassSeasonData();
             story.openingsSeen ??= new List<string>();
             story.tipsDone ??= new List<string>();
+            story.legendClues ??= new List<string>();
+            story.legendRead ??= new List<string>();
             cloud ??= new CloudData();
             cloud.owner ??= "";
             cloud.row ??= "";
@@ -240,6 +242,11 @@ namespace Game.Save
         /// <summary>One-time tips that are done, by key (2026-12-22: "wind_checker" in hunt 8, "predator_call" in hunt 9):
         /// the player has used that tool where the tip asked, so the coach does not show it again.</summary>
         public System.Collections.Generic.List<string> tipsDone = new System.Collections.Generic.List<string>();
+
+        /// <summary>The signs of a legend that were found (Gate C; ids from Game.Economy.LegendClues), and those whose page in
+        /// the farmer's journal was read.</summary>
+        public System.Collections.Generic.List<string> legendClues = new System.Collections.Generic.List<string>();
+        public System.Collections.Generic.List<string> legendRead = new System.Collections.Generic.List<string>();
 
         public bool TipDone(string key) => tipsDone != null && tipsDone.Contains(key);
 
@@ -321,6 +328,7 @@ namespace Game.Save
     /// <summary>
     /// The daily loop (Phase 2 plan, M4): three missions a day and a free chest. Days are the phone's local
     /// calendar days, written as yyyymmdd (20261215). A clock moved back never gives a new set or a second chest.
+    /// A new field with a day or a time, here or in any other part, also goes into <see cref="SaveClock"/>.
     /// </summary>
     [Serializable]
     public sealed class DailyData

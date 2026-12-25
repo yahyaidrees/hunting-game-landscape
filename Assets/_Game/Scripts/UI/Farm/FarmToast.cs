@@ -34,6 +34,14 @@ namespace Game.UI.Farm
             stays = Mathf.Max(seconds, message.Length * ReadPerLetter);
         }
 
+        /// <summary>Takes the message away at once.</summary>
+        public void Clear()
+        {
+            shownAt = -100f;
+            stays = 0f;
+            if (group) group.alpha = 0f;
+        }
+
         void Update()
         {
             float t = Time.unscaledTime - shownAt;

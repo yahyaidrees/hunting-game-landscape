@@ -47,6 +47,8 @@ namespace Game.UI
 
         [Tooltip("After a won hunt: leave the trail camera here (M4). Its label says when the photos come.")]
         [SerializeField] Button cameraButton;
+        [Tooltip("A sign of the legend was found after this hunt (Gate C): the camera's counterpart on the card's left edge.")]
+        [SerializeField] RectTransform clueTab;
         [Tooltip("M5, in the same place beside the pay: an ad for the pay once more after a win, or for another go after a loss.")]
         [SerializeField] AdOfferButton doubleOffer, retryOffer;
 
@@ -138,33 +140,42 @@ namespace Game.UI
             cameraButton.interactable = false;
         }
 
-        void ShowCamera()
+        void ShowTabs()
         {
+            bool clue = clueTab && session.Report.legendClue;
+            if (clueTab)
+            {
+                clueTab.gameObject.SetActive(clue);
+                var label = clueTab.GetComponentInChildren<Text>(true);
+                if (label) label.text = UiStrings.LegendResult.Text;
+            }
             if (!cameraButton) return;
             var shooter = Game.Hunt.TrailCamShooter.Active;
             bool can = shooter && shooter.CanLeave(session);
             cameraButton.gameObject.SetActive(can);
             cameraButton.interactable = can;
             SetLabel(cameraButton, UiStrings.CamLeave);
-            FitCamera(can);
+            FitTabs(clue, can);
         }
 
         /// <summary>What stays free at each side of the screen beside the result card.</summary>
         const float EdgeRoom = 20f;
 
-        // The camera's tab hangs off the card's right edge. Where the screen is too narrow for it (4:3) the two move over
-        // to the left together, a little smaller if even that is not enough.
-        void FitCamera(bool shown)
+        // The tabs hang off the card's sides: the legend's sign on the left, the camera on the right. Where the screen is too
+        // narrow for them (4:3) the card moves over to the other side, everything a little smaller if that is not enough.
+        void FitTabs(bool left, bool right)
         {
-            var tab = (RectTransform)cameraButton.transform;
-            var card = (RectTransform)tab.parent;
-            float room = ((RectTransform)card.parent).rect.width - 2f * EdgeRoom;
-            float beside = shown ? tab.anchoredPosition.x + tab.rect.width : 0f;
-            float scale = Mathf.Min(1f, room / (card.rect.width + beside));
-            float toTheRight = (card.rect.width * 0.5f + beside) * scale;   // from the card's middle
+            var card = (RectTransform)cameraButton.transform.parent;
+            float room = ((RectTransform)card.parent).rect.width * 0.5f - EdgeRoom;   // from the screen's middle to a side
+            float half = card.rect.width * 0.5f;
+            float toLeft = half + (left ? Beside(clueTab) : 0f), toRight = half + (right ? Beside((RectTransform)cameraButton.transform) : 0f);
+            float scale = Mathf.Min(1f, 2f * room / (toLeft + toRight));
             card.localScale = new Vector3(scale, scale, 1f);
-            card.anchoredPosition = new Vector2(Mathf.Min(0f, room * 0.5f - toTheRight), card.anchoredPosition.y);
+            card.anchoredPosition = new Vector2(Mathf.Clamp(0f, toLeft * scale - room, room - toRight * scale), card.anchoredPosition.y);
         }
+
+        /// <summary>How far a tab reaches beyond the card.</summary>
+        static float Beside(RectTransform tab) => Mathf.Abs(tab.anchoredPosition.x) + tab.rect.width;
 
         void OnDestroy()
         {
@@ -215,6 +226,8 @@ namespace Game.UI
             if (r.levelAfter <= r.levelBefore) return line;
             var opened = Game.Economy.Progression.UnlocksBetween(Game.Economy.UnlockTrack.Hunter, r.levelBefore, r.levelAfter);
             if (opened.Count > 0) line += "\n" + UiStrings.LevelUnlocked.Format(string.Join(", ", opened.ConvertAll(u => u.title)));
+            else if (Game.Economy.Progression.NextUnlock(Game.Economy.UnlockTrack.Hunter, r.levelAfter, out var next))
+                line += "\n" + UiStrings.LevelNext.Format(next.title, next.level);   // a level that opens nothing says what the next one brings
             return line;
         }
 
@@ -242,6 +255,7 @@ namespace Game.UI
                 home.anchoredPosition = new Vector2(0f, home.anchoredPosition.y);
             }
             if (cameraButton) cameraButton.gameObject.SetActive(false);
+            if (clueTab) clueTab.gameObject.SetActive(false);
         }
 
         /// <summary>The gun button beside Start, only when there is a choice (Start moves over to make room).</summary>
@@ -323,7 +337,7 @@ namespace Game.UI
                 }
                 var again = (RectTransform)againButton.transform;
                 again.anchoredPosition = new Vector2(farm ? -210f : 0f, again.anchoredPosition.y);
-                ShowCamera();
+                ShowTabs();
             }
         }
     }

@@ -63,6 +63,9 @@ namespace Game.UI
         [Tooltip("The hunt board (M3): the Hunt button and the raid alert open it.")]
         [SerializeField] HuntBoardPanel board;
 
+        [Header("The legend's sign (Gate C)")]
+        [SerializeField] LegendPanel legend;
+
         [Header("Daily missions and chest (M4)")]
         [SerializeField] DailyPanel daily;
         [SerializeField] Button dailyButton;
@@ -125,7 +128,7 @@ namespace Game.UI
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
-        [SerializeField] RectTransform markerLayer;
+        [SerializeField] FarmTags tags;
         [SerializeField] FarmToast toast;
 
         [Header("Veteran welcome")]
@@ -157,14 +160,13 @@ namespace Game.UI
         /// is open. Kept over scenes too.</summary>
         static PassNews seasonOver;
         bool craftWasReady;
-        /// <summary>The buttons at the left edge: the tags over the farm stand beside them.</summary>
-        RectTransform[] leftButtons;
-
         void Awake()
         {
             huntButton.onClick.AddListener(OpenBoard);
             raidButton.onClick.AddListener(OpenBoard);
             if (board) board.Hunt += GoHunting;
+            if (legend) legend.ToBoard += () => { if (board) board.Open(catalog, true); };
+            if (legend && board) board.ReadClue += () => { board.Close(); legend.Open("board"); };
             collectButton.onClick.AddListener(Collect);
             settingsButton.onClick.AddListener(OpenSettings);
             if (coinsPlus) coinsPlus.onClick.AddListener(() => OpenStore(StoreTab.Coins, "coins_plus"));
@@ -200,6 +202,7 @@ namespace Game.UI
             Shop.Finished += OnPurchase;
             HunterPass.Changed += ShowPass;
             CloudOn();
+            buildingPanel.Started += OnUpgradeStarted;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
             if (farmCamera) farmCamera.DogTapped += OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped += OnWorkshopTapped;
@@ -221,6 +224,7 @@ namespace Game.UI
             Shop.Finished -= OnPurchase;
             HunterPass.Changed -= ShowPass;
             CloudOff();
+            buildingPanel.Started -= OnUpgradeStarted;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
             if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped -= OnWorkshopTapped;
@@ -232,18 +236,21 @@ namespace Game.UI
         {
             var save = SaveGame.Data;
             Wallet.GiveOnceGrants();   // a farm opened straight from the editor
+            Daily.CheckClock();        // before anything asks what day it is
             Game.Farm.Farm.Open(farmCatalog);
 
-            leftButtons = System.Array.ConvertAll(System.Array.FindAll(new[] { passButton, cameraButton, loginButton, dailyButton }, b => b),
-                                                  b => (RectTransform)b.transform);
+            // the tags over the farm stand beside the buttons at the left edge
+            tags.Bind(farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main,
+                      System.Array.ConvertAll(System.Array.FindAll(new[] { passButton, cameraButton, loginButton, dailyButton }, b => b), b => (RectTransform)b.transform));
             foreach (var b in FindObjectsByType<FarmBuilding>(FindObjectsSortMode.None))
             {
                 if (!b.Definition) continue;
-                var m = Instantiate(markerPrefab, markerLayer);
+                var m = Instantiate(markerPrefab, tags.transform);
                 m.gameObject.SetActive(true);
-                m.Bind(b, farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main, leftButtons);
+                m.Bind(b);
                 m.Tapped += OpenBuilding;
                 markers.Add(m);
+                tags.Add(m);
             }
 
             farmName.text = UiStrings.FarmName.Text;
@@ -269,6 +276,7 @@ namespace Game.UI
             AddWorldTags();
             doubleOffer.Bind(AdPlacement.DoubleIncome, () => Game.Farm.Farm.Waiting >= Ads.Ads.IncomeFrom,
                              () => UiStrings.AdDoubleIncome.Text, CollectDoubled, toast.Show);
+            GuideOpened();   // Gate C: the ranger's words on a new player's first visit
             ShowFarm();
             ShowDaily();
             ShowStarter();
@@ -318,11 +326,13 @@ namespace Game.UI
         void Update()
         {
             if (farmCamera) farmCamera.InputEnabled = !AnyPanelOpen && !SceneFlow.Loading && !Ads.Ads.Showing;
+            Guide();
             if (Ads.Ads.Showing || Privacy.Asking) return;   // nothing is told under an ad or the consent form
             ShowPurchase();
             ShowSeasonOver();
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + 1f;
+            Daily.CheckClock();
             Game.Farm.Farm.Tick();
             ShowIncome();
             ShowDaily();   // a new day at midnight
@@ -335,6 +345,7 @@ namespace Game.UI
             ShowPass();
             CloudTick();
             TellNews();
+            ShowSign();
             AskConsent();
             AskNotify();
             AskCloud();
@@ -343,7 +354,7 @@ namespace Game.UI
         /// <summary>The next waiting message, once nothing covers the strip and the last one has been read.</summary>
         void TellNews()
         {
-            if (toast.Showing || AnyPanelOpen || SceneFlow.Loading) return;
+            if (toast.Showing || AnyPanelOpen || SceneFlow.Loading || loginComing || (guide && guide.Speaking)) return;
             while (news.Count > 0)
             {
                 string message = news.Dequeue()();
@@ -353,12 +364,21 @@ namespace Game.UI
             }
         }
 
+        /// <summary>The last hunt ended beside a sign of the legend (Gate C): its page in the journal, once the farm has settled.</summary>
+        void ShowSign()
+        {
+            if (!legend || !LegendClues.Unread || !Calm) return;
+            asked = true;   // the story stands alone: no question after it in this visit
+            legend.Open("farm");
+        }
+
         bool AnyPanelOpen => OtherPanelOpen || (store && store.IsOpen) || (pass && pass.IsOpen);
 
         /// <summary>Any panel but the store's and the pass's: the two that sell for money, and may say thanks.</summary>
         bool OtherPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
                              || (workshopPanel && workshopPanel.IsOpen) || (ask && ask.IsOpen) || (settings && settings.IsOpen)
+                             || (legend && legend.IsOpen)
                              || Privacy.Asking;
 
         void ShowDaily()
@@ -506,10 +526,15 @@ namespace Game.UI
             }
         }
 
+        bool loginComing;
+
         System.Collections.IEnumerator OpenLoginLater(float seconds)
         {
+            loginComing = true;   // the farm's other messages and questions come after it, not under it
             yield return new WaitForSecondsRealtime(seconds);
-            OpenLogin(true);
+            while (AnyPanelOpen) yield return null;
+            loginComing = false;
+            if (Login.Ready) OpenLogin(true);
         }
 
         void OnDogTapped(Game.Farm.FarmDog dog)
@@ -556,29 +581,30 @@ namespace Game.UI
         void AddWorldTags()
         {
             if (!tagPrefab) return;
-            var cam = farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main;
+            WorldTag Add(string name)
+            {
+                var t = Instantiate(tagPrefab, tags.transform);
+                t.gameObject.SetActive(true);
+                t.name = name;
+                tags.Add(t);
+                return t;
+            }
             if (farmWorkshop)
             {
-                var t = Instantiate(tagPrefab, markerLayer);
-                t.gameObject.SetActive(true);
-                t.name = "WorkshopTag";
-                t.Bind(cam, workshopIcon, () => farmWorkshop.MarkerPoint, () => farmWorkshop.Shown, WorkshopTag, leftButtons);
+                var t = Add("WorkshopTag");
+                t.Bind(workshopIcon, () => farmWorkshop.MarkerPoint, () => farmWorkshop.Shown, WorkshopTag);
                 t.Tapped += () => OnWorkshopTapped(farmWorkshop);
             }
             if (farmTrap)
             {
-                var t = Instantiate(tagPrefab, markerLayer);
-                t.gameObject.SetActive(true);
-                t.name = "TrapTag";
-                t.Bind(cam, trapIcon, () => farmTrap.MarkerPoint, () => farmTrap.Shown, TrapTag, leftButtons);
+                var t = Add("TrapTag");
+                t.Bind(trapIcon, () => farmTrap.MarkerPoint, () => farmTrap.Shown, TrapTag);
                 t.Tapped += () => OnTrapTapped(farmTrap);
             }
             if (farmWoodpile)
             {
-                var t = Instantiate(tagPrefab, markerLayer);
-                t.gameObject.SetActive(true);
-                t.name = "WoodpileTag";
-                t.Bind(cam, woodIcon, () => farmWoodpile.MarkerPoint, null, WoodpileTag, leftButtons);
+                var t = Add("WoodpileTag");
+                t.Bind(woodIcon, () => farmWoodpile.MarkerPoint, null, WoodpileTag);
                 t.Tapped += () => OnWoodpileTapped(farmWoodpile);
             }
         }
@@ -664,6 +690,7 @@ namespace Game.UI
         {
             bool raid = Game.Farm.Farm.RaidActive, trapSet = Game.Farm.Farm.TrapActive;
             if (raidAlert.activeSelf != raid) raidAlert.SetActive(raid);
+            HearRaid(raid);
             if (raid)
             {
                 int pct = Mathf.RoundToInt((float)(Game.Farm.Farm.RaidLoss * 100));
@@ -691,6 +718,7 @@ namespace Game.UI
         void Collect()
         {
             int n = Game.Farm.Farm.Collect();
+            if (n > 0) Sound(collectCue);
             if (n > 0) toast.Show(UiStrings.FarmCollected.Format(n.ToString("N0", CultureInfo.CurrentCulture)));
             ShowIncome();
             doubleOffer.Look();
@@ -700,6 +728,7 @@ namespace Game.UI
         void CollectDoubled()
         {
             int n = Game.Farm.Farm.Collect(true);
+            if (n > 0) Sound(collectCue);
             if (n > 0) toast.Show(UiStrings.AdIncomeDoubled.Format(n.ToString("N0", CultureInfo.CurrentCulture)));
             ShowIncome();
         }
@@ -733,7 +762,17 @@ namespace Game.UI
         {
             lastUpgrade = UiStrings.FarmUpgradeDone.Format(def.title, level);
             TellUpgrade(lastUpgrade);
+            RingBell();
             ShowFarm();
+            LookAtNew(def, level);
+        }
+
+        // the view goes to what the level brought, unless the player is busy with something else
+        void LookAtNew(BuildingDefinition def, int level)
+        {
+            if (!farmCamera || farmCamera.Held || AnyPanelOpen || Guiding || SceneFlow.Loading || Time.timeSinceLevelLoad < SettleSeconds) return;
+            var tag = markers.Find(m => m.Building.Definition == def);
+            if (tag && tag.Building.NewAt(level, out var point)) farmCamera.FocusOn(point);
         }
 
         // comes right after the upgrade that caused it: one toast with both
@@ -768,8 +807,15 @@ namespace Game.UI
         bool asked;   // one question a visit, and no second one on top of it
         System.Action<bool> onAnswer;
 
+        /// <summary>The view has come to rest over the farm (s after it loaded).</summary>
+        const float SettleSeconds = 3f;
+
         /// <summary>The farm has settled and nothing else is going on.</summary>
-        bool Calm => Time.timeSinceLevelLoad >= 3f && !SceneFlow.Loading && !AnyPanelOpen && news.Count == 0 && !toast.Showing && seasonOver.ended == 0;
+        bool Settled => Time.timeSinceLevelLoad >= SettleSeconds && !SceneFlow.Loading && !AnyPanelOpen && news.Count == 0 && !toast.Showing
+                        && seasonOver.ended == 0 && !loginComing;
+
+        /// <summary>And the ranger has nothing to say either.</summary>
+        bool Calm => Settled && !Guiding;
 
         /// <summary>After the first win, where the law asks for it: the consent form (M5). Ads wait for the answer.</summary>
         void AskConsent()

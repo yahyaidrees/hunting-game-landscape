@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Economy;
 using Game.Farm;
 using Game.Save;
@@ -83,9 +84,31 @@ namespace Game.Tests
             Assert.AreEqual(3, Progression.LevelFor("region_r02", out var track));
             Assert.AreEqual(UnlockTrack.Farm, track);
             Assert.AreEqual(0, Progression.LevelFor("no_such_item", out _));
-            Assert.IsTrue(Progression.NextUnlock(UnlockTrack.Farm, 1, out var next));
-            Assert.AreEqual("region_r02", next.id);
+            Assert.IsTrue(Progression.NextUnlock(UnlockTrack.Hunter, 1, out var next));
+            Assert.AreEqual("scope_6x", next.id);
             Assert.IsEmpty(Progression.UnlocksBetween(UnlockTrack.Hunter, 1, 1));
+        }
+
+        /// <summary>What is planned but not in the game yet is not promised at a level-up (Gate C).</summary>
+        [Test]
+        public void WhatIsNotBuiltYetIsNotAnnounced()
+        {
+            var unlocks = new[]
+            {
+                new LevelUnlock { track = UnlockTrack.Hunter, level = 2, id = "planned", later = true },
+                new LevelUnlock { track = UnlockTrack.Hunter, level = 4, id = "built" },
+                new LevelUnlock { track = UnlockTrack.Farm, level = 3, id = "other_track" },
+            };
+            Assert.IsEmpty(Progression.UnlocksBetween(unlocks, UnlockTrack.Hunter, 1, 3));
+            Assert.AreEqual("built", Progression.UnlocksBetween(unlocks, UnlockTrack.Hunter, 1, 4).Single().id);
+            Assert.IsTrue(Progression.NextUnlock(unlocks, UnlockTrack.Hunter, 1, out var next));
+            Assert.AreEqual("built", next.id);
+            Assert.IsFalse(Progression.NextUnlock(unlocks, UnlockTrack.Hunter, 4, out _));
+
+            // the settings the game ships with
+            var shipped = Resources.Load<ProgressionConfig>(ProgressionConfig.ResourceName).unlocks;
+            Assert.IsFalse(Progression.NextUnlock(shipped, UnlockTrack.Farm, 1, out _), "the pine forest is not built yet");
+            CollectionAssert.AreEqual(new[] { "scope_6x" }, Progression.UnlocksBetween(shipped, UnlockTrack.Hunter, 1, 99).Select(u => u.id));
         }
 
         [Test]

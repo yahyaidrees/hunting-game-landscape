@@ -1,5 +1,6 @@
 using Game.Ads;
 using Game.Core.Analytics;
+using Game.Core.Audio;
 using Game.Economy;
 using Game.Save;
 using Game.UI.Kit;
@@ -43,6 +44,7 @@ namespace Game.UI.Farm
         [SerializeField] TMP_Text newIn;
         [Tooltip("What the chest or a mission paid, on the panel itself (the farm's toast is behind it).")]
         [SerializeField] FarmToast toast;
+        [SerializeField] SoundCue takeCue;
 
         public bool IsOpen => panel && panel.IsOpen;
 
@@ -128,7 +130,7 @@ namespace Game.UI.Farm
         void Got(DailyReward reward)
         {
             punch = 1f;
-            toast.Show(UiStrings.DailyGot.Format(UiStrings.Reward(reward)));
+            Tell(UiStrings.Reward(reward));
         }
 
         void ClaimRow(MissionRow row)
@@ -137,13 +139,18 @@ namespace Game.UI.Farm
             string paid = UiStrings.Reward(new DailyReward { coins = def.coins, material = def.material, materials = def.materials });
             int points = HunterPass.MissionPoints(def.tier);
             if (points > 0) paid += ", " + UiStrings.PassPoints.Format(points);   // the hunter pass (M5)
-            toast.Show(UiStrings.DailyGot.Format(paid));
+            Tell(paid);
         }
 
         void TakeBonus()
         {
-            if (!Daily.TakeBonus(out var reward)) return;
-            toast.Show(UiStrings.DailyGot.Format(UiStrings.Reward(reward)));
+            if (Daily.TakeBonus(out var reward)) Tell(UiStrings.Reward(reward));
+        }
+
+        void Tell(string paid)
+        {
+            if (takeCue) AudioService.Play(takeCue, Vector3.zero);
+            toast.Show(UiStrings.DailyGot.Format(paid));
         }
     }
 }

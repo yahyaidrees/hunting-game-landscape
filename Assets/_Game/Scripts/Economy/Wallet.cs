@@ -55,8 +55,9 @@ namespace Game.Economy
         }
 
         /// <summary>
-        /// The new-player balance, then (decision 7) a player of the old game gets the veteran reward: gems and a
-        /// rifle skin, once. Safe to call again: each part is flagged in the save.
+        /// The new-player balance, then (decision 7) a player of the old game gets the veteran reward: gems and the
+        /// veteran's rifle, once. The rifle goes straight into the hunter's hands unless another gun was chosen; the
+        /// briefing's gun button changes back. Safe to call again: each part is flagged in the save.
         /// </summary>
         public static void GiveOnceGrants()
         {
@@ -75,6 +76,7 @@ namespace Game.Economy
                 v.rewardGiven = true;
                 Add(Currency.Gems, EconomyValues.VeteranGems, "veteran", false);
                 d.Grant(EconomyValues.VeteranSkin);
+                if (string.IsNullOrEmpty(d.huntWeapon)) d.huntWeapon = EconomyValues.VeteranSkin;
                 AnalyticsEvents.Log("veteran_reward", ("gems", EconomyValues.VeteranGems), ("skin", EconomyValues.VeteranSkin), ("old_coins", v.oldCoins),
                                     ("no_ads", d.entitlements.noAds), ("unlock_all", d.entitlements.unlockAll));
                 changed = true;

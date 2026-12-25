@@ -10,7 +10,8 @@ namespace Game.Economy
     /// The daily loop in the running game (Phase 2 plan, M4): <see cref="DailyRules"/> on the player's save, the
     /// phone's local date and the <see cref="Wallet"/>. Hunts and the farm report what the player did through
     /// <see cref="Count"/>; the farm's daily panel shows the missions and the chest and pays them out.
-    /// A new day starts at local midnight. Days only move forward: a clock moved back changes nothing.
+    /// A new day starts at local midnight. Days only move forward: a clock moved back changes nothing, unless what was
+    /// saved shows that it had been ahead (<see cref="CheckClock"/>).
     /// </summary>
     public static class Daily
     {
@@ -69,6 +70,17 @@ namespace Game.Economy
                 var now = LocalNow;
                 return Math.Max(1, (long)(now.Date.AddDays(1) - now).TotalSeconds);
             }
+        }
+
+        /// <summary>Puts the whole save right if it was last played with the phone's date ahead (see <see cref="SaveClock"/>).
+        /// The farm asks when it opens, and every second in case the date changes meanwhile.</summary>
+        public static void CheckClock()
+        {
+            if (!SaveClock.SetRight(SaveGame.Data, Today, SaveGame.Now, out int hours, out int days)) return;
+            Debug.Log($"[save] the phone's clock was ahead by {hours} hours, {days} days: the farm goes on from now");
+            AnalyticsEvents.Log("clock_set_right", ("hours", hours), ("days", days));
+            SaveGame.Save();
+            Changed?.Invoke();
         }
 
         /// <summary>Starts today if the save is still on an earlier day. Call it whenever the panel or a count needs today.</summary>

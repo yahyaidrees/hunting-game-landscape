@@ -96,7 +96,8 @@ MonoBehaviour:
 
 
       As
-      a thank-you: {0} gems and a veteran rifle skin.'
+      a thank-you: {0} gems and the veteran''s rifle. You carry it from your first
+      hunt.'
     m_Metadata:
       m_Items: []
   - m_Id: 6629888015
@@ -401,14 +402,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 349255515246595
     m_Localized: 'New: {0}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 349255515246596
-    m_Localized: '{0}: opens at farm level {1}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 349255515246597
-    m_Localized: '{0}: coming soon'
     m_Metadata:
       m_Items: []
   - m_Id: 1796226447634432
@@ -1707,6 +1700,98 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5211730218643492
     m_Localized: Farm level {0}, hunter level {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966750146560
+    m_Localized: 'Next: {0} at hunter level {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283904
+    m_Localized: A strange track in the mud. It is in your journal now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283905
+    m_Localized: Field journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283906
+    m_Localized: A track with three toes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283907
+    m_Localized: 'In the mud, a few steps from the last hunt. Wider than my hand.
+      No claw marks, so it is a cat. A cat shows four toes. This one shows three.
+
+
+      No
+      cat that size lives in the meadow. The trail goes up the hill, toward the snow
+      and the pine forest.
+
+
+      My father told of a cat like that. He called it
+      Three-Toes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283908
+    m_Localized: Three-Toes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283909
+    m_Localized: '{0}: sign {1} of {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283910
+    m_Localized: Pin it to the hunt board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283911
+    m_Localized: Back to the hunt board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283912
+    m_Localized: Pine forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283913
+    m_Localized: Coming next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283914
+    m_Localized: The pine forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283915
+    m_Localized: Higher up the mountain the snow never quite melts. Wolves hunt there
+      in packs, and the wind carries your scent a long way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283916
+    m_Localized: 'Three-Toes went up there.
+
+      Sign {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283917
+    m_Localized: They say something old lives up there. Watch the ground after your
+      hunts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5350966796283918
+    m_Localized: Read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362056510894080
+    m_Localized: Ranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362057114873856
+    m_Localized: The goats are safe, thanks to you. Now build up their pen. The first
+      upgrade is on the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5362057114873857
+    m_Localized: 'Word from the valley: a farm dog is on its way up to you. It will
+      be here tomorrow, and it needs a name.'
     m_Metadata:
       m_Items: []
   references:

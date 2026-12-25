@@ -21,6 +21,9 @@ namespace Game.Hunt
 
         public Entry[] story = Array.Empty<Entry>();
 
+        [Tooltip("The farm's place on the hunt board's map (0..1 from its bottom left); the farm builder writes it.")]
+        public Vector2 farmPin = new Vector2(0.5f, 0.5f);
+
         /// <summary>The first hunt (the tutorial).</summary>
         public Entry First => story.Length > 0 ? story[0] : default;
 
