@@ -1,6 +1,6 @@
 # Google Play's privacy forms: what to enter
 
-Answers for the first version with ads and purchases, for whoever fills in Play Console. They follow what the game and its libraries (Firebase, AppLovin MAX, Google AdMob, Unity Ads) send. Checked against Google's, Unity's and AppLovin's own pages on 24 December 2026.
+Answers for the first version with ads and purchases, for whoever fills in Play Console. They follow what the game and its libraries (Firebase, AppLovin MAX, Google AdMob, Unity Ads) send. Checked against Google's, Unity's and AppLovin's own pages on 24 and 25 December 2026.
 
 All of it is on the **App content** page of Play Console, in the menu under Policy and programs.
 
@@ -15,7 +15,7 @@ Google keeps **one** set of answers for all versions of the app that players can
 
 The text is in [PrivacyPolicy.html](PrivacyPolicy.html), as a finished web page.
 
-1. **Fill in the five yellow places:** the date, the contact e-mail (twice), the postal address (the one Google Play shows for your developer account), and the age (section 5 below).
+1. **Fill in the four yellow places:** the date, the contact e-mail (twice) and the postal address (the one Google Play shows for your developer account). The age in the text is 16; section 5 below says why.
 2. **Check the promises in it.** They bind you:
    - a player who writes gets an answer within 30 days
    - players' e-mails are deleted after a year at the latest
@@ -85,16 +85,56 @@ Tick **Ages 16-17** and **Ages 18 and over**. This is a recommendation, the deci
 
 The app carries the permission "foreground service, data sync". It comes from Google's own library that unpacks downloaded parts of the game, not from our code. Google's help does not say whether that needs a declaration. If Play Console asks for one, tell the agent: it needs a short text and a video, or the permission can be taken out.
 
-## 7. When the real ads go in
+## 7. Before real ads can show
 
-These belong to connecting AppLovin MAX, after your key is there. In AdMob, under Privacy & messaging > European regulations:
+The game has the real ad library (AppLovin MAX) and Google's real consent form. They need the settings below in your accounts.
+
+**Until the message in step 1 is published, a phone may show no ads at all, in any country.** The game waits for Google's answer before it loads one.
+
+### Step 1: the consent message, in AdMob
+
+Under Privacy & messaging > European regulations:
 
 1. Create a message for the app with the three buttons Consent, Do not consent and Manage options.
 2. Add all ad partners the game uses: AppLovin, Unity Ads and Google.
 3. In the settings of European regulations, switch on consent mode for advertising **and** for analytics. The game's statistics wait for that second answer.
 4. Publish the message.
 
-The game already has a place for this form and shows it at the right moment. Until then a stand-in does its job in the editor.
+### Step 2: the two ad units, in AppLovin
+
+The game uses the old game's two ad units. Look under MAX > Manage > Ad Units whether they are still there, and whether Google AdMob is still switched on in both:
+
+| Ad | Ad unit ID |
+|---|---|
+| For a reward | `299c94ab4459a918` |
+| Between hunts | `ddc407766f89e4bf` |
+
+If one is gone, create a new one for the Android app `com.MetaphaseGames.PredatorHunting` and give the agent its ID. It belongs in `Assets/_Game/Data/Economy/Resources/AdsConfig.asset`.
+
+### Step 3: Unity Ads, the third network
+
+1. In Unity's Monetization dashboard, open the project and then Settings. Under Mediation Partner choose AppLovin MAX and save.
+2. Under Placements, make two new placements with the setup **Bidding**: one rewarded, one interstitial. An old "waterfall" placement does not work here.
+3. In AppLovin, open each of the two ad units, switch on Unity Ads, enter Unity's Game ID and the ID of the matching placement, and save.
+
+### Step 4: app-ads.txt, on your website
+
+This small text file says which companies may sell ads in your game. Without it some buyers do not bid. Your old game may already have one: then add only the lines that are missing.
+
+1. Copy the lines from each company:
+   - AppLovin: Account > General > App-ads.txt Info
+   - Google: in AdMob, Apps > View all apps > app-ads.txt
+   - Unity: in the Monetization dashboard, Setup > Organization Settings > Show full list
+2. Put them into one file, `app-ads.txt`, at the top level of the website that your Play listing names (`https://your-site/app-ads.txt`).
+
+### Step 5: your test phone
+
+Never tap a real ad in your own game: ad companies close accounts for it. Before the first build with ads:
+
+1. On the phone, open Android's settings, then Google (or Privacy), then Ads, and copy the advertising ID.
+2. In AppLovin, open MAX > Mediation > Manage > Test Mode, press Add Test Device, enter a name and that ID, choose a network and save.
+
+The phone then gets test ads only.
 
 ## 8. When a player asks about their data
 

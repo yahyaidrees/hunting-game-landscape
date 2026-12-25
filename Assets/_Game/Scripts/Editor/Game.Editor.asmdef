@@ -29,7 +29,9 @@
         "Unity.ResourceManager",
         "Unity.Notifications",
         "Game.Store",
-        "Game.Ads"
+        "Game.Ads",
+        "MaxSdk.Scripts",
+        "MaxSdk.Scripts.IntegrationManager.Editor"
     ],
     "includePlatforms": [
         "Editor"

@@ -22,6 +22,12 @@ namespace Game.Editor
         [MenuItem(Next + "Fails To Show", true)] static bool FailsMark() => Mark("Fails To Show", TestAds.Answer.FailsToShow);
         [MenuItem(Next + "None Loaded", true)] static bool NoneMark() => Mark("None Loaded", TestAds.Answer.NoneLoaded);
 
+        const string Plugin = "Game/Ads/Use AppLovin's Test Screens";
+
+        /// <summary>Until the editor closes, from the next Play on.</summary>
+        [MenuItem(Plugin)] static void UsePlugin() => TestAds.UsePlugin = !TestAds.UsePlugin;
+        [MenuItem(Plugin, true)] static bool UsePluginMark() { Menu.SetChecked(Plugin, TestAds.UsePlugin); return true; }
+
         static bool Mark(string item, TestAds.Answer answer) { Menu.SetChecked(Next + item, TestAds.Next == answer); return true; }
 
         /// <summary>Ads between hunts can show from the next won hunt on, without waiting for a second visit.</summary>

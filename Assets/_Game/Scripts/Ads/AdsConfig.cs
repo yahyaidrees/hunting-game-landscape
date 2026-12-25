@@ -68,6 +68,12 @@ namespace Game.Ads
         [Tooltip("ads_between_after_loss: also after a hunt that was lost.")]
         public bool betweenAfterLoss;
 
+        [Header("Where real ads come from (AppLovin MAX; the old game's ad units)")]
+        [Tooltip("MAX ad unit for the ads with a reward.")]
+        public string rewardedUnit = "299c94ab4459a918";
+        [Tooltip("MAX ad unit for the ads between hunts.")]
+        public string betweenUnit = "ddc407766f89e4bf";
+
         [Header("Visits")]
         [Tooltip("Away for longer than this begins a new visit (as Firebase counts them).")]
         [Min(1f)] public float newSessionMinutes = 30f;

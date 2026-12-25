@@ -38,4 +38,6 @@ MonoBehaviour:
   betweenAfterRewardSeconds: 180
   betweenPerDay: 4
   betweenAfterLoss: 0
+  rewardedUnit: 299c94ab4459a918
+  betweenUnit: ddc407766f89e4bf
   newSessionMinutes: 30

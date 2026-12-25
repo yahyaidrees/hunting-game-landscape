@@ -48,7 +48,10 @@ namespace Game.Ads
             {
 #if UNITY_EDITOR
                 Privacy.UseForm(new TestConsentForm());
-                UseNetwork(new TestAds());
+                UseNetwork(TestAds.UsePlugin ? MaxLibrary.Create(Config) : new TestAds());
+#elif UNITY_ANDROID
+                Privacy.UseForm(new GoogleConsentForm());
+                UseNetwork(MaxLibrary.Create(Config));
 #endif
             }
             Prepare();

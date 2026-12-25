@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "com.applovin.mediation.adapters.google.android": "25060000.0.0",
+    "com.applovin.mediation.adapters.unityads.android": "4220000.0.0",
+    "com.applovin.mediation.ads": "9.7.1",
     "com.google.external-dependency-manager": "file:../GooglePackages/com.google.external-dependency-manager-1.2.190.tgz",
     "com.google.firebase.analytics": "file:../GooglePackages/com.google.firebase.analytics-14.2.0.tgz",
     "com.google.firebase.app": "file:../GooglePackages/com.google.firebase.app-14.2.0.tgz",
@@ -61,6 +64,14 @@
     "com.unity.modules.xr": "1.0.0"
   },
   "scopedRegistries": [
+    {
+      "name": "AppLovin MAX Unity",
+      "url": "https://unity.packages.applovin.com",
+      "scopes": [
+        "com.applovin.mediation.ads",
+        "com.applovin.mediation.adapters"
+      ]
+    },
     {
       "name": "package.openupm.com",
       "url": "https://package.openupm.com",

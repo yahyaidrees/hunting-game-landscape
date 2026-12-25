@@ -14,7 +14,7 @@ namespace Game.Ads
     {
         public enum Answer { Plays, FailsToShow, NoneLoaded }
 
-        const string AnswerKey = "fotj.test_ads.answer";
+        const string AnswerKey = "fotj.test_ads.answer", PluginKey = "fotj.test_ads.plugin";
         const float RewardSeconds = 3f;
 
         static TestAds active;
@@ -26,6 +26,13 @@ namespace Game.Ads
         {
             get => (Answer)SessionState.GetInt(AnswerKey, 0);
             set { SessionState.SetInt(AnswerKey, (int)value); active?.ReadyChanged?.Invoke(); }
+        }
+
+        /// <summary>From the next Play on: AppLovin's own stand-ins instead, to try the game's way through its plugin.</summary>
+        public static bool UsePlugin
+        {
+            get => SessionState.GetBool(PluginKey, false);
+            set => SessionState.SetBool(PluginKey, value);
         }
 
         public TestAds() => active = this;

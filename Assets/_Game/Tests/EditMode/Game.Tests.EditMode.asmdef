@@ -12,7 +12,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Game.Store",
-        "Game.Ads"
+        "Game.Ads",
+        "Game.Editor"
     ],
     "includePlatforms": [
         "Editor"

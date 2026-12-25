@@ -5,7 +5,8 @@
         "Game.Core",
         "Game.Save",
         "Game.Economy",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "MaxSdk.Scripts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

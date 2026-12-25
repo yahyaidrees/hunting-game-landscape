@@ -279,7 +279,15 @@ Each milestone ends with a phone build you can play and a short checklist. They 
   - "Already owned" makes the game look for the unfinished purchase and deliver it. A connection that does not answer within 30 seconds counts as lost and is tried again.
   - Prices show as Google writes them; a money sign our fonts lack becomes letters ("AED 19.99").
   - Tests: 14 new ones (`GoogleBillingTests`), 216 in all.
-- **Next in M5:** AppLovin MAX with Google's consent form behind `IAdNetwork` and `IConsentForm` (needs the message in AdMob, [Play Console answers](../Store/DataSafety.md), section 7). For the payments: products, licence testers and the licence key from the owner, then a build on the internal test track.
+- **Part 6, real ads and Google's consent form (2026-12-25): built, not yet proven on a phone.**
+  - AppLovin MAX 9.7.1 behind `IAdNetwork`, with Google AdMob and Unity Ads connected to it: `MaxAds` holds the logic, `MaxLibrary` is the thin layer over the package. The editor keeps its test ads.
+  - One ad of each kind is kept ready. One that does not load is tried again after 2, 4, 8 and up to 64 seconds.
+  - Each ad gets exactly one answer, so the game cannot stay frozen: a reward that arrives up to a second after the ad closed still counts, and an ad that never appears is given up after 20 seconds.
+  - Google's own consent form behind `IConsentForm` (`GoogleConsentForm`, Google's library 4.0.0). AppLovin is not started before the player has answered, and a changed answer reaches it at once.
+  - What an ad earned goes to the statistics as `ad_impression`, when the player allows statistics.
+  - AppLovin's key is put into each build from the Windows user variable, never into the project. Its detailed log and its Quality Service stay out.
+  - Checks: 14 new tests (`MaxAdsTests`), 230 in all. In play mode on AppLovin's own test screens (`Game > Ads > Use AppLovin's Test Screens`): a reward watched to the end and one closed early, an ad between hunts, personal ads switched off and on. The scripts compile for Android, Google's manifest merger takes all the new parts, and the new native libraries fit phones with 16 KB memory pages.
+- **M5 now waits for the owner:** the settings for ads in AdMob, AppLovin and Unity ([Play Console answers](../Store/DataSafety.md), section 7), and for the payments the products, licence testers and the licence key. Then a build on the internal test track has to prove both.
 
 ### M6. Cloud save and Gate C
 

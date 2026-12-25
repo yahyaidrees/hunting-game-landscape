@@ -61,7 +61,7 @@ namespace Game.Editor
                 options = development ? BuildOptions.Development : BuildOptions.None,
                 extraScriptingDefines = McpBuildExclusion.BuildDefines("GAME_PERFLAB"),
             };
-            var text = new StringBuilder();
+            var text = new StringBuilder(AdsBuild.Problems());
             try
             {
                 McpBuildExclusion.BuildingWithDefine = true;
