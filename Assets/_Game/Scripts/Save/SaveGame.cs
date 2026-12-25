@@ -34,6 +34,9 @@ namespace Game.Save
         /// <summary>Raised after every write.</summary>
         public static event Action Saved;
 
+        /// <summary>The save as it was before the cloud's was joined into it, beside the save (for support).</summary>
+        public static string BeforeJoinPath => Path.Combine(Path.GetDirectoryName(FilePath) ?? "", "save-before-cloud.json");
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
@@ -142,6 +145,18 @@ namespace Game.Save
             }
             Saved?.Invoke();
             return true;
+        }
+
+        /// <summary>Puts another save in the place of this one and writes it: the one joined with the cloud's (M6). Whoever
+        /// calls it reloads the screen that shows the save. The file as it was is kept (<see cref="BeforeJoinPath"/>).</summary>
+        public static bool Replace(SaveData joined)
+        {
+            if (joined == null || !CanWrite) return false;
+            try { SaveFile.Write(BeforeJoinPath, JsonUtility.ToJson(data)); }
+            catch (Exception e) { Debug.LogWarning("[save] no copy of the save before the join: " + e.Message); }
+            joined.FillNulls();
+            data = joined;
+            return Save();
         }
 
         /// <summary>Editor and tests: forget the save and delete its files (PlayerPrefs are not touched).</summary>

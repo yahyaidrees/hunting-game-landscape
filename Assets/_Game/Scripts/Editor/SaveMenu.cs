@@ -1,3 +1,4 @@
+using Game.Cloud;
 using Game.Hunt;
 using Game.Save;
 using UnityEditor;
@@ -20,11 +21,15 @@ namespace Game.Editor
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("[save] stop Play mode first"); return; }
             SaveGame.DeleteFiles();
+            CloudSave.ForgetNotes();
             foreach (var key in new[] { "intro_seen", "raid_seen" }) PlayerPrefs.DeleteKey(key);
             foreach (var id in LegacyPrefsImport.PrefsHuntIds) PlayerPrefs.DeleteKey("hunt_done_" + id);
             PlayerPrefs.Save();
-            Debug.Log("[save] deleted: the next Play starts as a new player (night intro, tutorial)");
+            Debug.Log("[save] deleted: the next Play starts as a new player (night intro, tutorial)" + CloudHint);
         }
+
+        /// <summary>A farm in the test cloud comes back into any save that is started here.</summary>
+        static string CloudHint => TestCloud.On ? ". The test cloud is on: its farm comes back into this save, unless you empty it first (Game > Cloud)" : "";
 
         [MenuItem(OpenMenu + "Hunt 2")] static void Open2() => OpenHuntsUpTo(2);
         [MenuItem(OpenMenu + "Hunt 3")] static void Open3() => OpenHuntsUpTo(3);
@@ -52,7 +57,7 @@ namespace Game.Editor
             SaveGame.Save();
             var hunt = catalog.story[number - 1].hunt;
             Debug.Log($"[save] hunt {number} \"{hunt.title}\" is open: {marked} earlier hunt(s) marked as won (nothing paid)" +
-                      (EditorApplication.isPlaying ? ". Close and reopen the hunt board to see it." : ". Press Play and open the hunt board."));
+                      (EditorApplication.isPlaying ? ". Close and reopen the hunt board to see it." : ". Press Play and open the hunt board.") + CloudHint);
         }
     }
 }

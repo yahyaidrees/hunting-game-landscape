@@ -14,12 +14,13 @@ namespace Game.Editor
     /// Phone notifications on the farm (M4; decision 8; owner, 2026-12-16): the card that asks for farm alerts after
     /// the first win ("Yes, tell me" asks the phone next, "Not now" never does), and the Mobile Notifications
     /// project settings: the small icon (a white wolf head made with Codex) and rescheduling after a phone restart.
+    /// The same card asks about the cloud save (M6), with its own icon and text.
     /// </summary>
     public static partial class FarmSceneBuilder
     {
         public const string NotifySmallIconPath = "Assets/_Game/Art/UI/Notify/T_NotifySmall.png";
 
-        struct NotifyAskRefs { public TMP_Text title, body, yesLabel, noLabel; public Button yes, no; }
+        struct NotifyAskRefs { public TMP_Text title, body, yesLabel, noLabel; public Button yes, no; public Image icon; }
 
         static KitPanel NotifyAskUi(RectTransform root, out NotifyAskRefs refs)
         {
@@ -28,8 +29,9 @@ namespace Game.Editor
             var card = (RectTransform)p.Find("Card");
             card.sizeDelta = new Vector2(1060f, 640f);
             var body = card.Find("Body");
-            var icon = Kit.Place(Kit.Rect("Icon", body), new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(96f, 96f), new Vector2(0.5f, 1f));
-            Kit.Image(icon, Kit.Icon("Wolf"), Color.white).preserveAspect = true;
+            var icon = Kit.Image(Kit.Place(Kit.Rect("Icon", body), new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(96f, 96f), new Vector2(0.5f, 1f)),
+                                 Kit.Icon("Wolf"), Color.white);
+            icon.preserveAspect = true;
             var text = Kit.TextChild(body, "Text", "", Kit.Font.Body, 34f, Ink, TextAlignmentOptions.Top);
             Kit.Stretch(text.rectTransform, 30f, 150f, 30f, 112f);
             var no = Instance("Kit_ButtonSecondary", body, "NotNow");
@@ -40,7 +42,7 @@ namespace Game.Editor
             {
                 title = Child<TMP_Text>(card, "Header/Title"), body = text,
                 yes = yes.GetComponent<Button>(), yesLabel = Child<TMP_Text>(yes, "Label"),
-                no = no.GetComponent<Button>(), noLabel = Child<TMP_Text>(no, "Label"),
+                no = no.GetComponent<Button>(), noLabel = Child<TMP_Text>(no, "Label"), icon = icon,
             };
             p.gameObject.SetActive(false);
             return p.GetComponent<KitPanel>();

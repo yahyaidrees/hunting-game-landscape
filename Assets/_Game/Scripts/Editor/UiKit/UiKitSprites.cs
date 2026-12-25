@@ -26,7 +26,7 @@ namespace Game.Editor.UiKit
                                                      "Workshop", "CageTrap", "PredatorCall", "WindChecker", "WildDog",
                                                      "Store", "Gems1", "Gems2", "Gems3", "Gems4", "Gems5", "Coins1", "Coins2", "Coins3",
                                                      "NoAds", "StarterPack", "BuildersLoad", "Watch",
-                                                     "Sound", "Picture", "Controls", "Privacy", "Pass", "PassPoint" };
+                                                     "Sound", "Picture", "Controls", "Privacy", "Pass", "PassPoint", "Cloud" };
 
         /// <summary>Icons shown large on a screen are cut out at this size (the rest at 256 px).</summary>
         static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 }, { "Pass", 512 } };

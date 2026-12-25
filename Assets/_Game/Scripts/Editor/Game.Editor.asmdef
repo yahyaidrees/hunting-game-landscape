@@ -30,6 +30,7 @@
         "Unity.Notifications",
         "Game.Store",
         "Game.Ads",
+        "Game.Cloud",
         "MaxSdk.Scripts",
         "MaxSdk.Scripts.IntegrationManager.Editor"
     ],

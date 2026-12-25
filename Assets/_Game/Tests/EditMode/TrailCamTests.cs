@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Game.Economy;
 using Game.Hunt;
@@ -123,6 +125,37 @@ namespace Game.Tests
             int day = DailyRules.DayKey(new System.DateTime(2026, 12, 31));
             Assert.AreEqual(DailyRules.DayKey(new System.DateTime(2027, 1, 1)), DailyHuntRules.DayAfter(day));
             Assert.AreEqual(day, DailyHuntRules.DayBefore(DailyHuntRules.DayAfter(day)));
+        }
+
+        [Test]
+        public void PhotosOnThePlayersOtherPhoneArePaidButNotKept()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "fotj-camera-tests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            SaveGame.UsePath(Path.Combine(dir, SaveGame.FileName));
+            TrailCam.ClockOverride = () => Now + 99999;
+            try
+            {
+                SaveGame.Data.wallet = new WalletData();
+                var cam = SaveGame.Data.trailCam = new TrailCamData();
+                cam.album.Add(new TrailPhoto { file = "old.jpg", species = "Fox", minute = 5 });   // kept before: a lost file stays a dark frame
+                TrailCamRules.Place(cam, TrailCam.Config, Now, "The goat pen", "R01_H02", Roll("a"));
+                Assert.IsTrue(TrailCam.WritePhoto("a_1.jpg", new byte[] { 1, 2, 3 }), "one of the three was taken here");
+                Assert.IsTrue(TrailCam.PhotoPath("a_1.jpg").StartsWith(dir), "the photos lie beside the save");
+
+                Assert.IsTrue(TrailCam.Collect(out int coins, out _));
+
+                Assert.AreEqual(3 * TrailCam.Config.coinsPerPhoto, coins);
+                Assert.AreEqual(coins, Wallet.Get(Currency.Coins));
+                CollectionAssert.AreEqual(new[] { "a_1.jpg", "old.jpg" }, cam.album.Select(p => p.file).ToArray());
+                Assert.IsFalse(TrailCam.Placed);
+            }
+            finally
+            {
+                TrailCam.ClockOverride = null;
+                SaveGame.UsePath(null);
+                Directory.Delete(dir, true);
+            }
         }
 
         [Test]

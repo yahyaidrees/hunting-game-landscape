@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play Games for the cloud save, called by Assets/Plugins/Android/CloudGames.java (Phase 2 plan, M6).
+     Another version: first look again at how it starts (LateStart in that file). -->
+<dependencies>
+  <androidPackages>
+    <androidPackage spec="com.google.android.gms:play-services-games-v2:22.1.0" />
+  </androidPackages>
+</dependencies>

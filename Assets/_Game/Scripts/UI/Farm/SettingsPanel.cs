@@ -1,4 +1,5 @@
 using System;
+using Game.Cloud;
 using Game.Core.Analytics;
 using Game.Core.Consent;
 using Game.Core.Settings;
@@ -9,13 +10,13 @@ using UnityEngine.UI;
 
 namespace Game.UI.Farm
 {
-    public enum SettingsTab { Sound, Graphics, Controls, Privacy }
+    public enum SettingsTab { Sound, Graphics, Controls, Privacy, Account }
 
     /// <summary>
-    /// Settings on the farm, behind the gear (Phase 2 plan, M5; plan section 12): four pages of rows, the same options
-    /// as in the hunt's pause menu. The Privacy page says in plain words what is sent, and a yes given anywhere can be
-    /// taken back there. A row that has nothing to offer in this version or at this place is left out. Language,
-    /// account and credits join with their content.
+    /// Settings on the farm, behind the gear (Phase 2 plan, M5; plan section 12): pages of rows, the same options as in the
+    /// hunt's pause menu. The Privacy page says in plain words what is sent, and a yes given anywhere can be taken back
+    /// there. A page or row that has nothing to offer in this version or at this place is left out. Language and credits
+    /// join with their content.
     /// </summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
@@ -52,12 +53,16 @@ namespace Game.UI.Farm
         [SerializeField] TMP_Text supportTitle, supportNote, supportLabel;
         [SerializeField] Button supportButton;
 
-        const float CopiedSeconds = 2f;
+        const float CopiedSeconds = 2f, TabGap = 12f;
 
         SettingsTab tab;
         float copiedUntil;
 
         public bool IsOpen => panel && panel.IsOpen;
+        /// <summary>The player is looking at the Account page: a farm found there may come at once.</summary>
+        public bool OnAccount => IsOpen && tab == SettingsTab.Account;
+
+        static bool There(SettingsTab t) => t != SettingsTab.Account || CloudSave.Present;
 
         void Awake()
         {
@@ -113,6 +118,8 @@ namespace Game.UI.Farm
         void Show()
         {
             title.text = UiStrings.SettingsTitle.Text;
+            if (!There(tab)) tab = SettingsTab.Sound;
+            LayTabs();
             foreach (var p in pages)
             {
                 bool on = p.tab == tab;
@@ -125,9 +132,26 @@ namespace Game.UI.Farm
             ShowPrivacy();
         }
 
+        /// <summary>The tabs that are there share the whole width.</summary>
+        void LayTabs()
+        {
+            int n = 0, i = 0;
+            foreach (var p in pages) if (There(p.tab)) n++;
+            foreach (var p in pages)
+            {
+                bool there = There(p.tab);
+                p.button.gameObject.SetActive(there);
+                if (!there) continue;
+                var r = (RectTransform)p.button.transform;
+                float w = (((RectTransform)r.parent).rect.width - TabGap * (n - 1)) / n;
+                r.anchoredPosition = new Vector2(i++ * (w + TabGap), r.anchoredPosition.y);
+                r.sizeDelta = new Vector2(w, r.sizeDelta.y);
+            }
+        }
+
         void ShowPrivacy()
         {
-            intro.text = UiStrings.PrivacyIntro.Text;
+            intro.text = (CloudSave.Present ? UiStrings.PrivacyIntroCloud : UiStrings.PrivacyIntro).Text;
             personalAds.SetActive(Ads.Ads.Present && !Privacy.MustAsk);
             adChoices.SetActive(Privacy.CanAskAgain);
             adChoicesTitle.text = UiStrings.PrivacyAdChoices.Text;

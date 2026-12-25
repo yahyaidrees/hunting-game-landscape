@@ -8,9 +8,11 @@ namespace Game.Save
 
     /// <summary>
     /// Everything the player has earned, in one versioned object written to one file (Phase 2 plan, M1). New
-    /// fields are added with a default and need no migration; renames and meaning changes bump
-    /// <see cref="CurrentVersion"/> and get a step in <see cref="SaveMigrations"/>. Device settings (sound,
-    /// graphics, controls) stay in PlayerPrefs: they belong to the phone, not to the player.
+    /// fields are added with a default and need no migration; renames and meaning changes get a step in
+    /// <see cref="SaveMigrations"/>. Once a version with the cloud save (M6) is out, every version that adds a field bumps
+    /// <see cref="CurrentVersion"/> too, also without a step: a player's other phone with the older game would drop the
+    /// field when it stores the farm, and the number keeps its hands off. Device settings (sound, graphics, controls) stay
+    /// in PlayerPrefs: they belong to the phone, not to the player.
     /// </summary>
     [Serializable]
     public sealed class SaveData
@@ -61,6 +63,8 @@ namespace Game.Save
         public AdsData ads = new AdsData();
         /// <summary>The hunter pass (M5): the player's season, its points and what was taken.</summary>
         public PassData pass = new PassData();
+        /// <summary>The cloud save (M6): whose farm this is and which stored games it grew from.</summary>
+        public CloudData cloud = new CloudData();
 
         public bool IsHuntDone(string huntId) => !string.IsNullOrEmpty(huntId) && huntsDone.Contains(huntId);
 
@@ -159,6 +163,15 @@ namespace Game.Save
             pass ??= new PassData();
             pass.season ??= new PassSeasonData();
             pass.before ??= new PassSeasonData();
+            story.openingsSeen ??= new List<string>();
+            story.tipsDone ??= new List<string>();
+            cloud ??= new CloudData();
+            cloud.owner ??= "";
+            cloud.row ??= "";
+            cloud.grewFrom ??= new List<string>();
+            cloud.marks ??= new List<CloudMark>();
+            cloud.marks.RemoveAll(m => m == null || string.IsNullOrEmpty(m.id));
+            foreach (var m in cloud.marks) { m.stock ??= new List<StockData>(); m.dogName ??= ""; m.huntWeapon ??= ""; }
             appVersion ??= "";
         }
     }
@@ -523,6 +536,42 @@ namespace Game.Save
         public bool premium;
         /// <summary>The rewards taken (bit i: the step i + 1).</summary>
         public int freeTaken, premiumTaken;
+    }
+
+    /// <summary>
+    /// The cloud save (M6). Each game stored in the cloud has an id. A save remembers the ids it grew from, so two phones
+    /// can tell what they have in common, and what it had counted at the last of them, so <see cref="SaveJoin"/> can add up
+    /// what each phone earned and spent since then without counting anything twice.
+    /// </summary>
+    [Serializable]
+    public sealed class CloudData
+    {
+        /// <summary>The account whose farm this is, as a short code made from its id (empty: never stored).</summary>
+        public string owner = "";
+        /// <summary>The row of stored games this save belongs to: each grew from the one before. Named after its first.</summary>
+        public string row = "";
+        /// <summary>The stored games this one grew from, newest first: for each run of the game its last one (ids as
+        /// "run.number").</summary>
+        public List<string> grewFrom = new List<string>();
+        /// <summary>What the last of them had counted, newest first, back to the last one known to have arrived.</summary>
+        public List<CloudMark> marks = new List<CloudMark>();
+    }
+
+    /// <summary>What a stored game had counted: everything that goes up and down, and what the player last chose.</summary>
+    [Serializable]
+    public sealed class CloudMark
+    {
+        public string id = "";
+        /// <summary>Its place in the row of stored games: later ones have higher numbers.</summary>
+        public int number;
+        /// <summary>It is known to have reached the cloud (a phone without a connection keeps it for later), so every
+        /// later game of the row grew from it.</summary>
+        public bool arrived;
+        public int coins, gems, wood, iron, leather, hunterXp;
+        public List<StockData> stock = new List<StockData>();
+        public int passNumber, passFirstDay, passPoints, premiumWaiting;
+        public bool passPremium;
+        public string dogName = "", huntWeapon = "";
     }
 
     /// <summary>Phone notifications (M4; owner, 2026-12-16): the farm card asking for them, and when they were sent.</summary>

@@ -1,6 +1,6 @@
 # Handoff: Farmer of the Jungle
 
-Updated 2026-12-25. State of `main`: everything up to the end of **M4** (b055744), **M5 part 1, the store** (018a733), **M5 part 2, the ads** (540a3be), **M5 part 3, consent and privacy** (0af89b8), **M5 part 4, the hunter pass** (8d1eb6c) and **M5 part 5, Google's payments** (6bddedf) is committed and pushed; **M5 part 6, real ads and Google's consent form**, is the commit after it. On 2026-12-24 the owner skipped build 107 and started **M5, store, purchases and ads**. M5 is written in full. In the editor shop, ads and consent form work with stand-ins; Google's payments, the real ads and Google's form need a phone build and settings in the owner's accounts to be proven. The privacy drafts in `Docs/Store` wait for their review.
+Updated 2026-12-25. State of `main`: everything up to the end of **M4** (b055744), **M5 part 1, the store** (018a733), **M5 part 2, the ads** (540a3be), **M5 part 3, consent and privacy** (0af89b8), **M5 part 4, the hunter pass** (8d1eb6c) and **M5 part 5, Google's payments** (6bddedf) is committed and pushed; **M5 part 6, real ads and Google's consent form**, and **M6, the cloud save**, are the two commits after it. On 2026-12-24 the owner skipped build 107 and started **M5, store, purchases and ads**. M5 and M6 are written in full. In the editor shop, ads, consent form and cloud save work with stand-ins; Google's payments, the real ads, Google's form and Google Play Games need a phone build and settings in the owner's accounts to be proven. The privacy drafts in `Docs/Store` wait for their review.
 
 ## Where things are
 
@@ -36,8 +36,9 @@ The old hunting game is rebuilt as a new project on the same Play Store listing.
 - **Phase 2 M5, part 4: the hunter pass (2026-12-24).** From the day the workshop opens, a button on the farm and a panel with 20 steps over 28 days of the player's own: at each step a reward for everyone and a second one with premium ($4.99 a season, test shop). Hunts and daily missions bring the points. The values are the agent's choices (DecisionsLog, 2026-12-24). See Phase2-Plan, M5 status.
 - **Phase 2 M5, part 5: Google's payments (2026-12-25).** On a phone the store now buys through Google Play (Unity IAP 5.3.1, `GoogleBilling` on `UnityPlayStore`), checks that Google signed each receipt, uses up gem packs and the pass so they can be bought again, and brings back what an account bought, the old game's products included. Never run against the real Google Play yet. See Phase2-Plan, M5 status.
 - **Phase 2 M5, part 6: real ads and Google's consent form (2026-12-25).** On a phone the game now loads ads through AppLovin MAX 9.7.1 (with Google AdMob and Unity Ads) and asks with Google's own form. Tried in the editor on AppLovin's test screens only; it needs the settings in `Docs/Store/DataSafety.md`, section 7. See Phase2-Plan, M5 status.
+- **Phase 2 M6: the cloud save (2026-12-25).** The farm is saved in the player's Google Play Games account too: a new phone gets it back on the title card, and two phones play the same farm without a question which one to keep. Settings has an Account page. In the editor a stand-in plays Google's part; a build has no cloud save until the project number is in `CloudConfig.asset`. See Phase2-Plan, M6 status.
 
-M1 to M5 are checked **in the editor only** (M1 to M3 are in build 106, which the owner played on the A30s; nothing after it has run on a phone). The last test run (2026-12-25) had 230 of 230 edit-mode tests passing.
+M1 to M6 are checked **in the editor only** (M1 to M3 are in build 106, which the owner played on the A30s; nothing after it has run on a phone). The last test run (2026-12-25) had 326 of 326 edit-mode tests passing.
 
 ## Open bugs and loose ends
 
@@ -70,7 +71,7 @@ The workshop (2026-12-16), seen or untested:
 - None of it has run on a phone. Check the second column of HUD buttons (call, wind checker) against the move stick on a real screen.
 - From the farm camera the workshop stands half behind the farmhouse's right side; the owner may want it moved (`FarmSceneBuilder.WorkshopAt`).
 - The cage trap is drawn 1.5 times life size on the farm. After collecting it the camera goes to it; during a raid a "Set the cage trap" strip over the raid alert sets it (2026-12-26, checked in play: the loss went from 32% to 16%).
-- Seen in the 2026-12-26 farm captures, not investigated: fine white speckles on the house, the workshop and the cows after the camera zooms in. They were not in the 2026-12-16 captures and may come from the capture itself.
+- Fine white speckles on the house, the workshop and the cows in farm captures come from this PC's graphics driver, on the Low graphics level only (see the store's list): glance at the farm's buildings on a phone.
 - The call was checked once, on a jackal lying up (it answered and stopped at 36 m). Not checked in play: a fox answering, the walk back to its bed, and the third call being ignored.
 - The "workshop is ready" toast on day 2 was not seen: the dog's arrival panel opened first, and the toast waits for panels to close.
 - The workshop opened from its tag in the test; a tap on the building itself (the ray pick) was not tried.
@@ -84,7 +85,7 @@ The materials row and the woodpile (2026-12-16), seen or untested:
 
 Hunt 6 "The vixen" (2026-12-16), seen or untested:
 - None of it has run on a phone. The photo is rendered when the camera is strapped on (about 0.3 s in the editor).
-- The fine white speckles are also in the trail camera's night photos (on the farmhouse), so they are a real rendering issue, not only the captures. Not investigated.
+- The fine white speckles are also in the trail camera's night photos (on the farmhouse). Same cause.
 - Hunt 6's cutscenes (2026-12-21) are an opening and the set-up scenes; the morning of part 2 starts on its sprung-trap scene.
 - Not checked: whether the Meadow's grass and shrubs hide either bed from a crouching hunter; the vixen was visible from 23 m in a test view.
 - Part 1 is not paid and gives no stars; leaving it before the camera is strapped on starts part 1 again next time.
@@ -135,6 +136,16 @@ The ads (2026-12-24), seen or untested:
 - Hunts 2 to 10 and the daily hunt were lost and taken up again in play, with the hunter moved from code; in hunt 10 the goats were put in the pen from code before the leader was lost. Nobody has yet played on foot from a retry to the end.
 - The day's numbers and the ad between hunts are first guesses. Watch how long players stay before raising any (game plan, section 11).
 
+The cloud save (2026-12-25), seen or untested:
+- **It has never met the real Google Play Games.** First on a phone, after the settings of `Docs/Store/DataSafety.md`, section 8: "Connect" under Settings > Account opens Google's window over the game and shows the player's name; "Save now" works (if it says that Google Play Games did not answer, look first whether Saved Games is on, and wait its 24 hours); then a second phone, or the same one after "Clear storage" with Android's backup off, finds the farm on the title card.
+- **The owner's check for M6:** progress made on the A30s appears on the A06 after signing in.
+- **Google's library is started late, by hand** (`LateStart` in `CloudGames.java`): it is made to start with the app, and otherwise neither signs in by itself nor shows its window. Version 22.1.0 was read and tried on the PC. Before taking another version, check that again.
+- **Every version after the first release that adds a field to the save raises `SaveData.CurrentVersion`,** also without a migration step. Otherwise a second phone with the older game drops the field. Before that release it can stay at 2.
+- A thing that two phones could both do, or one that goes up and down, needs its line in `SaveJoin` (and in `CloudMark`, if it is counted). `SaveJoinTests` fails when `SaveData` gets a new part that nobody has given a rule yet.
+- Known and accepted: a phone that starts for the first time without a connection, and gets one later, may give the starter pack's coins and gems a second time (Google reports the purchase before the farm is there).
+- Android's own backup is on (our manifests do not switch it off), so a new phone may already have the save before the cloud answers. Both ways join.
+- `save-before-cloud.json` beside the save is the farm as it was before the last join.
+
 Not yet done or not recorded:
 - The owner has not reported on the new hunts 3 to 5.
 - The Gate B playtest (on build 105) was not finished as of 2026-12-14 (owner). Releasing 106 on internal testing would replace 105 for those testers.
@@ -155,11 +166,12 @@ Not yet done or not recorded:
 
 ## Next step
 
-1. Go on with **M6**: Google Play Games sign-in and cloud save (Phase2-Plan). It changes the Privacy page's first sentence and the policy. Its rules for joining two saves need nothing from the owner; with them, decide how the pass's premium comes back on a new phone.
+1. **Gate C** (Phase2-Plan, section 1): what can be prepared in the editor, then a phone build that proves payments, ads and the cloud save.
+   - **From the owner for the cloud save:** the five steps in `Docs/Store/DataSafety.md`, section 8, and the project number (digits, public) for `CloudConfig.asset`.
    - **From the owner for the ads:** the five steps in `Docs/Store/DataSafety.md`, section 7. The AppLovin key is in the Windows user variable `APPLOVIN_SDK_KEY` (never print it).
    - **From the owner for the payments:** the products in Play Console, with their prices: `starter_pack`, `no_ads`, `gems_1` to `gems_5` and `hunter_pass` (the game uses up the gem packs and the pass, so they can be bought again), licence testers (Play Console, Settings, License testing), and the app's licence key (Monetise with Play, Monetisation setup, Licensing) for `StoreConfig.asset`. A test purchase needs a phone build signed with the upload key and put on the internal test track.
    - **From the owner for the privacy texts:** the policy's web address, the contact e-mail and postal address for it, the target age groups, and their review.
-2. A phone build (107) when the owner asks for one: they skipped it on 2026-12-24. It would be the first with anything from M4 and M5; check it on the A30s, frame rate included.
+2. A phone build (107) when the owner asks for one: they skipped it on 2026-12-24. It would be the first with anything from M4 to M6; check it on the A30s, frame rate included.
 3. Region 1's ten hunts are in the game plan, section 16 (agreed 2026-12-15); hunts 7 to 10, planned for Phase 3, were built early on the owner's word.
 
 ## Working notes
@@ -187,6 +199,7 @@ Not yet done or not recorded:
 - **Testing AppLovin itself:** in the editor, tick `Game > Ads > Use AppLovin's Test Screens` before Play: ads then go through `MaxAds` and the real package, on its grey test screens (it holds until Unity closes). On a phone with a test build (`GAME_PERFLAB`), a file `adslab.txt` in the app's files folder, one `key=value` a line: `adphone=ID` (this phone's advertising ID: test ads only), `europe=1` with `consentphone=ID` (Google's form as in Europe; the library writes the phone's ID into logcat at the first start), `forget=1` (asks again at every start), `debugger=1` (AppLovin's page that shows which networks work), `verbose=1` (AppLovin's detailed log). `MaxProbe` in `.ai-game-dev/snippets`: `Listen`, `State`, `Tap`, `Answer`, `Events`.
 - **Testing consent:** `Game > Privacy > The Player Is` picks outside Europe, in Europe, or in Europe without a connection, and `Forget The Answers` starts over; the next farm visit after a won hunt shows the stand-in form 3 s in. The place and the answer are kept in the editor between runs (EditorPrefs and PlayerPrefs), so set them back to outside Europe and forget them after a test. The console shows held-back events as `[analytics, not sent]`. A form takes no tap in the frame it appears. In `.ai-game-dev/snippets`: `ConsentTest` (`Elsewhere`, `Europe`, `ChangeOfMind`, `Offline`, `CleanUp`; on a save of its own in the scratchpad) and `SettingsTest` (`Pages`, `Options`).
 - **Testing the hunter pass:** it needs the workshop. `Game > Pass > Start Over With The First Season` puts the workshop up and begins season 1 at the next farm visit; `Add 100 Points` and `End The Season Now` do the rest (in Play mode too, on the save in use). From code: `HunterPass.Add(n, "test")`; `Daily.ClockOverride` for days (a season turns on a farm visit or, with the farm open, within a second); `TestBilling.Next` for how the payment ends. `PassTest` in `.ai-game-dev/snippets` plays on a save of its own: `Date(n)`, `Farm(newSave)`, `State()`, `TapTile(step, premium)`, `Messages(seconds)`, `TagShot(name, w, h)`. Restore `save.json` afterwards.
+- **Testing the cloud save:** `Game > Cloud > Use The Test Cloud` before Play (it holds until Unity closes, so switch it off again): the farm is then saved in a stand-in for Google, a file under `Library`. `Signed In` and `With A Connection` play a phone that is not; `Another Phone Plays On` lets a second phone win the next hunt and earn 250 coins, which joins the farm when it opens or within five minutes; `Change The Account` signs somebody else in; `Say What Is Stored` prints it; `Empty The Test Cloud` starts over. A stored farm joins the editor's own save: empty the test cloud first, back up `save.json`, and set `Game > Privacy > The Player Is` for Europe. `CloudTest` in `.ai-game-dev/snippets` plays several pretend phones, each with a folder of its own.
 - **A message on the farm** goes into `FarmHomeView.news` as a function: it is worded when its turn comes, also at a later visit, and returns null if it is no longer true.
 - **Testing notifications:** they need a won hunt (`huntsDone` not empty) and the switch off (`GameSettings.Notifications`, a PlayerPrefs value: set it back to false after a test). The card opens 3 s into a farm visit. `PhoneNotifications.Away()` plans as if leaving and `LastPlan` lists it; `PhoneNotifications.ClockOverride` moves its clock; `Back()` is coming back. Restore `save.json` afterwards (`notify` holds the asks).
 - **Testing the woodpile:** its tag is `WoodpileTag` under the farm canvas's Markers; `GameObject.Find("WoodpileTag").GetComponent<Button>().onClick.Invoke()` collects. Move `SaveGame.Data.farm.woodFromUtc` back by hours to fill it. Set wallet amounts with `Wallet.Add`: writing `SaveGame.Data.wallet` directly does not update the materials row until the farm reloads.

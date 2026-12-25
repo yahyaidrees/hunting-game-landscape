@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using Game.Cloud;
 using Game.Core.Consent;
 using Game.Core.Settings;
 using Game.Editor.UiKit;
@@ -14,12 +15,28 @@ using UnityEngine.UI;
 namespace Game.Editor
 {
     /// <summary>
-    /// Settings on the farm (Phase 2 plan, M5): the panel behind the gear, with the pages Sound, Graphics, Controls and
-    /// Privacy, and the asset that holds the privacy policy's address.
+    /// Settings on the farm (Phase 2 plan, M5): the panel behind the gear, with the pages Sound, Graphics, Controls,
+    /// Account (M6) and Privacy, and the assets that hold the privacy policy's address and the cloud save's values.
     /// </summary>
     public static partial class FarmSceneBuilder
     {
         const string PrivacyConfigPath = "Assets/_Game/Data/Settings/Resources/" + PrivacyConfig.ResourceName + ".asset";
+        const string CloudConfigPath = "Assets/_Game/Data/Settings/Resources/" + CloudConfig.ResourceName + ".asset";
+
+        /// <summary>Creates the cloud save's values once (what is typed into the asset is kept).</summary>
+        static void EnsureCloudConfig(StringBuilder log)
+        {
+            var config = AssetDatabase.LoadAssetAtPath<CloudConfig>(CloudConfigPath);
+            if (!config)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(CloudConfigPath));
+                AssetDatabase.Refresh();
+                AssetDatabase.CreateAsset(config = ScriptableObject.CreateInstance<CloudConfig>(), CloudConfigPath);
+                AssetDatabase.SaveAssets();
+                log.Append("cloud config created; ");
+            }
+            if (!config.HasId) log.Append("NOTE: no Play Games number yet, builds have no cloud save; ");
+        }
 
         /// <summary>Creates the Privacy page's values once (the address typed into the asset is kept).</summary>
         static void EnsurePrivacyConfig(StringBuilder log)
@@ -200,6 +217,42 @@ namespace Game.Editor
             SetKey(comp, key);
         }
 
+        static (SettingRowRefs row, Button button, TMP_Text label) ButtonRow(RectTransform page, string name, float height)
+        {
+            var r = SettingRow(page, name, height, ButtonControl, true);
+            var (button, label) = RowButton(r.control, name);
+            return (r, button, label);
+        }
+
+        /// <summary>A few lines at the top of a page, over its rows.</summary>
+        static TMP_Text PageIntro(RectTransform page)
+        {
+            var intro = Kit.TextChild(page, "Intro", "", Kit.Font.Body, 30f, Ink, TextAlignmentOptions.MidlineLeft);
+            intro.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
+            intro.margin = new Vector4(28f, 0f, 28f, 0f);
+            intro.enableAutoSizing = true; intro.fontSizeMin = 22f; intro.fontSizeMax = 30f;
+            return intro;
+        }
+
+        // ---------- the Account page (M6) ----------
+
+        const float AccountRowHeight = 200f;
+
+        static void AccountPageUi(RectTransform page)
+        {
+            var intro = PageIntro(page);
+            var (row, button, label) = ButtonRow(page, "Cloud", AccountRowHeight);
+            // under the name: who is signed in, and how the farm is doing there
+            row.title.rectTransform.anchorMin = new Vector2(0f, 0.68f);
+            row.note.rectTransform.anchorMax = new Vector2(0f, 0.68f);
+            row.note.textWrappingMode = TextWrappingModes.Normal;
+            row.note.fontSizeMin = 22f; row.note.fontSizeMax = 30f;
+            var (off, offButton, offLabel) = ButtonRow(page, "TurnOff", PrivacyRowHeight);
+            Kit.SetRefs(page.gameObject.AddComponent<AccountPage>(), ("intro", intro),
+                ("title", row.title), ("note", row.note), ("label", label), ("button", button),
+                ("off", off.row.gameObject), ("offTitle", off.title), ("offNote", off.note), ("offLabel", offLabel), ("offButton", offButton));
+        }
+
         // ---------- the panel ----------
 
         static SettingsPanel SettingsPanelUi(RectTransform root)
@@ -209,8 +262,8 @@ namespace Game.Editor
             var card = (RectTransform)p.Find("Card");
             card.sizeDelta = new Vector2(1720f, 900f);
             var body = card.Find("Body");
-            var kinds = new[] { SettingsTab.Sound, SettingsTab.Graphics, SettingsTab.Controls, SettingsTab.Privacy };
-            var (buttons, pages) = Tabs(body, SettingsWidth, 0f, ("Sound", "Sound"), ("Graphics", "Picture"), ("Controls", "Controls"), ("Privacy", "Privacy"));
+            var kinds = new[] { SettingsTab.Sound, SettingsTab.Graphics, SettingsTab.Controls, SettingsTab.Account, SettingsTab.Privacy };
+            var (buttons, pages) = Tabs(body, SettingsWidth, 0f, ("Sound", "Sound"), ("Graphics", "Picture"), ("Controls", "Controls"), ("Account", "Cloud"), ("Privacy", "Privacy"));
             foreach (var page in pages)
             {
                 var v = page.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -244,21 +297,14 @@ namespace Game.Editor
             var resetLabel = Child<TMP_Text>(reset.transform, "Label");
             FitOneLine(resetLabel, 20f);
 
-            var intro = Kit.TextChild(pages[3], "Intro", "", Kit.Font.Body, 30f, Ink, TextAlignmentOptions.MidlineLeft);
-            intro.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
-            intro.margin = new Vector4(28f, 0f, 28f, 0f);
-            intro.enableAutoSizing = true; intro.fontSizeMin = 22f; intro.fontSizeMax = 30f;
-            ToggleOption(pages[3], SettingKey.Statistics, PrivacyRowHeight);
-            var personal = ToggleOption(pages[3], SettingKey.PersonalAds, PrivacyRowHeight);
-            (SettingRowRefs row, Button button, TMP_Text label) ButtonRow(string name)
-            {
-                var r = SettingRow(pages[3], name, PrivacyRowHeight, ButtonControl, true);
-                var (button, label) = RowButton(r.control, name);
-                return (r, button, label);
-            }
-            var choices = ButtonRow("AdChoices");
-            var policy = ButtonRow("Policy");
-            var support = ButtonRow("Support");
+            AccountPageUi(pages[3]);
+
+            var intro = PageIntro(pages[4]);
+            ToggleOption(pages[4], SettingKey.Statistics, PrivacyRowHeight);
+            var personal = ToggleOption(pages[4], SettingKey.PersonalAds, PrivacyRowHeight);
+            var choices = ButtonRow(pages[4], "AdChoices", PrivacyRowHeight);
+            var policy = ButtonRow(pages[4], "Policy", PrivacyRowHeight);
+            var support = ButtonRow(pages[4], "Support", PrivacyRowHeight);
             // the number takes a line of its own above what it is for
             support.row.note.textWrappingMode = TextWrappingModes.Normal;
             support.row.note.enableAutoSizing = false;

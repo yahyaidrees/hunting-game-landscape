@@ -150,7 +150,7 @@ namespace Game.UI.Farm
             slot.photo.texture = tex;
             slot.photo.color = tex ? Color.white : new Color(0.1f, 0.1f, 0.1f, 1f);   // a lost file shows as a dark frame
             slot.stamp.text = TrailCamRules.Stamp(p.minute);
-            slot.caption.text = UiStrings.Species(p.species);
+            slot.caption.text = tex ? UiStrings.Species(p.species) : UiStrings.CamNotHere.Text;
         }
 
         Texture2D Load(string file)

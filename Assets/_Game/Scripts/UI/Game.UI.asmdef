@@ -18,7 +18,10 @@
         "Unity.TextMeshPro",
         "Unity.Notifications.Android",
         "Game.Store",
-        "Game.Ads"
+        "Game.Ads",
+        "Game.Cloud",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

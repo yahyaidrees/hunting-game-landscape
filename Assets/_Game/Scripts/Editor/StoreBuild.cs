@@ -102,6 +102,7 @@ namespace Game.Editor
                     text.AppendLine("WARNING no usable Google Play licence key in " + StoreConfig.ResourceName + ".asset: receipts are not checked, so made-up purchases are paid out");
 
                 text.Append(AdsBuild.Problems());
+                text.Append(CloudBuild.Problems());
 
                 string output = forUpload ? $"Builds/Android/FarmerOfTheJungle-{code}.aab" : "Builds/Android/FarmerOfTheJungle-localtest.aab";
                 Directory.CreateDirectory(Path.GetDirectoryName(output));

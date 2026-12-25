@@ -52,7 +52,7 @@ namespace Game.Economy
         public static (int coins, int xp) RollReward => TrailCamRules.Reward(Config, Data.roll.Count);
 
         /// <summary>Where the photo files are kept (beside the save).</summary>
-        public static string PhotoDir => Path.Combine(Application.persistentDataPath, "TrailCam");
+        public static string PhotoDir => Path.Combine(Path.GetDirectoryName(SaveGame.FilePath) ?? "", "TrailCam");
         public static string PhotoPath(string file) => Path.Combine(PhotoDir, file);
 
         /// <summary>A name for the roll's next photo file.</summary>
@@ -114,6 +114,8 @@ namespace Game.Economy
             if (!TrailCamRules.Collect(Data, Config, Now, out coins, out xp, out var collected, out var dropped)) return false;
             foreach (var file in dropped)
                 try { if (!string.IsNullOrEmpty(file)) File.Delete(PhotoPath(file)); } catch (Exception) { /* a lost old photo is harmless */ }
+            // the player's other phone left this camera out (cloud save): the pictures are there, so there is nothing to keep here
+            Data.album.RemoveAll(p => collected.Contains(p) && !File.Exists(PhotoPath(p.file)));
             Wallet.Add(Currency.Coins, coins, "trail_camera", false);
             Progression.AddHunterXp(xp, "trail_camera");
             AnalyticsEvents.Log("trailcam_collect", ("photos", collected.Count), ("coins", coins), ("xp", xp),

@@ -10,6 +10,7 @@ dependencies {
     implementation 'com.applovin.mediation:unityads-adapter:4.22.0.0' // Packages/com.applovin.mediation.adapters.unityads.android/Editor/Dependencies.xml:4
     implementation 'com.applovin:applovin-sdk:13.7.1' // Packages/com.applovin.mediation.ads/AppLovin/Editor/Dependencies.xml:4
     implementation 'com.google.android.gms:play-services-base:18.11.1' // Packages/com.google.firebase.app/Firebase/Editor/AppDependencies.xml:16
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0' // Assets/_Game/Scripts/Editor/PlayGamesDependencies.xml:5
     implementation 'com.google.android.ump:user-messaging-platform:4.0.0' // Assets/_Game/Scripts/Editor/GoogleConsentDependencies.xml:5
     implementation 'com.google.firebase:firebase-analytics:24.0.0' // Packages/com.google.firebase.analytics/Firebase/Editor/AnalyticsDependencies.xml:12
     implementation 'com.google.firebase:firebase-analytics-unity:14.2.0' // Packages/com.google.firebase.analytics/Firebase/Editor/AnalyticsDependencies.xml:17

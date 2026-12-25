@@ -24,7 +24,7 @@ namespace Game.UI
     /// button on the right, a tag over each building, and the building panel when one is tapped. Players of the
     /// old game see the veteran welcome first (decision 7).
     /// </summary>
-    public sealed class FarmHomeView : MonoBehaviour
+    public sealed partial class FarmHomeView : MonoBehaviour
     {
         [SerializeField] HuntCatalog catalog;
         [SerializeField] FarmCatalog farmCatalog;
@@ -135,10 +135,12 @@ namespace Game.UI
         [SerializeField] Button welcomeOk;
         [SerializeField] TMP_Text welcomeOkLabel;
 
-        [Header("Farm alerts (M4)")]
-        [SerializeField] KitPanel notifyAsk;
-        [SerializeField] TMP_Text notifyTitle, notifyBody, notifyYesLabel, notifyNoLabel;
-        [SerializeField] Button notifyYes, notifyNo;
+        [Header("A question to the player: farm alerts (M4), the cloud save (M6)")]
+        [SerializeField] KitPanel ask;
+        [SerializeField] TMP_Text askTitle, askBody, askYesLabel, askNoLabel;
+        [SerializeField] Button askYes, askNo;
+        [SerializeField] Image askIcon;
+        [SerializeField] Sprite alertsIcon, cloudIcon;
 
         [Header("Loading")]
         [SerializeField] GameObject loadingCover;
@@ -172,8 +174,8 @@ namespace Game.UI
             if (passButton) passButton.onClick.AddListener(() => OpenPass("button"));
             if (store) store.PassWanted += PassFromStore;
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
-            if (notifyYes) notifyYes.onClick.AddListener(() => AnswerNotify(true));
-            if (notifyNo) notifyNo.onClick.AddListener(() => AnswerNotify(false));
+            if (askYes) askYes.onClick.AddListener(() => Answer(true));
+            if (askNo) askNo.onClick.AddListener(() => Answer(false));
             if (dailyButton) dailyButton.onClick.AddListener(OpenDaily);
             if (loginButton) loginButton.onClick.AddListener(() => OpenLogin(false));
             if (cameraButton) cameraButton.onClick.AddListener(OpenCamera);
@@ -197,6 +199,7 @@ namespace Game.UI
             Shop.Changed += ShowStarter;
             Shop.Finished += OnPurchase;
             HunterPass.Changed += ShowPass;
+            CloudOn();
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
             if (farmCamera) farmCamera.DogTapped += OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped += OnWorkshopTapped;
@@ -217,6 +220,7 @@ namespace Game.UI
             Shop.Changed -= ShowStarter;
             Shop.Finished -= OnPurchase;
             HunterPass.Changed -= ShowPass;
+            CloudOff();
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
             if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
             if (farmCamera) farmCamera.WorkshopTapped -= OnWorkshopTapped;
@@ -255,7 +259,8 @@ namespace Game.UI
             if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
             if (storeLabel) storeLabel.text = UiStrings.StoreTitle.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
-            Shop.Begin();    // M5: connects to Google Play; the starter pack's offer opens the day after too
+            CloudOpened();   // M6: what another phone stored, and this farm for it
+            BeginShop();     // M5: connects to Google Play; the starter pack's offer opens the day after too
             Ads.Ads.Prepare();   // M5: from the first won hunt on; where players must be asked first, AskConsent does
             Dog.Begin();     // so does the dog
             ShowWorkshopVisit(Workshop.Visit());   // M4: the workshop goes up the day after the first visit
@@ -322,14 +327,17 @@ namespace Game.UI
             ShowIncome();
             ShowDaily();   // a new day at midnight
             ShowRaid();    // a raid can start, and the trap spring, while the farm is open
+            BeginShop();
             Shop.Tick();
             ShowStarter();   // its time left
             WorkshopTick();
             PassVisit();     // a season can end, and the next begin, at midnight
             ShowPass();
+            CloudTick();
             TellNews();
             AskConsent();
             AskNotify();
+            AskCloud();
         }
 
         /// <summary>The next waiting message, once nothing covers the strip and the last one has been read.</summary>
@@ -350,7 +358,7 @@ namespace Game.UI
         /// <summary>Any panel but the store's and the pass's: the two that sell for money, and may say thanks.</summary>
         bool OtherPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
-                             || (workshopPanel && workshopPanel.IsOpen) || (notifyAsk && notifyAsk.IsOpen) || (settings && settings.IsOpen)
+                             || (workshopPanel && workshopPanel.IsOpen) || (ask && ask.IsOpen) || (settings && settings.IsOpen)
                              || Privacy.Asking;
 
         void ShowDaily()
@@ -392,6 +400,7 @@ namespace Game.UI
         void OpenStore(StoreTab tab, string from)
         {
             if (!store || SceneFlow.Loading || AnyPanelOpen) return;
+            BeginShop(true);
             store.Open(tab, from);
         }
 
@@ -757,6 +766,7 @@ namespace Game.UI
         // ---------- questions to the player ----------
 
         bool asked;   // one question a visit, and no second one on top of it
+        System.Action<bool> onAnswer;
 
         /// <summary>The farm has settled and nothing else is going on.</summary>
         bool Calm => Time.timeSinceLevelLoad >= 3f && !SceneFlow.Loading && !AnyPanelOpen && news.Count == 0 && !toast.Showing && seasonOver.ended == 0;
@@ -769,24 +779,38 @@ namespace Game.UI
             Privacy.Ask();
         }
 
+        void Ask(Sprite icon, Str title, Str body, Str yes, Str no, System.Action<bool> answer)
+        {
+            asked = true;
+            onAnswer = answer;
+            askIcon.sprite = icon;
+            askTitle.text = title.Text;
+            askBody.text = body.Text;
+            askYesLabel.text = yes.Text;
+            askNoLabel.text = no.Text;
+            ask.Open();
+        }
+
+        void Answer(bool yes)
+        {
+            ask.Close();
+            var answer = onAnswer;
+            onAnswer = null;
+            answer?.Invoke(yes);
+        }
+
         // ---------- farm alerts (M4; owner, 2026-12-16) ----------
 
         // after the first win: may we send farm alerts?
         void AskNotify()
         {
-            if (!notifyAsk || asked || !Calm || !PhoneNotifications.ShouldAsk) return;
-            asked = true;
-            notifyTitle.text = UiStrings.NotifyAskTitle.Text;
-            notifyBody.text = UiStrings.NotifyAskBody.Text;
-            notifyYesLabel.text = UiStrings.NotifyAskYes.Text;
-            notifyNoLabel.text = UiStrings.NotifyAskNo.Text;
+            if (!ask || asked || !Calm || !PhoneNotifications.ShouldAsk) return;
             PhoneNotifications.Asked();
-            notifyAsk.Open();
+            Ask(alertsIcon, UiStrings.NotifyAskTitle, UiStrings.NotifyAskBody, UiStrings.NotifyAskYes, UiStrings.NotifyAskNo, AnswerNotify);
         }
 
         void AnswerNotify(bool yes)
         {
-            notifyAsk.Close();
             if (!yes)
             {
                 PhoneNotifications.Answer(false, null);

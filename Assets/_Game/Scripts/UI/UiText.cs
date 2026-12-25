@@ -255,6 +255,8 @@ namespace Game.UI
         public static readonly Str CamAlbum = new Str("trail_cam.album", "Album");
         public static readonly Str CamAlbumEmpty = new Str("trail_cam.album_empty", "No photos yet.");
         public static readonly Str CamAlbumPage = new Str("trail_cam.album_page", "{0} of {1}");
+        /// <summary>A photo another phone took (M6), or whose file is gone.</summary>
+        public static readonly Str CamNotHere = new Str("trail_cam.not_here", "Not on this phone");
         public static readonly Str CamBack = new Str("trail_cam.back", "Back");
 
         // ---------- briefing (M3) ----------
@@ -493,6 +495,7 @@ namespace Game.UI
         public static readonly Str SettingsTabGraphics = new Str("settings.tab_graphics", "Graphics");
         public static readonly Str SettingsTabControls = new Str("settings.tab_controls", "Controls");
         public static readonly Str SettingsTabPrivacy = new Str("settings.tab_privacy", "Privacy");
+        public static readonly Str SettingsTabAccount = new Str("settings.tab_account", "Account");
         public static readonly Str SettingOn = new Str("settings.on", "On");
         public static readonly Str SettingOff = new Str("settings.off", "Off");
         public static readonly Str SettingAuto = new Str("settings.auto", "Auto");
@@ -523,6 +526,7 @@ namespace Game.UI
         public static readonly Str SettingsAutoGuess = new Str("settings.auto_guess", "Auto starts on {0} and measures this phone in the first hunt.");
 
         public static readonly Str PrivacyIntro = new Str("privacy.intro", "Your farm is saved on your phone, not with us. The game has no accounts and never asks for your name.");
+        public static readonly Str PrivacyIntroCloud = new Str("privacy.intro_cloud", "Your farm is saved on your phone and, while you are connected, in your Google Play Games account. We do not get it: the game has no accounts of its own and never asks for your name.");
         public static readonly Str PrivacyStatistics = new Str("privacy.statistics", "Statistics and crash reports");
         public static readonly Str PrivacyStatisticsOn = new Str("privacy.statistics_on", "Which hunts are played and where the game breaks, so that we can make it better.");
         public static readonly Str PrivacyStatisticsOff = new Str("privacy.statistics_off", "Off. Nothing about how you play is sent to us.");
@@ -545,6 +549,7 @@ namespace Game.UI
             Game.UI.Farm.SettingsTab.Sound => SettingsTabSound.Text,
             Game.UI.Farm.SettingsTab.Graphics => SettingsTabGraphics.Text,
             Game.UI.Farm.SettingsTab.Controls => SettingsTabControls.Text,
+            Game.UI.Farm.SettingsTab.Account => SettingsTabAccount.Text,
             _ => SettingsTabPrivacy.Text,
         };
 
@@ -585,6 +590,47 @@ namespace Game.UI
         public static string SettingOption(SettingKey k, int value) => k != SettingKey.QualityTier
             ? value == 0 ? SettingAuto.Text : value.ToString(CultureInfo.CurrentCulture)
             : value switch { 0 => SettingLow.Text, 1 => SettingMedium.Text, 2 => SettingHigh.Text, _ => SettingAuto.Text };
+
+        // ---------- the farm in the player's Google Play Games account (M6) ----------
+        // ("save", never "store": that is the shop's name)
+
+        public static readonly Str CloudLooking = new Str("cloud.looking", "Looking for a saved farm...");
+        public static readonly Str CloudIntro = new Str("cloud.intro", "Your farm can be saved in your Google Play Games account too. A new phone then gets it back, and two phones play the same farm.");
+        public static readonly Str CloudTitle = new Str("cloud.title", "Google Play Games");
+        public static readonly Str CloudOff = new Str("cloud.off", "Not connected. Your farm is only on this phone.");
+        public static readonly Str CloudFailed = new Str("cloud.failed", "Google Play Games did not answer. Check your connection and try again.");
+        public static readonly Str CloudConnect = new Str("cloud.connect", "Connect");
+        public static readonly Str CloudMoment = new Str("cloud.moment", "One moment...");
+        public static readonly Str CloudAs = new Str("cloud.as", "Connected as {0}.");
+        public static readonly Str CloudAsNobody = new Str("cloud.as_nobody", "Connected.");
+        public static readonly Str CloudSavedNow = new Str("cloud.saved_now", "Your farm was saved there just now.");
+        public static readonly Str CloudSavedAgo = new Str("cloud.saved_ago", "Your farm was last saved there {0} ago.");
+        public static readonly Str CloudSaved = new Str("cloud.saved", "Your farm is saved there.");
+        public static readonly Str CloudWaiting = new Str("cloud.waiting", "Your farm is on its way there. Until it arrives, it is safe on this phone.");
+        public static readonly Str CloudSaveNow = new Str("cloud.save_now", "Save now");
+        public static readonly Str CloudOther = new Str("cloud.other", "{0} is signed in on this phone, but this farm belongs to another account. It is only saved on this phone for now.");
+        public static readonly Str CloudOtherSure = new Str("cloud.other_sure", "This farm moves to {0}. If there is a farm already, the two become one.");
+        public static readonly Str CloudMove = new Str("cloud.move", "Move it here");
+        public static readonly Str CloudMoveSure = new Str("cloud.move_sure", "Yes, move it");
+        public static readonly Str CloudNewer = new Str("cloud.newer", "Your farm was saved by a newer version of the game. Update the game to go on with it.");
+        public static readonly Str CloudUpdate = new Str("cloud.update", "Update");
+        public static readonly Str CloudOffTitle = new Str("cloud.off_title", "Stop saving there");
+        public static readonly Str CloudOffNote = new Str("cloud.off_note", "What is saved stays in your account until you delete it in Google Play Games.");
+        public static readonly Str CloudTurnOff = new Str("cloud.turn_off", "Turn off");
+        public static readonly Str CloudAskTitle = new Str("cloud.ask_title", "Keep your farm safe");
+        public static readonly Str CloudAskBody = new Str("cloud.ask_body",
+            "Save your farm in your Google Play Games account too? If this phone breaks or you get a new one, your farm comes back. And you can play it on two phones.");
+        public static readonly Str CloudAskYes = new Str("cloud.ask_yes", "Yes, connect");
+        public static readonly Str CloudAskNo = new Str("cloud.ask_no", "Not now");
+        public static readonly Str CloudOnToast = new Str("cloud.on_toast", "Connected. Your farm is saved in your account too.");
+        public static readonly Str CloudLaterToast = new Str("cloud.later_toast", "You can connect it later, in Settings.");
+        public static readonly Str CloudFailedToast = new Str("cloud.failed_toast", "Google Play Games did not answer. You can try again in Settings.");
+        public static readonly Str CloudOtherToast = new Str("cloud.other_toast", "This farm belongs to another account. Settings has more about it.");
+        public static readonly Str CloudTold = new Str("cloud.told", "Your farm is now saved in your Google Play Games account too.");
+        public static readonly Str CloudRestored = new Str("cloud.restored", "Welcome back! Your farm is here again.");
+        public static readonly Str CloudJoined = new Str("cloud.joined", "What you did on your other phone is here now.");
+        /// <summary>The farm in Google's own list of saved games.</summary>
+        public static readonly Str CloudPage = new Str("cloud.page", "Farm level {0}, hunter level {1}");
 
         // ---------- ads watched for a reward (M5) ----------
         public static readonly Str AdDoubleHunt = new Str("ad.double_hunt", "Double it");

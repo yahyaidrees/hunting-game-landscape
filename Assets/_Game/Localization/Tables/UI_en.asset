@@ -1546,6 +1546,169 @@ MonoBehaviour:
     m_Localized: 'Ends in {0}. All {1} steps give:'
     m_Metadata:
       m_Items: []
+  - m_Id: 5211730151534592
+    m_Localized: Not on this phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643456
+    m_Localized: Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643457
+    m_Localized: 'Your farm is saved on your phone and, while you are connected,
+      in your Google Play Games account. We do not get it: the game has no accounts
+      of its own and never asks for your name.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643458
+    m_Localized: Looking for a saved farm...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643459
+    m_Localized: Your farm can be saved in your Google Play Games account too. A
+      new phone then gets it back, and two phones play the same farm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643460
+    m_Localized: Google Play Games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643461
+    m_Localized: Not connected. Your farm is only on this phone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643462
+    m_Localized: Google Play Games did not answer. Check your connection and try
+      again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643463
+    m_Localized: Connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643464
+    m_Localized: One moment...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643465
+    m_Localized: Connected as {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643466
+    m_Localized: Connected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643467
+    m_Localized: Your farm was saved there just now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643468
+    m_Localized: Your farm was last saved there {0} ago.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643469
+    m_Localized: Your farm is saved there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643470
+    m_Localized: Your farm is on its way there. Until it arrives, it is safe on this
+      phone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643471
+    m_Localized: Save now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643472
+    m_Localized: '{0} is signed in on this phone, but this farm belongs to another
+      account. It is only saved on this phone for now.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643473
+    m_Localized: This farm moves to {0}. If there is a farm already, the two become
+      one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643474
+    m_Localized: Move it here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643475
+    m_Localized: Yes, move it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643476
+    m_Localized: Your farm was saved by a newer version of the game. Update the game
+      to go on with it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643477
+    m_Localized: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643478
+    m_Localized: Stop saving there
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643479
+    m_Localized: What is saved stays in your account until you delete it in Google
+      Play Games.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643480
+    m_Localized: Turn off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643481
+    m_Localized: Keep your farm safe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643482
+    m_Localized: Save your farm in your Google Play Games account too? If this phone
+      breaks or you get a new one, your farm comes back. And you can play it on two
+      phones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643483
+    m_Localized: Yes, connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643484
+    m_Localized: Not now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643485
+    m_Localized: Connected. Your farm is saved in your account too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643486
+    m_Localized: You can connect it later, in Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643487
+    m_Localized: Google Play Games did not answer. You can try again in Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643488
+    m_Localized: This farm belongs to another account. Settings has more about it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643489
+    m_Localized: Your farm is now saved in your Google Play Games account too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643490
+    m_Localized: Welcome back! Your farm is here again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643491
+    m_Localized: What you did on your other phone is here now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5211730218643492
+    m_Localized: Farm level {0}, hunter level {1}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

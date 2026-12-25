@@ -1,6 +1,6 @@
 # Google Play's privacy forms: what to enter
 
-Answers for the first version with ads and purchases, for whoever fills in Play Console. They follow what the game and its libraries (Firebase, AppLovin MAX, Google AdMob, Unity Ads) send. Checked against Google's, Unity's and AppLovin's own pages on 24 and 25 December 2026.
+Answers for the first version with ads, purchases and the cloud save, for whoever fills in Play Console. They follow what the game and its libraries (Firebase, AppLovin MAX, Google AdMob, Unity Ads, Google Play Games) send. Checked against Google's, Unity's and AppLovin's own pages on 24 and 25 December 2026.
 
 All of it is on the **App content** page of Play Console, in the menu under Policy and programs.
 
@@ -33,12 +33,13 @@ If the page ever moves, the Remote Config value `privacy_policy_url` corrects th
 |---|---|
 | Does your app collect or share any of the required user data types? | Yes |
 | Is all of the user data collected by your app encrypted in transit? | Yes |
-| Which ways of creating an account does the app have? | None: players cannot create an account |
+| Which ways of creating an account does the app have? | None: players cannot create an account. (They can connect Google Play Games, but that account is Google's, not ours) |
+| If it then asks whether players can log in with accounts made outside the app | Yes: Google Play Games, to keep their progress. The game works without it |
 | Do you provide a way for users to request that their data is deleted? | Yes. If it asks for a web address: the policy's address with `#delete` at the end |
 
 ### The data types
 
-Tick these eight and nothing else. For **every one** of them the answers are the same:
+Tick these nine and nothing else. For **the first eight** the answers are the same:
 
 - **Collected** and **Shared**: tick both
 - **Processed ephemerally:** No
@@ -52,18 +53,26 @@ Only the purposes differ. Tick the same ones for "collected" and for "shared":
 | Personal info | User IDs | ✔ | | | |
 | Financial info | Purchase history | | ✔ | ✔ | |
 | App activity | App interactions | | ✔ | ✔ | ✔ |
-| App activity | Other actions | | ✔ | ✔ | ✔ |
+| App activity | Other actions | ✔ | ✔ | ✔ | ✔ |
 | App info and performance | Crash logs | | ✔ | ✔ | ✔ |
 | App info and performance | Diagnostics | ✔ | ✔ | ✔ | ✔ |
 | Device or other IDs | Device or other IDs | ✔ | ✔ | ✔ | ✔ |
+| App activity | Other user-generated content | ✔ | | | |
+
+**The ninth, Other user-generated content, is different:**
+
+- **Collected** only, not Shared
+- **Processed ephemerally:** No
+- **Required or optional:** Users can choose whether this data is collected
 
 ### Why these answers
 
 - **"Shared"** is for the ad companies, which also use the data for themselves. Firebase works for us only and would not count as sharing.
 - **"Required", although the game has switches:** Google allows "optional" only when every player everywhere can switch the collection off. Ads that are not personal still send some data, and Unity Ads and AdMob collect play time and crash data for themselves.
-- **User IDs** is there because Unity names it for Unity Ads. The game itself has no accounts.
-- **Not ticked, although you might expect it:** card details (Google Play takes the payment, we never see them), photos (the trail camera's pictures never leave the phone), names (the dog's name is not sent).
-- **AppLovin has no page with answers for this form.** What its privacy policy lists fits these eight types.
+- **The cloud save** puts the farm into the player's own Google account, where we cannot see it. Google's page about Play Games still asks developers to count what the game stores there. That is why Other actions has App functionality (the player's progress) and why the ninth type is there (the dog's name, which the player types).
+- **User IDs** is there because Unity names it for Unity Ads. It also covers the number of the player's Google Play Games profile.
+- **Not ticked, although you might expect it:** card details (Google Play takes the payment, we never see them), photos (the trail camera's pictures never leave the phone, and the picture beside a stored farm is drawn by the game), names (the player's name in Google Play Games is only shown on their own phone).
+- **AppLovin has no page with answers for this form.** What its privacy policy lists fits the first eight types.
 
 ## 3. Ads
 
@@ -136,7 +145,42 @@ Never tap a real ad in your own game: ad companies close accounts for it. Before
 
 The phone then gets test ads only.
 
-## 8. When a player asks about their data
+## 8. Before the cloud save works
+
+The game can save a player's farm in their Google Play Games account. Google needs these settings first, all in Play Console. The menu for steps 1 to 5 is Grow users > Play Games Services > Setup and management.
+
+### Step 1: the Play Games project
+
+1. Open **Configuration**. To the question whether the game already uses Google APIs, answer **"Yes, my game already uses Google APIs"**, choose the game's Firebase project from the list and press Use.
+2. If it asks for the "Google Play Games Services API", switch that on in Google Cloud for the same project.
+3. The page now shows the **Project ID** under the game's name: digits only. **Send that number to the agent.** It is public, not a secret, and belongs in `Assets/_Game/Data/Settings/Resources/CloudConfig.asset`. Until it is there, the game has no cloud save at all.
+
+### Step 2: the consent screen and two credentials
+
+On the same page, under Credentials:
+
+1. Press **Configure** beside the consent screen. The list of scopes must have `games` and `games_lite`. Publish it at once: neither needs a check by Google.
+2. Press **Add credential**, choose Android, then **Create OAuth client**. In Google Cloud choose Android, enter the package name `com.MetaphaseGames.PredatorHunting` and a SHA-1 fingerprint. Back in Play Console choose the new one from the list and save.
+3. Do this twice, because Google signs the game with another key than this PC does:
+
+   | For | SHA-1 fingerprint |
+   |---|---|
+   | The game from Google Play, test tracks included | In Play Console, on the App signing page (under Test and release): the one of the **app signing key**, not of the upload key |
+   | Test builds put on a phone by cable | `34:4F:09:C5:FA:0F:C9:19:5A:96:5A:D9:88:D2:D7:42:8D:CE:8F:5A` |
+
+### Step 3: Saved Games
+
+Under Configuration, press **Edit properties**, switch **Saved Games** to **ON** and save. Google may take up to 24 hours until it works.
+
+### Step 4: testers
+
+Under **Testers**, press Add testers and enter the Google addresses of everyone who tests, **your own included**. Until step 5 nobody else can connect.
+
+### Step 5: publish it, before the game
+
+For this Google wants the description, the category and the pictures filled in under Edit properties, as in the store listing. Then open **Publishing** and follow it. Do it at least two hours before a version with the cloud save goes to players.
+
+## 9. When a player asks about their data
 
 The player sends the support number from Settings > Privacy. To delete that player's data:
 
@@ -146,12 +190,14 @@ The player sends the support number from Settings > Privacy. To delete that play
 
 The data leaves the reports within 24 hours and is gone for good within 63 days. For a copy instead, export what the same page shows. You need at least the Editor role there.
 
+A farm in Google Play Games is out of your reach: only the player can delete it. The policy says how.
+
 ## What will change these answers
 
 | Change | What to do |
 |---|---|
-| Google Play Games sign-in and cloud save (M6) | Update the policy's sections "What stays on your phone" and "What the game sends", and check the account question and User IDs again |
+| The first version goes out without the cloud save (no number in `CloudConfig.asset`) | Leave out Other user-generated content, and App functionality on Other actions. In the policy, leave out what it says about Google Play Games |
 | Purchase checks on a server, planned before the soft launch | Add App functionality and Fraud prevention to Purchase history, and a sentence to the policy |
-| A test version with the questions after each hunt goes to a closed or open track | Add Other user-generated content: collected, not shared, optional, for Analytics |
+| A test version with the questions after each hunt goes to a closed or open track | Add Analytics to Other user-generated content |
 | The purchases package (Unity IAP) goes from 5.3.1 to 5.4 or newer | It then sends every purchase to Unity, also before a yes: do not, or ask first and add Unity's part to the policy and to Purchase history |
 | A new ad network or any other library that sends data | Check its own page for this form, and add it to the policy's list |
