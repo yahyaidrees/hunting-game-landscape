@@ -2,11 +2,9 @@ using System.Collections.Generic;
 using System.Text;
 using Game.Core.Audio;
 using Game.Hunt;
-using Game.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
 
 namespace Game.Editor
 {
@@ -18,7 +16,7 @@ namespace Game.Editor
     /// </summary>
     public static partial class GrayboxR01Builder
     {
-        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft, wood, purchase, collect, build, built, raid; }
+        internal sealed class ToolSounds { public SoundCue call, puff, trapSet, craft, wood, purchase, collect, build, built, raid, take; }
 
         /// <summary>The tools' sounds: the call and the puff on hunts, the trap and the bench on the farm.</summary>
         internal static ToolSounds EnsureToolSounds(StringBuilder log)
@@ -63,6 +61,7 @@ namespace Game.Editor
                 built = Cue("Cue_BuildDone", c => { c.clips = Clips("Farm", "SFX_BuildDone_01", "SFX_BuildDone_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.7f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.98f, 1.02f); c.priority = 40; c.placeholderFor = ""; }, log),
                 // a raid on the farm: the pack's howl, from beyond the fences
                 raid = AssetDatabase.LoadAssetAtPath<SoundCue>(CueDir + "/Cue_Wolf_Howl.asset"),
+                take = AssetDatabase.LoadAssetAtPath<SoundCue>(CueDir + "/Cue_Bolt.asset"),   // a gun taken from the rack
                 // the store: coins on a wooden counter (ElevenLabs, two takes trimmed and levelled)
                 purchase = Cue("Cue_Purchase", c => { c.clips = Clips("Farm", "SFX_Purchase_01", "SFX_Purchase_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
                 craft = Cue("Cue_Craft", c => { c.clips = Clips("Farm", "SFX_Craft_01", "SFX_Craft_02"); c.output = ui; c.spatialBlend = 0f; c.volume = 0.85f; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.priority = 40; c.placeholderFor = ""; }, log),
@@ -145,40 +144,6 @@ namespace Game.Editor
                 px[y * n + x] = new Color(0.98f, 0.78f, 0.36f, Mathf.Clamp01(a));
             }
             return Png(px, n);
-        }
-
-        /// <summary>A workshop tool's HUD button (beside Sense and the dog): its icon, the count left, a draining fill.</summary>
-        static void AddToolButton(RectTransform safe, string name, HuntTools.Tool tool, Vector2 position, string iconFile,
-                                  Font font, Sprite knob, Color tint, Color parchment)
-        {
-            var holder = NewRect(name, safe);
-            Anchor(holder, new Vector2(0f, 0.5f), position, new Vector2(120f, 120f));
-            var visual = NewRect("Button", holder);
-            Fill(visual, Vector2.zero, Vector2.zero);
-            var img = visual.gameObject.AddComponent<Image>();
-            img.sprite = knob; img.color = new Color(tint.r, tint.g, tint.b, 0.88f);
-            var button = visual.gameObject.AddComponent<Button>();
-            button.targetGraphic = img;
-            var icon = NewRect("Icon", visual);
-            Anchor(icon, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(78f, 78f));
-            var iconImg = icon.gameObject.AddComponent<Image>();
-            iconImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Game/Art/UI/Icons/{iconFile}.png");
-            iconImg.preserveAspect = true; iconImg.raycastTarget = false;
-            var fillRect = NewRect("Fill", visual);
-            Fill(fillRect, Vector2.zero, Vector2.zero);
-            var fill = fillRect.gameObject.AddComponent<Image>();
-            fill.sprite = knob; fill.color = new Color(0f, 0f, 0f, 0.55f); fill.raycastTarget = false;
-            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Vertical;
-            fill.fillOrigin = (int)Image.OriginVertical.Top; fill.fillAmount = 0f;
-            var count = NewText("Count", visual, font, "×3", 24, parchment, TextAnchor.LowerRight);
-            count.fontStyle = FontStyle.Bold;
-            Fill(count.rectTransform, new Vector2(8f, 6f), new Vector2(-14f, -6f));
-            visual.gameObject.SetActive(false);
-            var view = holder.gameObject.AddComponent<ToolButtonView>();
-            SetRefs(view, ("visual", visual.gameObject), ("button", button), ("fill", fill), ("count", count));
-            var so = new SerializedObject(view);
-            so.FindProperty("tool").enumValueIndex = (int)tool;
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

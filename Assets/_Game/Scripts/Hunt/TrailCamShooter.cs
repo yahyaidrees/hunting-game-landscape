@@ -32,7 +32,7 @@ namespace Game.Hunt
         [SerializeField] Vector2 animalDistance = new Vector2(3f, 4.6f);
         [Tooltip("The infrared flash: how bright, and where its light has gone (m): the night is black past it.")]
         [SerializeField] float flash = 1.1f;
-        [SerializeField] Vector2 flashReach = new Vector2(2f, 18f);
+        [SerializeField] float flashReach = 18f;
 
         public static TrailCamShooter Active { get; private set; }
 
@@ -253,7 +253,7 @@ namespace Game.Hunt
             readonly bool fog;
             readonly FogMode fogMode;
             readonly Color fogColor, ambSky, ambEquator, ambGround;
-            readonly float fogStart, fogEnd;
+            readonly float fogDensity;
             readonly UnityEngine.Rendering.AmbientMode ambMode;
             readonly Light sun;
             readonly Quaternion sunRot;
@@ -261,12 +261,12 @@ namespace Game.Hunt
             readonly float sunIntensity;
             readonly Vector4 grade;
 
-            public FlashNight(Quaternion view, float flash, Vector2 reach)
+            public FlashNight(Quaternion view, float flash, float reach)
             {
                 env = EnvTimeOfDay.Active;
                 mode = env ? env.mode : EnvTimeOfDay.Mode.Day;
                 fog = RenderSettings.fog; fogMode = RenderSettings.fogMode; fogColor = RenderSettings.fogColor;
-                fogStart = RenderSettings.fogStartDistance; fogEnd = RenderSettings.fogEndDistance;
+                fogDensity = RenderSettings.fogDensity;
                 ambMode = RenderSettings.ambientMode;
                 ambSky = RenderSettings.ambientSkyColor; ambEquator = RenderSettings.ambientEquatorColor; ambGround = RenderSettings.ambientGroundColor;
                 if (env) env.SetMode(EnvTimeOfDay.Mode.Night);
@@ -276,10 +276,9 @@ namespace Game.Hunt
 
                 Shader.SetGlobalVector(GradeParams, new Vector4(grade.x, grade.y, grade.z, 0f));   // night fog: the fog colour
                 RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;   // (the scenes' own mode: others are not in a build)
                 RenderSettings.fogColor = Color.black;
-                RenderSettings.fogStartDistance = reach.x;
-                RenderSettings.fogEndDistance = reach.y;
+                RenderSettings.fogDensity = 1.6f / Mathf.Max(1f, reach);   // a trace of light is left at the flash's reach
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
                 RenderSettings.ambientSkyColor = RenderSettings.ambientSkyColor * 0.35f;
                 RenderSettings.ambientEquatorColor = RenderSettings.ambientEquatorColor * 0.35f;
@@ -297,7 +296,7 @@ namespace Game.Hunt
                 if (sun) { sun.transform.rotation = sunRot; sun.color = sunColor; sun.intensity = sunIntensity; }
                 Shader.SetGlobalVector(GradeParams, grade);
                 RenderSettings.fog = fog; RenderSettings.fogMode = fogMode; RenderSettings.fogColor = fogColor;
-                RenderSettings.fogStartDistance = fogStart; RenderSettings.fogEndDistance = fogEnd;
+                RenderSettings.fogDensity = fogDensity;
                 RenderSettings.ambientMode = ambMode;
                 RenderSettings.ambientSkyColor = ambSky; RenderSettings.ambientEquatorColor = ambEquator; RenderSettings.ambientGroundColor = ambGround;
                 if (env) { env.SetMode(mode); env.Apply(); }

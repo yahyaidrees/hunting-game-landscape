@@ -1,4 +1,5 @@
 using Game.Hunt;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,10 +14,15 @@ namespace Game.UI
     {
         [SerializeField] GameObject visual;
         [SerializeField] Button button;
-        [Tooltip("Filled image over the button (Filled, Vertical, from the top).")]
+        [Tooltip("Filled image over the button (Filled, Radial 360).")]
         [SerializeField] Image cooldownFill;
-        [SerializeField] Text label;
+        [Tooltip("The dog's name, under the button.")]
+        [SerializeField] TMP_Text label;
+        [Tooltip("Seconds left, over the button.")]
+        [SerializeField] TMP_Text seconds;
         [SerializeField] CanvasGroup group;
+
+        int shownSeconds = -1;
 
         void Awake() => button.onClick.AddListener(OnClick);
 
@@ -35,7 +41,8 @@ namespace Game.UI
             float f = dog.Busy ? 1f : dog.CooldownFraction;
             cooldownFill.fillAmount = f;
             if (group) group.alpha = dog.Quiet ? 0.45f : 1f;
-            if (label) label.text = dog.Busy || f <= 0f ? dog.Name : Mathf.CeilToInt(dog.CooldownRemaining).ToString();
+            if (label.text != dog.Name) label.text = dog.Name;
+            HunterSenseButtonView.Count(seconds, ref shownSeconds, dog.Busy ? 0 : Mathf.CeilToInt(dog.CooldownRemaining));
         }
     }
 }

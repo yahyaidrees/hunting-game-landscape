@@ -104,8 +104,8 @@ namespace Game.Hunt
         public override string Detail => Hunt.defendDetail.Replace("{wave}", WaveNumber.ToString()).Replace("{waves}", Waves.ToString())
                                          .Replace("{found}", Session.Report.breaches.ToString()).Replace("{total}", maxBreaches.ToString());
 
-        public override string ResultStats(HuntReport r, int minutes, int seconds) =>
-            $"Time  {minutes}:{seconds:00}   Dogs driven off  {r.raidersDown}   Got through  {r.breaches}   Shots  {r.shots}";
+        public override (string label, string value)[] ResultStats(HuntReport r) =>
+            new[] { ("Dogs driven off", r.raidersDown.ToString()), ("Got through", r.breaches.ToString()), ("Shots", r.shots.ToString()) };
 
         public override void Bind(HuntSession session, HuntSetup setup)
         {

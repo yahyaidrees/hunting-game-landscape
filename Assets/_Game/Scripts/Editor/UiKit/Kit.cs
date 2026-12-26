@@ -185,6 +185,24 @@ namespace Game.Editor.UiKit
             return b;
         }
 
+        /// <summary>A sheet in the middle of the screen: drop shadow, parchment, wooden header with the title.</summary>
+        public static RectTransform Sheet(Transform parent, string name, Vector2 size, out TextMeshProUGUI title)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            var card = Place(Rect(name, parent), middle, Vector2.zero, size, middle);
+            var shadow = Stretch(Rect("Shadow", card), -34f, -46f, -34f, -22f);
+            Image(shadow, Sprite("S_Shadow"), Color.white, UnityEngine.UI.Image.Type.Sliced);
+            var paper = Stretch(Rect("Paper", card));
+            Image(paper, Sprite("S_Panel"), Color.white, UnityEngine.UI.Image.Type.Tiled, true);
+            var header = Rect("Header", card);
+            header.anchorMin = new Vector2(0f, 1f); header.anchorMax = Vector2.one; header.pivot = new Vector2(0.5f, 1f);
+            header.offsetMin = new Vector2(5f, -97f); header.offsetMax = new Vector2(-5f, -5f);
+            Image(header, Sprite("S_Header"), Color.white, UnityEngine.UI.Image.Type.Tiled);
+            title = TextChild(header, "Title", "Title", Font.Title, 52f, UiPalette.Parchment, TextAlignmentOptions.Center, Style.Outlined);
+            Stretch(title.rectTransform, 120f, 4f, 120f, 0f);
+            return card;
+        }
+
         /// <summary>A progress bar (dark track, tinted fill); the fill's width is set through its anchorMax.x.</summary>
         public static RectTransform Bar(Transform parent, string name, Vector2 size, Color fill, float value)
         {

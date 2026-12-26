@@ -1,4 +1,5 @@
 using Game.Hunt;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,8 +12,8 @@ namespace Game.UI
     public sealed class MentorView : MonoBehaviour
     {
         [SerializeField] CanvasGroup group;
-        [SerializeField] Text speaker;
-        [SerializeField] Text line;
+        [SerializeField] TMP_Text speaker;
+        [SerializeField] TMP_Text line;
         [Tooltip("The speaker's picture, left of the text (optional).")]
         [SerializeField] Image portrait;
         [Tooltip("Shown with the picture (its frame); the picture's own object when empty.")]
@@ -61,7 +62,7 @@ namespace Game.UI
 
         void Update()
         {
-            float target = Time.unscaledTime < hideAt ? 1f : 0f;
+            float target = Time.unscaledTime < hideAt && !MapPanelView.OnScreen ? 1f : 0f;
             group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeSeconds));
         }
     }

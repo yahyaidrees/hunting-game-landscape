@@ -38,10 +38,30 @@ MonoBehaviour:
     title: Scent-cover jacket
     later: 1
   - track: 0
+    level: 4
+    id: weapon_oak_classic
+    title: Oak Classic rifle (gun rack)
+    later: 0
+  - track: 0
     level: 5
     id: gear_quiet_boots
     title: Quiet boots
     later: 1
+  - track: 0
+    level: 6
+    id: weapon_ammo_stock
+    title: Ammo Stock rifle (gun rack)
+    later: 0
+  - track: 0
+    level: 8
+    id: weapon_camo_silencer
+    title: Camo Silencer rifle (gun rack)
+    later: 0
+  - track: 0
+    level: 10
+    id: weapon_stag_hunter
+    title: Stag Hunter rifle (gun rack)
+    later: 0
   - track: 1
     level: 3
     id: region_r02

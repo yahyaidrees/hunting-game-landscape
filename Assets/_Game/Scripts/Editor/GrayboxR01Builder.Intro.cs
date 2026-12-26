@@ -7,7 +7,6 @@ using Game.Core.Rendering;
 using Game.Hunt;
 using Game.Player;
 using Game.Tracking;
-using Game.UI;
 using Game.Weapons;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -166,7 +165,7 @@ namespace Game.Editor
                 ("goatBleat", bleat), ("owl", owl), ("wolfHowl", howl), ("farmerPortrait", mentor ? mentor.farmerPortrait : null));
 
             BuildStoryCast(go.transform, intro, farmerAnim, W, rot, log);   // hunts 3 to 5: the openings' cast, the rescues' props
-            BuildIntroScreen(scene, intro, log);
+            HuntHudBuilder.CutsceneScreen(scene, intro, log);
             log.AppendLine("intro: farmer, wolf and young goat, rifle prop, camp fire, night sounds, shot camera, screen");
         }
 
@@ -256,7 +255,7 @@ namespace Game.Editor
         /// its source file: the view model's copy is cut down to what the hunter sees, which is a rifle without a butt.
         /// Left out are the spare cartridges and the clip of the reload, which hang in the air under it.
         /// </summary>
-        static Mesh WholeRifle(GameObject viewModel, string name, out Material[] materials, out float buttDistance)
+        static Mesh WholeRifle(GameObject viewModel, string name, out Material[] materials, out float buttDistance, int triangles = 3500)
         {
             var smr = viewModel.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "HuntingRifle");
             var bones = smr.bones;
@@ -265,28 +264,17 @@ namespace Game.Editor
             var scope = fitted.FirstOrDefault(r => r.name == "Scope");
             var full = AssetDatabase.LoadAllAssetsAtPath(RifleArt + "/Model/FP_HuntingRifle.fbx").OfType<Mesh>().First(m => m.name == smr.name);
             string[] loose = { "Bullet1", "Bullet2", "Magazine" };
-            var src = WeaponKitBuilder.TrimHidden(full, full.boneWeights.Select(w => !loose.Contains(bones[w.boneIndex0].name)).ToArray(), smr.name);
+            var held = WeaponKitBuilder.TrimHidden(full, full.boneWeights.Select(w => !loose.Contains(bones[w.boneIndex0].name)).ToArray(), smr.name);
+            var src = MeshReducer.Reduce(held, null, new MeshReducer.Options { triangles = triangles }, smr.name);
+            if (src != held) Object.DestroyImmediate(held);
             var bind = src.bindposes;
             Vector3 BonePoint(string n) { int i = Bone(n); return i < 0 ? src.bounds.center : bind[i].inverse.MultiplyPoint3x4(Vector3.zero); }
 
-            // the frame: z along the barrel toward the muzzle (the far end from the trigger), y up toward the scope,
-            // origin at the trigger (where the right hand holds it)
-            var bb = src.bounds;
-            Vector3 axis = bb.size.x >= bb.size.y && bb.size.x >= bb.size.z ? Vector3.right : bb.size.y >= bb.size.z ? Vector3.up : Vector3.forward;
-            Vector3 grip = BonePoint("Trigger");
-            float lo = Vector3.Dot(bb.min, axis), hi = Vector3.Dot(bb.max, axis), g = Vector3.Dot(grip, axis);
-            bool muzzleHigh = hi - g > g - lo;
-            Vector3 fwd = muzzleHigh ? axis : -axis;
-            buttDistance = muzzleHigh ? g - lo : hi - g;
+            // the origin is where the right hand holds it
             var weapon = bind[Bone("Weapon")].inverse;
             Matrix4x4 OnTheGun(Transform t) => weapon * Matrix4x4.TRS(t.localPosition, t.localRotation, t.localScale);
-            Vector3 up = Vector3.Cross(fwd, Vector3.right).sqrMagnitude > 0.1f ? Vector3.ProjectOnPlane(Vector3.forward, fwd) : Vector3.up;
-            if (scope)
-            {
-                Vector3 toScope = Vector3.ProjectOnPlane(OnTheGun(scope.transform).MultiplyPoint3x4(scope.GetComponent<MeshFilter>().sharedMesh.bounds.center) - grip, fwd);
-                if (toScope.sqrMagnitude > 1e-4f) up = toScope.normalized;
-            }
-            var frame = Matrix4x4.TRS(grip, Quaternion.LookRotation(fwd, up), Vector3.one).inverse;
+            var frame = GunFrame(src.bounds, BonePoint("Trigger"),
+                scope ? OnTheGun(scope.transform).MultiplyPoint3x4(scope.GetComponent<MeshFilter>().sharedMesh.bounds.center) : (Vector3?)null, out buttDistance);
 
             var parts = new System.Collections.Generic.List<CombineInstance>();
             var mats = new System.Collections.Generic.List<Material>();
@@ -310,6 +298,27 @@ namespace Game.Editor
             Object.DestroyImmediate(src);
             materials = mats.ToArray();
             return mesh;
+        }
+
+        /// <summary>
+        /// From a gun's mesh to the gun's own frame: z along the barrel toward the muzzle (the far end from the grip), y up
+        /// toward what sits on top of it, origin at the grip.
+        /// </summary>
+        static Matrix4x4 GunFrame(Bounds box, Vector3 grip, Vector3? top, out float buttDistance)
+        {
+            Vector3 size = box.size;
+            Vector3 axis = size.x >= size.y && size.x >= size.z ? Vector3.right : size.y >= size.z ? Vector3.up : Vector3.forward;
+            float lo = Vector3.Dot(box.min, axis), hi = Vector3.Dot(box.max, axis), g = Vector3.Dot(grip, axis);
+            bool muzzleHigh = hi - g > g - lo;
+            Vector3 fwd = muzzleHigh ? axis : -axis;
+            buttDistance = muzzleHigh ? g - lo : hi - g;
+            Vector3 up = Vector3.Cross(fwd, Vector3.right).sqrMagnitude > 0.1f ? Vector3.ProjectOnPlane(Vector3.forward, fwd) : Vector3.up;
+            if (top.HasValue)
+            {
+                Vector3 toTop = Vector3.ProjectOnPlane(top.Value - grip, fwd);
+                if (toTop.sqrMagnitude > 1e-4f * size.sqrMagnitude) up = toTop.normalized;
+            }
+            return Matrix4x4.TRS(grip, Quaternion.LookRotation(fwd, up), Vector3.one).inverse;
         }
 
         // The camp fire for the night: flames and sparks, and a warm light that wavers.
@@ -604,117 +613,6 @@ namespace Game.Editor
             if (tod) { tod.dawn = p; EditorUtility.SetDirty(tod); }
             log.AppendLine("dawn preset: warm grade, amber horizon, low sun in the east-north-east");
             return p;
-        }
-
-        // ---------- the intro's screen ----------
-
-        static void BuildIntroScreen(UnityEngine.SceneManagement.Scene scene, IntroCutscene intro, StringBuilder log)
-        {
-            foreach (var g in scene.GetRootGameObjects()) if (g.name == "HUD_Intro") Object.DestroyImmediate(g);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Color parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);
-            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-
-            var root = new GameObject("HUD_Intro", typeof(RectTransform));
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
-            var canvas = root.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 30;
-            var scaler = root.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
-            root.AddComponent<GraphicRaycaster>();
-            var rootRect = (RectTransform)root.transform;
-
-            RectTransform Bar(string name, float anchorY)
-            {
-                var r = NewRect(name, rootRect);
-                r.anchorMin = new Vector2(0f, anchorY); r.anchorMax = new Vector2(1f, anchorY);
-                r.pivot = new Vector2(0.5f, anchorY);
-                r.anchoredPosition = Vector2.zero; r.sizeDelta = Vector2.zero;
-                var img = r.gameObject.AddComponent<Image>(); img.color = Color.black; img.raycastTarget = false;
-                return r;
-            }
-            var top = Bar("TopBar", 1f);
-            var bottom = Bar("BottomBar", 0f);
-
-            var safe = NewRect("SafeArea", rootRect);
-            Stretch(safe);
-            safe.gameObject.AddComponent<SafeAreaFitter>();
-
-            // the subtitle, low in the frame over the bottom bar
-            var sub = NewRect("Subtitle", safe);
-            Anchor(sub, new Vector2(0.5f, 0f), new Vector2(0f, 112f), new Vector2(1240f, 124f));
-            var subGroup = sub.gameObject.AddComponent<CanvasGroup>();
-            subGroup.blocksRaycasts = false; subGroup.interactable = false;
-            var frame = NewRect("Portrait", sub);
-            frame.anchorMin = frame.anchorMax = new Vector2(0f, 0.5f); frame.pivot = new Vector2(0f, 0.5f);
-            frame.anchoredPosition = Vector2.zero; frame.sizeDelta = new Vector2(112f, 112f);
-            var frameImg = frame.gameObject.AddComponent<Image>(); frameImg.color = amber; frameImg.raycastTarget = false;
-            var pic = NewRect("Picture", frame);
-            Fill(pic, new Vector2(3f, 3f), new Vector2(-3f, -3f));
-            var picImg = pic.gameObject.AddComponent<Image>(); picImg.preserveAspect = true; picImg.raycastTarget = false;
-            var who = NewText("Speaker", sub, font, "Farmer", 28, amber, TextAnchor.UpperLeft);
-            who.fontStyle = FontStyle.Bold;
-            Fill(who.rectTransform, new Vector2(136f, 78f), new Vector2(0f, -6f));
-            who.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-            var said = NewText("Line", sub, font, "", 40, parchment, TextAnchor.UpperLeft);
-            said.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Fill(said.rectTransform, new Vector2(136f, 0f), new Vector2(0f, -42f));
-            said.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
-
-            // the caption, upper middle
-            var cap = NewRect("Caption", safe);
-            Anchor(cap, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), new Vector2(1400f, 90f));
-            var capGroup = cap.gameObject.AddComponent<CanvasGroup>();
-            capGroup.blocksRaycasts = false; capGroup.interactable = false;
-            var capText = NewText("Text", cap, font, "", 54, parchment, TextAnchor.MiddleCenter);
-            capText.fontStyle = FontStyle.Italic;
-            Stretch(capText.rectTransform);
-            capText.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
-
-            // the black screen (over the picture, under the skip button)
-            var black = NewRect("Black", rootRect);
-            Stretch(black);
-            var blackImg = black.gameObject.AddComponent<Image>(); blackImg.color = Color.black;
-            // the trail camera's photo (hunt 6): over the picture and the bars, under the black; the flash over both
-            var photo = NewRect("Photo", rootRect);
-            Stretch(photo);
-            photo.SetSiblingIndex(black.GetSiblingIndex());
-            var photoBack = photo.gameObject.AddComponent<Image>(); photoBack.color = Color.black; photoBack.raycastTarget = false;
-            var photoGroup = photo.gameObject.AddComponent<CanvasGroup>();
-            photoGroup.alpha = 0f; photoGroup.blocksRaycasts = false; photoGroup.interactable = false;
-            var picture = NewRect("Picture", photo);
-            Stretch(picture);
-            var pictureImg = picture.gameObject.AddComponent<RawImage>(); pictureImg.raycastTarget = false;
-            var pictureFit = picture.gameObject.AddComponent<AspectRatioFitter>();
-            pictureFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            pictureFit.aspectRatio = 16f / 9f;
-            var flash = NewRect("Flash", rootRect);
-            Stretch(flash);
-            var flashImg = flash.gameObject.AddComponent<Image>(); flashImg.color = new Color(1f, 1f, 1f, 0f); flashImg.raycastTarget = false;
-            flashImg.enabled = false;
-            cap.SetParent(rootRect, true); cap.SetAsLastSibling();   // captions show over the black
-
-            // skip, top right
-            var skipRect = NewRect("Skip", safe);
-            Anchor(skipRect, new Vector2(1f, 1f), new Vector2(-150f, -70f), new Vector2(220f, 84f));
-            safe.SetAsLastSibling();
-            var skipImg = skipRect.gameObject.AddComponent<Image>();
-            skipImg.color = new Color(0f, 0f, 0f, 0.45f);
-            var skipBtn = skipRect.gameObject.AddComponent<Button>();
-            skipBtn.targetGraphic = skipImg;
-            var skipGroup = skipRect.gameObject.AddComponent<CanvasGroup>();
-            var skipLabel = NewText("Label", skipRect, font, "Skip  ▶", 36, parchment, TextAnchor.MiddleCenter);
-            Stretch(skipLabel.rectTransform);
-
-            var view = root.AddComponent<IntroCutsceneView>();
-            SetRefs(view, ("intro", intro), ("canvas", canvas), ("topBar", top), ("bottomBar", bottom),
-                ("subtitle", subGroup), ("speaker", who), ("line", said), ("portrait", picImg),
-                ("caption", capGroup), ("captionText", capText), ("black", blackImg), ("skip", skipBtn), ("skipGroup", skipGroup),
-                ("photo", photoGroup), ("photoImage", pictureImg), ("photoFit", pictureFit), ("flash", flashImg));
-            log.AppendLine("intro screen: bars, subtitle with portrait, caption, fade, skip, photo and flash");
         }
     }
 }

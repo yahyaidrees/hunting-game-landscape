@@ -1,5 +1,6 @@
 using Game.Ads;
 using Game.Tracking;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -18,7 +19,7 @@ namespace Game.UI
         [SerializeField] GameObject card;
         [SerializeField] AdOfferButton watch;
         [SerializeField] Button notNow;
-        [SerializeField] Text title, body, notNowLabel;
+        [SerializeField] TMP_Text title, body, notNowLabel;
         [Tooltip("With less of the wait left than this, it is not worth an ad (s).")]
         [SerializeField] float worthSeconds = 5f;
 

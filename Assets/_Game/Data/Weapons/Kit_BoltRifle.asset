@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponKit
   definition: {fileID: 11400000, guid: ee4a5e09f563e3443a37c68e6f97f096, type: 2}
   viewModel: {fileID: 288188089217040838, guid: ac91fedf348ee4a46803d64ced49b991, type: 3}
-  animations: {fileID: 22100000, guid: fa548077e86b1d84b8f8b60c7be4b290, type: 2}
+  animations: {fileID: 22100000, guid: 0f8099d2b0298b745a6c1772cb6f0c81, type: 2}
   modelOffset: {x: 0.016, y: -1.602, z: 0.294}
   hipPosition: {x: 0, y: 0, z: 0}
   aimPosition: {x: 0, y: 0, z: 0.05}
@@ -41,3 +41,5 @@ MonoBehaviour:
     crouchDip: 0.025
     smoothing: 0.09
     aimedMotion: 0.2
+  kickBack: 0.4
+  gunAtRest: {x: 0.054706313, y: 1.529833, z: -0.19082463}

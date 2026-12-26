@@ -55,7 +55,7 @@ namespace Game.Weapons
         readonly RaycastHit[] hits = new RaycastHit[16];
         readonly System.Collections.Generic.List<Vector3> path = new System.Collections.Generic.List<Vector3>();
         bool scopeWanted;
-        float scopeAmount, nextShotTime, reloadDoneTime = -1f, breathLeft, recoverUntil, recoil, exertion;
+        float scopeAmount, nextShotTime, reloadDoneTime = -1f, breathLeft, recoverUntil, recoil, exertion, kickBack = 1f;
 
         public WeaponDefinition Weapon => weapon;
         /// <summary>The workshop's better scope is fitted (set by the hunt's loadout from the save).</summary>
@@ -95,11 +95,19 @@ namespace Game.Weapons
             return wind.Direction * (wind.Strength * 2f * WindDriftAt100m / (t * t));
         }
 
-        /// <summary>Takes up another weapon (from its kit): its handling, where it sits in the hands, a full magazine.</summary>
-        public void Equip(WeaponDefinition definition, Vector3 hip, Vector3 aim)
+        /// <summary>The recoil (degrees) that is left of it after a moment.</summary>
+        public static float Settle(float recoil, float seconds) => Mathf.MoveTowards(recoil, 0f, seconds * Mathf.Max(6f, recoil * 4f));
+        /// <summary>How the recoil moves the gun in the view: back (a gun can make a smaller share of it), and its muzzle up.</summary>
+        public static Vector3 KickMove(float recoil, float share) => new Vector3(0f, 0f, -recoil * 0.012f * share);
+        public static Quaternion KickTurn(float recoil) => Quaternion.Euler(-recoil * 2f, 0f, 0f);
+
+        /// <summary>Takes up another weapon (from its kit): its handling, where it sits in the hands, how much of the jump back
+        /// it makes, a full magazine.</summary>
+        public void Equip(WeaponDefinition definition, Vector3 hip, Vector3 aim, float kick = 1f)
         {
             if (!definition) return;
             weapon = definition;
+            kickBack = kick;
             hipPosition = hip;
             aimPosition = aim;
             Ammo = weapon.magazineSize;
@@ -142,15 +150,15 @@ namespace Game.Weapons
                             * (HoldingBreath ? weapon.holdBreathSwayMultiplier : RecoveringBreath ? 1.8f : 1f);
             float t = Time.time * weapon.swaySpeed;
             Vector2 sway = new Vector2(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f) * (2f * amplitude);
-            recoil = Mathf.MoveTowards(recoil, 0f, dt * Mathf.Max(6f, recoil * 4f));
+            recoil = Settle(recoil, dt);
             controller.AimOffset = sway + new Vector2(0f, recoil);
 
             if (weaponModel)
             {
                 bool showModel = scopeAmount < 0.85f;
                 if (weaponModel.gameObject.activeSelf != showModel) weaponModel.gameObject.SetActive(showModel);
-                weaponModel.localPosition = Vector3.Lerp(hipPosition, aimPosition, s) + new Vector3(0f, 0f, -recoil * 0.012f);
-                weaponModel.localRotation = Quaternion.Euler(-recoil * 2f, 0f, 0f);
+                weaponModel.localPosition = Vector3.Lerp(hipPosition, aimPosition, s) + KickMove(recoil, kickBack);
+                weaponModel.localRotation = KickTurn(recoil);
             }
         }
 

@@ -1,4 +1,5 @@
 using Game.Tracking;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,9 +9,13 @@ namespace Game.UI
     public sealed class HunterSenseButtonView : MonoBehaviour
     {
         [SerializeField] Button button;
-        [Tooltip("Filled image over the button (Filled, Vertical, from the top).")]
+        [Tooltip("Filled image over the button (Filled, Radial 360).")]
         [SerializeField] Image cooldownFill;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
+        [Tooltip("Seconds left, over the button.")]
+        [SerializeField] TMP_Text seconds;
+
+        int shownSeconds = -1;
 
         void Awake() => button.onClick.AddListener(OnClick);
 
@@ -27,7 +32,17 @@ namespace Game.UI
             cooldownFill.fillAmount = f;
             bool ready = f <= 0f;
             if (button.interactable != ready) button.interactable = ready;
-            if (label) label.text = ready || !sys ? "Sense" : Mathf.CeilToInt(sys.SenseCooldownRemaining).ToString();
+            Count(seconds, ref shownSeconds, ready || !sys ? 0 : Mathf.CeilToInt(sys.SenseCooldownRemaining));
         }
+
+        /// <summary>The seconds of a wait over its button; nothing at none. The text changes only with the number.</summary>
+        internal static void Count(TMP_Text t, ref int shown, int seconds)
+        {
+            if (seconds == shown || !t) return;
+            shown = seconds;
+            t.text = seconds > 0 ? seconds.ToString(System.Globalization.CultureInfo.CurrentCulture) : "";
+        }
+
+        void OnEnable() { if (label) label.text = UiStrings.HudSense.Text; }
     }
 }

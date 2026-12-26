@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponDefinition
   displayName: Bolt-action rifle
   itemId: weapon_bolt_rifle
+  picture: {fileID: 21300000, guid: 52989f825fdc01f46989c2d5bce92164, type: 3}
   shotSound: {fileID: 11400000, guid: 309ddc91634333f4681e57e068626de3, type: 2}
+  description: Hits harder and reaches further than the hunting rifle, through a
+    stronger scope. It takes longer to reload.
+  coins: 0
+  howToGet: It is the daily reward on day 7. Look under Rewards on the farm.
+  ownersOnly: 0
   magazineSize: 5
   cycleSeconds: 0.9
   reloadSeconds: 3
@@ -24,6 +30,9 @@ MonoBehaviour:
   hipFieldOfView: 60
   scopeFieldOfView: 9
   scopeInSeconds: 0.2
+  scopeUpgradeItem: 
+  upgradedScopeFieldOfView: 10
+  upgradedScopeSwayDegrees: 0.5
   scopeSwayDegrees: 0.4
   hipSwayDegrees: 1.5
   swaySpeed: 0.45

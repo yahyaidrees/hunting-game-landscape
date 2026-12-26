@@ -27,7 +27,7 @@ namespace Game.Editor
         }
 
         /// <summary>The button in its holder; it stays hidden until its screen has a reward to offer.</summary>
-        static AdOfferButton AdOffer(Transform parent, string name, char kind, Vector2 anchor, Vector2 pos, Vector2 size)
+        internal static AdOfferButton AdOffer(Transform parent, string name, char kind, Vector2 anchor, Vector2 pos, Vector2 size)
         {
             var holder = Kit.Place(Kit.Rect(name, parent), anchor, pos, size, anchor);
             var button = Kit.Button(holder, "Button", "", kind, UiPalette.Slate, Parchment, Kit.Style.Outlined, "Watch");

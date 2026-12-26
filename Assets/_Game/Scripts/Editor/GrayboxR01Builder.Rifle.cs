@@ -54,9 +54,12 @@ namespace Game.Editor
             var clipSettings = mi.clipAnimations.Length > 0 ? mi.clipAnimations : mi.defaultClipAnimations;
             bool reimport = mi.materialImportMode != ModelImporterMaterialImportMode.None || mi.animationType != ModelImporterAnimationType.Generic
                             || mi.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel || mi.clipAnimations.Length == 0
+                            || mi.meshCompression != ModelImporterMeshCompression.Off
                             || clipSettings.Any(c => c.loopTime != c.name.Contains("Idle"));
             if (reimport)
             {
+                // the old project had "High": every point rounded by up to 2 mm, and the bolt and the receiver looked crumpled
+                mi.meshCompression = ModelImporterMeshCompression.Off;
                 mi.materialImportMode = ModelImporterMaterialImportMode.None;
                 mi.animationType = ModelImporterAnimationType.Generic;
                 mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -71,6 +74,10 @@ namespace Game.Editor
                 [WeaponViewModel.Ready] = C("Ready"), [WeaponViewModel.Idle] = C("Idle"), [WeaponViewModel.Fire] = C("Fire"),
                 [WeaponViewModel.Reload] = C("Reload"), [WeaponViewModel.ReloadEmpty] = C("ReloadEmpty"),
             };
+            var (reload, reloadRight, emptyRight) = EnsureReloads(model, C("Reload"), C("ReloadPart2"), C("ReloadPart3"), C("ReloadEmpty"));
+            roles[WeaponViewModel.Reload] = reload;
+            var closedRoles = new Dictionary<string, AnimationClip>(roles) { [WeaponViewModel.Reload] = reloadRight, [WeaponViewModel.ReloadEmpty] = emptyRight };
+            closedRifleClips = WeaponKitBuilder.EnsureOverride(ClosedRifleOverridePath, closedRoles, log);
 
             // textures (first person: always on screen but small; 1024 on a phone)
             Texture2D Tex(string staged, string name, bool normal, bool sRGB, int max)
@@ -131,7 +138,7 @@ namespace Game.Editor
             var scopeLens = Lit("M_RifleScopeLens", null, null, null, 0.95f, new Color(0.03f, 0.05f, 0.08f));
 
             var animations = WeaponKitBuilder.EnsureOverride(RifleOverridePath, roles, log);
-            var prefab = BuildRifleViewModelPrefab(model, roles, animations, body, magazine, arms, scopeBody, scopeLens, log);
+            var prefab = BuildRifleViewModelPrefab(model, roles, closedRoles, animations, body, magazine, arms, scopeBody, scopeLens, log);
 
             var kit = EnsureAsset<WeaponKit>(WeaponsDataDir + "/Kit_HuntingRifle.asset", log);
             kit.definition = rifleData;
@@ -142,6 +149,7 @@ namespace Game.Editor
             kit.aimPosition = RifleAimPosition;
             kit.muzzle = RifleMuzzle;
             kit.motion ??= new WeaponMotionSettings();
+            MeasureKick(kit, log);
             EditorUtility.SetDirty(kit);
             log.AppendLine($"rifle kit: {clips.Length} clips; " + string.Join(", ", roles.Select(kv => $"{kv.Key} {(kv.Value ? "ok" : "MISSING")}")));
             return kit;
@@ -195,9 +203,10 @@ namespace Game.Editor
 
         /// <summary>
         /// The first-person model as a prefab: the rig with our materials, a scout scope on the rifle's body bone,
-        /// jacket sleeves on the arms, and every mesh cut down to what the camera sees in any of the gun's clips.
+        /// jacket sleeves on the arms, and every mesh cut down to what the camera sees in any of the gun's clips. The arms hold
+        /// the other rifles too, so they keep what is seen in those rifles' clips.
         /// </summary>
-        static GameObject BuildRifleViewModelPrefab(string modelPath, Dictionary<string, AnimationClip> roles, AnimatorOverrideController animations,
+        static GameObject BuildRifleViewModelPrefab(string modelPath, Dictionary<string, AnimationClip> roles, Dictionary<string, AnimationClip> closedRoles, AnimatorOverrideController animations,
             Material body, Material magazine, Material arms, Material scopeBody, Material scopeLens, StringBuilder log)
         {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -206,26 +215,24 @@ namespace Game.Editor
             {
                 PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 go.name = "VM_HuntingRifle";
+                DropLooseClip(go);
                 var skins = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
 
                 // what the camera can see over every clip: 55 degree view, phones up to 21:9, 14 degrees spare for hand motion
-                var visible = WeaponKitBuilder.SampleVisibility(go, roles.Values, new[] { RifleHipPosition, RifleAimPosition }, RifleModelOffset, 55f, 2.4f, 14f);
+                var visible = WeaponKitBuilder.SampleVisibility(go, roles.Values.Union(closedRoles.Values), new[] { RifleHipPosition, RifleAimPosition }, RifleModelOffset, 55f, 2.4f, 14f);
                 var sleeves = new List<(Mesh, WeaponKitBuilder.SleeveMap)>();
-                int before = 0, after = 0;
+                int before = 0, trimmedTo = 0, after = 0;
                 foreach (var s in skins)
                 {
                     var full = s.sharedMesh;
-                    before += full.triangles.Length / 3;
-                    string meshName = "FP_" + s.name.Replace(',', '_').Replace('.', '_');
-                    var trimmed = WeaponKitBuilder.TrimHidden(full, visible[s], meshName) ?? Object.Instantiate(full);
-                    s.sharedMesh = trimmed;
-                    var map = s.name.StartsWith("Arm") ? WeaponKitBuilder.MapSleeve(s) : null;
-                    WeaponKitBuilder.ThickenSleeve(trimmed, map);
-                    after += trimmed.triangles.Length / 3;
-                    s.sharedMesh = WeaponKitBuilder.SaveMesh(trimmed, $"{RifleGenerated}/{meshName}.asset");   // trimmed may be gone after this
+                    before += MeshReducer.Triangles(full);
+                    s.sharedMesh = WeaponKitBuilder.TrimHidden(full, visible[s], "FP_" + s.name) ?? Object.Instantiate(full);
+                    trimmedTo += MeshReducer.Triangles(s.sharedMesh);
+                    if (!s.name.StartsWith("Arm")) continue;
+                    var map = WeaponKitBuilder.MapSleeve(s);
+                    WeaponKitBuilder.ThickenSleeve(s.sharedMesh, map);
                     if (map != null) sleeves.Add((s.sharedMesh, map));
                 }
-                log.AppendLine($"rifle: {before} triangles, {after} after removing what the camera never sees");
 
                 // jacket sleeves painted into the arms' colour map (olive canvas)
                 string sleevePath = RifleArt + "/Textures/T_FPArms_Sleeve.png";
@@ -234,28 +241,34 @@ namespace Game.Editor
                 arms.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(sleevePath));
                 EditorUtility.SetDirty(arms);
 
+                // fewer triangles, where the hunter does not see it; then both arms as one skin
+                var own = WeaponKitBuilder.Moments(role => roles.TryGetValue(role, out var c) ? c : null);
+                var others = WeaponKitBuilder.Moments(role => closedRoles.TryGetValue(role, out var c) ? c : null).Where(m => !roles.ContainsValue(m.clip));
+                var views = WeaponKitBuilder.SampleViews(go, own.Concat(others).ToList(), RifleHipPosition, RifleModelOffset);
                 foreach (var s in skins)
                 {
-                    s.sharedMaterials = s.name.StartsWith("Arm") ? new[] { arms } : new[] { body, magazine };
+                    if (!s.name.StartsWith("Arm")) views[s].RemoveRange(own.Count, views[s].Count - own.Count);
+                    var trimmed = s.sharedMesh;
+                    var light = WeaponKitBuilder.Lighten(s, views, s.name.StartsWith("Arm") ? WeaponKitBuilder.ArmTriangles : WeaponKitBuilder.GunTriangles);
+                    if (light != trimmed) Object.DestroyImmediate(trimmed);
+                    after += MeshReducer.Triangles(light);
+                    if (!s.name.StartsWith("Arm")) s.sharedMesh = WeaponKitBuilder.SaveMesh(light, $"{RifleGenerated}/FP_{s.name}.asset");
+                }
+                log.AppendLine($"rifle: {before} triangles, {trimmedTo} after removing what the camera never sees, {after} after reducing");
+                JoinArms(go);
+
+                skins = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                foreach (var s in skins)
+                {
+                    s.sharedMaterials = s.name == ArmsName ? new[] { arms } : new[] { body, magazine };
                     s.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     s.receiveShadows = false;
                     s.updateWhenOffscreen = true;   // never culled by its own bounds
                     s.skinnedMotionVectors = false;
                 }
 
-                // the scout scope rides on the rifle's body bone
-                var weaponBone = go.GetComponentsInChildren<Transform>(true).First(t => t.name == "Weapon");
-                var scope = new GameObject("Scope");
-                scope.transform.SetParent(weaponBone, false);
-                float boneScale = weaponBone.lossyScale.x;
-                scope.transform.localPosition = new Vector3(-0.28f, 0f, 0.058f) / boneScale;   // eyepiece end, 5.8 cm over the bore
-                scope.transform.localRotation = Quaternion.LookRotation(new Vector3(-1f, 0f, 0f), new Vector3(0f, 0f, 1f));   // +z along the barrel, +y up
-                scope.transform.localScale = Vector3.one / boneScale;
-                scope.AddComponent<MeshFilter>().sharedMesh = WeaponKitBuilder.SaveMesh(BuildScoutScope(), $"{RifleGenerated}/FP_RifleScope.asset");
-                var sr = scope.AddComponent<MeshRenderer>();
-                sr.sharedMaterials = new[] { scopeBody, scopeLens };
-                sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                sr.receiveShadows = false;
+                FitScoutScope(go, WeaponKitBuilder.SaveMesh(BuildScoutScope(ScoutScopeHeight - HandguardTop, ScoutScopeHeight - HandguardTop), ScoutScopePath),
+                              ScoutScopeHeight, new[] { scopeBody, scopeLens });
 
                 var animator = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
                 animator.runtimeAnimatorController = animations;
@@ -268,12 +281,85 @@ namespace Game.Editor
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>The source file carries a second clip that no animation ever brings into view (plain grey, two draws).</summary>
+        static void DropLooseClip(GameObject rig)
+        {
+            foreach (var r in rig.GetComponentsInChildren<MeshRenderer>(true).Where(m => m.name == "HuntingRifle_Clip").ToArray()) Object.DestroyImmediate(r.gameObject);
+        }
+
+        const string ScoutScopePath = RifleGenerated + "/FP_RifleScope.asset";
+
+        /// <summary>How a gun lies in the weapon bone's space: its top at +z, its muzzle at -x and 4 degrees down (the way the
+        /// hunting rifle's own bolt runs in its bore).</summary>
+        static readonly Quaternion OnWeaponBone = Quaternion.LookRotation(new Vector3(-0.99756f, 0f, -0.06986f), Vector3.forward);
+        /// <summary>The bore over the weapon bone, in the frame of a gun on it (m).</summary>
+        const float BoreOverBone = 0.0335f;
+        /// <summary>The scout scope: its eyepiece's end before the weapon bone, its axis over the bore, clear of the rear sight
+        /// (m); and the wood under its feet, over the bore.</summary>
+        const float ScoutScopeAt = 0.275f, ScoutScopeHeight = 0.042f, HandguardTop = 0.012f;
+
+        /// <summary>The scout scope on the rifle's body bone, along the bore.</summary>
+        static void FitScoutScope(GameObject rig, Mesh mesh, float height, Material[] materials, float eyepiece = ScoutScopeAt)
+        {
+            var weaponBone = rig.GetComponentsInChildren<Transform>(true).First(t => t.name == "Weapon");
+            var scope = new GameObject("Scope");
+            scope.transform.SetParent(weaponBone, false);
+            float boneScale = weaponBone.lossyScale.x;
+            scope.transform.localPosition = OnWeaponBone * new Vector3(0f, BoreOverBone + height, eyepiece) / boneScale;
+            scope.transform.localRotation = OnWeaponBone;
+            scope.transform.localScale = Vector3.one / boneScale;
+            scope.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var sr = scope.AddComponent<MeshRenderer>();
+            sr.sharedMaterials = materials;
+            sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sr.receiveShadows = false;
+        }
+
+        const string ArmsName = "Arms", ArmsMeshPath = RifleGenerated + "/FP_Arms.asset";
+
+        // the rig's two arms as one renderer
+        static void JoinArms(GameObject rig)
+        {
+            var two = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s.name.StartsWith("Arm_")).ToArray();
+            var joined = WeaponKitBuilder.JoinSkins(two[0], two[1], "FP_Arms", out var bones);
+            foreach (var s in two) Object.DestroyImmediate(s.sharedMesh);   // (the reducer's copies)
+            var keep = two[0];
+            keep.name = ArmsName;
+            keep.bones = bones;
+            keep.sharedMesh = WeaponKitBuilder.SaveMesh(joined, ArmsMeshPath);
+            Object.DestroyImmediate(two[1].gameObject);
+        }
+
+        /// <summary>The same arms on another copy of the rig (every gun on this rig is held by them).</summary>
+        static void TakeArms(GameObject rig)
+        {
+            var two = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s.name.StartsWith("Arm_")).ToArray();
+            TakePart(rig, rifleKit.viewModel, ArmsName, two[0]);
+            Object.DestroyImmediate(two[1].gameObject);
+        }
+
+        /// <summary>A finished part of another gun's view model on this copy of the rig, bone by bone.</summary>
+        static void TakePart(GameObject rig, GameObject viewModel, string part, SkinnedMeshRenderer onto)
+        {
+            var from = viewModel.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == part);
+            var bones = rig.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+            onto.name = part;
+            onto.bones = from.bones.Select(b => bones[b.name]).ToArray();
+            onto.rootBone = from.rootBone ? bones[from.rootBone.name] : onto.rootBone;
+            onto.sharedMesh = from.sharedMesh;
+            onto.localBounds = from.localBounds;
+            onto.sharedMaterials = from.sharedMaterials;
+        }
+
+        /// <summary>The scout scope's two rings, from its eyepiece's end (m): on the wood before the rear sight, and behind the front band.</summary>
+        static readonly Vector2 ScoutRings = new Vector2(0.081f, 0.170f);
+
         /// <summary>
         /// A 1-inch scout scope, 26 cm long, in metres: +z toward the muzzle from the eyepiece, +y up. Eyepiece and
-        /// objective bells, the tube, elevation and windage turrets, two rings on bases down to the handguard (which
-        /// slopes, so the front base is taller). Submesh 0 is the matte black body, 1 the two lenses. About 900 triangles.
+        /// objective bells, the tube, elevation and windage turrets, two rings on bases down to the gun, which lies that far
+        /// below the axis at each. Submesh 0 is the matte black body, 1 the two lenses. About 900 triangles.
         /// </summary>
-        static Mesh BuildScoutScope()
+        static Mesh BuildScoutScope(float rearDrop, float frontDrop)
         {
             var k = new ScopeMesh();
             Vector3 z = Vector3.forward, x = Vector3.right, y = Vector3.up;
@@ -293,8 +379,8 @@ namespace Game.Editor
             k.Lathe(0, new Vector3(0f, 0f, 0.12f), x, z, new[] { (0.0140f, 0.0075f), (0.0225f, 0.0075f), (0.0235f, 0.0068f) }, 14);
             k.Disk(0, new Vector3(0.0235f, 0f, 0.12f), x, z, 0.0068f, 14);
 
-            // rings and their bases (to the handguard: 2.9 cm below the axis at the rear ring, 4.0 cm at the front)
-            foreach (var (at, drop) in new[] { (0.075f, 0.032f), (0.175f, 0.043f) })
+            // rings and their bases, 2 mm into what they stand on
+            foreach (var (at, drop) in new[] { (ScoutRings.x, rearDrop + 0.002f), (ScoutRings.y, frontDrop + 0.002f) })
             {
                 k.Lathe(0, new Vector3(0f, 0f, at), z, x, new[] { (-0.006f, 0.0127f), (-0.006f, 0.0152f), (0.006f, 0.0152f), (0.006f, 0.0127f) }, seg);
                 float top = -0.011f, bottom = -drop;

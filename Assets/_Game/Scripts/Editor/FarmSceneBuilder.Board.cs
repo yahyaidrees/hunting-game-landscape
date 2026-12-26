@@ -105,7 +105,15 @@ namespace Game.Editor
                 r.boardPin = ClampPin(uv);
             }
             if (daily) EditorUtility.SetDirty(daily);
-            if (story) { story.farmPin = farmOnMap; EditorUtility.SetDirty(story); }
+            if (story)
+            {
+                story.farmPin = farmOnMap;
+                // the hunt's own map (MapPanelView) shows a window of the same painting
+                story.map = AssetDatabase.LoadAssetAtPath<Texture2D>(MapPath);
+                story.mapMin = new Vector2(min.x, min.z);
+                story.mapSize = size;
+                EditorUtility.SetDirty(story);
+            }
             AssetDatabase.SaveAssets();
             log.Append($"hunt board map {size:0} m wide, {pins.Count} pins ({nudged} moved apart), {routes.Count} daily routes; ");
         }

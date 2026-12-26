@@ -5,9 +5,9 @@ using Game.Core.Flow;
 using Game.Economy;
 using Game.Hunt;
 using Game.Save;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
-using UnityEngine.UI;
 
 namespace Game.UI
 {
@@ -22,7 +22,7 @@ namespace Game.UI
     public sealed class BootView : MonoBehaviour
     {
         [SerializeField] HuntCatalog catalog;
-        [SerializeField] Text status;
+        [SerializeField] TMP_Text status;
         [Tooltip("Longest wait for the string table before going on in English.")]
         [SerializeField] float maxTableWait = 2f;
 

@@ -4,15 +4,12 @@ using System.Linq;
 using System.Text;
 using Game.Core.Surfaces;
 using Game.Player;
-using Game.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
 
 namespace Game.Editor
 {
@@ -29,7 +26,6 @@ namespace Game.Editor
         const string DecalTexDir = "Assets/_Game/Art/Decals/Graybox";
         const string GrayboxMatDir = "Assets/_Game/Art/Materials/Graybox";
         const string PlayerPrefab = "Assets/_Game/Prefabs/Player/Player.prefab";
-        const string HudPrefab = "Assets/_Game/Prefabs/UI/HUD_Hunt.prefab";
         const string SourceScene = "Assets/_Game/Scenes/Environments/AlpineMeadowScene.unity";
         const string ScenePath = "Assets/_Game/Scenes/Graybox/R01_Meadow_Graybox.unity";
         const string UrpDecalMat = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Decal.mat";
@@ -68,11 +64,13 @@ namespace Game.Editor
             rifleKit = EnsureRifleKit(weapons.rifle, log);
             boltRifleKit = EnsureBoltRifleKit(log);   // M4: day 7 of the login ladder
             veteranRifleKit = EnsureVeteranRifleKit(log);   // the thank-you for players of the old game
+            EnsureNewGunKits(log);   // the guns for sale
+            EnsureGunCatalog(log);   // the gun rack's list, from the kits above
             var animals = EnsureAnimalAssets(weapons.blood, log);
             AssetDatabase.SaveAssets();
 
             var player = BuildPlayerPrefab(motor, noise, weapons, log);
-            var hud = BuildHudPrefab(weapons, log);
+            var hud = HuntHudBuilder.Build(log);
             BuildScene(scene, player, hud, surfaces, decalMats, tracking, animals, log);
             AssetDatabase.SaveAssets();
             return log.ToString();
@@ -84,7 +82,7 @@ namespace Game.Editor
         {
             foreach (var f in new[] { SurfacesDir, PlayerDataDir, DecalTexDir, GrayboxMatDir,
                                       Path.GetDirectoryName(PlayerPrefab).Replace('\\', '/'),
-                                      Path.GetDirectoryName(HudPrefab).Replace('\\', '/'),
+                                      Path.GetDirectoryName(HuntHudBuilder.PrefabPath).Replace('\\', '/'),
                                       Path.GetDirectoryName(ScenePath).Replace('\\', '/') })
                 EnsureFolder(f);
         }
@@ -279,138 +277,7 @@ namespace Game.Editor
             finally { Object.DestroyImmediate(root); }
         }
 
-        // ---------- HUD ----------
-
-        static GameObject BuildHudPrefab(WeaponAssets weapons, StringBuilder log)
-        {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            Color parchment = new Color32(0xEF, 0xE4, 0xCC, 0xFF);
-            Color forest = new Color32(0x2F, 0x4A, 0x36, 0xFF);
-
-            var root = new GameObject("HUD_Hunt", typeof(RectTransform));
-            try
-            {
-                var canvas = root.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 10;
-                var scaler = root.AddComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920, 1080);
-                scaler.matchWidthOrHeight = 1f;   // plan section 12: scale by height
-                root.AddComponent<GraphicRaycaster>();
-
-                var safe = NewRect("SafeArea", root.transform);
-                Stretch(safe);
-                safe.gameObject.AddComponent<SafeAreaFitter>();
-
-                // Right half: drag to look (behind the buttons, so it is the first child).
-                var look = NewRect("LookArea", safe);
-                look.anchorMin = new Vector2(0.5f, 0f);
-                look.anchorMax = Vector2.one;
-                look.offsetMin = look.offsetMax = Vector2.zero;
-                look.gameObject.AddComponent<TouchSurface>();   // catches touches, draws nothing
-                look.gameObject.AddComponent<TouchLookArea>();
-
-                // Bottom left: move stick.
-                var stickBg = NewRect("MoveStick", safe);
-                Anchor(stickBg, new Vector2(0f, 0f), new Vector2(240f, 240f), new Vector2(270f, 270f));
-                var bg = stickBg.gameObject.AddComponent<Image>();
-                bg.sprite = knob; bg.color = new Color(parchment.r, parchment.g, parchment.b, 0.22f); bg.raycastTarget = false;
-                var knobRect = NewRect("Knob", stickBg);
-                knobRect.sizeDelta = new Vector2(120f, 120f);
-                var kImg = knobRect.gameObject.AddComponent<Image>();
-                kImg.sprite = knob; kImg.color = new Color(parchment.r, parchment.g, parchment.b, 0.75f);
-                var stick = knobRect.gameObject.AddComponent<OnScreenStick>();
-                stick.movementRange = 105f;
-                stick.controlPath = "<Gamepad>/leftStick";
-                stickBg.gameObject.AddComponent<MoveLockView>();   // put away while the hunter is held in place (hunts 7 and 8)
-
-                // Bottom right: crouch (fire, scope and the rest arrive with shooting).
-                var crouch = NewRect("CrouchButton", safe);
-                Anchor(crouch, new Vector2(1f, 0f), new Vector2(-330f, 430f), new Vector2(130f, 130f));   // above fire, as in the plan's HUD
-                var cImg = crouch.gameObject.AddComponent<Image>();
-                cImg.sprite = knob; cImg.color = new Color(forest.r, forest.g, forest.b, 0.8f);
-                var button = crouch.gameObject.AddComponent<OnScreenButton>();
-                button.controlPath = "<Gamepad>/buttonEast";
-                var cLabel = NewText("Label", crouch, font, "Crouch", 30, parchment, TextAnchor.MiddleCenter);
-                Stretch(cLabel.rectTransform);
-
-                // Bottom centre: noise meter.
-                var meter = NewRect("NoiseMeter", safe);
-                Anchor(meter, new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(400f, 46f));   // clear of Reload at the largest button size
-                var mBg = meter.gameObject.AddComponent<Image>();
-                mBg.color = new Color(forest.r, forest.g, forest.b, 0.75f); mBg.raycastTarget = false;
-                var fill = NewRect("Fill", meter);
-                fill.anchorMin = Vector2.zero; fill.anchorMax = new Vector2(0f, 1f);
-                fill.offsetMin = new Vector2(4f, 4f); fill.offsetMax = new Vector2(-4f, -4f);
-                var fImg = fill.gameObject.AddComponent<Image>(); fImg.raycastTarget = false;
-                var mLabel = NewText("Label", meter, font, "Quiet", 28, parchment, TextAnchor.MiddleCenter);
-                Stretch(mLabel.rectTransform);
-                mLabel.gameObject.AddComponent<Shadow>();
-                var caption = NewText("Caption", meter, font, "NOISE", 20, parchment, TextAnchor.LowerCenter);
-                caption.rectTransform.anchorMin = new Vector2(0f, 1f); caption.rectTransform.anchorMax = new Vector2(1f, 1f);
-                caption.rectTransform.pivot = new Vector2(0.5f, 0f);
-                caption.rectTransform.anchoredPosition = new Vector2(0f, 4f); caption.rectTransform.sizeDelta = new Vector2(0f, 26f);
-                var view = meter.gameObject.AddComponent<NoiseMeterView>();
-                SetRefs(view, ("fill", fill), ("fillGraphic", fImg), ("label", mLabel));
-
-                // Top left: developer readout (editor and development builds only).
-                var dev = NewText("DevOverlay", safe, font, "", 24, Color.white, TextAnchor.UpperLeft);
-                Anchor(dev.rectTransform, new Vector2(0f, 1f), new Vector2(290f, -275f), new Vector2(540f, 230f));
-                dev.gameObject.AddComponent<Shadow>();
-                var overlay = dev.gameObject.AddComponent<DevOverlay>();
-                SetRefs(overlay, ("text", dev));
-
-                AddTrackingHud(safe, font, knob, parchment, forest);
-                AddWindHud(safe, font, parchment, forest);
-                AddAlarmHud(safe, font, knob, parchment, forest);
-                AddWeaponHud((RectTransform)root.transform, safe, font, knob, weapons.scopeMask, parchment, forest);
-                AddGuidanceHud((RectTransform)root.transform, safe, font);   // after the controls it reveals step by step
-                AddCoachHud((RectTransform)root.transform, safe, font);      // the tutorial's one-step-at-a-time instructions
-                AddSenseOffer((RectTransform)root.transform, safe, font, knob, parchment, forest);   // M5: Sense without its wait, for an ad
-                AddHuntFlowHud((RectTransform)root.transform, font, parchment, forest);   // the cards draw over the HUD
-                AddSettingsHud((RectTransform)root.transform, safe, font, knob, parchment, forest);   // last: the pause panel draws over the cards
-                AddHudLayout(safe);   // after every SafeArea child exists: left-handed mirror and button size
-                CullFadedPanels((RectTransform)root.transform);
-
-                var prefab = PrefabUtility.SaveAsPrefabAsset(root, HudPrefab);
-                log.AppendLine("saved " + HudPrefab);
-                return prefab;
-            }
-            finally { Object.DestroyImmediate(root); }
-        }
-
-        static RectTransform NewRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.layer = 5;   // UI
-            go.transform.SetParent(parent, false);
-            return (RectTransform)go.transform;
-        }
-
-        static void Stretch(RectTransform r)
-        {
-            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
-            r.offsetMin = r.offsetMax = Vector2.zero;
-        }
-
-        static void Anchor(RectTransform r, Vector2 anchor, Vector2 position, Vector2 size)
-        {
-            r.anchorMin = r.anchorMax = anchor;
-            r.pivot = new Vector2(0.5f, 0.5f);
-            r.anchoredPosition = position;
-            r.sizeDelta = size;
-        }
-
-        static Text NewText(string name, Transform parent, Font font, string value, int size, Color color, TextAnchor align)
-        {
-            var t = NewRect(name, parent).gameObject.AddComponent<Text>();
-            t.font = font; t.text = value; t.fontSize = size; t.color = color; t.alignment = align;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            return t;
-        }
+        // ---------- references ----------
 
         static void SetRefs(Object target, params (string field, Object value)[] refs)
         {

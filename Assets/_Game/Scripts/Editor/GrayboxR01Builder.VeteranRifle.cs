@@ -23,11 +23,11 @@ namespace Game.Editor
         /// The medallion's middle on the wood, in the weapon bone's space (x toward the butt, y to the left, z up), and
         /// its radius: the stock's side below the receiver's rear end. Measured on the model, as is <see cref="StockSide"/>.
         /// </summary>
-        static readonly Vector3 MedallionAt = new Vector3(-0.083f, 0.01670f, 0.0005f);
+        static readonly Vector3 MedallionAt = new Vector3(-0.083f, 0.01652f, 0.0005f);
         const float MedallionRadius = 0.0155f;
 
         /// <summary>How far the stock's side lies left of the medallion's middle, at (x, z) from it: it bulges and slopes a little.</summary>
-        static float StockSide(float x, float z) => 0.0470f * x + 0.0349f * z - 2.32f * x * x - 10.42f * z * z;
+        static float StockSide(float x, float z) => 0.0376f * x + 0.0213f * z - 0.83f * x * x - 10.43f * z * z;
 
         /// <summary>Set by Build(): the player's loadout offers it to a save that owns it.</summary>
         static WeaponKit veteranRifleKit;
@@ -81,6 +81,8 @@ namespace Game.Editor
             def.name = "Weapon_VeteranRifle";
             def.displayName = "Veteran's rifle";
             def.itemId = EconomyValues.VeteranSkin;
+            def.description = "";   // its own words and picture on the rack (EnsureGunCatalog)
+            def.picture = null;
             EditorUtility.SetDirty(def);
 
             var kit = EnsureAsset<WeaponKit>(WeaponsDataDir + "/Kit_VeteranRifle.asset", log);
@@ -128,7 +130,7 @@ namespace Game.Editor
         public static void PhotographVeteranRifle()
         {
             var gun = new GameObject("VeteranRifle", typeof(MeshFilter), typeof(MeshRenderer));
-            var mesh = WholeRifle(AssetDatabase.LoadAssetAtPath<GameObject>(WeaponPrefabDir + "/VM_VeteranRifle.prefab"), "VeteranRifle", out var mats, out _);
+            var mesh = WholeRifle(AssetDatabase.LoadAssetAtPath<GameObject>(WeaponPrefabDir + "/VM_VeteranRifle.prefab"), "VeteranRifle", out var mats, out _, int.MaxValue);
             gun.GetComponent<MeshFilter>().sharedMesh = mesh;
             gun.GetComponent<MeshRenderer>().sharedMaterials = mats;
             // from its left, a little above and behind, so that the medallion and the engraving show

@@ -149,7 +149,9 @@ namespace Game.Editor.UiKit
         /// transparent; the soft ring next to the object fades out. Then trims to the object, pads it into a
         /// square of <paramref name="size"/> with <paramref name="margin"/> pixels free on each side.
         /// </summary>
-        public static Img CutOutWhite(Img src, int size, int margin, float hard = 0.05f, float soft = 0.16f)
+        /// <param name="holes">Larger white parts inside the object are holes too (the middle of a gear); off for a picture
+        /// whose inner white belongs to it (a flash, an eye, a shine).</param>
+        public static Img CutOutWhite(Img src, int size, int margin, float hard = 0.05f, float soft = 0.16f, bool holes = true)
         {
             int w = src.w, h = src.h;
             var bg = new bool[w * h];
@@ -175,7 +177,7 @@ namespace Game.Editor.UiKit
             // enclosed holes of plain white (the middle of a gear): large near-white regions the border fill missed
             var seen = new bool[w * h];
             var region = new List<int>();
-            for (int start = 0; start < w * h; start++)
+            for (int start = 0; holes && start < w * h; start++)
             {
                 if (seen[start] || bg[start] || dist[start] >= hard) continue;
                 region.Clear();

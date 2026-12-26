@@ -22,28 +22,28 @@ namespace Game.UI.Farm
     }
 
     /// <summary>
-    /// Stands the farm's tags, each frame: over what they belong to, inside the screen (<see cref="TagPlace"/>), and none on
-    /// another. Of two that would, the one that belongs further up keeps its place and the other slides under it. What the
+    /// Stands the farm's tags, each frame: over what they belong to, inside the screen and beside its buttons
+    /// (<see cref="TagPlace"/>), and none on another. Of two that would, the one that belongs further up keeps its place and the other slides under it. What the
     /// view does not show has no tag.
     /// </summary>
     [DefaultExecutionOrder(20)]   // after the camera has moved, before the ranger's arrow at one of them (FarmGuide)
     public sealed class FarmTags : MonoBehaviour
     {
-        /// <summary>The bar of a running timer hangs so far under a tag, and between two tags is so much room (canvas units).</summary>
-        const float BarHangs = 30f, Between = 8f;
+        /// <summary>So much room is between two tags (canvas units).</summary>
+        const float Between = 8f;
         const float RefreshSeconds = 0.25f, SlidePerSecond = 12f;
 
         readonly List<FarmTag> tags = new List<FarmTag>(), standing = new List<FarmTag>();
-        readonly List<Rect> boxes = new List<Rect>();
+        readonly List<RectTransform> left = new List<RectTransform>(), right = new List<RectTransform>();
+        readonly List<Rect> boxes = new List<Rect>(), leftBoxes = new List<Rect>(), rightBoxes = new List<Rect>();
         Camera cam;
         RectTransform area;
-        RectTransform[] beside;
 
-        /// <param name="leftButtons">The farm's buttons the tags keep clear of.</param>
-        public void Bind(Camera camera, RectTransform[] leftButtons)
+        /// <param name="screen">What lies over the farm: the tags keep clear of the buttons and cards at its two edges.</param>
+        public void Bind(Camera camera, RectTransform screen)
         {
             cam = camera;
-            beside = leftButtons;
+            TagPlace.AtEdges(screen, left, right);
             area = (RectTransform)transform;
         }
 
@@ -72,12 +72,14 @@ namespace Game.UI.Farm
                 standing[i] = t;
             }
             boxes.Clear();
+            TagPlace.Boxes(left, area, leftBoxes);
+            TagPlace.Boxes(right, area, rightBoxes);
             foreach (var t in standing)
             {
                 var r = (RectTransform)t.transform;
-                Vector2 size = r.rect.size, at = TagPlace.Clear(size, area, t.place, beside), free = at;
+                Vector2 size = r.rect.size, at = TagPlace.Clear(size, area.rect, t.place, leftBoxes, rightBoxes), free = at;
                 for (int guard = 0; guard < 8 && Hit(free, size, out var other); guard++)
-                    free = TagPlace.Clear(size, area, new Vector2(free.x, other.yMin - Between - size.y), beside);
+                    free = TagPlace.Clear(size, area.rect, new Vector2(free.x, other.yMin - Between - size.y), leftBoxes, rightBoxes);
                 boxes.Add(Box(free, size));
                 // the camera's movement is followed at once, only the step aside takes its time
                 t.aside = float.IsNaN(t.aside.x) ? free - at : Vector2.Lerp(t.aside, free - at, 1f - Mathf.Exp(-SlidePerSecond * seconds));
@@ -97,6 +99,6 @@ namespace Game.UI.Farm
         }
 
         // a tag's pivot is the middle of its lower edge
-        static Rect Box(Vector2 at, Vector2 size) => new Rect(at.x - size.x * 0.5f, at.y - BarHangs, size.x, size.y + BarHangs);
+        static Rect Box(Vector2 at, Vector2 size) => new Rect(at.x - size.x * 0.5f, at.y - TagPlace.BarHangs, size.x, size.y + TagPlace.BarHangs);
     }
 }

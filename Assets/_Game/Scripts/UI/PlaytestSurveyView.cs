@@ -10,7 +10,7 @@ namespace Game.UI
     /// Gate B playtest card (plan section 19): a moment after the result card appears, four one-tap questions and an
     /// optional comment, sent as the analytics event "playtest_survey" (or "playtest_survey_skip"). Only in builds
     /// made with the GAME_PLAYTEST define (Game/Build/Google Play Bundle (AAB, playtest)), so store releases never
-    /// show it. The card builds itself at start-up: it is a temporary tool, removed after the gate.
+    /// show it. The card builds itself the first time it is asked for: it is a temporary tool, removed after the gate.
     /// </summary>
     public sealed class PlaytestSurveyView : MonoBehaviour
     {
@@ -48,12 +48,6 @@ namespace Game.UI
         float showAt = -1f;
         bool answered;
 
-        void Awake()
-        {
-            Build();
-            screen.SetActive(false);
-        }
-
         void Update()
         {
             if (!session)
@@ -76,11 +70,12 @@ namespace Game.UI
         void OnStage(HuntStage stage)
         {
             if (stage == HuntStage.Result) { answered = false; showAt = Time.unscaledTime + delay; }
-            else { showAt = -1f; screen.SetActive(false); }
+            else { showAt = -1f; if (screen) screen.SetActive(false); }
         }
 
         void Open()
         {
+            if (!screen) Build();
             foreach (var q in questions) Choose(q, -1);
             comment.text = "";
             screen.SetActive(true);

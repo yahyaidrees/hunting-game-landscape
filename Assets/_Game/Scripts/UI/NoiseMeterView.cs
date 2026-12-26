@@ -1,24 +1,31 @@
 using Game.Player;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Game.UI
 {
     /// <summary>
-    /// Bottom-centre noise meter (plan section 12, Hunt HUD): a bar and a word (Quiet, Noticeable, Loud).
-    /// Colours follow the style guide: slate for quiet, lantern amber for noticeable, alert red for loud.
+    /// The noise the hunter makes (plan section 12, Hunt HUD): a ring that fills round the move stick, where the noise comes
+    /// from, and a word beside it (Quiet, Noticeable, Loud). Colours follow the style guide: slate for quiet, lantern amber
+    /// for noticeable, alert red for loud.
     /// </summary>
     public sealed class NoiseMeterView : MonoBehaviour
     {
         [SerializeField] PlayerNoise noise;
-        [SerializeField] RectTransform fill;
-        [SerializeField] Graphic fillGraphic;
-        [SerializeField] Text label;
-        [SerializeField] Color quietColor = new Color32(0x5F, 0x7C, 0x8A, 0xFF);
+        [Tooltip("Filled (Radial 360).")]
+        [SerializeField] Image ring;
+        [SerializeField] TMP_Text label;
+        [Tooltip("What the ring fills at the loudest: a little of it stays open.")]
+        [SerializeField] float fullAt = 0.92f;
+        [SerializeField] Color quietColor = new Color32(0x8F, 0xB3, 0xC4, 0xFF);
         [SerializeField] Color noticeableColor = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-        [SerializeField] Color loudColor = new Color32(0xC8, 0x45, 0x2F, 0xFF);
+        [SerializeField] Color loudColor = new Color32(0xE4, 0x5B, 0x41, 0xFF);
 
         int band = -1;
+        float shown;
+
+        void OnEnable() => band = -1;
 
         void Update()
         {
@@ -28,15 +35,17 @@ namespace Game.UI
                 if (!noise) return;
             }
             float level = noise.Level;
-            fill.anchorMax = new Vector2(Mathf.Clamp01(level), 1f);
+            shown = Mathf.Lerp(shown, Mathf.Clamp01(level), 1f - Mathf.Exp(-14f * Time.deltaTime));
+            ring.fillAmount = shown * fullAt;
 
             var s = noise.Settings;
             int newBand = level < s.quietBelow ? 0 : level < s.loudFrom ? 1 : 2;
             if (newBand == band) return;
             band = newBand;
             Color c = band == 0 ? quietColor : band == 1 ? noticeableColor : loudColor;
-            fillGraphic.color = c;
-            label.text = band == 0 ? "Quiet" : band == 1 ? "Noticeable" : "Loud";
+            ring.color = c;
+            label.color = c;
+            label.text = (band == 0 ? UiStrings.NoiseQuiet : band == 1 ? UiStrings.NoiseNoticeable : UiStrings.NoiseLoud).Text;
         }
     }
 }

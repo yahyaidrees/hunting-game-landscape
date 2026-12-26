@@ -1,4 +1,5 @@
 using Game.Core.Alarms;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,7 +17,7 @@ namespace Game.UI
         [SerializeField] RectTransform marker;
         [SerializeField] RectTransform arrow;
         [SerializeField] RectTransform ring;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
         [Tooltip("How far the marker may slide from the centre (canvas units); 90 degrees off reaches the edge.")]
         [SerializeField] float halfWidth = 430f;
         [SerializeField] float showSeconds = 4.5f;
@@ -34,7 +35,7 @@ namespace Game.UI
         {
             source = call.position;
             shownAt = Time.time;
-            label.text = call.kind == AlarmKind.BirdFlush ? (call.causedByHunter ? "You flushed birds" : "Birds flew up") : "Bird alarm call";
+            label.text = (call.kind != AlarmKind.BirdFlush ? UiStrings.AlarmCall : call.causedByHunter ? UiStrings.AlarmYouFlushed : UiStrings.AlarmFlushed).Text;
         }
 
         void Update()

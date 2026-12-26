@@ -9,7 +9,6 @@ namespace Game.UI
     public sealed class SettingChoiceOption : MonoBehaviour
     {
         [SerializeField] int value;
-        [Tooltip("The kit's text on the farm; the hunt's menu has its own.")]
         [SerializeField] TMP_Text label;
         public TMP_Text Label => label;
         public int Value => value;

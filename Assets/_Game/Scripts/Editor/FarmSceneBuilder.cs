@@ -414,16 +414,16 @@ namespace Game.Editor
         static GameObject Prefab(string name) =>
             AssetDatabase.LoadAssetAtPath<GameObject>($"{Kit.PrefabDir}/{name}.prefab") ?? throw new System.Exception("kit prefab missing: " + name + " (Game/UI/Build UI Kit)");
 
-        static RectTransform Instance(string prefab, Transform parent, string name)
+        internal static RectTransform Instance(string prefab, Transform parent, string name)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(prefab), parent);
             go.name = name;
             return (RectTransform)go.transform;
         }
 
-        static T Child<T>(Transform t, string path) where T : Component => t.Find(path).GetComponent<T>();
+        internal static T Child<T>(Transform t, string path) where T : Component => t.Find(path).GetComponent<T>();
 
-        static RectTransform Card(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+        internal static RectTransform Card(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
         {
             var card = Kit.Place(Kit.Rect(name, parent), anchor, pos, size, anchor);
             var shadow = Kit.Stretch(Kit.Rect("Shadow", card), -30f, -40f, -30f, -18f);
@@ -465,6 +465,7 @@ namespace Game.Editor
             LoginButton(safe, out var loginRefs);
             CameraButton(safe, out var cameraRefs);
             StoreButtons(safe, out var storeRefs);
+            GunsButton(safe, out var gunsRefs);
             PassButton(safe, out var passRefs);
             var toast = Toast(safe);
             var guide = GuideUi(safe);
@@ -477,6 +478,7 @@ namespace Game.Editor
             var dogPanel = DogPanelUi(root);
             var workshopPanel = WorkshopPanelUi(root, log);
             var legend = LegendPanelUi(root, log);
+            var gunRack = GunRackUi(root, true, log);
             var pass = PassPanelUi(root, log);
             var store = StorePanelUi(root, log);   // over the pass, and with it the thank-you card both use
             Kit.SetRefs(pass, ("overCard", Child<StoreThanks>(root, "StoreThanks")));
@@ -509,13 +511,14 @@ namespace Game.Editor
                 ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
                 ("dogPanel", dogPanel), ("farmDog", farmDog),
                 ("store", store), ("storeButton", storeRefs.button), ("storeLabel", storeRefs.label),
+                ("gunRack", gunRack), ("gunsButton", gunsRefs.button), ("gunsLabel", gunsRefs.label), ("gunsBadge", gunsRefs.badge),
                 ("pass", pass), ("passButton", passRefs.button), ("passTitle", passRefs.title), ("passLine", passRefs.line),
                 ("passBadge", passRefs.badge), ("passBadgeCount", passRefs.count),
                 ("starterTag", storeRefs.starter), ("starterTitle", storeRefs.starterTitle), ("starterTime", storeRefs.starterTime), ("starterDot", storeRefs.starterDot),
                 ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
                 ("tagPrefab", tagTemplate), ("farmWoodpile", woodpile), ("woodIcon", Kit.Icon("Wood")),
                 ("woodCue", sounds.wood), ("collectCue", sounds.collect), ("buildCue", sounds.build), ("builtCue", sounds.built), ("raidCue", sounds.raid), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board with the pine forest's page, the journal's page about the legend, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, hunter pass, settings, toast, veteran welcome, question card; ");
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board with the pine forest's page, the journal's page about the legend, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, store and starter tag, gun rack, hunter pass, settings, toast, veteran welcome, question card; ");
         }
 
         // the tag over a building
@@ -624,7 +627,8 @@ namespace Game.Editor
             var hr = (RectTransform)hunt.transform;
             Kit.Place(hr, new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(460f, 120f), new Vector2(1f, 0f));
             var next = Kit.TextChild(safe, "NextHunt", "The Goat Pen", Kit.Font.TitleSemi, 30f, Parchment, TextAlignmentOptions.BottomRight, Kit.Style.Outlined);
-            Kit.Place(next.rectTransform, new Vector2(1f, 0f), new Vector2(-48f, 166f), new Vector2(560f, 44f), new Vector2(1f, 0f));
+            Kit.Place(next.rectTransform, new Vector2(1f, 0f), new Vector2(-48f, 166f), new Vector2(452f, 44f), new Vector2(1f, 0f));
+            FitOneLine(next, 22f);   // no wider than the button: the tags over the farm stand beside both
 
             var raid = Kit.Button(safe, "RaidAlert", "", 'M', UiPalette.Alert, Parchment, Kit.Style.Outlined, "Wolf");
             var rr = (RectTransform)raid.transform;
@@ -650,7 +654,7 @@ namespace Game.Editor
         }
 
         /// <summary>One line that shrinks to fit (longer languages, longer names).</summary>
-        static void FitOneLine(TMP_Text t, float min)
+        internal static void FitOneLine(TMP_Text t, float min)
         {
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.enableAutoSizing = true;

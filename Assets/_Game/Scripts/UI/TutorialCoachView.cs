@@ -2,6 +2,7 @@ using Game.Core.Analytics;
 using Game.Hunt;
 using Game.Player;
 using Game.Weapons;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,8 +10,8 @@ namespace Game.UI
 {
     /// <summary>
     /// The tutorial's coach (owner, 2026-12-03, after the first playtest): one short instruction at a time across the
-    /// top of the screen, an arrow bobbing at the control it is about, and each step done as soon as the player does
-    /// it. Walk with the stick, swipe to look, walk into a glowing ring to read a sign, follow the marker, open the
+    /// top of the screen, a hand tapping the control it is about with a ring round it, and each step done as soon as the
+    /// player does it. Walk with the stick, swipe to look, walk into a glowing ring to read a sign, follow the marker, open the
     /// map, crouch, get close, scope in, fire. The ranger's lines tell the story; the coach says what to press.
     /// Only in a guided hunt; "Skip tips" turns it off for the rest of the hunt. In other hunts it shows a hunt mode's
     /// one-time tip for a tool that hunt needs (2026-12-22: the wind checker in hunt 8, the call in hunt 9).
@@ -19,14 +20,21 @@ namespace Game.UI
     {
         [Header("Banner")]
         [SerializeField] CanvasGroup banner;
-        [SerializeField] Text bannerText;
+        [Tooltip("The strip behind the words; it is fitted to them.")]
+        [SerializeField] RectTransform strip;
+        [SerializeField] float maxWidth = 1300f;
+        [SerializeField] TMP_Text bannerText;
         [SerializeField] Button skipButton;
+        [SerializeField] TMP_Text skipLabel;
         [Header("Pointers")]
         [Tooltip("The space the pointers move in (the safe area).")]
         [SerializeField] RectTransform area;
-        [Tooltip("An arrow that bobs toward the control.")]
+        [Tooltip("The hand; its pivot is the tip of its finger.")]
         [SerializeField] RectTransform pointer;
-        [Tooltip("An arrow that slides from side to side: swipe to look.")]
+        [Tooltip("The ring that opens round the control.")]
+        [SerializeField] RectTransform ring;
+        [SerializeField] Graphic ringGraphic;
+        [Tooltip("A second hand, sliding from side to side: swipe to look.")]
         [SerializeField] RectTransform swipe;
         [Header("Controls")]
         [SerializeField] RectTransform moveStick;
@@ -55,6 +63,7 @@ namespace Game.UI
         WeaponController weapon;
         HuntSession session;
         int signsRead;
+        string said;
         string tipText;            // a hunt mode's tip (Step.Tip)
         RectTransform tipTarget;
         HuntMessageView messages;  // a tip waits while a message is up (the same place on screen)
@@ -64,6 +73,8 @@ namespace Game.UI
             banner.alpha = 0f;
             pointer.gameObject.SetActive(false);
             swipe.gameObject.SetActive(false);
+            ring.gameObject.SetActive(false);
+            skipLabel.text = UiStrings.CoachSkip.Text;
             skipButton.onClick.AddListener(() =>
             {
                 skipped = true;
@@ -187,21 +198,21 @@ namespace Game.UI
         {
             string text = step switch
             {
-                Step.Move => "Use the stick to walk",
-                Step.Look => "Swipe the right side of the screen to look around",
-                Step.Read => "Walk into a glowing ring to read the sign",
-                Step.Follow => "Follow the marker to the next sign",
-                Step.Map => "Tap Map to see the trail you have read",
-                Step.Crouch => "Tap Crouch to move quietly",
-                Step.Approach => "Move slowly toward the wolf. Keep the wind in your face",
-                Step.Again => "It ran, but not far. Follow the marker and get close again",
-                Step.Scope => "Tap Scope to aim",
-                Step.Fire => "Hold Breath to steady your aim, then tap Fire",
-                Step.Blood => "Follow the blood drops to the wolf",
-                Step.Finish => "It is hurt. Tap Scope and finish it",
-                Step.Rescue => "The goat is alive. Walk to it to carry it home",
-                Step.Medicine => "Fetch the medicine from the farmhouse porch",
-                Step.Treat => "Take the medicine to the goat in the shelter",
+                Step.Move => UiStrings.CoachMove.Text,
+                Step.Look => UiStrings.CoachLook.Text,
+                Step.Read => UiStrings.CoachRead.Text,
+                Step.Follow => UiStrings.CoachFollow.Text,
+                Step.Map => UiStrings.CoachMap.Text,
+                Step.Crouch => UiStrings.CoachCrouch.Text,
+                Step.Approach => UiStrings.CoachApproach.Text,
+                Step.Again => UiStrings.CoachAgain.Text,
+                Step.Scope => UiStrings.CoachScope.Text,
+                Step.Fire => UiStrings.CoachFire.Text,
+                Step.Blood => UiStrings.CoachBlood.Text,
+                Step.Finish => UiStrings.CoachFinish.Text,
+                Step.Rescue => UiStrings.CoachRescue.Text,
+                Step.Medicine => UiStrings.CoachMedicine.Text,
+                Step.Treat => UiStrings.CoachTreat.Text,
                 Step.Tip => tipText,
                 _ => null,
             };
@@ -215,36 +226,50 @@ namespace Game.UI
                 Step.Tip => tipTarget,
                 _ => null,
             };
-            if (step == Step.Tip && messages && messages.IsShowing) { text = null; target = null; }
-            if (text != null) bannerText.text = text;
+            // a message takes the strip's place for its few seconds, and the open map lies over it
+            bool waits = MapPanelView.OnScreen || (messages && messages.IsShowing);
+            if (waits) { text = null; target = null; }
+            if (text != null && text != said)
+            {
+                said = text;
+                bannerText.text = text;
+                float side = strip.rect.width - bannerText.rectTransform.rect.width;   // the hand and the Skip button
+                HuntMessageView.Fit(strip, bannerText, maxWidth, side + 8f);
+            }
             banner.alpha = Mathf.MoveTowards(banner.alpha, text != null ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             banner.blocksRaycasts = banner.interactable = text != null;
 
             bool showPointer = target && target.gameObject.activeInHierarchy;
-            if (pointer.gameObject.activeSelf != showPointer) pointer.gameObject.SetActive(showPointer);
+            if (pointer.gameObject.activeSelf != showPointer) { pointer.gameObject.SetActive(showPointer); ring.gameObject.SetActive(showPointer); }
             if (showPointer) PointAt(target);
 
-            bool showSwipe = step == Step.Look && lookArea;
+            bool showSwipe = step == Step.Look && lookArea && !waits;
             if (swipe.gameObject.activeSelf != showSwipe) swipe.gameObject.SetActive(showSwipe);
             if (showSwipe)
             {
                 Vector2 c = Local(lookArea);
                 float t = (Time.unscaledTime - stepStarted) * 2.2f;
-                swipe.anchoredPosition = c + new Vector2(Mathf.Sin(t) * 170f, 0f);
-                swipe.localRotation = Quaternion.Euler(0f, 0f, Mathf.Cos(t) >= 0f ? -90f : 90f);   // points the way it slides
+                swipe.anchoredPosition = c + new Vector2(Mathf.Sin(t) * 190f, 40f);
+                swipe.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Cos(t) * 14f);   // leans the way it slides
             }
         }
 
-        // the arrow sits on the side of the control nearest the screen centre and bobs toward it
+        // the hand taps the control from below, slightly from its side; with each tap a ring opens round the control
         void PointAt(RectTransform target)
         {
+            const float tap = 1.15f;   // seconds from one tap to the next
             Vector2 at = Local(target);
-            Vector2 toCentre = area.rect.center - at;
-            Vector2 dir = toCentre.sqrMagnitude > 1f ? toCentre.normalized : Vector2.up;
-            float reach = Mathf.Max(target.rect.width, target.rect.height) * 0.5f * target.lossyScale.x / Mathf.Max(0.0001f, area.lossyScale.x);
-            float bob = Mathf.Abs(Mathf.Sin((Time.unscaledTime - stepStarted) * 5f)) * 22f;
-            pointer.anchoredPosition = at + dir * (reach * 0.8f + 50f + bob);
-            pointer.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg - 90f);   // the arrow points up by default
+            float size = Mathf.Max(target.rect.width, target.rect.height) * target.lossyScale.x / Mathf.Max(0.0001f, area.lossyScale.x);
+            float t = Mathf.Repeat((Time.unscaledTime - stepStarted) / tap, 1f);
+            float up = t < 0.25f ? 1f - Mathf.Sin(t / 0.25f * Mathf.PI * 0.5f) : Mathf.SmoothStep(0f, 1f, (t - 0.25f) / 0.75f);   // down fast, back slowly
+            pointer.anchoredPosition = at + new Vector2(size * 0.10f + 14f * up, -size * 0.12f - 34f * up);
+            pointer.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.03f, up);
+            float open = Mathf.Clamp01((t - 0.2f) / 0.7f);
+            ring.anchoredPosition = at;
+            ring.sizeDelta = Vector2.one * (size * Mathf.Lerp(1.0f, 1.55f, open));
+            var c = ringGraphic.color;
+            c.a = t < 0.2f ? 0f : 1f - open;
+            ringGraphic.color = c;
         }
 
         // a control's centre in the area's space (the pointers are anchored at the area's centre, its pivot)

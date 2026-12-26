@@ -1,4 +1,5 @@
 using Game.Hunt;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,11 +15,16 @@ namespace Game.UI
         [SerializeField] HuntTools.Tool tool;
         [SerializeField] GameObject visual;
         [SerializeField] Button button;
-        [Tooltip("Filled image over the button (Filled, Vertical, from the top).")]
+        [Tooltip("Filled image over the button (Filled, Radial 360).")]
         [SerializeField] Image fill;
-        [SerializeField] Text count;
+        [SerializeField] TMP_Text count;
+        [SerializeField] TMP_Text label;
+
+        int shownCount = -1;
 
         void Awake() => button.onClick.AddListener(OnClick);
+
+        void OnEnable() => label.text = (tool == HuntTools.Tool.Call ? UiStrings.HudCall : UiStrings.HudWindChecker).Text;
 
         void OnClick()
         {
@@ -35,7 +41,7 @@ namespace Game.UI
             if (visual.activeSelf != show) visual.SetActive(show);
             if (!show) return;
             int n = tool == HuntTools.Tool.Call ? t.Calls : t.Puffs;
-            if (count) count.text = "×" + n;
+            if (n != shownCount) { shownCount = n; count.text = "×" + n; }
             if (fill) fill.fillAmount = tool == HuntTools.Tool.WindChecker ? t.ConeFraction : 0f;
             button.interactable = tool == HuntTools.Tool.Call || !t.ConeShowing;
         }

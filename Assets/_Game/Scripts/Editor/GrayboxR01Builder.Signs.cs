@@ -93,21 +93,30 @@ namespace Game.Editor
             }
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(picture));
             mat.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 1f));
-            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
-            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_ZWrite", 0f);
+            SeeThrough(mat);
             mat.SetFloat("_Cull", (float)CullMode.Off);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent;
             mat.SetFloat("_Smoothness", 0.05f); mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        /// <summary>Makes a lit material see-through, the way URP itself sets one: the shader multiplies by the alpha. With only
+        /// the blend mode set, URP adds its keyword at some later time, and until it also changes the blend mode the edges
+        /// fade twice.</summary>
+        static void SeeThrough(Material mat)
+        {
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_BlendModePreserveSpecular", 1f); mat.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.SetFloat("_SrcBlend", (float)BlendMode.One);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent;
         }
 
         static readonly Dictionary<string, Mesh> signMeshes = new Dictionary<string, Mesh>();   // made once per build

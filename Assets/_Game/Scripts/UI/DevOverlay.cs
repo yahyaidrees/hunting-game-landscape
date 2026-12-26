@@ -1,13 +1,16 @@
 using Game.Player;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Game.UI
 {
-    /// <summary>Small developer readout (frame rate, surface, speed, noise). Hidden outside the editor and dev builds.</summary>
+    /// <summary>Small developer readout (frame rate, surface, speed, noise): in the editor and development builds only, and
+    /// there only when it is switched on (menu Game/UI/Hunt Readout For Developers; a performance build always shows it).</summary>
     public sealed class DevOverlay : MonoBehaviour
     {
-        [SerializeField] Text text;
+        public const string ShowKey = "dev.hunt_readout";
+
+        [SerializeField] TMP_Text text;
         [SerializeField] float refreshSeconds = 0.25f;
 
         FirstPersonController controller;
@@ -17,9 +20,14 @@ namespace Game.UI
 
         void Awake()
         {
-#if !(UNITY_EDITOR || DEVELOPMENT_BUILD)
-            gameObject.SetActive(false);
+#if GAME_PERFLAB
+            bool show = true;
+#elif UNITY_EDITOR || DEVELOPMENT_BUILD
+            bool show = PlayerPrefs.GetInt(ShowKey, 0) == 1;
+#else
+            bool show = false;
 #endif
+            gameObject.SetActive(show);
         }
 
         void Update()

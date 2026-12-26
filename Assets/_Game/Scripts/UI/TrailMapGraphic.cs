@@ -5,72 +5,70 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// Draws the hunter's map: each trail up to the furthest clue found, the clues found, and the hunter as an arrow.
-    /// North (+Z) is up. Centred on the tracking system's position, mapHalfSizeMetres to each side.
+    /// The ink on the hunter's map: each trail as a dashed line up to the furthest sign found, and a mark at every sign
+    /// that was read. North (+Z) is up. MapPanelView says which piece of ground it shows.
     /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class TrailMapGraphic : MaskableGraphic
     {
-        [SerializeField] Color trailColor = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-        [SerializeField] Color clueColor = new Color32(0x4A, 0x37, 0x28, 0xFF);
-        [SerializeField] Color hunterColor = new Color32(0xC8, 0x45, 0x2F, 0xFF);
-        [SerializeField] Color gridColor = new Color32(0x4A, 0x37, 0x28, 0x30);
-        [SerializeField] float trailWidth = 7f;
-        [SerializeField] float clueSize = 16f;
-        [SerializeField] float hunterSize = 26f;
+        [SerializeField] Color trailColor = new Color32(0xB4, 0x32, 0x1E, 0xFF);
+        [SerializeField] Color paperColor = new Color32(0xF6, 0xEC, 0xD6, 0xC8);
+        [SerializeField] Color clueColor = new Color32(0x2B, 0x21, 0x18, 0xFF);
+        [SerializeField] Color clueFill = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
+        [SerializeField] float trailWidth = 6f;
+        [SerializeField] float clueSize = 26f;
+        [Tooltip("Metres drawn and left out in turn.")]
+        [SerializeField] Vector2 dash = new Vector2(2.2f, 1.4f);
+
+        Vector3 centre;
+        float half = 45f;
+
+        /// <summary>Shows the ground round <paramref name="centre"/>, <paramref name="half"/> metres to each side.</summary>
+        public void Look(Vector3 centre, float half)
+        {
+            this.centre = centre;
+            this.half = Mathf.Max(1f, half);
+            SetVerticesDirty();
+        }
+
+        /// <summary>A place in the world on this graphic's rect.</summary>
+        public Vector2 At(Vector3 world)
+        {
+            Rect r = rectTransform.rect;
+            return new Vector2(r.center.x + (world.x - centre.x) / half * r.width * 0.5f, r.center.y + (world.z - centre.z) / half * r.height * 0.5f);
+        }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             var sys = TrackingSystem.Active;
-            Rect r = GetPixelAdjustedRect();
-
-            // faint 10 m grid
-            float half = sys ? sys.Settings.mapHalfSizeMetres : 45f;
-            for (float m = -half; m <= half; m += 10f)
-            {
-                float u = r.xMin + (m + half) / (2f * half) * r.width;
-                float v = r.yMin + (m + half) / (2f * half) * r.height;
-                Line(vh, new Vector2(u, r.yMin), new Vector2(u, r.yMax), 1.5f, gridColor);
-                Line(vh, new Vector2(r.xMin, v), new Vector2(r.xMax, v), 1.5f, gridColor);
-            }
             if (!sys) return;
-
-            Vector3 centre = sys.transform.position;
-            Vector2 ToMap(Vector3 w) => new Vector2(
-                r.center.x + (w.x - centre.x) / half * r.width * 0.5f,
-                r.center.y + (w.z - centre.z) / half * r.height * 0.5f);
-
             foreach (var trail in sys.Trails)
             {
                 float revealed = trail.RevealedDistance;
                 if (revealed <= 0f) continue;
-                const float step = 1f;
-                trail.Sample(0f, out Vector3 prev, out _);
-                for (float d = step; d <= revealed + 0.001f; d += step)
-                {
-                    trail.Sample(Mathf.Min(d, revealed), out Vector3 p, out _);
-                    Line(vh, ToMap(prev), ToMap(p), trailWidth, trailColor);
-                    prev = p;
-                }
+                Dashes(vh, trail, revealed, trailWidth + 5f, paperColor);   // light paper round the line, so it reads on dark ground
+                Dashes(vh, trail, revealed, trailWidth, trailColor);
             }
             foreach (var c in sys.Clues)
-                if (c.Discovered) Square(vh, ToMap(c.Position), clueSize, clueColor);
-
-            if (sys.Player)
             {
-                Vector2 pos = ToMap(sys.Player.position);
-                Vector3 f3 = sys.Player.forward;
-                Vector2 f = new Vector2(f3.x, f3.z).normalized;
-                Vector2 side = new Vector2(-f.y, f.x);
-                Vector2 tip = pos + f * hunterSize * 0.6f;
-                Vector2 bl = pos - f * hunterSize * 0.4f + side * hunterSize * 0.35f;
-                Vector2 br = pos - f * hunterSize * 0.4f - side * hunterSize * 0.35f;
-                int i = vh.currentVertCount;
-                vh.AddVert(tip, hunterColor, Vector4.zero);
-                vh.AddVert(bl, hunterColor, Vector4.zero);
-                vh.AddVert(br, hunterColor, Vector4.zero);
-                vh.AddTriangle(i, i + 1, i + 2);
+                if (!c.Discovered) continue;
+                Vector2 at = At(c.Position);
+                Disc(vh, at, clueSize * 0.5f, clueColor);
+                Disc(vh, at, clueSize * 0.5f - 4.5f, clueFill);
+            }
+        }
+
+        void Dashes(VertexHelper vh, Trail trail, float to, float width, Color c)
+        {
+            const float step = 0.6f;
+            float period = Mathf.Max(0.1f, dash.x + dash.y);
+            trail.Sample(0f, out Vector3 prev, out _);
+            for (float d = step; d <= to + 0.001f; d += step)
+            {
+                trail.Sample(Mathf.Min(d, to), out Vector3 p, out _);
+                if (Mathf.Repeat(d - step * 0.5f, period) < dash.x) Line(vh, At(prev), At(p), width, c);
+                prev = p;
             }
         }
 
@@ -78,7 +76,9 @@ namespace Game.UI
         {
             Vector2 d = b - a;
             if (d.sqrMagnitude < 1e-4f) return;
-            Vector2 n = new Vector2(-d.y, d.x).normalized * (width * 0.5f);
+            d.Normalize();
+            a -= d * 0.7f; b += d * 0.7f;   // the pieces of one dash overlap a little, also in a bend
+            Vector2 n = new Vector2(-d.y, d.x) * (width * 0.5f);
             int i = vh.currentVertCount;
             vh.AddVert(a - n, c, Vector4.zero);
             vh.AddVert(a + n, c, Vector4.zero);
@@ -88,16 +88,17 @@ namespace Game.UI
             vh.AddTriangle(i, i + 2, i + 3);
         }
 
-        static void Square(VertexHelper vh, Vector2 p, float size, Color c)
+        static void Disc(VertexHelper vh, Vector2 at, float radius, Color c)
         {
-            float h = size * 0.5f;
-            int i = vh.currentVertCount;
-            vh.AddVert(p + new Vector2(-h, -h), c, Vector4.zero);
-            vh.AddVert(p + new Vector2(-h, h), c, Vector4.zero);
-            vh.AddVert(p + new Vector2(h, h), c, Vector4.zero);
-            vh.AddVert(p + new Vector2(h, -h), c, Vector4.zero);
-            vh.AddTriangle(i, i + 1, i + 2);
-            vh.AddTriangle(i, i + 2, i + 3);
+            const int sides = 16;
+            int first = vh.currentVertCount;
+            vh.AddVert(at, c, Vector4.zero);
+            for (int k = 0; k < sides; k++)
+            {
+                float a = k * 2f * Mathf.PI / sides;
+                vh.AddVert(at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius, c, Vector4.zero);
+            }
+            for (int k = 0; k < sides; k++) vh.AddTriangle(first, first + 1 + (k + 1) % sides, first + 1 + k);
         }
     }
 }

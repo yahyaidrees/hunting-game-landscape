@@ -62,10 +62,10 @@ namespace Game.UI
     }
 
     /// <summary>
-    /// The new screens' text (Boot, the farm, the result card's buttons). The hunt HUD built in Phase 1 still
-    /// has its English in the scene and moves here screen by screen.
+    /// Every screen's text. The hunt screen's own words are in UiStrings.Hunt.cs; what a hunt says about itself (its
+    /// briefing, its steps) is in its data asset.
     /// </summary>
-    public static class UiStrings
+    public static partial class UiStrings
     {
         public static readonly Str Loading = new Str("boot.loading", "Loading...");
 

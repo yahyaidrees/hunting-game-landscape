@@ -1,12 +1,10 @@
 using System.Text;
 using Game.Animals;
 using Game.Core.Wind;
-using Game.UI;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UI;
 
 namespace Game.Editor
 {
@@ -140,24 +138,6 @@ namespace Game.Editor
                 return prefab;
             }
             finally { Object.DestroyImmediate(root); }
-        }
-
-        static void AddWindHud(RectTransform safe, Font font, Color parchment, Color forest)
-        {
-            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-            var panel = NewRect("Wind", safe);
-            Anchor(panel, new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(340f, 84f));
-            var bg = panel.gameObject.AddComponent<Image>();
-            bg.color = new Color(forest.r, forest.g, forest.b, 0.75f); bg.raycastTarget = false;
-            var arrowRect = NewRect("Arrow", panel);
-            Anchor(arrowRect, new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(44f, 58f));
-            arrowRect.gameObject.AddComponent<CanvasRenderer>();
-            var arrow = arrowRect.gameObject.AddComponent<ArrowGraphic>();
-            arrow.color = amber; arrow.raycastTarget = false;
-            var label = NewText("Label", panel, font, "Wind", 28, parchment, TextAnchor.MiddleLeft);
-            label.fontStyle = FontStyle.Bold;
-            Fill(label.rectTransform, new Vector2(92f, 0f), new Vector2(-10f, 0f));
-            SetRefs(panel.gameObject.AddComponent<WindIndicatorView>(), ("arrow", arrowRect), ("label", label), ("arrowGraphic", arrow));
         }
 
         static void BuildAnimalScene(Transform root, Vector3 spawn, Quaternion rot, AnimalAssets a, StringBuilder log)

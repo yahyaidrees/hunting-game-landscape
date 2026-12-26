@@ -1,7 +1,7 @@
 using Game.Hunt;
 using Game.Tracking;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Game.UI
 {
@@ -11,13 +11,19 @@ namespace Game.UI
     /// </summary>
     public sealed class ObjectivePanelView : MonoBehaviour
     {
-        [SerializeField] Text title;
-        [SerializeField] Text progress;
+        [SerializeField] TMP_Text title;
+        [SerializeField] TMP_Text progress;
+        [Tooltip("Swells for a moment when the hunt goes on to its next step.")]
+        [SerializeField] RectTransform slip;
         [SerializeField] string huntTitle = "Track the wolf";
         [SerializeField] string doneText = "The trail ends at a kill site. The wolf will come back to feed.";
 
+        float newAt = -9f;
+
         void Update()
         {
+            float t = (Time.unscaledTime - newAt) / 0.5f;
+            if (slip) { float s = t < 1f ? 1f + 0.07f * Mathf.Sin(t * Mathf.PI) : 1f; slip.localScale = new Vector3(s, s, 1f); }
             var session = HuntSession.Active;
             if (session)
             {
@@ -32,7 +38,7 @@ namespace Game.UI
 
         void Set(string t, string p)
         {
-            if (title.text != t) title.text = t;
+            if (title.text != t) { title.text = t; newAt = Time.unscaledTime; }
             if (progress.text != p) progress.text = p;
         }
     }

@@ -15,7 +15,9 @@
         "Game.Ads",
         "Game.Cloud",
         "Game.UI",
-        "Game.Editor"
+        "Game.Editor",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

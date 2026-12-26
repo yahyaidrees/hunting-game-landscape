@@ -108,7 +108,8 @@ namespace Game.Tests
             // the settings the game ships with
             var shipped = Resources.Load<ProgressionConfig>(ProgressionConfig.ResourceName).unlocks;
             Assert.IsFalse(Progression.NextUnlock(shipped, UnlockTrack.Farm, 1, out _), "the pine forest is not built yet");
-            CollectionAssert.AreEqual(new[] { "scope_6x" }, Progression.UnlocksBetween(shipped, UnlockTrack.Hunter, 1, 99).Select(u => u.id));
+            CollectionAssert.AreEqual(new[] { "scope_6x", "weapon_oak_classic", "weapon_ammo_stock", "weapon_camo_silencer", "weapon_stag_hunter" },
+                                      Progression.UnlocksBetween(shipped, UnlockTrack.Hunter, 1, 99).Select(u => u.id));
         }
 
         [Test]

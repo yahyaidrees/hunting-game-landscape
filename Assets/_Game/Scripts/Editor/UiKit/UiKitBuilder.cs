@@ -32,6 +32,7 @@ namespace Game.Editor.UiKit
         {
             var log = new StringBuilder("[ui kit]\n");
             if (sprites) log.AppendLine(UiKitSprites.Build());
+            if (sprites) UiAtlas.Build(log);
             log.AppendLine(Kit.EnsureFonts());
             BuildPrefabs(log);
             BuildPreview(log);
@@ -87,17 +88,7 @@ namespace Game.Editor.UiKit
             var dimButton = dim.gameObject.AddComponent<Button>();
             dimButton.transition = Selectable.Transition.None;
 
-            var card = Kit.Place(Kit.Rect("Card", root), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 700f), new Vector2(0.5f, 0.5f));
-            var shadow = Kit.Stretch(Kit.Rect("Shadow", card), -34f, -46f, -34f, -22f);
-            Kit.Image(shadow, Kit.Sprite("S_Shadow"), Color.white, Image.Type.Sliced);
-            var paper = Kit.Stretch(Kit.Rect("Paper", card));
-            Kit.Image(paper, Kit.Sprite("S_Panel"), Color.white, Image.Type.Tiled, true);
-            var header = Kit.Rect("Header", card);
-            header.anchorMin = new Vector2(0f, 1f); header.anchorMax = Vector2.one; header.pivot = new Vector2(0.5f, 1f);
-            header.offsetMin = new Vector2(5f, -97f); header.offsetMax = new Vector2(-5f, -5f);
-            Kit.Image(header, Kit.Sprite("S_Header"), Color.white, Image.Type.Tiled);
-            var title = Kit.TextChild(header, "Title", "Title", Kit.Font.Title, 52f, Parchment, TextAlignmentOptions.Center, Kit.Style.Outlined);
-            Kit.Stretch(title.rectTransform, 120f, 4f, 120f, 0f);
+            var card = Kit.Sheet(root, "Card", new Vector2(1100f, 700f), out _);
             var close = Kit.RoundButton(card, "Close", Kit.Sprite("S_Cross"), UiPalette.Leather, Parchment, 104f, 0.5f);
             Kit.Place((RectTransform)close.transform, Vector2.one, new Vector2(26f, 26f), new Vector2(104f, 104f), Vector2.one);
             var body = Kit.Rect("Body", card);

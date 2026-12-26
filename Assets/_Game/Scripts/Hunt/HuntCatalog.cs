@@ -24,6 +24,12 @@ namespace Game.Hunt
         [Tooltip("The farm's place on the hunt board's map (0..1 from its bottom left); the farm builder writes it.")]
         public Vector2 farmPin = new Vector2(0.5f, 0.5f);
 
+        [Header("The region's painted map (the farm builder draws it for the hunt board and writes these)")]
+        public Texture2D map;
+        [Tooltip("The ground's corner at the map's bottom left (x, z), and how many metres the map covers.")]
+        public Vector2 mapMin;
+        public float mapSize;
+
         /// <summary>The first hunt (the tutorial).</summary>
         public Entry First => story.Length > 0 ? story[0] : default;
 

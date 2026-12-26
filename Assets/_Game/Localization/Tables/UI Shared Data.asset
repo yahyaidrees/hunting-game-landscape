@@ -1723,6 +1723,362 @@ MonoBehaviour:
     m_Key: guide.dog
     m_Metadata:
       m_Items: []
+  - m_Id: 5431524888997888
+    m_Key: hud.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689664
+    m_Key: hud.scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689665
+    m_Key: hud.crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689666
+    m_Key: hud.stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689667
+    m_Key: hud.reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883968
+    m_Key: hud.breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883969
+    m_Key: hud.sense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883970
+    m_Key: hud.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883971
+    m_Key: hud.wind_checker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883972
+    m_Key: hud.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883973
+    m_Key: hud.ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883974
+    m_Key: hud.noise_quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883975
+    m_Key: hud.noise_noticeable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883976
+    m_Key: hud.noise_loud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883977
+    m_Key: hud.wind_in_face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883978
+    m_Key: hud.wind_across
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883979
+    m_Key: hud.wind_at_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883980
+    m_Key: hud.alarm_you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883981
+    m_Key: hud.alarm_flushed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883982
+    m_Key: hud.alarm_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883983
+    m_Key: hunt.missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883984
+    m_Key: hunt.missed_ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883985
+    m_Key: hunt.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883986
+    m_Key: hunt.clean_kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883987
+    m_Key: hunt.kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883988
+    m_Key: hunt.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883989
+    m_Key: hunt.wounded_leg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883990
+    m_Key: hunt.charging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883991
+    m_Key: hunt.recovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883992
+    m_Key: hunt.ran_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883993
+    m_Key: hunt.knocked_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883994
+    m_Key: hunt.animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883995
+    m_Key: hunt.zone_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883996
+    m_Key: hunt.zone_vital
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883997
+    m_Key: hunt.zone_head
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883998
+    m_Key: hunt.zone_leg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883999
+    m_Key: map.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884000
+    m_Key: map.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884001
+    m_Key: map.sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884002
+    m_Key: map.trail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884003
+    m_Key: coach.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884004
+    m_Key: coach.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884005
+    m_Key: coach.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884006
+    m_Key: coach.follow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884007
+    m_Key: coach.map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884008
+    m_Key: coach.crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884009
+    m_Key: coach.approach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884010
+    m_Key: coach.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884011
+    m_Key: coach.scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884012
+    m_Key: coach.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884013
+    m_Key: coach.blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884014
+    m_Key: coach.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884015
+    m_Key: coach.rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884016
+    m_Key: coach.medicine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884017
+    m_Key: coach.treat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884018
+    m_Key: coach.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884019
+    m_Key: brief.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884020
+    m_Key: brief.gun_change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884021
+    m_Key: result.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884022
+    m_Key: result.clues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884023
+    m_Key: result.shots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884024
+    m_Key: result.distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884025
+    m_Key: result.count_of
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884026
+    m_Key: result.metres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884027
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884028
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884029
+    m_Key: pause.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884030
+    m_Key: pause.restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884031
+    m_Key: pause.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884032
+    m_Key: pause.leave_sure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884033
+    m_Key: cutscene.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605086044160
+    m_Key: guns.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570112
+    m_Key: guns.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570113
+    m_Key: guns.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570114
+    m_Key: guns.range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570115
+    m_Key: guns.steadiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570116
+    m_Key: guns.reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570117
+    m_Key: guns.quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570118
+    m_Key: guns.compare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570119
+    m_Key: guns.facts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570120
+    m_Key: guns.in_hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570121
+    m_Key: guns.yours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570122
+    m_Key: guns.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570123
+    m_Key: guns.need_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570124
+    m_Key: guns.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570125
+    m_Key: guns.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570126
+    m_Key: guns.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570127
+    m_Key: guns.bought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570128
+    m_Key: guns.coins_short
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Game.UI
 {
     /// <summary>
-    /// The move stick put away while the hunter is held in place (the watchtower's platform in hunt 7, a hide in
-    /// hunt 8): walking does nothing there, so the stick is not shown and does not take touches.
+    /// The move stick and the noise it makes, put away while the hunter is held in place (the watchtower's platform in
+    /// hunt 7, a hide in hunt 8): walking does nothing there, so they are not shown and take no touches.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class MoveLockView : MonoBehaviour

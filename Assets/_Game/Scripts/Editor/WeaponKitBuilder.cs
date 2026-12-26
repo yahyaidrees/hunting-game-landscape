@@ -147,6 +147,235 @@ namespace Game.Editor
             return visible;
         }
 
+        // ---------- fewer triangles ----------
+
+        /// <summary>What a view model may have (plan: 12,000 to 20,000 for the gun and the arms; the owner found 27,000 heavy,
+        /// 2026-12-25). Of the hunting rifle's 11,000 the hunter ever sees 3,900, of an arm's 7,000 about 4,000. Held still, these
+        /// cannot be told from the full models; in the reload an arm of 2,000 shows its corners.</summary>
+        public const int ArmTriangles = 2300, GunTriangles = 5000, SpareTriangles = 700;
+
+        /// <summary>Takes a renderer's mesh down to this many triangles, where it shows least in these views. The mesh it had
+        /// is left alone.</summary>
+        public static Mesh Lighten(Renderer r, Dictionary<Renderer, List<MeshReducer.View>> views, int triangles)
+        {
+            var skin = r as SkinnedMeshRenderer; var filter = r.GetComponent<MeshFilter>();
+            var mesh = skin ? skin.sharedMesh : filter.sharedMesh;
+            var less = MeshReducer.Reduce(mesh, views[r], new MeshReducer.Options { triangles = triangles }, mesh.name);
+            if (skin) skin.sharedMesh = less; else filter.sharedMesh = less;
+            return less;
+        }
+
+        /// <summary>A moment in which the reducer looks at the view model.</summary>
+        public struct Moment
+        {
+            public AnimationClip clip;
+            /// <summary>How far through the clip, 0 to 1.</summary>
+            public float at;
+            /// <summary>How much it counts beside the others.</summary>
+            public float worth;
+            /// <summary>Where the hands' own motion has the gun: metres, and degrees about the eye (WeaponMotion, the recoil).</summary>
+            public Vector3 move, turn;
+        }
+
+        /// <summary>
+        /// What the hunter sees of a gun: held still, first and with the most worth (nearly all the time); the same carried about by
+        /// a step, a turn, the crouch, the recoil and the way up to the scope, so that nothing opens up then; the shot with its bolt
+        /// work; the reloads.
+        /// </summary>
+        public static List<Moment> Moments(System.Func<string, AnimationClip> clipOf)
+        {
+            var idle = clipOf(WeaponViewModel.Idle);
+            var moments = new List<Moment> { new Moment { clip = idle, worth = 3f } };
+            void Held(Vector3 move, Vector3 turn) => moments.Add(new Moment { clip = idle, worth = 0.5f, move = move, turn = turn });
+            Held(new Vector3(0.028f, -0.022f, -0.012f), new Vector3(4f, 3.5f, -5f));
+            Held(new Vector3(-0.028f, -0.022f, -0.012f), new Vector3(4f, -3.5f, 5f));
+            Held(new Vector3(0f, -0.045f, -0.012f), new Vector3(2f, 0f, 0f));
+            Held(new Vector3(0f, 0.015f, 0f), new Vector3(-3.5f, 0f, 0f));
+            Held(new Vector3(0f, 0f, 0.05f), Vector3.zero);
+            Held(new Vector3(0f, 0f, -0.08f), new Vector3(-14f, 0f, 0f));
+            foreach (var (role, count, worth) in new[] { (WeaponViewModel.Fire, 5, 0.8f), (WeaponViewModel.Ready, 3, 0.5f), (WeaponViewModel.Reload, 6, 0.6f), (WeaponViewModel.ReloadEmpty, 6, 0.6f) })
+                for (int i = 0; i < count; i++) moments.Add(new Moment { clip = clipOf(role), at = i / (float)count, worth = worth });
+            return moments.Where(m => m.clip).ToList();
+        }
+
+        /// <summary>
+        /// The model in these moments as the camera sees it (at the origin, along +z), with what the picture shows of each part. What
+        /// several guns share (the arms, the clip of their reloads) is not taken as covered by this one: another leaves other
+        /// parts of it free.
+        /// </summary>
+        public static Dictionary<Renderer, List<MeshReducer.View>> SampleViews(GameObject model, IReadOnlyList<Moment> moments, Vector3 holder, Vector3 modelOffset)
+        {
+            var renderers = model.GetComponentsInChildren<Renderer>(true).Where(r => r is SkinnedMeshRenderer || r.GetComponent<MeshFilter>()).ToArray();
+            var views = renderers.ToDictionary(r => r, r => new List<MeshReducer.View>());
+            var animated = model.GetComponentInChildren<Animator>() ? model.GetComponentInChildren<Animator>().gameObject : model;
+            var baked = new Mesh();
+            var keepPos = model.transform.position; var keepRot = model.transform.rotation;
+            try
+            {
+                foreach (var moment in moments)
+                {
+                    var hands = Quaternion.Euler(moment.turn);
+                    model.transform.SetPositionAndRotation(holder + moment.move + hands * modelOffset, hands);
+                    moment.clip.SampleAnimation(animated, moment.clip.length * moment.at);
+                    foreach (var r in renderers)
+                    {
+                        Vector3[] at;
+                        if (r is SkinnedMeshRenderer s)
+                        {
+                            s.BakeMesh(baked, true);
+                            at = baked.vertices;
+                            var m = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one);
+                            for (int k = 0; k < at.Length; k++) at[k] = m.MultiplyPoint3x4(at[k]);
+                        }
+                        else
+                        {
+                            at = r.GetComponent<MeshFilter>().sharedMesh.vertices;
+                            for (int k = 0; k < at.Length; k++) at[k] = r.transform.TransformPoint(at[k]);
+                        }
+                        views[r].Add(new MeshReducer.View { at = at, worth = moment.worth });
+                    }
+                }
+            }
+            finally
+            {
+                model.transform.SetPositionAndRotation(keepPos, keepRot);
+                Object.DestroyImmediate(baked);
+            }
+
+            var triangles = renderers.Select(r =>
+            {
+                var mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh;
+                return Enumerable.Range(0, mesh.subMeshCount).SelectMany(i => mesh.GetTriangles(i)).ToArray();
+            }).ToArray();
+            var shared = renderers.Select(r => r.name.StartsWith("Arm") ? 1 : r.name == GrayboxR01Builder.ClipName ? 2 : 0).ToArray();
+            System.Threading.Tasks.Parallel.For(0, moments.Count, m =>
+            {
+                float[][] Seen(System.Func<int, bool> takes)
+                {
+                    var parts = Enumerable.Range(0, renderers.Length).Where(takes).ToArray();
+                    var seen = DepthPicture.Seen(parts.Select(i => views[renderers[i]][m].at).ToArray(), parts.Select(i => triangles[i]).ToArray());
+                    var all = new float[renderers.Length][];
+                    for (int i = 0; i < parts.Length; i++) all[parts[i]] = seen[i];
+                    return all;
+                }
+                var seen = new[] { Seen(_ => true), Seen(i => shared[i] == 1), Seen(i => shared[i] == 2) };
+                for (int i = 0; i < renderers.Length; i++) views[renderers[i]][m].seen = seen[shared[i]][i];
+            });
+            return views;
+        }
+
+        /// <summary>
+        /// A turned part of a gun (a scope) made round: its model has rings of 14 corners, and its rim is what the eye is closest to.
+        /// Each long chord of a ring is split and the new point set out onto the circle; the reducer takes away again what does not
+        /// show. The part was turned around this axis of the mesh (0 x, 1 y, 2 z), through the middle of its low end.
+        /// </summary>
+        public static Mesh RoundTurned(Mesh mesh, int part, int axis)
+        {
+            const float corner = 16f, most = 60f;   // degrees between a chord's ends
+            var at = mesh.vertices; var normals = mesh.normals; var tangents = mesh.tangents; var uv = mesh.uv; var weights = mesh.boneWeights;
+            int u = (axis + 1) % 3, v = (axis + 2) % 3;
+            var corners = mesh.GetTriangles(part);
+            float low = corners.Min(i => at[i][axis]), length = corners.Max(i => at[i][axis]) - low, near = length * 0.002f;
+            var end = corners.Where(i => at[i][axis] < low + length * 0.02f).Select(i => at[i]).ToArray();
+            var middle = new Vector2(end.Min(p => p[u]) + end.Max(p => p[u]), end.Min(p => p[v]) + end.Max(p => p[v])) * 0.5f;
+
+            var points = at.ToList(); var n = normals.ToList(); var tan = tangents.ToList(); var map = uv.ToList(); var skin = weights.ToList();
+            var halves = new Dictionary<(int, int), int>();
+            // the new point between two corners, or -1 when they are not neighbours on a ring
+            int Half(int a, int b)
+            {
+                var key = a < b ? (a, b) : (b, a);
+                if (halves.TryGetValue(key, out int half)) return half;
+                Vector3 pa = at[key.Item1], pb = at[key.Item2];
+                Vector2 ra = new Vector2(pa[u], pa[v]) - middle, rb = new Vector2(pb[u], pb[v]) - middle;
+                float turn = Vector2.Angle(ra, rb);
+                if (Mathf.Abs(pa[axis] - pb[axis]) > near || Mathf.Abs(ra.magnitude - rb.magnitude) > near || ra.magnitude < length * 0.02f || turn < corner || turn > most) return halves[key] = -1;
+                Vector2 r = (ra + rb).normalized * ((ra.magnitude + rb.magnitude) * 0.5f) + middle;
+                var p = Vector3.zero; p[axis] = (pa[axis] + pb[axis]) * 0.5f; p[u] = r.x; p[v] = r.y;
+                points.Add(p);
+                n.Add((normals[key.Item1] + normals[key.Item2]).normalized);
+                if (tan.Count > 0) { Vector3 d = ((Vector3)tangents[key.Item1] + (Vector3)tangents[key.Item2]).normalized; tan.Add(new Vector4(d.x, d.y, d.z, tangents[key.Item1].w)); }
+                map.Add((uv[key.Item1] + uv[key.Item2]) * 0.5f);
+                if (skin.Count > 0) skin.Add(weights[key.Item1]);
+                return halves[key] = points.Count - 1;
+            }
+            var finer = new List<int>();
+            void Tri(int a, int b, int c) { finer.Add(a); finer.Add(b); finer.Add(c); }
+            for (int i = 0; i < corners.Length; i += 3)
+            {
+                int a = corners[i], b = corners[i + 1], c = corners[i + 2];
+                int ab = Half(a, b), bc = Half(b, c), ca = Half(c, a);
+                // turned round so that the split sides come first
+                for (int k = 0; k < 2 && !(ab >= 0 && (ca < 0 || bc >= 0)); k++) (a, b, c, ab, bc, ca) = (b, c, a, bc, ca, ab);
+                if (ab < 0) Tri(a, b, c);
+                else if (bc < 0) { Tri(a, ab, c); Tri(ab, b, c); }
+                else if (ca < 0) { Tri(ab, b, bc); Tri(a, ab, bc); Tri(a, bc, c); }
+                else { Tri(a, ab, ca); Tri(ab, b, bc); Tri(ca, bc, c); Tri(ab, bc, ca); }
+            }
+
+            var sets = Enumerable.Range(0, mesh.subMeshCount).Select(s => s == part ? finer.ToArray() : mesh.GetTriangles(s)).ToArray();
+            var round = new Mesh { name = mesh.name, indexFormat = points.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            round.SetVertices(points); round.SetNormals(n);
+            if (tan.Count == points.Count) round.SetTangents(tan);
+            round.SetUVs(0, map);
+            if (skin.Count == points.Count) { round.boneWeights = skin.ToArray(); round.bindposes = mesh.bindposes; }
+            round.subMeshCount = sets.Length;
+            for (int s = 0; s < sets.Length; s++) round.SetTriangles(sets[s], s);
+            round.RecalculateBounds();
+            return round;
+        }
+
+        /// <summary>
+        /// Two skinned meshes of one rig with the same material as one: one draw and one skinning pass less for the two arms.
+        /// The first renderer keeps the result; the second can go.
+        /// </summary>
+        public static Mesh JoinSkins(SkinnedMeshRenderer a, SkinnedMeshRenderer b, string name, out Transform[] bones)
+        {
+            var list = new List<Transform>(); var binds = new List<Matrix4x4>();
+            int[] Bones(SkinnedMeshRenderer r)
+            {
+                var map = new int[r.bones.Length]; var bind = r.sharedMesh.bindposes;
+                for (int i = 0; i < map.Length; i++)
+                {
+                    int at = -1;
+                    for (int k = 0; k < list.Count && at < 0; k++) if (list[k] == r.bones[i] && Same(binds[k], bind[i])) at = k;
+                    if (at < 0) { at = list.Count; list.Add(r.bones[i]); binds.Add(bind[i]); }
+                    map[i] = at;
+                }
+                return map;
+            }
+            static bool Same(Matrix4x4 x, Matrix4x4 y)
+            {
+                for (int i = 0; i < 16; i++) if (Mathf.Abs(x[i] - y[i]) > 1e-4f) return false;
+                return true;
+            }
+
+            var mesh = new Mesh { name = name };
+            var vertices = new List<Vector3>(); var normals = new List<Vector3>(); var tangents = new List<Vector4>();
+            var uv = new List<Vector2>(); var weights = new List<BoneWeight>(); var tris = new List<int>();
+            foreach (var r in new[] { a, b })
+            {
+                var m = r.sharedMesh; var map = Bones(r); int start = vertices.Count;
+                vertices.AddRange(m.vertices); normals.AddRange(m.normals); tangents.AddRange(m.tangents); uv.AddRange(m.uv);
+                foreach (var w in m.boneWeights)
+                {
+                    var o = w;
+                    o.boneIndex0 = map[w.boneIndex0]; o.boneIndex1 = map[w.boneIndex1]; o.boneIndex2 = map[w.boneIndex2]; o.boneIndex3 = map[w.boneIndex3];
+                    weights.Add(o);
+                }
+                foreach (int t in m.triangles) tris.Add(start + t);
+            }
+            mesh.SetVertices(vertices); mesh.SetNormals(normals);
+            if (tangents.Count == vertices.Count) mesh.SetTangents(tangents);
+            mesh.SetUVs(0, uv);
+            mesh.boneWeights = weights.ToArray();
+            mesh.bindposes = binds.ToArray();
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            bones = list.ToArray();
+            return mesh;
+        }
+
         /// <summary>
         /// A copy of the mesh with only the triangles that have a visible vertex, unused vertices dropped. Keeps
         /// bone weights and bind poses, so it drops into the same skinned renderer. Null if it has blend shapes.
@@ -199,6 +428,9 @@ namespace Game.Editor
             var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (!saved) { AssetDatabase.CreateAsset(mesh, path); return mesh; }
             string n = mesh.name;
+            // emptied first: into a mesh with bones the copy leaves the old points where they were and brings only the new
+            // triangles, and the gun comes out in splinters
+            saved.Clear(false);
             EditorUtility.CopySerialized(mesh, saved);
             saved.name = n;
             Object.DestroyImmediate(mesh);

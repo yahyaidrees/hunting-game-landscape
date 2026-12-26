@@ -17,8 +17,6 @@ namespace Game.UI
     {
         [SerializeField] Button button;
         [SerializeField] TMP_Text label;
-        [Tooltip("The hunt screen's own kind of text, instead of the one above.")]
-        [SerializeField] Text plainLabel;
 
         const float LookEvery = 0.25f, NoteSeconds = 2.5f;
 
@@ -74,9 +72,7 @@ namespace Game.UI
             if (on)
             {
                 button.interactable = !telling;
-                string s = telling ? note : text();
-                if (label) label.text = s;
-                if (plainLabel) plainLabel.text = s;
+                label.text = telling ? note : text();
             }
             if (!on) offered = false;
             else if (!telling && !offered)

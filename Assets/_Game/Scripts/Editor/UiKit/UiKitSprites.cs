@@ -26,13 +26,19 @@ namespace Game.Editor.UiKit
                                                      "Workshop", "CageTrap", "PredatorCall", "WindChecker", "WildDog",
                                                      "Store", "Gems1", "Gems2", "Gems3", "Gems4", "Gems5", "Coins1", "Coins2", "Coins3",
                                                      "NoAds", "StarterPack", "BuildersLoad", "Watch",
-                                                     "Sound", "Picture", "Controls", "Privacy", "Pass", "PassPoint", "Cloud" };
+                                                     "Sound", "Picture", "Controls", "Privacy", "Pass", "PassPoint", "Cloud",
+                                                     // the hunt screen (2026-12-25)
+                                                     "Sense", "Map", "Inspect", "Reload", "Crouch", "Stand", "Breath", "Fire", "Bird", "Hand" };
+
+        /// <summary>Icons with white parts of their own (the flash of a shot, the white of an eye) and no hole to see through.</summary>
+        static readonly HashSet<string> solidIcons = new HashSet<string> { "Sense", "Map", "Inspect", "Reload", "Crouch", "Stand", "Breath", "Fire", "Bird", "Hand" };
 
         /// <summary>Icons shown large on a screen are cut out at this size (the rest at 256 px).</summary>
         static readonly Dictionary<string, int> largeIcons = new Dictionary<string, int> { { "StarterPack", 512 }, { "Gems5", 512 }, { "Pass", 512 } };
 
-        /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action rifle.</summary>
-        public static readonly string[] RenderedIcons = { "Rifle", "VeteranRifle" };
+        /// <summary>Pictures rendered from a 3D model (Tools/ImageGen/finish_render_icon.py), imported as they are: the bolt-action
+        /// rifle, the veteran's rifle, and the gun rack's crossed rifles (crossed_rifles_icon.py).</summary>
+        public static readonly string[] RenderedIcons = { "Rifle", "VeteranRifle", "Guns" };
 
         static readonly Color Ink = UiPalette.Ink;
 
@@ -59,10 +65,12 @@ namespace Game.Editor.UiKit
             Button("S_Btn_M", 340, 104, 24, leather, log);
             Button("S_Btn_S", 220, 84, 20, leather, log);
             Button("S_Btn_Round", 120, 120, 60, leather, log);
+            Button("S_Btn_RoundL", 240, 240, 120, leather, log);   // the hunt's thumb controls
             Pill(log);
             Shadow(log);
             Bars(log);
             Glyphs(log);
+            HuntPieces(log);
             int icons = IconsCutOut(log);
 
             AssetDatabase.Refresh();
@@ -316,6 +324,147 @@ namespace Game.Editor.UiKit
             Save(img, name, Vector4.zero);
         }
 
+        // ---------- the hunt screen's own pieces ----------
+
+        /// <summary>
+        /// What only the hunt needs: the move stick's base, rings (the noise around the stick, the ping around a control),
+        /// a smooth disc for cooldowns, the compass needle, the guide's diamond, the pause bars, a star with an ink edge, the
+        /// portrait's frame, the red edge of a knock-down and a quarter of the scope picture.
+        /// </summary>
+        static void HuntPieces(StringBuilder log)
+        {
+            Glyph("S_Disc", 256, p => (p - new Vector2(128, 128)).magnitude - 126.5f);
+            Ring("S_Ring", 320, 150f, 13f);                 // thick: filled round the stick
+            Ring("S_RingThin", 256, 122f, 5f);              // the ping
+            Glyph("S_Pause", 64, p => Mathf.Min(Shape.Segment(p, new Vector2(22, 15), new Vector2(22, 49)),
+                                                Shape.Segment(p, new Vector2(42, 15), new Vector2(42, 49))) - 6.2f);
+            StickBase();
+            // framed glyphs: a white body and an ink edge, so a tint colours the body and the edge stays dark
+            Framed("S_Needle", 128, p => Polygon(p, new Vector2(64, 118), new Vector2(104, 18), new Vector2(64, 40), new Vector2(24, 18)) - 4f, 6f);
+            Framed("S_Diamond", 96, p => Polygon(p, new Vector2(48, 84), new Vector2(84, 48), new Vector2(48, 12), new Vector2(12, 48)) - 6f, 6f);
+            Framed("S_StarInk", 192, p => StarDistance(p, new Vector2(96f, 91f), 84f, 38f) - 4f, 8f);
+            PortraitFrame();
+            Vignette();
+            ScopeQuarter();
+            log.AppendLine("hunt pieces: stick, rings, disc, needle, diamond, star, frame, vignette, scope");
+        }
+
+        static void Ring(string name, int size, float radius, float width)
+        {
+            var c = new Vector2(size * 0.5f, size * 0.5f);
+            Glyph(name, size, p => Mathf.Abs((p - c).magnitude - radius) - width * 0.5f);
+        }
+
+        /// <summary>A shape with a white body and an ink border of its own inside its edge.</summary>
+        static void Framed(string name, int size, System.Func<Vector2, float> sdf, float border)
+        {
+            var img = new Img(size, size);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = sdf(new Vector2(x + 0.5f, y + 0.5f));
+                float body = Shape.Cover(d + border);
+                float v = Mathf.Lerp(0.9f, 1f, y / (float)size);   // light from above
+                var c = Color.Lerp(Ink, new Color(v, v, v, 1f), body);
+                c.a = Shape.Cover(d);
+                img[x, y] = c;
+            }
+            Save(img, name, Vector4.zero);
+        }
+
+        /// <summary>Signed distance to a closed polygon, negative inside.</summary>
+        static float Polygon(Vector2 p, params Vector2[] v)
+        {
+            float d = float.MaxValue;
+            bool inside = false;
+            for (int i = 0, j = v.Length - 1; i < v.Length; j = i++)
+            {
+                d = Mathf.Min(d, Shape.Segment(p, v[j], v[i]));
+                if ((v[i].y > p.y) != (v[j].y > p.y) && p.x < (v[j].x - v[i].x) * (p.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) inside = !inside;
+            }
+            return inside ? -d : d;
+        }
+
+        /// <summary>Under the move stick: see-through ink with a parchment rim and a chevron for each way to walk.</summary>
+        static void StickBase()
+        {
+            const int S = 288;
+            var mid = new Vector2(S * 0.5f, S * 0.5f);
+            var img = new Img(S, S);
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                var p = new Vector2(x + 0.5f, y + 0.5f) - mid;
+                float r = p.magnitude, d = r - 141f;
+                var c = new Color(Ink.r, Ink.g, Ink.b, Mathf.Lerp(0.20f, 0.46f, Mathf.Clamp01(r / 141f)));
+                c = Shape.Over(c, UiPalette.Parchment, 0.75f * Mathf.Clamp01(2.2f - Mathf.Abs(d + 3.5f)));
+                // the four chevrons, folded onto one
+                var q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y));
+                if (q.x > q.y) q = new Vector2(q.y, q.x);
+                float chevron = Shape.Segment(q, new Vector2(0f, 122f), new Vector2(15f, 109f)) - 3.4f;
+                float on = Shape.Cover(chevron);
+                if (on > 0f) { float a = c.a; c = Color.Lerp(c, UiPalette.Parchment, 0.8f * on); c.a = Mathf.Lerp(a, 0.85f, on); }
+                c.a *= Shape.Cover(d);
+                img[x, y] = c;
+            }
+            Save(img, "S_StickBase", Vector4.zero);
+        }
+
+        /// <summary>A leather and brass frame with an empty middle, laid over a square portrait (its corners hide under it).</summary>
+        static void PortraitFrame()
+        {
+            const int S = 96; const float R = 20f, W = 10f;
+            var brass = UiPalette.Hex(0xC08A3E);
+            var img = new Img(S, S);
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float d = Shape.RoundRect(x + 0.5f, y + 0.5f, S, S, R);
+                float inner = Shape.RoundRect(x + 0.5f - W, y + 0.5f - W, S - 2 * W, S - 2 * W, R - 5f);
+                float light = Mathf.Lerp(0.72f, 1.12f, y / (float)S);
+                var c = new Color(brass.r * light, brass.g * light, brass.b * light, 1f);
+                c = Shape.Over(c, Ink, 0.95f * Mathf.Clamp01(2.6f - Mathf.Abs(d + 1.6f)));       // the outer ink line
+                c = Shape.Over(c, Ink, 0.85f * Mathf.Clamp01(1.8f - Mathf.Abs(inner - 1.0f)));   // and the inner one
+                c.a = Shape.Cover(d) * Shape.Cover(-inner);
+                img[x, y] = c;
+            }
+            Save(img, "S_Frame", new Vector4(30, 30, 30, 30));
+        }
+
+        /// <summary>Clear in the middle, solid toward the edges of the screen (stretched over it, tinted in use).</summary>
+        static void Vignette()
+        {
+            const int S = 128;
+            var img = new Img(S, S);
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float u = (x + 0.5f) / S * 2f - 1f, v = (y + 0.5f) / S * 2f - 1f;
+                float r = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 3f) + Mathf.Pow(Mathf.Abs(v), 3f), 1f / 3f);
+                img[x, y] = new Color(1f, 1f, 1f, 0.12f + 0.88f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.05f, r)));
+            }
+            Save(img, "S_Vignette", Vector4.zero);
+        }
+
+        /// <summary>The scope's dark surround, a quarter of it (the lower left corner is the middle of the view): four of them,
+        /// turned, give the round view the sharpness of a picture twice the size. The cross hairs are drawn by the screen.</summary>
+        static void ScopeQuarter()
+        {
+            const int S = 512;
+            var img = new Img(S, S);
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float r = new Vector2(x + 0.5f, y + 0.5f).magnitude / S;     // 1 at the edge of the screen's height
+                float outside = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.952f, 0.962f, r));
+                float shade = 0.55f * Mathf.Pow(Mathf.Clamp01(Mathf.InverseLerp(0.72f, 0.955f, r)), 2.2f);
+                float glint = 0.35f * Mathf.Clamp01(1f - Mathf.Abs(r - 0.968f) / 0.004f);   // the tube's thin lit rim
+                float a = Mathf.Max(outside, shade);
+                img[x, y] = new Color(glint, glint * 0.95f, glint * 0.85f, a);
+            }
+            Save(img, "S_ScopeQuarter", Vector4.zero);
+        }
+
         // ---------- icons ----------
 
         static int IconsCutOut(StringBuilder log)
@@ -325,7 +474,7 @@ namespace Game.Editor.UiKit
             {
                 var raw = $"{RawDir}/Icons/I_{name}_raw.png";
                 if (!File.Exists(raw)) { log.AppendLine($"icon {name}: not generated yet"); continue; }
-                var cut = Keying.CutOutWhite(Img.Load(raw), largeIcons.TryGetValue(name, out int large) ? large : 256, 6);
+                var cut = Keying.CutOutWhite(Img.Load(raw), largeIcons.TryGetValue(name, out int large) ? large : 256, 6, holes: !solidIcons.Contains(name));
                 cut.SavePng($"{IconDir}/I_{name}.png");
                 n++;
             }

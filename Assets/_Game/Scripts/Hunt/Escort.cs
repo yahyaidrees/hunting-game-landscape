@@ -105,8 +105,8 @@ namespace Game.Hunt
             }
         }
 
-        public override string ResultStats(HuntReport r, int minutes, int seconds) =>
-            $"Time  {minutes}:{seconds:00}   Goats home  {home} of {Total}   Bitten  {r.goatsHurt}   Shots  {r.shots}";
+        public override (string label, string value)[] ResultStats(HuntReport r) =>
+            new[] { ("Goats home", $"{home} of {Total}"), ("Bitten", r.goatsHurt.ToString()), ("Shots", r.shots.ToString()) };
 
         bool Any(Goat which)
         {

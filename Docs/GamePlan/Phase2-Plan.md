@@ -332,6 +332,48 @@ Each milestone ends with a phone build you can play and a short checklist. They 
 
 *You check:* progress made on the A30s appears on the A06 after signing in.
 
+### Before Phase 3: the hunt screen, the hands and the guns
+
+Asked for by the owner on 2026-12-25, before Phase 3 begins: a final look for the screen of a hunt, guns to choose from, and lighter hands and guns.
+
+**The hunt screen (built, played in the editor).** Until now it was a first version, made to try the controls.
+
+- **One look with the farm:** the kit's parchment, wood and leather, its two fonts, and icons painted like the farm's. This goes for the thumb controls, the objective, the wind, the noise meter, the tutorial's cards and arrows, the clue card, the map, the pause menu, the briefing, the result, the scope and the cutscenes' Skip button (`Assets/_Game/Scripts/Editor/Hud/`).
+- **Controls that answer:** a button sinks and lights up under the thumb. Fire shows the rounds left and the bolt's way back, Hold breath how much breath is left, the stick how loud the hunter walks.
+- **The map** is a picture of the meadow with the trail drawn on it. **The result card** shows the stars, the three goals, the pay and the new level at a glance.
+- **Lighter to draw:** the pictures lie on two sheets (`UiAtlas`): about 11 draws for the whole screen instead of about 50.
+- **The start screen** has a painted picture: the farmer and the dog above the farm in the morning.
+- **Checked in play:** all controls with a pretend finger, hunts by day and by night, phones from 20:9 to a 4:3 tablet, the largest and the smallest button size, left-handed.
+
+**The hands and guns (built, seen in play).**
+
+- **Lighter:** the first three guns had about 27,000 triangles each with the arms; every gun now has 10,300 to 11,200 (`MeshReducer`, `WeaponKitBuilder`). Triangles go where the hunter sees them least, measured in the picture over 27 moments of a gun's movements. The hands stay the same hands, because the movements were made for them; both arms are now drawn at once.
+- **Sharper than before:** the hunting rifle had looked crumpled round the bolt since November. The old project's import setting ("High" mesh compression) had rounded every point of it by up to 2 mm. It is off now.
+- **The small scope** on the hunting rifle and the veteran's rifle pointed 4 degrees up. It runs along the barrel now, and sits lower.
+
+**The gun rack (built, played in the editor).** The plan's "Armory" screen: a button on the farm under the store, and the gun's button on the briefing. The tags over the farm make room for the button.
+
+- **The list** shows every gun with its picture and what it is to the player: in hand, owned, for sale with its price, opened by a hunter level, or won another way.
+- **The gun looked at** has five bars (damage, range, steadiness, reload, quiet), and shows what gets better or worse against the gun in hand. One button takes it along or buys it.
+- **What a gun is** stands in its own data (`WeaponDefinition`: description, price, how to get it). The list is `GunCatalog.asset`, made from the same table as the hunt's guns (`GrayboxR01Builder.GunRack`).
+
+**New guns (built, played in the editor, 2026-12-26).** From the owner's three sets the best fit is "30 Best Sniper Rifles Ready": wooden and camouflaged hunting rifles, where the other two are mostly military. The first four all work a bolt, so the hands' movements fit them:
+
+| Gun | What it is for | Hunter level | Coins |
+|---|---|---|---|
+| Oak Classic | A steadier hold and more reach; good at everything | 4 | 1,200 |
+| Ammo Stock | Loaded again in 1.8 seconds | 6 | 2,000 |
+| Camo Silencer | Heard only within 90 metres; does not reach as far | 8 | 3,000 |
+| Stag Hunter | The long shot: 8x scope, flat path; kicks and loads slowly | 10 | 5,000 |
+
+- **The levels:** ten hunts with three stars bring a player to about hunter level 7. Levels 8 and 10 come with replays, daily hunts and the next region.
+- **Repaired:** each model was one solid piece with a bolt painted on it, a painted handle on both sides and different paint on each side. The better half was kept and mirrored, the painted bolt and handles were cut off, and each gun got the bolt of our own bolt-action rifle, which the hand opens and shuts (`Tools/Blender/repair_rifles.py`). The Camo Silencer's bright green tape is olive now, and it carries our own scope.
+- **The silencer** has its own shot (ElevenLabs, two takes) and a small flash. Animals hear it within 90 metres instead of 250. The owner has not heard it yet.
+- **Reloads, on every rifle:** a reload with rounds left in the gun played only its first third, and the bolt snapped shut by itself. It is whole now. On the rifles with a closed receiver and a scope the hand went through both; it loads from the right now. That goes for the bolt-action rifle as well, which was in the game before.
+- **The kick of a shot:** on four rifles, the bolt-action rifle among them, the scope came into the hunter's eye and the camera cut it open for a tenth of a second. Each gun now jumps back only as far as its scope allows.
+- **Played on a save of its own:** the rack with all seven guns on three screen shapes, a purchase, two guns that are still locked, a hunt with each new gun (hip, shot, both reloads, scope), and the result card that names a gun when its level is reached.
+- **Open:** where each of the four comes from (the Asset Store pack, or the Sketchfab author) for the licence log. No gun ships without that. Nothing has run on a phone.
+
 ## 5. Decisions
 
 **Decided 2026-12-10:** the owner accepted every recommendation below. They are recorded in `Docs/DecisionsLog.md`.

@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponDefinition
   displayName: Hunting rifle
   itemId: 
+  picture: {fileID: 21300000, guid: 7a02cd31d62c9e44a9fc36368ad30718, type: 3}
   shotSound: {fileID: 0}
+  description: 'The rifle you came with: light, honest and good for most hunts. The
+    workshop can fit a stronger scope to it.'
+  coins: 0
+  howToGet: 
+  ownersOnly: 0
   magazineSize: 5
   cycleSeconds: 1.1
   reloadSeconds: 2.6

@@ -10,8 +10,6 @@ namespace Game.UI
     {
         [SerializeField] SettingKey key;
         [SerializeField] Slider slider;
-        [Tooltip("The value: the old text in the hunt's menu, the kit's on the farm.")]
-        [SerializeField] Text valueLabel;
         [SerializeField] TMP_Text valueText;
 
         void Awake()
@@ -29,8 +27,7 @@ namespace Game.UI
         {
             float v = SettingAccess.GetFloat(key);
             slider.SetValueWithoutNotify(v);
-            if (valueLabel) valueLabel.text = SettingAccess.Format(key, v);
-            if (valueText) valueText.text = SettingAccess.Format(key, v);
+            valueText.text = SettingAccess.Format(key, v);
         }
     }
 }

@@ -4,22 +4,18 @@ using System.Text;
 using Game.Animals;
 using Game.Core.Combat;
 using Game.Player;
-using Game.UI;
 using Game.Weapons;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
 
 namespace Game.Editor
 {
-    /// <summary>Weapons part of the graybox builder: rifle data, first-person rifle on an overlay camera, wolf hitboxes, HUD.</summary>
+    /// <summary>Weapons part of the graybox builder: rifle data, first-person rifle on an overlay camera, wolf hitboxes.</summary>
     public static partial class GrayboxR01Builder
     {
         const string WeaponsDataDir = Data + "/Weapons";
         const string BloodDir = "Assets/_Game/Art/Decals/Blood";
-        const string UiSpriteDir = "Assets/_Game/Art/UI/Sprites";
         const string WeaponLayerName = "FirstPersonWeapon";
 
         /// <summary>Blood-off version of the trail drops (set by EnsureWeaponAssets).</summary>
@@ -29,7 +25,6 @@ namespace Game.Editor
         {
             public WeaponDefinition rifle;
             public Material blood, wood, metal, bullet, bulletTrail;
-            public Sprite scopeMask;
             public int layer;
             public KillCameraSettings killCamera;
         }
@@ -50,7 +45,7 @@ namespace Game.Editor
 
         static WeaponAssets EnsureWeaponAssets(StringBuilder log)
         {
-            foreach (var f in new[] { WeaponsDataDir, BloodDir, UiSpriteDir }) EnsureFolder(f);
+            foreach (var f in new[] { WeaponsDataDir, BloodDir }) EnsureFolder(f);
             var w = new WeaponAssets
             {
                 rifle = EnsureAsset<WeaponDefinition>(WeaponsDataDir + "/Weapon_HuntingRifle.asset", log),
@@ -77,18 +72,6 @@ namespace Game.Editor
             string marksTex = BloodDir + "/Trail_Marks.png";
             if (WriteIfChanged(marksTex, MakeTrailMarks())) ImportDecalTexture(marksTex);
             trailMarks = DecalMaterialFromTexture("M_TrailMarks", marksTex, source, 4, log);
-
-            string maskPath = UiSpriteDir + "/UI_ScopeMask.png";
-            if (WriteIfChanged(maskPath, MakeScopeMask()))
-            {
-                AssetDatabase.ImportAsset(maskPath);
-                var imp = (TextureImporter)AssetImporter.GetAtPath(maskPath);
-                imp.textureType = TextureImporterType.Sprite;
-                imp.alphaIsTransparency = true;
-                imp.mipmapEnabled = false;
-                imp.SaveAndReimport();
-            }
-            w.scopeMask = AssetDatabase.LoadAssetAtPath<Sprite>(maskPath);
             return w;
         }
 
@@ -168,28 +151,6 @@ namespace Game.Editor
             return Png(px, n);
         }
 
-        // Duplex reticle (thick posts, fine centre cross) inside a round field of view with a dark surround.
-        static byte[] MakeScopeMask()
-        {
-            const int n = 512;
-            var px = new Color[n * n];
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float u = (x + 0.5f) / n - 0.5f, v = (y + 0.5f) / n - 0.5f;
-                float r = Mathf.Sqrt(u * u + v * v);
-                float outside = SmoothEdge(0.47f, 0.49f, r);
-                float ax = Mathf.Abs(u), ay = Mathf.Abs(v);
-                float thick = 3.5f / n, thin = 0.9f / n;
-                bool postH = ay < thick && ax > 0.17f, postV = ax < thick && ay > 0.17f;
-                bool fineH = ay < thin && ax <= 0.17f, fineV = ax < thin && ay <= 0.17f;
-                float line = (postH || postV) ? 1f : (fineH || fineV) ? 0.9f : 0f;
-                float edgeShade = SmoothEdge(0.38f, 0.47f, r) * 0.35f;   // soft darkening toward the rim
-                px[y * n + x] = new Color(0f, 0f, 0f, Mathf.Clamp01(Mathf.Max(outside, Mathf.Max(line, edgeShade))));
-            }
-            return Png(px, n);
-        }
-
         // ---------- player: rifle on its own overlay camera ----------
 
         static void AddWeaponToPlayer(GameObject root, GameObject pivot, Camera cam, WeaponAssets w)
@@ -231,11 +192,11 @@ namespace Game.Editor
                 var viewModel = root.AddComponent<WeaponViewModel>();
                 SetRefs(viewModel, ("weapon", realWeapon), ("kit", rifleKit), ("mount", mount),
                     ("motion", motion), ("muzzleFlash", flash), ("animator", animator));
-                // M4: the guns the hunter can take (the saved choice is equipped when the hunt starts)
+                // the guns the hunter can take: all of the rack's (the saved choice is equipped when the hunt starts)
                 var loadout = root.AddComponent<Game.Hunt.WeaponLoadout>();
                 SetRefs(loadout, ("viewModel", viewModel));
                 var lso = new SerializedObject(loadout);
-                SetArray(lso.FindProperty("kits"), new Object[] { rifleKit, veteranRifleKit, boltRifleKit }.Where(k => k).ToArray());
+                SetArray(lso.FindProperty("kits"), GunKits());
                 lso.ApplyModifiedPropertiesWithoutUndo();
                 return;
             }
@@ -386,72 +347,6 @@ namespace Game.Editor
             var trail = root.AddComponent<BloodTrailEmitter>();
             SetRefs(trail, ("health", health), ("dropMaterial", blood));
             SetRefs(root.GetComponent<AnimalBrain>(), ("health", health), ("visual", visual));
-        }
-
-        // ---------- HUD ----------
-
-        static void AddWeaponHud(RectTransform hudRoot, RectTransform safe, Font font, Sprite knob, Sprite scopeMask, Color parchment, Color forest)
-        {
-            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-            Color ink = new Color32(0x26, 0x1E, 0x17, 0xFF);
-
-            // Scope picture over the whole screen, behind the controls; never blocks touches.
-            var scope = NewRect("ScopeOverlay", hudRoot);
-            scope.SetSiblingIndex(0);
-            Stretch(scope);
-            var group = scope.gameObject.AddComponent<CanvasGroup>();
-            group.alpha = 0f; group.blocksRaycasts = false; group.interactable = false;
-            var mask = NewRect("Mask", scope);
-            Anchor(mask, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080f, 1080f));
-            var maskImg = mask.gameObject.AddComponent<Image>(); maskImg.sprite = scopeMask; maskImg.raycastTarget = false;
-            var left = NewRect("Left", scope);
-            left.anchorMin = Vector2.zero; left.anchorMax = new Vector2(0.5f, 1f); left.offsetMin = Vector2.zero; left.offsetMax = new Vector2(-539f, 0f);
-            var leftImg = left.gameObject.AddComponent<Image>(); leftImg.color = Color.black; leftImg.raycastTarget = false;
-            var right = NewRect("Right", scope);
-            right.anchorMin = new Vector2(0.5f, 0f); right.anchorMax = Vector2.one; right.offsetMin = new Vector2(539f, 0f); right.offsetMax = Vector2.zero;
-            var rightImg = right.gameObject.AddComponent<Image>(); rightImg.color = Color.black; rightImg.raycastTarget = false;
-            var breathBar = NewRect("BreathBar", scope);
-            Anchor(breathBar, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(320f, 14f));
-            var bbImg = breathBar.gameObject.AddComponent<Image>(); bbImg.color = new Color(0f, 0f, 0f, 0.6f); bbImg.raycastTarget = false;
-            var bbFill = NewRect("Fill", breathBar);
-            bbFill.anchorMin = Vector2.zero; bbFill.anchorMax = Vector2.one; bbFill.offsetMin = bbFill.offsetMax = Vector2.zero;
-            var bbFillImg = bbFill.gameObject.AddComponent<Image>(); bbFillImg.color = parchment; bbFillImg.raycastTarget = false;
-            SetRefs(scope.gameObject.AddComponent<ScopeOverlayView>(),
-                ("group", group), ("breathFill", bbFill), ("breathFillGraphic", bbFillImg), ("breathBar", breathBar.gameObject));
-
-            // Bottom right, as in the plan's HUD: fire (largest), scope, reload, hold breath.
-            RectTransform RoundButton(string name, Vector2 pos, float size, Color color, string controlPath, string text, int fontSize, Color textColor)
-            {
-                var r = NewRect(name, safe);
-                Anchor(r, new Vector2(1f, 0f), pos, new Vector2(size, size));
-                var img = r.gameObject.AddComponent<Image>(); img.sprite = knob; img.color = color;
-                r.gameObject.AddComponent<OnScreenButton>().controlPath = controlPath;
-                var t = NewText("Label", r, font, text, fontSize, textColor, TextAnchor.MiddleCenter);
-                t.fontStyle = FontStyle.Bold;
-                Fill(t.rectTransform, Vector2.zero, Vector2.zero);
-                return r;
-            }
-            RoundButton("FireButton", new Vector2(-200f, 250f), 210f, new Color(amber.r, amber.g, amber.b, 0.92f), "<Gamepad>/rightTrigger", "Fire", 40, ink);
-            RoundButton("ScopeButton", new Vector2(-410f, 165f), 140f, new Color(forest.r, forest.g, forest.b, 0.85f), "<Gamepad>/leftTrigger", "Scope", 28, parchment);
-            RoundButton("ReloadButton", new Vector2(-575f, 90f), 110f, new Color(forest.r, forest.g, forest.b, 0.85f), "<Gamepad>/buttonWest", "Reload", 24, parchment);
-            RoundButton("BreathButton", new Vector2(-120f, 480f), 120f, new Color(forest.r, forest.g, forest.b, 0.85f), "<Gamepad>/rightShoulder", "Breath", 24, parchment);
-
-            var ammo = NewText("Ammo", safe, font, "5 / 5", 30, parchment, TextAnchor.MiddleCenter);
-            Anchor(ammo.rectTransform, new Vector2(1f, 0f), new Vector2(-575f, 175f), new Vector2(160f, 44f));
-            ammo.gameObject.AddComponent<Shadow>();
-            SetRefs(ammo.gameObject.AddComponent<AmmoView>(), ("label", ammo));
-
-            // Messages (top centre, under the wind) and the red flash when an animal hits the hunter.
-            var msg = NewRect("HuntMessage", safe);
-            Anchor(msg, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(1120f, 64f));
-            var msgGroup = msg.gameObject.AddComponent<CanvasGroup>(); msgGroup.alpha = 0f; msgGroup.blocksRaycasts = false;
-            var msgBg = msg.gameObject.AddComponent<Image>(); msgBg.color = new Color(forest.r, forest.g, forest.b, 0.8f); msgBg.raycastTarget = false;
-            var msgText = NewText("Label", msg, font, "", 30, parchment, TextAnchor.MiddleCenter);
-            Fill(msgText.rectTransform, new Vector2(16f, 0f), new Vector2(-16f, 0f));
-            var flash = NewRect("DamageFlash", hudRoot);
-            Stretch(flash);
-            var flashImg = flash.gameObject.AddComponent<Image>(); flashImg.color = new Color(0.78f, 0.27f, 0.18f, 0f); flashImg.raycastTarget = false;
-            SetRefs(msg.gameObject.AddComponent<HuntMessageView>(), ("group", msgGroup), ("label", msgText), ("damageFlash", flashImg));
         }
     }
 }

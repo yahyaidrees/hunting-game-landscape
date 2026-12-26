@@ -35,6 +35,8 @@ namespace Game.Editor
             public AudioMixer mixer;
             /// <summary>M4: the bolt-action rifle's own heavier shot (WPN-07).</summary>
             public SoundCue boltShot;
+            /// <summary>The silencer's shot (the Camo Silencer).</summary>
+            public SoundCue silencedShot;
             public SoundCue shot, bolt, dryFire, reload, scope, hitAnimal, killCameraWhoosh, defaultImpact;
             public SoundCue knockedDown, defaultSteps, wolfHowl, wolfAlarm, wolfCharge, wolfHurt, ambience;
             public SoundCue foxCall, foxAlarm, foxHurt, jackalCall, jackalAlarm, jackalHurt, wildDogCall, wildDogAlarm, wildDogHurt, wildDogSnarl;
@@ -107,6 +109,10 @@ namespace Game.Editor
             var boltShots = new[] { "SFX_BoltRifleShot_01.wav", "SFX_BoltRifleShot_02.wav" }
                 .Select(n => File.Exists($"{AudioDir}/Weapons/{n}") ? CopyOldClip(null, $"{AudioDir}/Weapons/{n}", true, log) : null).Where(c => c).ToArray();
             a.boltShot = Cue("Cue_BoltRifleShot", c => { c.clips = boltShots; c.output = G("Weapons"); c.spatialBlend = 0f; c.priority = 0; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.02f); c.placeholderFor = ""; }, log);
+            // the silencer's shot (ElevenLabs, 2026-12-25; two takes trimmed and levelled)
+            var silencedShots = new[] { "SFX_SilencedShot_01.wav", "SFX_SilencedShot_02.wav" }
+                .Select(n => File.Exists($"{AudioDir}/Weapons/{n}") ? CopyOldClip(null, $"{AudioDir}/Weapons/{n}", true, log) : null).Where(c => c).ToArray();
+            a.silencedShot = Cue("Cue_SilencedShot", c => { c.clips = silencedShots; c.output = G("Weapons"); c.spatialBlend = 0f; c.priority = 0; c.volumeJitter = 0.05f; c.pitch = new Vector2(0.97f, 1.03f); c.placeholderFor = ""; }, log);
             // M4: the trail camera strapped to a tree (TL-02, ElevenLabs take 2 of 3, trimmed and levelled)
             EnsureFolder(AudioDir + "/Tools");
             var camClip = File.Exists($"{AudioDir}/Tools/SFX_TrailCamPlaced_01.wav") ? CopyOldClip(null, $"{AudioDir}/Tools/SFX_TrailCamPlaced_01.wav", true, log) : null;

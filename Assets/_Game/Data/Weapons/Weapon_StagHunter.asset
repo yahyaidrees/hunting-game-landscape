@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b350cb00749e75a4b873a8bad4b80fff, type: 3}
+  m_Name: Weapon_StagHunter
+  m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponDefinition
+  displayName: Stag Hunter
+  itemId: weapon_stag_hunter
+  picture: {fileID: 21300000, guid: a0b8e3dc0d931c047910cc6430d12cbb, type: 3}
+  shotSound: {fileID: 11400000, guid: 309ddc91634333f4681e57e068626de3, type: 2}
+  flashSize: 1
+  description: 'Made for the long shot: a strong scope, a flat path and a steady
+    hold. It kicks, and it takes its time to load.'
+  coins: 5000
+  howToGet: 
+  ownersOnly: 0
+  magazineSize: 5
+  cycleSeconds: 1.4
+  reloadSeconds: 3.4
+  muzzleVelocity: 950
+  maxRange: 700
+  damageMultiplier: 1
+  hipFieldOfView: 60
+  scopeFieldOfView: 7.5
+  scopeInSeconds: 0.2
+  scopeUpgradeItem: 
+  upgradedScopeFieldOfView: 10
+  upgradedScopeSwayDegrees: 0.5
+  scopeSwayDegrees: 0.38
+  hipSwayDegrees: 1.5
+  swaySpeed: 0.45
+  movementSwayMultiplier: 2.5
+  crouchSwayMultiplier: 0.7
+  holdBreathSwayMultiplier: 0.15
+  holdBreathSeconds: 4
+  breathRecoverSeconds: 3
+  recoilDegrees: 7
+  shotHeardRadius: 250

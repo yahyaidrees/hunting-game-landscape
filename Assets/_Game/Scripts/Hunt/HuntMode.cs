@@ -68,8 +68,9 @@ namespace Game.Hunt
         public virtual string Title => Hunt ? Hunt.title : "";
         public virtual string Detail => "";
 
-        /// <summary>The result card's numbers line, or null for the usual one (time, clues, shots).</summary>
-        public virtual string ResultStats(HuntReport r, int minutes, int seconds) => null;
+        /// <summary>The result card's figures after the time (a few words and a value each, at most three), or null for the usual
+        /// ones (clues, shots, the distance of the last).</summary>
+        public virtual (string label, string value)[] ResultStats(HuntReport r) => null;
 
         /// <summary>Tells the mentor to say one of this hunt's own lines (its key in the mentor script), if it has it.</summary>
         protected void Say(string key)

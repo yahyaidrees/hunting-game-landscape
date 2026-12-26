@@ -34,3 +34,6 @@ MonoBehaviour:
   - hunt: {fileID: 11400000, guid: 33b9aef5f4ecedf4a9646bdc0ecee858, type: 2}
     scene: R01_Meadow_Graybox
   farmPin: {x: 0.59408915, y: 0.5155853}
+  map: {fileID: 2800000, guid: d0f2141634c9c394badd13e497888ec4, type: 3}
+  mapMin: {x: -109.515785, y: -102.64467}
+  mapSize: 214.23523

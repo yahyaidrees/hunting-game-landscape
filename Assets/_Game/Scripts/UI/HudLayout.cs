@@ -28,8 +28,11 @@ namespace Game.UI
         bool appliedLeft;
         float appliedScale = -1f;
 
-        void Awake()
+        void Awake() => Remember();
+
+        void Remember()
         {
+            if (placements.Count > 0) return;
             var thumbs = new HashSet<RectTransform>(thumbControls ?? new RectTransform[0]);
             foreach (Transform child in transform)
             {
@@ -55,6 +58,13 @@ namespace Game.UI
             bool left = GameSettings.LeftHanded;
             float k = GameSettings.ButtonScale;
             if (left == appliedLeft && Mathf.Approximately(k, appliedScale)) return;
+            Place(left, k);
+        }
+
+        /// <summary>Places every part for these options (the size of the thumb controls: 1 is as built).</summary>
+        public void Place(bool left, float k)
+        {
+            Remember();
             appliedLeft = left;
             appliedScale = k;
             foreach (var p in placements)

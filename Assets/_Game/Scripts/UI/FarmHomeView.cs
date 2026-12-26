@@ -116,6 +116,13 @@ namespace Game.UI
         [Tooltip("Shown until the player has looked at the offer.")]
         [SerializeField] GameObject starterDot;
 
+        [Header("The gun rack")]
+        [SerializeField] GunRackView gunRack;
+        [SerializeField] Button gunsButton;
+        [SerializeField] TMP_Text gunsLabel;
+        [Tooltip("Shown while a gun can be bought that the player has not seen on the rack since.")]
+        [SerializeField] GameObject gunsBadge;
+
         [Header("The hunter pass (M5)")]
         [SerializeField] PassPanel pass;
         [Tooltip("There from the player's first season on.")]
@@ -173,6 +180,8 @@ namespace Game.UI
             if (gemsPlus) gemsPlus.onClick.AddListener(() => OpenStore(StoreTab.Gems, "gems_plus"));
             if (storeButton) storeButton.onClick.AddListener(() => OpenStore(StoreTab.Offers, "button"));
             if (starterTag) starterTag.onClick.AddListener(() => OpenStore(StoreTab.Offers, "starter_tag"));
+            if (gunsButton) gunsButton.onClick.AddListener(OpenGuns);
+            if (gunRack) gunRack.CoinsWanted += CoinsFromRack;
             if (passButton) passButton.onClick.AddListener(() => OpenPass("button"));
             if (store) store.PassWanted += PassFromStore;
             if (welcomeOk) welcomeOk.onClick.AddListener(CloseWelcome);
@@ -239,9 +248,8 @@ namespace Game.UI
             Daily.CheckClock();        // before anything asks what day it is
             Game.Farm.Farm.Open(farmCatalog);
 
-            // the tags over the farm stand beside the buttons at the left edge
-            tags.Bind(farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main,
-                      System.Array.ConvertAll(System.Array.FindAll(new[] { passButton, cameraButton, loginButton, dailyButton }, b => b), b => (RectTransform)b.transform));
+            // the tags over the farm stand beside the screen's buttons
+            tags.Bind(farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main, (RectTransform)huntButton.transform.parent);
             foreach (var b in FindObjectsByType<FarmBuilding>(FindObjectsSortMode.None))
             {
                 if (!b.Definition) continue;
@@ -265,6 +273,7 @@ namespace Game.UI
             if (loginLabel) loginLabel.text = UiStrings.LoginButton.Text;
             if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
             if (storeLabel) storeLabel.text = UiStrings.StoreTitle.Text;
+            if (gunsLabel) gunsLabel.text = UiStrings.GunsButton.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
             CloudOpened();   // M6: what another phone stored, and this farm for it
             BeginShop();     // M5: connects to Google Play; the starter pack's offer opens the day after too
@@ -281,6 +290,7 @@ namespace Game.UI
             ShowDaily();
             ShowStarter();
             ShowPass();
+            ShowGuns();
 
             var v = save.veteran;
             bool showWelcome = welcome && v.isVeteran && !v.welcomeSeen;
@@ -343,6 +353,7 @@ namespace Game.UI
             WorkshopTick();
             PassVisit();     // a season can end, and the next begin, at midnight
             ShowPass();
+            ShowGuns();      // the coins are there, or a new level is
             CloudTick();
             TellNews();
             ShowSign();
@@ -378,7 +389,7 @@ namespace Game.UI
         bool OtherPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
                              || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
                              || (workshopPanel && workshopPanel.IsOpen) || (ask && ask.IsOpen) || (settings && settings.IsOpen)
-                             || (legend && legend.IsOpen)
+                             || (legend && legend.IsOpen) || (gunRack && gunRack.IsOpen)
                              || Privacy.Asking;
 
         void ShowDaily()
@@ -452,6 +463,28 @@ namespace Game.UI
             starterTold = true;
             news.Enqueue(() => Shop.StarterOpen && !Shop.Waits(StoreConfig.Starter)
                 ? UiStrings.StoreStarterToast.Format(Mathf.CeilToInt(Shop.StarterSecondsLeft / 3600f)) : null);
+        }
+
+        // ---------- the gun rack ----------
+
+        void OpenGuns()
+        {
+            if (!gunRack || SceneFlow.Loading || AnyPanelOpen) return;
+            gunRack.Open("farm");
+            ShowGuns();
+        }
+
+        void ShowGuns()
+        {
+            if (gunsBadge) gunsBadge.SetActive(gunRack && gunRack.News);
+        }
+
+        void CoinsFromRack()
+        {
+            if (!store || SceneFlow.Loading) return;
+            gunRack.Close();
+            BeginShop(true);
+            store.Open(StoreTab.Coins, "guns");
         }
 
         // ---------- the hunter pass (M5) ----------

@@ -32,5 +32,9 @@ namespace Game.Weapons
 
         [Header("Feel")]
         public WeaponMotionSettings motion = new WeaponMotionSettings();
+        [Tooltip("How much of the shot's jump back this gun makes. Less for a gun whose scope sits close to the eye, so that it does not come into it. The builder measures it on the model.")]
+        [Range(0f, 1f)] public float kickBack = 1f;
+        [Tooltip("Where the gun's bone lies in the model when the gun is held still: the jump back is counted from there. Measured by the builder.")]
+        public Vector3 gunAtRest;
     }
 }

@@ -1,4 +1,5 @@
 using Game.Tracking;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,10 +10,12 @@ namespace Game.UI
     {
         [SerializeField] Button button;
         [SerializeField] GameObject visual;
+        [SerializeField] TMP_Text label;
 
         ClueInteractor interactor;
 
         void Awake() => button.onClick.AddListener(() => { if (interactor) interactor.InspectTarget(); });
+        void OnEnable() { if (label) label.text = UiStrings.HudInspect.Text; }
 
         void Update()
         {

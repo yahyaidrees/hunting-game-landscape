@@ -510,13 +510,7 @@ namespace Game.Editor
             if (!mat) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Farm_DugEarth" }; AssetDatabase.CreateAsset(mat, matPath); log.AppendLine("created " + matPath); }
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
             mat.SetColor("_BaseColor", Color.white);
-            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
-            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_ZWrite", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent;
+            SeeThrough(mat);
             mat.SetFloat("_Smoothness", 0.08f); mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             EditorUtility.SetDirty(mat);
@@ -604,13 +598,7 @@ namespace Game.Editor
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
             mat.SetColor("_BaseColor", Color.white);
             // transparent, blended over the ground; wet: a soft sheen
-            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
-            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_ZWrite", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            SeeThrough(mat);
             mat.SetFloat("_Smoothness", 0.2f); mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             EditorUtility.SetDirty(mat);

@@ -3,10 +3,8 @@ using System.Linq;
 using System.Text;
 using Game.Animals;
 using Game.Core.Audio;
-using Game.UI;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Game.Editor
 {
@@ -197,46 +195,5 @@ namespace Game.Editor
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
-
-        // ---------- HUD ----------
-
-        // Under the wind panel: a marker that slides to the alarm's bearing, points at it, pulses and fades.
-        static void AddAlarmHud(RectTransform safe, Font font, Sprite knob, Color parchment, Color forest)
-        {
-            Color amber = new Color32(0xE9, 0xA2, 0x3B, 0xFF);
-            Color ink = new Color32(0x26, 0x1E, 0x17, 0xFF);
-            var strip = NewRect("AlarmIndicator", safe);
-            Anchor(strip, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(900f, 38f));
-            var group = strip.gameObject.AddComponent<CanvasGroup>();
-            group.alpha = 0f; group.blocksRaycasts = false; group.interactable = false;
-            // a faint compass line with a centre tick, so the marker's offset reads as "left of ahead"
-            var line = NewRect("Line", strip);
-            Anchor(line, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 4f));
-            var lineImg = line.gameObject.AddComponent<Image>(); lineImg.color = new Color(forest.r, forest.g, forest.b, 0.6f); lineImg.raycastTarget = false;
-            var tick = NewRect("Ahead", strip);
-            Anchor(tick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4f, 22f));
-            var tickImg = tick.gameObject.AddComponent<Image>(); tickImg.color = new Color(parchment.r, parchment.g, parchment.b, 0.7f); tickImg.raycastTarget = false;
-
-            var marker = NewRect("Marker", strip);
-            Anchor(marker, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
-            var ring = NewRect("Ring", marker);
-            Anchor(ring, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
-            var ringImg = ring.gameObject.AddComponent<Image>(); ringImg.sprite = knob; ringImg.color = amber; ringImg.raycastTarget = false;
-            var dot = NewRect("Dot", marker);
-            Anchor(dot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
-            var dotImg = dot.gameObject.AddComponent<Image>(); dotImg.sprite = knob; dotImg.color = amber; dotImg.raycastTarget = false;
-            var arrowRect = NewRect("Arrow", marker);
-            Anchor(arrowRect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20f, 26f));
-            arrowRect.gameObject.AddComponent<CanvasRenderer>();
-            var arrow = arrowRect.gameObject.AddComponent<ArrowGraphic>();
-            arrow.color = ink; arrow.raycastTarget = false;
-            var label = NewText("Label", marker, font, "Birds flew up", 26, parchment, TextAnchor.MiddleLeft);
-            var lr = label.rectTransform;
-            lr.anchorMin = lr.anchorMax = new Vector2(1f, 0.5f); lr.pivot = new Vector2(0f, 0.5f);
-            lr.anchoredPosition = new Vector2(10f, 0f); lr.sizeDelta = new Vector2(260f, 36f);
-            label.gameObject.AddComponent<Shadow>();
-            SetRefs(strip.gameObject.AddComponent<AlarmIndicatorView>(),
-                ("group", group), ("marker", marker), ("arrow", arrowRect), ("ring", ring), ("label", label));
-        }
     }
 }

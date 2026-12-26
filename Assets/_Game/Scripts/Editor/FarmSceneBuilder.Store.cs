@@ -56,7 +56,7 @@ namespace Game.Editor
 
             var s = Kit.Button(safe, "StarterTag", "", 'M', UiPalette.Leather, Parchment, Kit.Style.Outlined, "StarterPack");
             var sr = (RectTransform)s.transform;
-            Kit.Place(sr, Vector2.one, new Vector2(-40f, -306f), new Vector2(380f, 112f), Vector2.one);
+            Kit.Place(sr, Vector2.one, new Vector2(-40f, -424f), new Vector2(380f, 112f), Vector2.one);   // under the guns
             Object.DestroyImmediate(sr.Find("Label").gameObject);
             Kit.Place((RectTransform)sr.Find("Icon"), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(92f, 92f), new Vector2(0f, 0.5f));
             var title = Kit.TextChild(sr, "Title", "Starter pack", Kit.Font.TitleSemi, 34f, Parchment, TextAlignmentOptions.BottomLeft, Kit.Style.Outlined);

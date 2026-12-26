@@ -1794,6 +1794,363 @@ MonoBehaviour:
       be here tomorrow, and it needs a name.'
     m_Metadata:
       m_Items: []
+  - m_Id: 5431524888997888
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689664
+    m_Localized: Scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689665
+    m_Localized: Crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689666
+    m_Localized: Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524968689667
+    m_Localized: Reload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883968
+    m_Localized: Breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883969
+    m_Localized: Sense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883970
+    m_Localized: Call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883971
+    m_Localized: Wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883972
+    m_Localized: Inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883973
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883974
+    m_Localized: Quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883975
+    m_Localized: Noticeable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883976
+    m_Localized: Loud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883977
+    m_Localized: Wind in your face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883978
+    m_Localized: Crosswind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883979
+    m_Localized: Wind at your back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883980
+    m_Localized: You flushed birds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883981
+    m_Localized: Birds flew up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883982
+    m_Localized: Bird alarm call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883983
+    m_Localized: Missed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883984
+    m_Localized: Missed. The shot hit the ground at {0} m.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883985
+    m_Localized: Empty. Reload.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883986
+    m_Localized: 'Clean kill: a heart and lung shot at {0} m. The farm is safe tonight.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883987
+    m_Localized: The {0} is down ({1} hit, {2} m).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883988
+    m_Localized: 'Hit, but not a vital shot. The {0} is wounded: follow the blood
+      trail.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883989
+    m_Localized: 'Leg hit. The {0} is limping away: follow the blood trail.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883990
+    m_Localized: The wounded {0} is charging!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883991
+    m_Localized: The {0} recovered from its wound and escaped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883992
+    m_Localized: The {0} ran off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883993
+    m_Localized: The {0} knocked you down. It is running again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883994
+    m_Localized: animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883995
+    m_Localized: body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883996
+    m_Localized: vital
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883997
+    m_Localized: head
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883998
+    m_Localized: leg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972883999
+    m_Localized: Hunter's map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884000
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884001
+    m_Localized: Sign read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884002
+    m_Localized: Trail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884003
+    m_Localized: Use the stick to walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884004
+    m_Localized: Swipe the right side of the screen to look around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884005
+    m_Localized: Walk into a glowing ring to read the sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884006
+    m_Localized: Follow the marker to the next sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884007
+    m_Localized: Tap the map to see the trail you have read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884008
+    m_Localized: Tap Crouch to move quietly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884009
+    m_Localized: Move slowly toward the wolf. Keep the wind in your face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884010
+    m_Localized: It ran, but not far. Follow the marker and get close again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884011
+    m_Localized: Tap Scope to aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884012
+    m_Localized: Hold Breath to steady your aim, then tap Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884013
+    m_Localized: Follow the blood drops to the wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884014
+    m_Localized: It is hurt. Tap Scope and finish it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884015
+    m_Localized: The goat is alive. Walk to it to carry it home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884016
+    m_Localized: Fetch the medicine from the farmhouse porch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884017
+    m_Localized: Take the medicine to the goat in the shelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884018
+    m_Localized: Skip tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884019
+    m_Localized: Start hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884020
+    m_Localized: Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884021
+    m_Localized: Time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884022
+    m_Localized: Clues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884023
+    m_Localized: Shots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884024
+    m_Localized: Distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884025
+    m_Localized: '{0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884026
+    m_Localized: '{0} m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884027
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884028
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884029
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884030
+    m_Localized: Restart hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884031
+    m_Localized: Leave hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884032
+    m_Localized: Tap again to leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5431524972884033
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605086044160
+    m_Localized: Guns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570112
+    m_Localized: The gun rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570113
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570114
+    m_Localized: Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570115
+    m_Localized: Steadiness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570116
+    m_Localized: Reloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570117
+    m_Localized: Quietness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570118
+    m_Localized: 'Mark: the gun in your hands'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570119
+    m_Localized: "{0}x scope   \xB7   {1} rounds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570120
+    m_Localized: In your hands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570121
+    m_Localized: Yours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570122
+    m_Localized: A reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570123
+    m_Localized: Opens at hunter level {0}. You are at level {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570124
+    m_Localized: Take it along
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570125
+    m_Localized: Buy   {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570126
+    m_Localized: '{0}: you take it on your hunts now.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570127
+    m_Localized: '{0} is yours. You take it on your hunts now.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5482605140570128
+    m_Localized: You need {0} more coins. Hunts and the farm bring them in.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -55,7 +55,7 @@ namespace Game.Editor
 
         /// <summary>A row of tabs along the top of a panel's body, with an empty page under each (the first one shown).
         /// <paramref name="foot"/> is left free under the pages.</summary>
-        static (Button[] buttons, RectTransform[] pages) Tabs(Transform body, float width, float foot, params (string name, string icon)[] tabs)
+        internal static (Button[] buttons, RectTransform[] pages) Tabs(Transform body, float width, float foot, params (string name, string icon)[] tabs)
         {
             const float height = 92f, gap = 12f;
             float w = (width - gap * (tabs.Length - 1)) / tabs.Length;
@@ -81,9 +81,10 @@ namespace Game.Editor
 
         // ---------- the rows ----------
 
-        const float SettingsWidth = 1624f, SettingRowHeight = 96f, PrivacyRowHeight = 110f, WideControl = 800f, ButtonControl = 230f;
+        internal const float SettingsWidth = 1624f, SettingRowHeight = 96f;
+        const float PrivacyRowHeight = 110f, WideControl = 800f, ButtonControl = 230f;
         /// <summary>Small print on parchment: a mixed colour, because see-through ink comes out much paler.</summary>
-        static Color SoftInk => Color.Lerp(Ink, UiPalette.Parchment, 0.22f);
+        internal static Color SoftInk => Color.Lerp(Ink, UiPalette.Parchment, 0.22f);
 
         struct SettingRowRefs { public RectTransform row, control; public TMP_Text title, note; }
 
@@ -134,7 +135,7 @@ namespace Game.Editor
             return r;
         }
 
-        static void SliderOption(RectTransform page, SettingKey key)
+        internal static void SliderOption(RectTransform page, SettingKey key)
         {
             var r = OptionRow(page, key, SettingRowHeight, WideControl);
             // the whole height of the row takes the thumb, not just the thin bar
@@ -173,7 +174,7 @@ namespace Game.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static GameObject ToggleOption(RectTransform page, SettingKey key, float height)
+        internal static GameObject ToggleOption(RectTransform page, SettingKey key, float height)
         {
             var r = OptionRow(page, key, height, ButtonControl);
             var (button, label) = RowButton(r.control, "Off");
@@ -194,7 +195,7 @@ namespace Game.Editor
             return (b, label);
         }
 
-        static void ChoiceOption(RectTransform page, SettingKey key, params int[] values)
+        internal static void ChoiceOption(RectTransform page, SettingKey key, params int[] values)
         {
             var r = OptionRow(page, key, SettingRowHeight, WideControl);
             const float gap = 12f;

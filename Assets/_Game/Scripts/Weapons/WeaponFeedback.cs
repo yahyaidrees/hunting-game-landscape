@@ -46,6 +46,7 @@ namespace Game.Weapons
         ParticleSystem[] dustPool, puffPool;
         int nextDust, nextPuff;
         float flashUntil;
+        Vector3 fullFlash;
         bool wasScoped;
         KillCamera killCamera;
 
@@ -61,7 +62,7 @@ namespace Game.Weapons
             dustPool = MakePool(impactDust, 4);
             puffPool = MakePool(hitPuff, 2);
             if (barrelSmoke) barrelSmoke.transform.SetParent(null, true);
-            if (muzzleFlash) muzzleFlash.SetActive(false);
+            if (muzzleFlash) { fullFlash = muzzleFlash.transform.localScale; muzzleFlash.SetActive(false); }
         }
 
         void OnDestroy()
@@ -101,6 +102,7 @@ namespace Game.Weapons
             if (muzzleFlash)
             {
                 muzzleFlash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                muzzleFlash.transform.localScale = fullFlash * weapon.Weapon.flashSize;
                 muzzleFlash.SetActive(true);
                 flashUntil = Time.unscaledTime + flashSeconds;
             }

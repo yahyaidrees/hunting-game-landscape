@@ -31,6 +31,23 @@ namespace Game.Weapons
         public WeaponKit Kit => kit;
         public event Action<WeaponKit> Equipped;
 
+        /// <summary>The bone of the rig that carries the gun.</summary>
+        public const string GunBone = "Weapon";
+        Transform gun;
+        float held;     // 1 while the shot's clip plays
+
+        bool away;
+        /// <summary>Out of sight (behind the hunt's cards); drawn on from where it was when it comes back.</summary>
+        public bool Away
+        {
+            get => away;
+            set
+            {
+                away = value;
+                if (animator && animator.gameObject.activeSelf == away) animator.gameObject.SetActive(!away);
+            }
+        }
+
         void Awake()
         {
             weapon.Fired += OnFired;
@@ -89,6 +106,7 @@ namespace Game.Weapons
             kit = next;
             Apply(next, mountModel: true);
             if (animator && animator.runtimeAnimatorController) animator.Play(Ready, 0, 0f);
+            Away = away;
         }
 
         void Apply(WeaponKit k, bool mountModel)
@@ -110,8 +128,9 @@ namespace Game.Weapons
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.keepAnimatorStateOnDisable = true;   // hidden while scoped: carry on where it was
                 SetReloadSpeeds(k);
+                gun = Array.Find(animator.GetComponentsInChildren<Transform>(true), t => t.name == GunBone);
             }
-            weapon.Equip(k.definition, k.hipPosition, k.aimPosition);
+            weapon.Equip(k.definition, k.hipPosition, k.aimPosition, k.kickBack);
             if (motion) motion.Settings = k.motion;
             if (muzzleFlash) muzzleFlash.localPosition = k.muzzle;
             ApplyGloss();
@@ -127,6 +146,18 @@ namespace Game.Weapons
             var empty = k.animations[RoleClip(ReloadEmpty)];
             animator.SetFloat(ReloadSpeedParameter, reload ? reload.length / seconds : 1f);
             animator.SetFloat(ReloadEmptySpeedParameter, empty ? empty.length / seconds : 1f);
+        }
+
+        // The shot's clip jumps back by almost a hand's breadth, which suits a rifle with its scope far forward. A gun whose
+        // scope sits by the eye makes only its kit's share of that: the model goes forward again by the rest.
+        void LateUpdate()
+        {
+            if (!kit || kit.kickBack >= 1f || !gun || !animator.isActiveAndEnabled) return;
+            bool shot = animator.GetCurrentAnimatorStateInfo(0).IsName(Fire) || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsName(Fire));
+            held = Mathf.MoveTowards(held, shot ? 1f : 0f, Time.deltaTime / (shot ? 0.04f : 0.15f));
+            var model = animator.transform;
+            float back = kit.gunAtRest.z - model.InverseTransformPoint(gun.position).z;
+            model.localPosition = kit.modelOffset + new Vector3(0f, 0f, Mathf.Max(0f, back) * (1f - kit.kickBack) * held);
         }
 
         void OnFired(ShotResult shot) => animator.CrossFadeInFixedTime(Fire, fireFade, 0, 0f);

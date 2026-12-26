@@ -9,8 +9,23 @@ namespace Game.Weapons
         public string displayName = "Hunting rifle";
         [Tooltip("The item that unlocks this gun (SaveData.owned); empty for the starting rifle. Never change it once shipped.")]
         public string itemId = "";
+        [Tooltip("The gun from the side, for the briefing and the gun rack.")]
+        public Sprite picture;
         [Tooltip("This gun's own shot; empty uses the hunt's standard shot.")]
         public Game.Core.Audio.SoundCue shotSound;
+        [Tooltip("The flash at the muzzle, as a part of the usual one. A silencer keeps most of it inside.")]
+        [Range(0f, 1f)] public float flashSize = 1f;
+
+        [Header("On the gun rack")]
+        [Tooltip("What it is good for, in a line (English; moves to the string table with the other content text).")]
+        [TextArea(2, 3)] public string description = "";
+        [Tooltip("Its price in coins (remote key: price_ and the item id). 0: not for sale, it comes another way. The hunter " +
+                 "level that opens it stands in ProgressionConfig, under its item id.")]
+        [Min(0)] public int coins;
+        [Tooltip("For a gun that is not for sale: how to get it.")]
+        public string howToGet = "";
+        [Tooltip("On the rack only once it is owned (the veteran's rifle).")]
+        public bool ownersOnly;
 
         [Header("Ammunition")]
         public int magazineSize = 5;

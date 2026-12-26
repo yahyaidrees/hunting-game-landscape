@@ -11,12 +11,11 @@ namespace Game.UI
     {
         [SerializeField] SettingKey key;
         [SerializeField] Button button;
-        [Tooltip("On or Off: the old text in the hunt's menu, the kit's on the farm.")]
-        [SerializeField] Text stateLabel;
+        [Tooltip("On or Off.")]
         [SerializeField] TMP_Text stateText;
         [SerializeField] Image background;
         [SerializeField] Color onColor = new Color(0.91f, 0.64f, 0.23f), offColor = new Color(0.37f, 0.49f, 0.54f);
-        [Tooltip("Of the kit's text.")]
+        [Tooltip("Of the text.")]
         [SerializeField] Color onText = Color.black, offText = Color.white;
 
         void Awake() => button.onClick.AddListener(() => SettingAccess.SetBool(key, !SettingAccess.GetBool(key)));
@@ -26,9 +25,8 @@ namespace Game.UI
         void Refresh()
         {
             bool on = SettingAccess.GetBool(key);
-            string state = (on ? UiStrings.SettingOn : UiStrings.SettingOff).Text;
-            if (stateLabel) stateLabel.text = state;
-            if (stateText) { stateText.text = state; stateText.color = on ? onText : offText; }
+            stateText.text = (on ? UiStrings.SettingOn : UiStrings.SettingOff).Text;
+            stateText.color = on ? onText : offText;
             background.color = on ? onColor : offColor;
         }
     }

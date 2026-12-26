@@ -1,4 +1,5 @@
 using Game.Hunt;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,16 +20,17 @@ namespace Game.UI
         [SerializeField] float barHeight = 120f;
         [Header("Subtitle")]
         [SerializeField] CanvasGroup subtitle;
-        [SerializeField] Text speaker;
-        [SerializeField] Text line;
+        [SerializeField] TMP_Text speaker;
+        [SerializeField] TMP_Text line;
         [SerializeField] Image portrait;
         [Header("Caption")]
         [SerializeField] CanvasGroup caption;
-        [SerializeField] Text captionText;
+        [SerializeField] TMP_Text captionText;
         [Header("Fade and skip")]
         [SerializeField] Image black;
         [SerializeField] Button skip;
         [SerializeField] CanvasGroup skipGroup;
+        [SerializeField] TMP_Text skipLabel;
         [SerializeField] float skipAfterSeconds = 1.5f;
         [Header("Photo and flash (hunt 6's trail camera)")]
         [SerializeField] CanvasGroup photo;
@@ -82,6 +84,7 @@ namespace Game.UI
         {
             shownAt = Time.unscaledTime;
             canvas.enabled = true;
+            if (skipLabel) skipLabel.text = UiStrings.CutsceneSkip.Text;
         }
 
         void OnSubtitle(string who, Sprite picture, string text, float seconds)

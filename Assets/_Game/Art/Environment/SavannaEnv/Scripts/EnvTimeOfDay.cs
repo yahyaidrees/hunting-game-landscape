@@ -104,9 +104,10 @@ public class EnvTimeOfDay : MonoBehaviour
         Shader.SetGlobalColor(DayAmbEquatorId, d.ambientEquator);
         Shader.SetGlobalColor(DayAmbGroundId, d.ambientGround);
 
+        // (one fog mode for the whole game: builds keep only the modes that their scenes were saved with)
         RenderSettings.fogColor = p.fogColor;
-        RenderSettings.fogStartDistance = p.fogStart;
-        RenderSettings.fogEndDistance = p.fogEnd;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogDensity = p.FogDensity;
         // the graphics tier's lift (Low brightens to make up for no post-processing); never in the editor's edit mode,
         // where it would be saved into the scene
         bool lift = Application.isPlaying;

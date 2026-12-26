@@ -43,9 +43,11 @@ public class EnvLightingPreset : ScriptableObject
     [Tooltip("Spreads halo and glow sideways (falls off faster up and down). 0 = round.")]
     [Range(0, 8)] public float glowSquash = 1.5f;
 
-    [Header("Fog (linear: keep the scene's fog mode, other modes are stripped from builds). The colour is what lit objects fog to")]
+    [Header("Fog (exponential squared, see FogDensity). The colour is what lit objects fog to")]
     public Color fogColor = new Color(0.66f, 0.76f, 0.88f);
+    [Tooltip("From here the haze is seen...")]
     public float fogStart = 120f;
+    [Tooltip("...and from here on little else is left. Halfway between the two it covers half.")]
     public float fogEnd = 1800f;
 
     [Header("Real-time lighting (animals, rifle)")]
@@ -61,6 +63,11 @@ public class EnvLightingPreset : ScriptableObject
     public Vector3 lightRotation = new Vector3(52f, 238f, 0f);
     [Tooltip("Camera clear colour (only seen through gaps in the sky).")]
     public Color cameraBackground = new Color(0.44f, 0.60f, 0.86f);
+
+    /// <summary>The fog's density: it covers half of what stands halfway between its two distances, as a straight (linear)
+    /// ramp between them did. Not linear any more (2026-12-25): on the editor's Intel graphics URP's linear fog came out as
+    /// garbage on scattered pixels of the Lit materials, white specks on the animals, the fences and the house.</summary>
+    public float FogDensity => Mathf.Sqrt(Mathf.Log(2f)) / Mathf.Max(1f, (fogStart + fogEnd) * 0.5f);
 
     public Vector3 MoonDirection
     {

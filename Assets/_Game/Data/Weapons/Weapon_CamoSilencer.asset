@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b350cb00749e75a4b873a8bad4b80fff, type: 3}
+  m_Name: Weapon_CamoSilencer
+  m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponDefinition
+  displayName: Camo Silencer
+  itemId: weapon_camo_silencer
+  picture: {fileID: 21300000, guid: fa9fc90fa2557504d81b1c805f35e477, type: 3}
+  shotSound: {fileID: 11400000, guid: b510d979b11a22846a6f2c4d9687d36b, type: 2}
+  flashSize: 0.3
+  description: 'The silencer keeps the shot to yourself: only animals close by hear
+    it. It does not reach as far.'
+  coins: 3000
+  howToGet: 
+  ownersOnly: 0
+  magazineSize: 5
+  cycleSeconds: 1.1
+  reloadSeconds: 2.6
+  muzzleVelocity: 720
+  maxRange: 300
+  damageMultiplier: 0.9
+  hipFieldOfView: 60
+  scopeFieldOfView: 12
+  scopeInSeconds: 0.2
+  scopeUpgradeItem: 
+  upgradedScopeFieldOfView: 10
+  upgradedScopeSwayDegrees: 0.5
+  scopeSwayDegrees: 0.55
+  hipSwayDegrees: 1.5
+  swaySpeed: 0.45
+  movementSwayMultiplier: 2.5
+  crouchSwayMultiplier: 0.7
+  holdBreathSwayMultiplier: 0.15
+  holdBreathSeconds: 4
+  breathRecoverSeconds: 3
+  recoilDegrees: 5
+  shotHeardRadius: 90

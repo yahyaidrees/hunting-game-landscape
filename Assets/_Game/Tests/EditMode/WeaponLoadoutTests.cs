@@ -39,9 +39,9 @@ namespace Game.Tests
         public void TheStartingRifleNeedsNoItem()
         {
             var d = new SaveData();
-            Assert.IsTrue(WeaponLoadout.Owns(d, starter));
-            Assert.IsFalse(WeaponLoadout.Owns(d, bolt));
-            Assert.IsFalse(WeaponLoadout.Owns(d, null));
+            Assert.IsTrue(Guns.Owns(d, starter.definition));
+            Assert.IsFalse(Guns.Owns(d, bolt.definition));
+            Assert.IsFalse(Guns.Owns(d, null));
         }
 
         [Test]
@@ -81,11 +81,13 @@ namespace Game.Tests
 
         static WeaponKit Built(string name) => AssetDatabase.LoadAssetAtPath<WeaponKit>($"Assets/_Game/Data/Weapons/{name}.asset");
 
-        /// <summary>Everything about the gun but its name and the item that opens it.</summary>
+        /// <summary>Everything about the gun but its name, the item that opens it and its place on the rack.</summary>
         static string Handling(WeaponDefinition w)
         {
             var copy = Object.Instantiate(w);
-            copy.name = copy.displayName = copy.itemId = "";
+            copy.name = copy.displayName = copy.itemId = copy.description = copy.howToGet = "";
+            copy.picture = null;
+            copy.ownersOnly = false;
             string json = EditorJsonUtility.ToJson(copy, true);
             Object.DestroyImmediate(copy);
             return json;

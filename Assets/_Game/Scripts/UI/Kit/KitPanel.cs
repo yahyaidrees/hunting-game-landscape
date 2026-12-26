@@ -28,6 +28,9 @@ namespace Game.UI.Kit
 
         public bool IsOpen => gameObject.activeSelf && dir >= 0f;
 
+        /// <summary>It starts to close: by its button, the dim behind it, or its screen.</summary>
+        public event System.Action Closing;
+
         void Awake()
         {
             group = GetComponent<CanvasGroup>();
@@ -47,9 +50,10 @@ namespace Game.UI.Kit
 
         public void Close()
         {
-            if (!gameObject.activeSelf) return;
+            if (!gameObject.activeSelf || dir < 0f) return;
             dir = -1f;
             group.interactable = false;
+            Closing?.Invoke();
         }
 
         /// <summary>The screen changed while the panel is open (a phone was unfolded).</summary>

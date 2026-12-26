@@ -41,3 +41,5 @@ MonoBehaviour:
     crouchDip: 0.025
     smoothing: 0.09
     aimedMotion: 0.2
+  kickBack: 1
+  gunAtRest: {x: 0.054706313, y: 1.529833, z: -0.19082463}

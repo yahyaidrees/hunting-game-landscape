@@ -6,9 +6,9 @@ using UnityEngine;
 namespace Game.Hunt
 {
     /// <summary>
-    /// The guns the hunter can take on a hunt (M4: the bolt-action rifle from the login ladder joins the starting
-    /// rifle): the kits the scene knows, which of them the save owns, and the one chosen. The chosen gun is saved
-    /// (SaveData.huntWeapon) and equipped when the hunt scene starts; the briefing can change it.
+    /// The guns a hunt scene can put into the hunter's hands: every kit it knows, each with its model. Which of them the
+    /// player has and which one goes along are the gun rack's rules (<see cref="Guns"/>); the chosen one is equipped when the
+    /// scene starts, and again when another is taken from the rack on the briefing.
     /// </summary>
     public sealed class WeaponLoadout : MonoBehaviour
     {
@@ -23,37 +23,53 @@ namespace Game.Hunt
 
         public WeaponKit Current => viewModel ? viewModel.Kit : null;
 
-        /// <summary>A gun is owned when it needs no item, or the save holds its item.</summary>
-        public static bool Owns(SaveData d, WeaponKit k)
-            => k && k.definition && (string.IsNullOrEmpty(k.definition.itemId) || d.Owns(k.definition.itemId));
-
-        /// <summary>The saved choice when it is owned, otherwise the first owned gun.</summary>
+        /// <summary>The kit of the gun in hand (<see cref="Guns.InHand"/>).</summary>
         public static WeaponKit Pick(SaveData d, IList<WeaponKit> kits)
         {
-            WeaponKit first = null;
-            foreach (var k in kits)
-            {
-                if (!Owns(d, k)) continue;
-                if (!first) first = k;
-                if (k.definition.itemId == (d.huntWeapon ?? "")) return k;
-            }
-            return first;
+            var guns = new List<WeaponDefinition>();
+            foreach (var k in kits) guns.Add(k ? k.definition : null);
+            var inHand = Guns.InHand(d, guns);
+            return inHand ? kits[guns.IndexOf(inHand)] : null;
         }
 
-        public List<WeaponKit> Owned()
+#if UNITY_EDITOR
+        const string TryKey = "fotj.guns.try";
+
+        /// <summary>The editor's trial (Game > Guns > Try): the item of the gun every hunt starts with, owned or not, until a
+        /// gun is taken from the rack or Unity closes; "" = the save's own. The save is not touched.</summary>
+        public static string Trying
         {
-            var list = new List<WeaponKit>();
-            if (kits != null) foreach (var k in kits) if (Owns(SaveGame.Data, k)) list.Add(k);
-            return list;
+            get => UnityEditor.SessionState.GetString(TryKey, "");
+            set { UnityEditor.SessionState.SetString(TryKey, value ?? ""); if (Active) Active.Equip(null); }
+        }
+#endif
+
+        /// <summary>The player has more than one gun to choose from.</summary>
+        public bool Choice
+        {
+            get
+            {
+                int owned = 0;
+                if (kits != null) foreach (var k in kits) if (k && Guns.Owns(SaveGame.Data, k.definition)) owned++;
+                return owned > 1;
+            }
         }
 
         void Awake() => Active = this;
+        void OnEnable() => Guns.Taken += Equip;
+        void OnDisable() => Guns.Taken -= Equip;
         void OnDestroy() { if (Active == this) Active = null; }
 
-        void Start()
+        void Start() => Equip(null);
+
+        // the gun in hand by the save, which the rack has just written
+        void Equip(WeaponDefinition taken)
         {
             if (kits == null || !viewModel) return;
             var k = Pick(SaveGame.Data, kits);
+#if UNITY_EDITOR
+            if (Trying != "") foreach (var t in kits) if (t && t.definition.itemId == Trying) k = t;
+#endif
             if (k && k != viewModel.Kit) viewModel.Equip(k);
             FitScope();
         }
@@ -67,25 +83,10 @@ namespace Game.Hunt
             if (c && c.Weapon) c.ScopeUpgraded = ScopeFitted(SaveGame.Data, c.Weapon);
         }
 
-        /// <summary>Takes the next owned gun (the briefing's gun button) and saves the choice.</summary>
-        public WeaponKit Next()
+        /// <summary>Puts the hands and the gun out of sight while a card covers the hunt, or takes them up again.</summary>
+        public void Holster(bool away)
         {
-            var owned = Owned();
-            if (owned.Count < 2) return Current;
-            int i = owned.IndexOf(Current);
-            var k = owned[(i + 1) % owned.Count];
-            Choose(k);
-            return k;
-        }
-
-        public void Choose(WeaponKit k)
-        {
-            if (!Owns(SaveGame.Data, k) || !viewModel) return;
-            SaveGame.Data.huntWeapon = k.definition.itemId ?? "";
-            SaveGame.Save();
-            viewModel.Equip(k);
-            FitScope();
-            Game.Core.Analytics.AnalyticsEvents.Log("weapon_choose", ("weapon", string.IsNullOrEmpty(k.definition.itemId) ? "starter" : k.definition.itemId));
+            if (viewModel) viewModel.Away = away;
         }
     }
 }
