@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 41344da198b64798b759152cf0f7a785, type: 3}
   m_Name: ProgressionConfig
   m_EditorClassIdentifier: Game.Economy:Game.Economy:ProgressionConfig
   hunterXpWin: 100
@@ -28,8 +28,8 @@ MonoBehaviour:
     title: Binoculars
   - track: 0
     level: 3
-    id: scope_2x
-    title: 2x scope (workshop)
+    id: scope_6x
+    title: 6x scope (workshop)
   - track: 0
     level: 4
     id: gear_scent_jacket

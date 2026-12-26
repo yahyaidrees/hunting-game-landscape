@@ -61,6 +61,14 @@ namespace Game.Editor
                 bulletTrail = EnsureTrailMaterial(log),
                 killCamera = EnsureAsset<KillCameraSettings>(WeaponsDataDir + "/KillCameraSettings.asset", log),
             };
+            // the workshop's 6x scope is made for the starting rifle (M4; owner, 2026-12-16)
+            if (w.rifle.scopeUpgradeItem != Game.Economy.WorkshopConfig.Scope6x)
+            {
+                w.rifle.scopeUpgradeItem = Game.Economy.WorkshopConfig.Scope6x;
+                w.rifle.upgradedScopeFieldOfView = 10f;
+                w.rifle.upgradedScopeSwayDegrees = 0.5f;
+                EditorUtility.SetDirty(w.rifle);
+            }
             var source = AssetDatabase.LoadAssetAtPath<Material>(UrpDecalMat);
             string bloodTex = BloodDir + "/Blood_Drops.png";
             // generated textures are rewritten when their generator changes (same file, so the GUID and references stay)

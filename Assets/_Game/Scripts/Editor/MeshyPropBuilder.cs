@@ -16,6 +16,12 @@ namespace Game.Editor
         public const string BucketPrefab = "Assets/_Game/Prefabs/Props/WaterBucket.prefab";
         public const string HenHousePrefab = "Assets/_Game/Prefabs/Props/HenHouse.prefab";
         public const string KennelPrefab = "Assets/_Game/Prefabs/Props/Kennel.prefab";
+        public const string WorkshopPrefab = "Assets/_Game/Prefabs/Props/Workshop.prefab";
+        public const string WorkshopFramePrefab = "Assets/_Game/Prefabs/Props/WorkshopFrame.prefab";
+        public const float WorkshopHeight = 3.3f;
+        // turns the models so their open fronts face local +Z (checked in composite shots after building):
+        // the Meshy workshop already opens to +Z; the frame was made with its gables on Z, so it turns to match the workshop's ridge.
+        const float WorkshopFrontYaw = 0f, WorkshopFrameFrontYaw = 90f;
         /// <summary>The kennel to its roof's ridge (M4: the hunting dog's home, a shepherd dog lies in its doorway).</summary>
         public const float KennelHeight = 1.05f;
         /// <summary>The Meshy kennel's doorway faces this way in its own space (degrees about Y from +Z); the prefab turns it to +Z.</summary>
@@ -42,6 +48,24 @@ namespace Game.Editor
                 var mesh = root.transform.Find("Mesh");
                 mesh.RotateAround(new Vector3(b.center.x, 0f, b.center.z), Vector3.up, -KennelDoorYaw);
             });
+
+        /// <summary>The workshop (M4): an open-fronted timber shed with a bench and an anvil, its front toward local +Z.</summary>
+        public static GameObject Workshop() => Build("Workshop", "Workshop", WorkshopPrefab, WorkshopHeight,
+            new Color(0.8f, 0.76f, 0.7f), 0.12f, true, (root, b) => Turn(root, b, WorkshopFrontYaw));
+
+        /// <summary>The workshop going up (its first day): a bare timber frame on the same footing.</summary>
+        public static GameObject WorkshopFrame() => Build("WorkshopFrame", "WorkshopFrame", WorkshopFramePrefab, WorkshopHeight * 1.05f,
+            new Color(0.82f, 0.74f, 0.64f), 0.1f, false, (root, b) => Turn(root, b, WorkshopFrameFrontYaw));
+
+        static void Turn(GameObject root, Bounds b, float yaw)
+        {
+            if (Mathf.Approximately(yaw, 0f)) return;
+            var mesh = root.transform.Find("Mesh");
+            mesh.RotateAround(new Vector3(b.center.x, 0f, b.center.z), Vector3.up, yaw);
+            var box = root.GetComponent<BoxCollider>();
+            if (box && (Mathf.Approximately(Mathf.Abs(yaw), 90f) || Mathf.Approximately(Mathf.Abs(yaw), 270f)))
+                box.size = new Vector3(box.size.z, box.size.y, box.size.x);
+        }
 
         static GameObject Build(string source, string name, string prefabPath, float height, Color tint, float smoothness, bool collider,
             System.Action<GameObject, Bounds> extra)

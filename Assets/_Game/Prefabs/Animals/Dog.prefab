@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Animals::Game.Animals.DogMotor
   animator: {fileID: 5127205593359868478}
   agent: {fileID: 0}
+  rootBone: {fileID: 0}
   walkClipSpeed: 0.605
   trotClipSpeed: 3.124
   runClipSpeed: 5.1150002

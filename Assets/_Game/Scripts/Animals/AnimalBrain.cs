@@ -21,7 +21,9 @@ namespace Game.Animals
         /// <summary>Escaped (left the area).</summary>
         Gone,
         /// <summary>Unhurt, lying down where it settled after running away: watchful (added last: serialized as a number).</summary>
-        LieUp
+        LieUp,
+        /// <summary>Coming out to look at a predator call (M4; added last: serialized as a number).</summary>
+        Answer
     }
 
     /// <summary>
@@ -47,7 +49,11 @@ namespace Game.Animals
         float stateUntil, waitUntil, nextRepath;
         bool moving;
         bool settling;   // walking on after a flight, about to lie up
-        bool bedded;     // lay up after a flight: when an alarm passes it lies down again instead of roaming
+        bool bedded;
+        Vector3 callPoint;
+        bool callFromBed;
+        int callsHeard;
+        float lastCallTime = -999f;     // lay up after a flight: when an alarm passes it lies down again instead of roaming
 
         public AnimalBehaviourSettings Settings => settings;
         public AnimalSenses Senses => senses;
@@ -91,6 +97,44 @@ namespace Game.Animals
 
         /// <summary>Starts lying up where it stands, and lies down again after an alarm (the daily hunt's resting
         /// prowler). Call before it wakes.</summary>
+        /// <summary>
+        /// The hunter blew the predator call here. A fox or jackal that is calm and within range gets up, comes toward
+        /// it, stops short in the open and looks, then goes back (to its bed when it was lying up). Called too often,
+        /// it stops answering. True when it answers.
+        /// </summary>
+        public bool HearCall(Vector3 from)
+        {
+            if (!settings.answersCalls || health && (health.IsDead || health.IsWounded)) return false;
+            if (State != AnimalState.Roam && State != AnimalState.LieUp && State != AnimalState.Answer
+                && !(State == AnimalState.Feed && !settings.guardsKill)) return false;
+            if ((from - transform.position).sqrMagnitude > settings.callRange * settings.callRange) return false;
+            if (Time.time - lastCallTime > settings.callMemorySeconds) callsHeard = 0;
+            callsHeard++;
+            lastCallTime = Time.time;
+            if (callsHeard > settings.callsBeforeWary) return false;   // it has heard that cry too often
+
+            bool fromBed = State == AnimalState.LieUp || bedded || (State == AnimalState.Answer && callFromBed);
+            callPoint = from;
+            Enter(AnimalState.Answer);
+            callFromBed = fromBed;
+            bedded = fromBed;   // an alarm on the way: once calm, it lies down where it is
+            Vector3 toMe = transform.position - from; toMe.y = 0f;
+            float d = toMe.magnitude;
+            if (d > settings.callStopDistance + 4f)
+            {
+                Vector3 stop = from + toMe / d * settings.callStopDistance;
+                if (NavMesh.SamplePosition(stop, out var hit, 8f, NavMesh.AllAreas))
+                {
+                    Go(settings.callSpeed);
+                    agent.SetDestination(hit.position);
+                    moving = true;
+                    stateUntil = Time.time + d / Mathf.Max(0.5f, settings.callSpeed) * 1.6f + 5f;
+                }
+            }
+            if (!moving) waitUntil = Time.time + settings.callLookSeconds;
+            return true;
+        }
+
         public void StartBedded()
         {
             startState = AnimalState.LieUp;
@@ -156,6 +200,20 @@ namespace Game.Animals
                     if (s >= settings.alertThreshold) Enter(AnimalState.Alert);   // up on its feet, listening
                     break;
 
+                case AnimalState.Answer:
+                    if (s >= settings.alertThreshold) { Enter(AnimalState.Alert); break; }
+                    if (moving && (Arrived(1f) || Time.time > stateUntil))
+                    {
+                        Stop();
+                        waitUntil = Time.time + settings.callLookSeconds;
+                    }
+                    if (!moving)
+                    {
+                        Face(callPoint);   // stands in the open, looking for the hurt rabbit
+                        if (Time.time > waitUntil) LeaveCall();
+                    }
+                    break;
+
                 case AnimalState.Flee:
                     if (!Arrived(1.5f)) break;
                     if (settings.fleeSettles && !health.IsWounded && settings.guardsKill)
@@ -206,6 +264,19 @@ namespace Game.Animals
             }
         }
 
+        // nothing there: back to its bed to lie up again, or back to roaming
+        void LeaveCall()
+        {
+            bool toBed = callFromBed;
+            Enter(AnimalState.Roam);
+            if (!toBed) return;
+            settling = true;
+            bedded = true;
+            stateUntil = Time.time + 60f;
+            agent.SetDestination(home);
+            moving = true;
+        }
+
         void OnHit(HitOutcome outcome)
         {
             if (health.IsDead) Enter(AnimalState.Dead);
@@ -214,7 +285,8 @@ namespace Game.Animals
 
         void OnLoudNoise(Vector3 from)
         {
-            if (State == AnimalState.Feed || State == AnimalState.Roam || State == AnimalState.Alert || State == AnimalState.LieUp)
+            if (State == AnimalState.Feed || State == AnimalState.Roam || State == AnimalState.Alert || State == AnimalState.LieUp
+                || State == AnimalState.Answer)
                 Enter(AnimalState.Flee);
         }
 
@@ -253,6 +325,9 @@ namespace Game.Animals
                     senses.Calm();
                     break;
                 case AnimalState.LieUp:
+                    Stop();
+                    break;
+                case AnimalState.Answer:
                     Stop();
                     break;
                 case AnimalState.Charge:

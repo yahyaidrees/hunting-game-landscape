@@ -58,6 +58,11 @@ namespace Game.Weapons
         float scopeAmount, nextShotTime, reloadDoneTime = -1f, breathLeft, recoverUntil, recoil, exertion;
 
         public WeaponDefinition Weapon => weapon;
+        /// <summary>The workshop's better scope is fitted (set by the hunt's loadout from the save).</summary>
+        public bool ScopeUpgraded { get; set; }
+        bool Upgraded => ScopeUpgraded && !string.IsNullOrEmpty(weapon.scopeUpgradeItem);
+        public float ScopeFieldOfView => Upgraded ? weapon.upgradedScopeFieldOfView : weapon.scopeFieldOfView;
+        float ScopeSway => Upgraded ? weapon.upgradedScopeSwayDegrees : weapon.scopeSwayDegrees;
         public int Ammo { get; private set; }
         public bool IsReloading => reloadDoneTime > Time.time;
         public bool IsCycling => nextShotTime > Time.time;
@@ -108,14 +113,14 @@ namespace Game.Weapons
             float target = scopeWanted && !IsReloading ? 1f : 0f;
             scopeAmount = Mathf.MoveTowards(scopeAmount, target, dt / Mathf.Max(0.01f, weapon.scopeInSeconds));
             float s = Mathf.SmoothStep(0f, 1f, scopeAmount);
-            viewCamera.fieldOfView = Mathf.Lerp(weapon.hipFieldOfView, weapon.scopeFieldOfView, s);
+            viewCamera.fieldOfView = Mathf.Lerp(weapon.hipFieldOfView, ScopeFieldOfView, s);
             controller.LookScale = viewCamera.fieldOfView / weapon.hipFieldOfView * Mathf.Lerp(1f, GameSettings.ScopeSensitivity, s);
 
             // heavy breathing after moving fades over a few seconds
             exertion = Mathf.MoveTowards(exertion, Mathf.Max(exertion, controller.SpeedFraction), dt * 2f);
             exertion = Mathf.MoveTowards(exertion, 0f, dt * 0.35f);
 
-            float amplitude = Mathf.Lerp(weapon.hipSwayDegrees, weapon.scopeSwayDegrees, s)
+            float amplitude = Mathf.Lerp(weapon.hipSwayDegrees, ScopeSway, s)
                             * Mathf.Lerp(1f, weapon.movementSwayMultiplier, exertion)
                             * (controller.IsCrouched ? weapon.crouchSwayMultiplier : 1f)
                             * (HoldingBreath ? weapon.holdBreathSwayMultiplier : RecoveringBreath ? 1.8f : 1f);

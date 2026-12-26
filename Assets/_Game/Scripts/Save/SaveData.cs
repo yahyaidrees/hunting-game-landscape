@@ -46,6 +46,8 @@ namespace Game.Save
         public TrailCamData trailCam = new TrailCamData();
         /// <summary>The hunting dog (M4, decision 3): when it came, its name, the signs it has found.</summary>
         public DogData dog = new DogData();
+        /// <summary>The workshop (M4): when it was built, the craft on its bench, the tools in stock.</summary>
+        public WorkshopData workshop = new WorkshopData();
         /// <summary>The gun taken on hunts (WeaponDefinition.itemId; empty: the starting rifle).</summary>
         public string huntWeapon = "";
 
@@ -127,6 +129,10 @@ namespace Game.Save
             trailCam.album ??= new List<TrailPhoto>();
             dog ??= new DogData();
             dog.name ??= "";
+            workshop ??= new WorkshopData();
+            workshop.crafting ??= "";
+            workshop.stock ??= new List<StockData>();
+            workshop.stock.RemoveAll(x => x == null || string.IsNullOrEmpty(x.id));
             appVersion ??= "";
         }
     }
@@ -213,6 +219,8 @@ namespace Game.Save
         public double stored;
         /// <summary>Income has been counted up to this moment.</summary>
         public long countedToUtc;
+        /// <summary>The cage trap guards the paddock until this moment (0: never set).</summary>
+        public long trapUntilUtc;
         /// <summary>The last hunt that ended with the predator killed (0: none yet; the farm's start counts).</summary>
         public long lastHuntWonUtc;
         /// <summary>Upgrades started so far (the first ones are free, plan section 9).</summary>
@@ -354,5 +362,32 @@ namespace Game.Save
         public bool rewardGiven;
         /// <summary>The "what's new" welcome was shown.</summary>
         public bool welcomeSeen;
+    }
+
+    /// <summary>The workshop (M4): built the day after the first farm visit, then crafts one thing at a time.</summary>
+    [Serializable]
+    public sealed class WorkshopData
+    {
+        /// <summary>The first farm visit (a day key, yyyymmdd); 0 before it.</summary>
+        public int firstDay;
+        /// <summary>The day it began building (0: not yet); it is ready from the next day.</summary>
+        public int buildDay;
+        /// <summary>The free tools given when it opened (the first wind checker puffs).</summary>
+        public bool freeGiven;
+        /// <summary>The recipe on the bench (empty: none).</summary>
+        public string crafting = "";
+        public long craftStartUtc;
+        public long craftEndsUtc;
+        /// <summary>Crafts collected so far.</summary>
+        public int crafted;
+        /// <summary>Tools used up as they go (predator call uses, wind checker puffs).</summary>
+        public List<StockData> stock = new List<StockData>();
+    }
+
+    [Serializable]
+    public sealed class StockData
+    {
+        public string id;
+        public int count;
     }
 }

@@ -81,6 +81,17 @@ namespace Game.UI
         [SerializeField] DogPanel dogPanel;
         [SerializeField] Game.Farm.FarmDog farmDog;
 
+        [Header("The workshop and the cage trap (M4)")]
+        [SerializeField] WorkshopPanel workshopPanel;
+        [SerializeField] FarmWorkshop farmWorkshop;
+        [SerializeField] FarmTrap farmTrap;
+        [SerializeField] WorldTag tagPrefab;
+        [SerializeField] Sprite workshopIcon;
+        [SerializeField] Sprite trapIcon;
+        [Tooltip("Over the raid alert while a raid is on and the cage trap is not set: a tap sets it.")]
+        [SerializeField] Button raidTrapHint;
+        [SerializeField] TMP_Text raidTrapHintLabel;
+
         [Header("Buildings")]
         [SerializeField] BuildingPanel buildingPanel;
         [SerializeField] BuildingMarker markerPrefab;
@@ -101,6 +112,9 @@ namespace Game.UI
         HuntCatalog.Entry next;
         readonly List<BuildingMarker> markers = new List<BuildingMarker>();
         float nextTick;
+        /// <summary>A message waiting for the panels to close (the farm's toast sits behind them).</summary>
+        string pendingToast;
+        bool craftWasReady;
 
         void Awake()
         {
@@ -118,6 +132,8 @@ namespace Game.UI
             if (loadingCover) loadingCover.SetActive(false);
             buildingPanel.Message += toast.Show;
             if (dogPanel) dogPanel.Adopted += OnDogAdopted;
+            if (workshopPanel) workshopPanel.Collected += OnCrafted;
+            if (raidTrapHint) raidTrapHint.onClick.AddListener(() => { if (farmTrap) OnTrapTapped(farmTrap); });
         }
 
         void OnEnable()
@@ -132,6 +148,8 @@ namespace Game.UI
             TrailCam.Changed += ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped += OpenBuilding;
             if (farmCamera) farmCamera.DogTapped += OnDogTapped;
+            if (farmCamera) farmCamera.WorkshopTapped += OnWorkshopTapped;
+            if (farmCamera) farmCamera.TrapTapped += OnTrapTapped;
         }
 
         void OnDisable()
@@ -146,6 +164,8 @@ namespace Game.UI
             TrailCam.Changed -= ShowDaily;
             if (farmCamera) farmCamera.BuildingTapped -= OpenBuilding;
             if (farmCamera) farmCamera.DogTapped -= OnDogTapped;
+            if (farmCamera) farmCamera.WorkshopTapped -= OnWorkshopTapped;
+            if (farmCamera) farmCamera.TrapTapped -= OnTrapTapped;
         }
 
         void Start()
@@ -177,6 +197,9 @@ namespace Game.UI
             if (cameraLabel) cameraLabel.text = UiStrings.CamButton.Text;
             Login.Begin();   // the ladder's first reward comes the day after the first farm visit
             Dog.Begin();     // so does the dog
+            ShowWorkshopVisit(Workshop.Visit());   // M4: the workshop goes up the day after the first visit
+            craftWasReady = Workshop.Ready;
+            AddWorldTags();
             ShowFarm();
             ShowDaily();
 
@@ -225,10 +248,13 @@ namespace Game.UI
             Game.Farm.Farm.Tick();
             ShowIncome();
             ShowDaily();   // a new day at midnight
+            ShowRaid();    // a raid can start, and the trap spring, while the farm is open
+            WorkshopTick();
         }
 
         bool AnyPanelOpen => buildingPanel.IsOpen || (welcome && welcome.IsOpen) || (board && board.IsOpen) || (daily && daily.IsOpen)
-                             || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen);
+                             || (login && login.IsOpen) || (trailCam && trailCam.IsOpen) || (dogPanel && dogPanel.IsOpen)
+                             || (workshopPanel && workshopPanel.IsOpen);
 
         void ShowDaily()
         {
@@ -301,6 +327,96 @@ namespace Game.UI
             if (!AnyPanelOpen && !SceneFlow.Loading) dogPanel.OpenInfo();
         }
 
+        // ---------- the workshop and the cage trap (M4) ----------
+
+        void ShowWorkshopVisit(WorkshopVisit v)
+        {
+            if (v == WorkshopVisit.BuildStarted) pendingToast = UiStrings.WorkshopBuilding.Text;
+            else if (v == WorkshopVisit.Opened) pendingToast = UiStrings.WorkshopOpened.Text;
+        }
+
+        void WorkshopTick()
+        {
+            // past midnight on the building day the workshop is up; and a craft can finish while the farm is open
+            ShowWorkshopVisit(Workshop.Visit());
+            bool ready = Workshop.Ready;
+            if (ready && !craftWasReady && !(workshopPanel && workshopPanel.IsOpen)
+                && Workshop.TryRecipe(Workshop.CraftingId, out var r))
+                pendingToast = UiStrings.WorkshopCraftDone.Format(r.title);
+            craftWasReady = ready;
+            if (!string.IsNullOrEmpty(pendingToast) && !AnyPanelOpen && !SceneFlow.Loading)
+            {
+                toast.Show(pendingToast);
+                pendingToast = null;
+            }
+        }
+
+        void AddWorldTags()
+        {
+            if (!tagPrefab) return;
+            var cam = farmCamera ? farmCamera.GetComponent<Camera>() : Camera.main;
+            if (farmWorkshop)
+            {
+                var t = Instantiate(tagPrefab, markerLayer);
+                t.gameObject.SetActive(true);
+                t.name = "WorkshopTag";
+                t.Bind(cam, workshopIcon, () => farmWorkshop.MarkerPoint, () => farmWorkshop.Shown, WorkshopTag);
+                t.Tapped += () => OnWorkshopTapped(farmWorkshop);
+            }
+            if (farmTrap)
+            {
+                var t = Instantiate(tagPrefab, markerLayer);
+                t.gameObject.SetActive(true);
+                t.name = "TrapTag";
+                t.Bind(cam, trapIcon, () => farmTrap.MarkerPoint, () => farmTrap.Shown, TrapTag);
+                t.Tapped += () => OnTrapTapped(farmTrap);
+            }
+        }
+
+        static void WorkshopTag(WorldTag t)
+        {
+            if (!Workshop.Built)
+            {
+                // the building day: the time to midnight, and the day's share gone
+                long left = Daily.SecondsToNewDay;
+                t.Set(UiStrings.Duration(left), 1f - left / 86400f, false);
+            }
+            else if (Workshop.Ready && Workshop.TryRecipe(Workshop.CraftingId, out var r)) t.Set(UiStrings.WorkshopReady.Format(r.title), -1f, true);
+            else if (Workshop.Crafting) t.Set(UiStrings.Duration(Workshop.SecondsLeft), Workshop.Progress, false);
+            else t.Set(UiStrings.WorkshopTitle.Text, -1f, false);
+        }
+
+        static void TrapTag(WorldTag t)
+        {
+            if (Game.Farm.Farm.TrapActive) t.Set(UiStrings.TrapLeft.Format(UiStrings.Duration(Game.Farm.Farm.TrapSecondsLeft)), -1f, false);
+            else t.Set(Game.Farm.Farm.TrapEverSet ? UiStrings.TrapSprung.Text : UiStrings.TrapReady.Text, -1f, true);
+        }
+
+        /// <summary>The cage trap just made: close the bench and show where it stands, so the player sees what to tap.</summary>
+        void OnCrafted(Recipe r)
+        {
+            if (r.id != WorkshopConfig.CageTrap || !farmTrap) return;
+            workshopPanel.Close();
+            if (farmCamera) farmCamera.FocusOn(farmTrap.transform.position, 0.25f);
+            toast.Show(UiStrings.WorkshopTrapMade.Text);
+        }
+
+        void OnWorkshopTapped(FarmWorkshop w)
+        {
+            if (!workshopPanel || SceneFlow.Loading || AnyPanelOpen) return;
+            if (!Workshop.Built) { toast.Show(UiStrings.WorkshopBuilding.Text); return; }
+            workshopPanel.Open();
+        }
+
+        void OnTrapTapped(FarmTrap trap)
+        {
+            if (SceneFlow.Loading || AnyPanelOpen) return;
+            if (Game.Farm.Farm.TrapActive)
+                toast.Show(UiStrings.TrapStillSet.Format(UiStrings.Duration(Game.Farm.Farm.TrapSecondsLeft)));
+            else if (Game.Farm.Farm.SetTrap())
+                toast.Show(UiStrings.TrapSet.Format(Workshop.Config.trapHours.ToString("0.#", CultureInfo.CurrentCulture)));
+        }
+
         // collecting income can finish a mission while the player is on the farm
         void OnMissionDone(MissionDef def) => toast.Show(UiStrings.DailyMissionDone.Format(UiStrings.Mission(def)));
 
@@ -309,10 +425,24 @@ namespace Game.UI
             farmLevel.text = Game.Farm.Farm.FarmLevel.ToString(CultureInfo.CurrentCulture);
             levelFill.anchorMax = new Vector2(Mathf.Max(0.04f, Game.Farm.Farm.FarmLevelProgress), 1f);
             if (hunterLevel) hunterLevel.text = UiStrings.HunterLevel.Format(Game.Economy.Progression.HunterLevel);
-            bool raid = Game.Farm.Farm.RaidActive;
-            raidAlert.SetActive(raid);
-            if (raid) raidLoss.text = UiStrings.FarmRaidLoss.Format(Mathf.RoundToInt((float)(Game.Farm.Farm.RaidLoss * 100)));
+            ShowRaid();
             ShowIncome();
+        }
+
+        /// <summary>The raid alert, its loss (halved while the trap is set), and the hint to set the trap.</summary>
+        void ShowRaid()
+        {
+            bool raid = Game.Farm.Farm.RaidActive, trapSet = Game.Farm.Farm.TrapActive;
+            if (raidAlert.activeSelf != raid) raidAlert.SetActive(raid);
+            if (raid)
+            {
+                int pct = Mathf.RoundToInt((float)(Game.Farm.Farm.RaidLoss * 100));
+                raidLoss.text = (trapSet ? UiStrings.FarmRaidLossTrap : UiStrings.FarmRaidLoss).Format(pct);
+            }
+            if (!raidTrapHint) return;
+            bool hint = raid && Game.Farm.Farm.HasTrap && !trapSet;
+            if (raidTrapHint.gameObject.activeSelf != hint) raidTrapHint.gameObject.SetActive(hint);
+            if (hint && raidTrapHintLabel) raidTrapHintLabel.text = UiStrings.RaidTrapHint.Text;
         }
 
         void ShowIncome()

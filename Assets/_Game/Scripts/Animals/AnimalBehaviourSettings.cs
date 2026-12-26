@@ -35,6 +35,20 @@ namespace Game.Animals
         [Tooltip("Seconds of eating between look-around pauses (min, max).")]
         public Vector2 eatBout = new Vector2(5f, 10f);
 
+        [Header("Predator call (M4, workshop): a hurt rabbit's cry")]
+        [Tooltip("It comes to look when the hunter blows the call (fox, jackal; never the wolf).")]
+        public bool answersCalls;
+        [Tooltip("Heard within this distance.")]
+        public float callRange = 150f;
+        [Tooltip("It stops this far short of the call, out in the open, and looks.")]
+        public float callStopDistance = 35f;
+        public float callLookSeconds = 12f;
+        [Tooltip("Ground speed coming to the call (a quick, wary walk).")]
+        public float callSpeed = 2.2f;
+        [Tooltip("Calls it answers within the memory time; one more and it stops answering.")]
+        public int callsBeforeWary = 2;
+        public float callMemorySeconds = 180f;
+
         [Header("Hearing (uses the hunter's noise)")]
         [Tooltip("Multiplies the distance at which the hunter's noise is heard.")]
         public float hearingMultiplier = 1.2f;

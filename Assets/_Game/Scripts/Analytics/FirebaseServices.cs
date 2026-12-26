@@ -34,6 +34,14 @@ namespace Game.Analytics
             ready = failed = false;
             queue.Clear();
             AnalyticsEvents.Sink = new QueueSink();
+#if UNITY_EDITOR && !GAME_FIREBASE_IN_EDITOR
+            // Not in the editor: Firebase's desktop library sends no analytics or crash reports, and its Remote Config
+            // fetch fails there ("fetching failure: http code 0"), so it only filled the console. The events still
+            // print as [analytics] lines and the tuning uses the values in code. Add the scripting define
+            // GAME_FIREBASE_IN_EDITOR to try Firebase in the editor.
+            Fail();
+            return;
+#else
             try
             {
                 FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
@@ -52,6 +60,7 @@ namespace Game.Analytics
                 Debug.LogWarning("[firebase] could not start: " + e.Message);
                 Fail();
             }
+#endif
         }
 
         static void Fail()

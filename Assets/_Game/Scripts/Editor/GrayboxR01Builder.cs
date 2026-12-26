@@ -500,6 +500,7 @@ namespace Game.Editor
             BuildAlarmScene(root.transform, spawn, rot, alarmAssets, log);   // birds that give the wolf away
             BuildHuntSession(root.transform, player, log);   // after cover: the navigation mesh avoids it
             BuildHuntDog(root.transform, player, log);       // M4: the dog at the hunter's heel (needs the navigation mesh)
+            BuildHuntTools(root.transform, log);             // M4: the predator call and the wind checker
             BuildIntro(root.transform, player, spawn, yaw, log);   // the night intro before the tutorial
             AddQualityTiers(root.transform, log);
 

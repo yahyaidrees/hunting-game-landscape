@@ -1,0 +1,10 @@
+{
+  "prompt": "A small rustic farm workshop shed, about four metres wide, three metres deep and three metres tall: a stone footing, walls of weathered vertical timber planks with a dark timber frame, a pitched roof of grey slate tiles with a short stone chimney, the whole front open under a wide timber lintel showing a sturdy wooden workbench with a vice, an iron anvil on a stump, hand tools hanging on the back wall, a small stack of planks and a coil of wire by one side. Himalayan hill-farm style, realistic, hand-made, game asset, single building, no text, no sign, no people, no animals, no ground plane.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 9000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

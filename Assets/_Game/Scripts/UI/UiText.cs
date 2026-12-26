@@ -320,6 +320,35 @@ namespace Game.UI
         public static readonly Str DogPredatorNear = new Str("dog.predator_near", "{0} growls and will not go: the predator is close.");
         public static readonly Str DogQuiet = new Str("dog.quiet", "{0} stays at your side, silent: the predator is close.");
 
+        // ---- the workshop and its tools (M4) ----
+        public static readonly Str WorkshopTitle = new Str("workshop.title", "Workshop");
+        public static readonly Str WorkshopBody = new Str("workshop.body", "Make gear from coins and materials, one thing at a time on the bench.");
+        public static readonly Str WorkshopBuilding = new Str("workshop.building", "The workshop is going up by the house. It will be ready tomorrow.");
+        public static readonly Str WorkshopOpened = new Str("workshop.opened", "The workshop is ready! Make your first gear. Three wind checker puffs are on the bench to start.");
+        public static readonly Str WorkshopMake = new Str("workshop.make", "Make");
+        public static readonly Str WorkshopCollect = new Str("workshop.collect", "Collect");
+        public static readonly Str WorkshopFinishNow = new Str("workshop.finish_now", "Finish now");
+        public static readonly Str WorkshopOnBench = new Str("workshop.on_bench", "On the bench: {0}");
+        public static readonly Str WorkshopReady = new Str("workshop.ready", "{0} is ready");
+        public static readonly Str WorkshopMade = new Str("workshop.made", "Made");
+        public static readonly Str WorkshopBusy = new Str("workshop.busy", "Bench busy");
+        public static readonly Str WorkshopNeedLevel = new Str("workshop.need_level", "Hunter level {0}");
+        public static readonly Str WorkshopInStock = new Str("workshop.in_stock", "You have {0}");
+        public static readonly Str WorkshopCraftDone = new Str("workshop.craft_done", "{0} is ready in the workshop.");
+        public static readonly Str WorkshopCollected = new Str("workshop.collected", "{0} made.");
+        public static readonly Str WorkshopScopeFitted = new Str("workshop.scope_fitted", "The 6x scope is fitted to your hunting rifle.");
+        public static readonly Str WorkshopTrapMade = new Str("workshop.trap_made", "The cage trap is by the paddock. Tap it to set it.");
+        public static readonly Str TrapSet = new Str("trap.set", "Cage trap set by the paddock: for {0} hours a raid takes half.");
+        public static readonly Str TrapLeft = new Str("trap.left", "Trap set: {0}");
+        public static readonly Str TrapSprung = new Str("trap.sprung", "Trap sprung: tap to set");
+        public static readonly Str TrapReady = new Str("trap.ready", "Cage trap: tap to set");
+        public static readonly Str RaidTrapHint = new Str("farm.raid_trap_hint", "Set the cage trap: halve this loss");
+        public static readonly Str FarmRaidLossTrap = new Str("farm.raid_loss_trap", "Income -{0}% until you hunt (trap set)");
+        public static readonly Str TrapStillSet = new Str("trap.still_set", "The cage trap is set. {0} left.");
+        public static readonly Str CallAnswered = new Str("tool.call_answered", "Something heard the call. Keep still and watch.");
+        public static readonly Str CallNothing = new Str("tool.call_nothing", "No answer. Nothing near heard it, or it has heard that call too often.");
+        public static readonly Str WindChecked = new Str("tool.wind_checked", "The powder drifts downwind. Inside the shaded cone, the predator can smell you.");
+
         public static readonly Str WelcomeTitle = new Str("welcome.title", "Welcome back, hunter");
         public static readonly Str WelcomeBody = new Str("welcome.body",
             "Thank you for playing our hunting game. It has been rebuilt from the ground up: real tracking, a farm to protect, and more hunts to come.\n\n" +

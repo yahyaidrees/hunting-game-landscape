@@ -604,6 +604,7 @@ namespace Game.Editor
             t.alertThreshold = 0.45f; t.suspicionDecay = 0.15f; t.panicDistance = 5f;
             t.maxHealth = 85f; t.woundedFleeDistance = 35f; t.recoverPerSecond = 0.15f;
             t.chargeDistance = 0f;
+            t.answersCalls = true;   // the workshop's predator call brings it out to look
             EditorUtility.SetDirty(t);
             log.AppendLine("jackal: sight 36 m, smell 32 m, hearing x1.0, flees 60 m and settles, never charges");
             return t;
@@ -628,6 +629,7 @@ namespace Game.Editor
             t.alertThreshold = 0.42f; t.suspicionDecay = 0.15f; t.panicDistance = 5f;
             t.maxHealth = 70f; t.woundedFleeDistance = 30f; t.recoverPerSecond = 0.15f;
             t.chargeDistance = 0f;
+            t.answersCalls = true;   // the workshop's predator call brings it out to look
             EditorUtility.SetDirty(t);
             log.AppendLine("fox: sight 32 m, smell 30 m, hearing x1.1, flees 55 m and settles, never charges");
             return t;

@@ -39,6 +39,10 @@ namespace Game.Farm
         public event Action<FarmBuilding> BuildingTapped;
         /// <summary>The dog or its kennel was tapped (M4); it wins over a building behind it.</summary>
         public event Action<FarmDog> DogTapped;
+        /// <summary>The workshop (its frame or the built one) was tapped.</summary>
+        public event Action<FarmWorkshop> WorkshopTapped;
+        /// <summary>The cage trap was tapped.</summary>
+        public event Action<FarmTrap> TrapTapped;
 
         /// <summary>Off while a panel covers the farm.</summary>
         public bool InputEnabled { get; set; } = true;
@@ -196,14 +200,25 @@ namespace Game.Farm
             int n = Physics.RaycastNonAlloc(ray, hits, 600f, ~0, QueryTriggerInteraction.Collide);
             FarmBuilding best = null;
             FarmDog dog = null;
+            FarmWorkshop workshop = null;
+            FarmTrap trap = null;
             float bestDist = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 if (!dog) dog = hits[i].collider.GetComponentInParent<FarmDog>();
+                if (hits[i].distance >= bestDist) continue;
+                // the nearest of a building, the workshop or the trap (hits come unsorted)
                 var b = hits[i].collider.GetComponentInParent<FarmBuilding>();
-                if (b && hits[i].distance < bestDist) { best = b; bestDist = hits[i].distance; }
+                var w = b ? null : hits[i].collider.GetComponentInParent<FarmWorkshop>();
+                var t = b || w ? null : hits[i].collider.GetComponentInParent<FarmTrap>();
+                if (w && !w.Shown) w = null;
+                if (t && !t.Shown) t = null;
+                if (!b && !w && !t) continue;
+                best = b; workshop = w; trap = t; bestDist = hits[i].distance;
             }
             if (dog) DogTapped?.Invoke(dog);
+            else if (trap) TrapTapped?.Invoke(trap);
+            else if (workshop) WorkshopTapped?.Invoke(workshop);
             else if (best) BuildingTapped?.Invoke(best);
         }
     }

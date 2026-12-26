@@ -24,6 +24,13 @@ MonoBehaviour:
   settleWalkSeconds: {x: 4, y: 7}
   guardsKill: 0
   eatBout: {x: 5, y: 10}
+  answersCalls: 1
+  callRange: 150
+  callStopDistance: 35
+  callLookSeconds: 12
+  callSpeed: 2.2
+  callsBeforeWary: 2
+  callMemorySeconds: 180
   hearingMultiplier: 1
   hearingRate: 0.85
   smellRange: 32

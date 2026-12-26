@@ -55,6 +55,16 @@ namespace Game.Hunt
             if (kits == null || !viewModel) return;
             var k = Pick(SaveGame.Data, kits);
             if (k && k != viewModel.Kit) viewModel.Equip(k);
+            FitScope();
+        }
+
+        /// <summary>The workshop's scope, when the save holds the one made for the gun in hand.</summary>
+        public static bool ScopeFitted(SaveData d, WeaponDefinition w) => w && d.Owns(w.scopeUpgradeItem);
+
+        void FitScope()
+        {
+            var c = FindFirstObjectByType<WeaponController>();
+            if (c && c.Weapon) c.ScopeUpgraded = ScopeFitted(SaveGame.Data, c.Weapon);
         }
 
         /// <summary>Takes the next owned gun (the briefing's gun button) and saves the choice.</summary>
@@ -74,6 +84,7 @@ namespace Game.Hunt
             SaveGame.Data.huntWeapon = k.definition.itemId ?? "";
             SaveGame.Save();
             viewModel.Equip(k);
+            FitScope();
             Game.Core.Analytics.AnalyticsEvents.Log("weapon_choose", ("weapon", string.IsNullOrEmpty(k.definition.itemId) ? "starter" : k.definition.itemId));
         }
     }

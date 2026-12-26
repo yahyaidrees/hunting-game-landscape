@@ -27,6 +27,7 @@ namespace Game.UI
             AnimalHealth.AnyHit += OnAnimalHit;
             AnimalBrain.AnyStateChanged += OnAnimalState;
             Game.Hunt.HuntDog.Answered += OnDog;
+            Game.Hunt.HuntTools.Used += OnTool;
         }
 
         void OnDisable()
@@ -34,6 +35,7 @@ namespace Game.UI
             AnimalHealth.AnyHit -= OnAnimalHit;
             AnimalBrain.AnyStateChanged -= OnAnimalState;
             Game.Hunt.HuntDog.Answered -= OnDog;
+            Game.Hunt.HuntTools.Used -= OnTool;
             if (weapon) weapon.Fired -= OnFired;
             if (weapon) weapon.Empty -= OnEmpty;
             if (hunter) hunter.Attacked -= OnAttacked;
@@ -71,6 +73,10 @@ namespace Game.UI
             Game.Hunt.HuntDog.Outcome.PredatorNear => UiStrings.DogPredatorNear.Format(name),
             _ => UiStrings.DogQuiet.Format(name),
         });
+
+        // the workshop's tools (M4)
+        void OnTool(Game.Hunt.HuntTools.Tool t, bool answered) => Show(t == Game.Hunt.HuntTools.Tool.WindChecker
+            ? UiStrings.WindChecked.Text : answered ? UiStrings.CallAnswered.Text : UiStrings.CallNothing.Text);
 
         void OnEmpty() => Show("Empty. Reload.");
 

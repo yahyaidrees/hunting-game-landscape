@@ -12,6 +12,8 @@ namespace Game.Farm
         public double finishMinutesPerGem;
         public int freeUpgrades;
         public int builders;
+        /// <summary>While the cage trap is set, a raid takes this share of what it would (1: no trap effect).</summary>
+        public double trapRaidLossScale;
         /// <summary>Seconds to build from a level (0-based: 0 is the upgrade from level 1 to 2).</summary>
         public Func<int, int> upgradeSeconds;
     }
@@ -71,7 +73,19 @@ namespace Game.Farm
         // ---------- income ----------
 
         /// <summary>Coins an hour from all livestock, with the raid's loss taken off when <paramref name="raid"/>.</summary>
-        public static double IncomePerHour(FarmData f, FarmCatalog c, bool raid)
+        /// <summary>The cage trap guards the paddock at this moment.</summary>
+        public static bool TrapActive(FarmData f, long now) => now < f.trapUntilUtc;
+
+        /// <summary>The raid's share of the income at a moment: the defence's share, scaled down while the trap is set.</summary>
+        public static double RaidLossAt(FarmData f, FarmCatalog c, FarmTuning t, long now)
+            => RaidLoss(f, c) * (TrapActive(f, now) ? Math.Clamp(t.trapRaidLossScale, 0.0, 1.0) : 1.0);
+
+        public static double IncomePerHour(FarmData f, FarmCatalog c, FarmTuning t, long now)
+            => IncomePerHour(f, c, RaidActive(f, t, now), RaidLossAt(f, c, t, now));
+
+        public static double IncomePerHour(FarmData f, FarmCatalog c, bool raid) => IncomePerHour(f, c, raid, RaidLoss(f, c));
+
+        static double IncomePerHour(FarmData f, FarmCatalog c, bool raid, double loss)
         {
             double sum = 0;
             foreach (var def in c.buildings)
@@ -80,7 +94,7 @@ namespace Game.Farm
                 var b = f.Find(def.id);
                 if (b != null) sum += def.Level(b.level).incomePerHour;
             }
-            return raid ? sum * (1.0 - RaidLoss(f, c)) : sum;
+            return raid ? sum * (1.0 - loss) : sum;
         }
 
         /// <summary>The storage: what the healthy farm earns in the storage time.</summary>
@@ -107,8 +121,9 @@ namespace Game.Farm
                     if (b.Upgrading && b.upgradeEndsUtc > from && b.upgradeEndsUtc < next) next = b.upgradeEndsUtc;
                 long raidAt = RaidStartUtc(f, t);
                 if (raidAt > from && raidAt < next) next = raidAt;
+                if (f.trapUntilUtc > from && f.trapUntilUtc < next) next = f.trapUntilUtc;   // the trap springs
 
-                double rate = IncomePerHour(f, c, from >= raidAt);
+                double rate = IncomePerHour(f, c, t, from);
                 double cap = Capacity(f, c, t);
                 double add = rate * (next - from) / 3600.0;
                 if (f.stored < cap) f.stored = Math.Min(cap, f.stored + add);

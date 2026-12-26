@@ -30,6 +30,12 @@ namespace Game.Weapons
         [Tooltip("Field of view through the scope (60 / 15 = 4x).")]
         public float scopeFieldOfView = 15f;
         public float scopeInSeconds = 0.2f;
+        [Tooltip("The workshop's better scope for this gun (an owned item id; empty: none). Fitted for good once crafted.")]
+        public string scopeUpgradeItem = "";
+        [Tooltip("Field of view through the upgraded scope (60 / 10 = 6x).")]
+        public float upgradedScopeFieldOfView = 10f;
+        [Tooltip("Sway through the upgraded scope, standing still.")]
+        public float upgradedScopeSwayDegrees = 0.5f;
 
         [Header("Stability")]
         [Tooltip("Sway in degrees while aiming through the scope, standing still.")]

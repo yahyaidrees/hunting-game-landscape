@@ -113,6 +113,20 @@ namespace Game.Tests
         }
 
         [Test]
+        public void TheCageTrapHalvesTheRaidUntilItSprings()
+        {
+            var f = NewFarm();
+            tuning.trapRaidLossScale = 0.5;
+            f.countedToUtc = T0 + 24 * Hour;                              // the raid has started
+            f.trapUntilUtc = T0 + 26 * Hour;
+            Assert.IsTrue(FarmRules.TrapActive(f, T0 + 25 * Hour));
+            Assert.AreEqual(0.25, FarmRules.RaidLossAt(f, catalog, tuning, T0 + 25 * Hour), 1e-9);
+            Assert.AreEqual(0.5, FarmRules.RaidLossAt(f, catalog, tuning, T0 + 26 * Hour), 1e-9, "sprung: the fences' share again");
+            FarmRules.Advance(f, catalog, tuning, T0 + 28 * Hour);
+            Assert.AreEqual(37, FarmRules.Waiting(f), "2 hours at 15 less a quarter, then 2 hours at half");
+        }
+
+        [Test]
         public void TheRaidSplitsTheTimeAway()
         {
             var f = NewFarm();

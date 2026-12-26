@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Weapon_HuntingRifle
   m_EditorClassIdentifier: Game.Weapons::Game.Weapons.WeaponDefinition
   displayName: Hunting rifle
+  itemId: 
+  shotSound: {fileID: 0}
   magazineSize: 5
   cycleSeconds: 1.1
   reloadSeconds: 2.6
@@ -22,6 +24,9 @@ MonoBehaviour:
   hipFieldOfView: 60
   scopeFieldOfView: 15
   scopeInSeconds: 0.2
+  scopeUpgradeItem: scope_6x
+  upgradedScopeFieldOfView: 10
+  upgradedScopeSwayDegrees: 0.5
   scopeSwayDegrees: 0.55
   hipSwayDegrees: 1.5
   swaySpeed: 0.45

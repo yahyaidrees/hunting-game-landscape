@@ -1,0 +1,10 @@
+{
+  "prompt": "A small farm shed under construction, about four metres wide, three metres deep and three metres tall: a stone footing, a bare timber post-and-beam frame with the roof rafters up but no roof covering, a few wall planks nailed on at the back only, a wooden ladder leaning on the frame, a sawhorse with a plank on it and a small stack of fresh timber beside it. Realistic, rustic, game asset, single object, no text, no people, no animals, no ground plane.",
+  "ai_model": "meshy-t2.5",
+  "target_polycount": 7000,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "texture_resolution": "2k",
+  "target_formats": ["fbx", "glb"]
+}

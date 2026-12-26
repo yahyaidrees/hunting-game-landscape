@@ -53,6 +53,7 @@ namespace Game.Editor
             EnsureDailyConfig(log);
             EnsureTrailCamConfig(log);
             EnsureLoginConfig(log);
+            EnsureWorkshopConfig(log);
             CopyMeadow();
 
             var previous = SceneManager.GetActiveScene();
@@ -64,8 +65,9 @@ namespace Game.Editor
                 var background = Strip(scene, log);
                 var buildings = PlaceBuildings(scene, catalog, log);
                 var farmDog = PlaceDog(scene, log);   // M4: the kennel and the hunting dog
+                var workshop = PlaceWorkshop(scene, log);   // M4: the workshop and the cage trap
                 var cam = AddCamera(scene, background, out var farmCamera);
-                BuildUi(catalog, farmCamera, farmDog, log);
+                BuildUi(catalog, farmCamera, farmDog, workshop, log);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -382,7 +384,7 @@ namespace Game.Editor
             return card;
         }
 
-        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, FarmDog farmDog, StringBuilder log)
+        static void BuildUi(FarmCatalog catalog, FarmCamera farmCamera, FarmDog farmDog, WorkshopParts workshop, StringBuilder log)
         {
             var es = new GameObject("EventSystem", typeof(EventSystem));
             es.AddComponent<InputSystemUIInputModule>();
@@ -400,12 +402,14 @@ namespace Game.Editor
 
             var markers = Kit.Stretch(Kit.Rect("Markers", root));
             var markerTemplate = Marker(markers);
+            var tagTemplate = WorldTagTemplate(markers);
 
             var safe = Kit.Stretch(Kit.Rect("SafeArea", root));
             safe.gameObject.AddComponent<SafeAreaFitter>();
             var top = TopBar(safe, out var refs);
             var income = IncomeCard(safe, out var incomeRefs);
             var right = RightSide(safe, out var rightRefs);
+            var trapHint = RaidTrapHint(safe, out var trapHintLabel);
             DailyButton(safe, out var dailyRefs);
             LoginButton(safe, out var loginRefs);
             CameraButton(safe, out var cameraRefs);
@@ -417,6 +421,7 @@ namespace Game.Editor
             var login = LoginPanelUi(root);
             var trailCam = TrailCamPanelUi(root);
             var dogPanel = DogPanelUi(root);
+            var workshopPanel = WorkshopPanelUi(root, log);
             var welcome = Welcome(root, out var welcomeRefs);
             var loading = Loading(root, out var loadingText);
 
@@ -437,8 +442,10 @@ namespace Game.Editor
                 ("dailyBadge", dailyRefs.badge), ("dailyBadgeCount", dailyRefs.count),
                 ("login", login), ("loginButton", loginRefs.button), ("loginLabel", loginRefs.label), ("loginBadge", loginRefs.badge),
                 ("trailCam", trailCam), ("cameraButton", cameraRefs.button), ("cameraLabel", cameraRefs.label), ("cameraBadge", cameraRefs.badge),
-                ("dogPanel", dogPanel), ("farmDog", farmDog));
-            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, toast, veteran welcome; ");
+                ("dogPanel", dogPanel), ("farmDog", farmDog),
+                ("workshopPanel", workshopPanel), ("farmWorkshop", workshop.workshop), ("farmTrap", workshop.trap),
+                ("tagPrefab", tagTemplate), ("raidTrapHint", trapHint), ("raidTrapHintLabel", trapHintLabel), ("workshopIcon", Kit.Icon("Workshop")), ("trapIcon", Kit.Icon("CageTrap")));
+            log.Append("screen: top bar, income card, daily and rewards buttons, raid alert and Hunt button, building markers and panel, hunt board, daily panel, login panel, camera button and trail camera panel, dog panel, workshop panel and tags, toast, veteran welcome; ");
         }
 
         // the tag over a building

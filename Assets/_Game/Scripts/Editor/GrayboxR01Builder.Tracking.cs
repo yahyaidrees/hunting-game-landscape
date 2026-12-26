@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using Game.Tracking;
+using Game.Hunt;
 using Game.UI;
 using UnityEditor;
 using UnityEngine;
@@ -325,6 +326,10 @@ namespace Game.Editor
             dogVisual.gameObject.SetActive(false);
             SetRefs(dogHolder.gameObject.AddComponent<DogButtonView>(), ("visual", dogVisual.gameObject), ("button", dogButton),
                     ("cooldownFill", dogCdImg), ("label", dogLabel), ("group", dogGroup));
+
+            // M4, the workshop's tools: a second column beside Sense and the dog, shown only while usable
+            AddToolButton(safe, "PredatorCall", HuntTools.Tool.Call, new Vector2(250f, 40f), "I_PredatorCall", font, knob, bark, parchment);
+            AddToolButton(safe, "WindChecker", HuntTools.Tool.WindChecker, new Vector2(250f, -120f), "I_WindChecker", font, knob, forest, parchment);
 
             // Right side, above crouch: Inspect (lantern amber: the main action while tracking).
             var inspect = NewRect("Inspect", safe);

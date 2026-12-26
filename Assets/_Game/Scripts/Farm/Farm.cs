@@ -31,7 +31,7 @@ namespace Game.Farm
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Catalog = null; Changed = null; UpgradeFinished = null; FarmLevelUp = null; raidWas = false;
+            Catalog = null; Changed = null; UpgradeFinished = null; FarmLevelUp = null; TrapChanged = null; raidWas = false;
         }
 
         public static FarmData Data => SaveGame.Data.farm;
@@ -44,6 +44,7 @@ namespace Game.Farm
             finishMinutesPerGem = EconomyValues.FinishMinutesPerGem,
             freeUpgrades = EconomyValues.FreeUpgrades,
             builders = EconomyValues.Builders,
+            trapRaidLossScale = Workshop.Config.trapRaidLossScale,
             upgradeSeconds = EconomyValues.UpgradeSeconds,
         };
 
@@ -108,8 +109,33 @@ namespace Game.Farm
         // ---------- what the screen shows ----------
 
         public static bool RaidActive => Catalog && FarmRules.RaidActive(Data, Tuning, Now);
-        public static double RaidLoss => Catalog ? FarmRules.RaidLoss(Data, Catalog) : 0;
-        public static double IncomePerHour => Catalog ? FarmRules.IncomePerHour(Data, Catalog, RaidActive) : 0;
+        /// <summary>The raid's share of the income now (the cage trap halves it while set).</summary>
+        public static double RaidLoss => Catalog ? FarmRules.RaidLossAt(Data, Catalog, Tuning, Now) : 0;
+        public static double IncomePerHour => Catalog ? FarmRules.IncomePerHour(Data, Catalog, Tuning, Now) : 0;
+
+        // ---------- the cage trap (M4, workshop) ----------
+
+        /// <summary>The cage trap was set, or sprang.</summary>
+        public static event Action TrapChanged;
+
+        public static bool HasTrap => Workshop.Has(WorkshopConfig.CageTrap);
+        public static bool TrapActive => FarmRules.TrapActive(Data, Now);
+        public static long TrapSecondsLeft => Math.Max(0, Data.trapUntilUtc - Now);
+        /// <summary>The trap has been set at least once (before that its tag says "tap to set", not "sprung").</summary>
+        public static bool TrapEverSet => Data.trapUntilUtc > 0;
+
+        /// <summary>Sets the cage trap by the paddock for its hours. False when there is none or it is already set.</summary>
+        public static bool SetTrap()
+        {
+            if (!HasTrap || TrapActive) return false;
+            Tick();
+            Data.trapUntilUtc = Now + (long)Math.Round(Workshop.Config.trapHours * 3600.0);
+            AnalyticsEvents.Log("trap_set", ("raid", RaidActive), ("hours", Workshop.Config.trapHours));
+            SaveGame.Save();
+            TrapChanged?.Invoke();
+            Changed?.Invoke();
+            return true;
+        }
         public static double Capacity => Catalog ? FarmRules.Capacity(Data, Catalog, Tuning) : 0;
         public static int Waiting => FarmRules.Waiting(Data);
         public static bool NextIsFree => FarmRules.NextIsFree(Data, Tuning);
